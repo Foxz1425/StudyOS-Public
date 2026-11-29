@@ -53,11 +53,13 @@ public class SetupController : ControllerBase
     private readonly IOwnershipService _ownership;
     private readonly IOptionsMonitor<TelemetryOptions> _telemetryOptions;
     private readonly IAiConsentService _aiConsent;
+    private readonly IRegistrationGateService _registrationGate;
     private readonly DatabaseBackupService? _backupService;
     private readonly DatabaseRestoreService? _restoreService;
 
     public SetupController(StudyLifeDb db, IConfiguration config, IOwnershipService ownership,
         IOptionsMonitor<TelemetryOptions> telemetryOptions, IAiConsentService aiConsent,
+        IRegistrationGateService registrationGate,
         DatabaseBackupService? backupService = null, DatabaseRestoreService? restoreService = null)
     {
         _db = db;
@@ -65,6 +67,7 @@ public class SetupController : ControllerBase
         _ownership = ownership;
         _telemetryOptions = telemetryOptions;
         _aiConsent = aiConsent;
+        _registrationGate = registrationGate;
         _backupService = backupService;
         _restoreService = restoreService;
     }
@@ -93,7 +96,8 @@ public class SetupController : ControllerBase
         {
             Settings = SettingsService.ToDto(settingsEntity),
             Capabilities = SystemController.BuildCapabilities(
-                _telemetryOptions.CurrentValue, rawBackupSupported, await _aiConsent.GetCapabilitiesAsync(ct)),
+                _telemetryOptions.CurrentValue, rawBackupSupported, await _aiConsent.GetCapabilitiesAsync(ct),
+                _registrationGate.CurrentMode),
             Version = new VersionResponseDto
             {
                 Version = Assembly.GetExecutingAssembly()

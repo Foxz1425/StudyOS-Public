@@ -30,6 +30,7 @@ public class SystemController : ControllerBase
     private readonly bool _rawBackupSupported;
     private readonly IOptionsMonitor<TelemetryOptions> _telemetryOptions;
     private readonly IAiConsentService _aiConsent;
+    private readonly IRegistrationGateService _registrationGate;
 
     // IConfiguration stays only for DemoModeGuard (two top-level env vars, not a section - see
     // AuthController's field comment).
@@ -37,12 +38,14 @@ public class SystemController : ControllerBase
         IConfiguration config,
         IOptionsMonitor<TelemetryOptions> telemetryOptions,
         IAiConsentService aiConsent,
+        IRegistrationGateService registrationGate,
         Services.DatabaseBackupService? backupService = null,
         Services.DatabaseRestoreService? restoreService = null)
     {
         _calendarTokens = calendarTokens;
         _telemetryOptions = telemetryOptions;
         _aiConsent = aiConsent;
+        _registrationGate = registrationGate;
         // Same derivation as BackupController.IsRawBackupAvailable: both services are
         // only registered in SQLite mode (Program.cs) - on Postgres the external backup
         // path (e.g. R2) takes over, and the raw endpoints report 501.
@@ -71,18 +74,19 @@ public class SystemController : ControllerBase
         // /api fallback comment in Program.cs about NSURLCache poisoning).
         Response.Headers.CacheControl = "no-store";
         return Ok(BuildCapabilities(_telemetryOptions.CurrentValue, _rawBackupSupported,
-            await _aiConsent.GetCapabilitiesAsync(ct)));
+            await _aiConsent.GetCapabilitiesAsync(ct), _registrationGate.CurrentMode));
     }
 
     // internal instead of private: reused by SetupController (bundle endpoint) so both call
     // sites compute the exact same DTO for the same rawBackupSupported input.
     internal static SystemCapabilitiesResponseDto BuildCapabilities(
-        TelemetryOptions telemetry, bool rawBackupSupported, AiCapabilities ai)
+        TelemetryOptions telemetry, bool rawBackupSupported, AiCapabilities ai, RegistrationMode registrationMode)
     {
         var sampleRatio = telemetry.ClientSampleRatio ?? TelemetryOptions.DefaultSampleRatio;
         return new SystemCapabilitiesResponseDto
         {
             RawBackupSupported = rawBackupSupported,
+            RegistrationMode = RegistrationGateService.ToWireValue(registrationMode),
             TelemetryClientSampleRatio = Math.Clamp(sampleRatio, 0, 1),
             AiAvailable = ai.Available,
             AiProvider = ai.Provider,

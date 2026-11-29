@@ -6,117 +6,33 @@
     <div class="ss-label">@Label</div>
     <p class="ss-desc">@Desc</p>
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@SessionRemindersEnabled" @onchange="e => SessionRemindersEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@SessionRemindersLabel</span>
-    </div>
+    <SetupToggleRow Label="@SessionRemindersLabel" Checked="@SessionRemindersEnabled" CheckedChanged="SessionRemindersEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@CourseGoalRemindersEnabled" @onchange="e => CourseGoalRemindersEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@CourseGoalRemindersLabel</span>
-    </div>
+    <SetupToggleRow Label="@CourseGoalRemindersLabel" Checked="@CourseGoalRemindersEnabled" CheckedChanged="CourseGoalRemindersEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@InactivityRemindersEnabled" @onchange="e => InactivityRemindersEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@InactivityRemindersLabel</span>
-    </div>
+    <SetupToggleRow Label="@InactivityRemindersLabel" Checked="@InactivityRemindersEnabled" CheckedChanged="InactivityRemindersEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@AchievementNotificationsEnabled" @onchange="e => AchievementNotificationsEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@AchievementNotificationsLabel</span>
-    </div>
+    <SetupToggleRow Label="@AchievementNotificationsLabel" Checked="@AchievementNotificationsEnabled" CheckedChanged="AchievementNotificationsEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@WeeklyReportEnabled" @onchange="e => WeeklyReportEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@WeeklyReportLabel</span>
-    </div>
+    <SetupToggleRow Label="@WeeklyReportLabel" Checked="@WeeklyReportEnabled" CheckedChanged="WeeklyReportEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@DailyMotivationEnabled" @onchange="e => DailyMotivationEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@DailyMotivationLabel</span>
-    </div>
+    <SetupToggleRow Label="@DailyMotivationLabel" Checked="@DailyMotivationEnabled" CheckedChanged="DailyMotivationEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@PerCourseInactivityRemindersEnabled" @onchange="e => PerCourseInactivityRemindersEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@PerCourseInactivityRemindersLabel</span>
-    </div>
+    <SetupToggleRow Label="@PerCourseInactivityRemindersLabel" Checked="@PerCourseInactivityRemindersEnabled" CheckedChanged="PerCourseInactivityRemindersEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@StreakRiskRemindersEnabled" @onchange="e => StreakRiskRemindersEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@StreakRiskRemindersLabel</span>
-    </div>
+    <SetupToggleRow Label="@StreakRiskRemindersLabel" Checked="@StreakRiskRemindersEnabled" CheckedChanged="StreakRiskRemindersEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@WeeklyGoalNudgeEnabled" @onchange="e => WeeklyGoalNudgeEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@WeeklyGoalNudgeLabel</span>
-    </div>
+    <SetupToggleRow Label="@WeeklyGoalNudgeLabel" Checked="@WeeklyGoalNudgeEnabled" CheckedChanged="WeeklyGoalNudgeEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@CourseAlmostDoneRemindersEnabled" @onchange="e => CourseAlmostDoneRemindersEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@CourseAlmostDoneRemindersLabel</span>
-    </div>
+    <SetupToggleRow Label="@CourseAlmostDoneRemindersLabel" Checked="@CourseAlmostDoneRemindersEnabled" CheckedChanged="CourseAlmostDoneRemindersEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@BestStudyTimeRemindersEnabled" @onchange="e => BestStudyTimeRemindersEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@BestStudyTimeRemindersLabel</span>
-    </div>
+    <SetupToggleRow Label="@BestStudyTimeRemindersLabel" Checked="@BestStudyTimeRemindersEnabled" CheckedChanged="BestStudyTimeRemindersEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@ComebackNudgeEnabled" @onchange="e => ComebackNudgeEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@ComebackNudgeLabel</span>
-    </div>
+    <SetupToggleRow Label="@ComebackNudgeLabel" Checked="@ComebackNudgeEnabled" CheckedChanged="ComebackNudgeEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@NewRecordNotificationsEnabled" @onchange="e => NewRecordNotificationsEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@NewRecordNotificationsLabel</span>
-    </div>
+    <SetupToggleRow Label="@NewRecordNotificationsLabel" Checked="@NewRecordNotificationsEnabled" CheckedChanged="NewRecordNotificationsEnabledChanged" />
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@MonthlyReportEnabled" @onchange="e => MonthlyReportEnabledChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@MonthlyReportLabel</span>
-    </div>
+    <SetupToggleRow Label="@MonthlyReportLabel" Checked="@MonthlyReportEnabled" CheckedChanged="MonthlyReportEnabledChanged" />
 </div>
 
 @code {

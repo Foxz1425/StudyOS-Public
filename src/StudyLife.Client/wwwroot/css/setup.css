@@ -208,7 +208,12 @@
 .toggle-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.65rem; }
 .toggle-row:last-child { margin-bottom: 0; }
 .toggle { position: relative; display: inline-block; width: 40px; height: 22px; cursor: pointer; }
-.toggle input { display: none; }
+/* The checkbox stays in the layout, visually hidden, so it keeps keyboard focus and a screen reader
+   still finds the switch (display:none removed it from both). */
+.toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.toggle input:focus-visible + .toggle-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* A row whose text is part of the switch's label: the whole row is the tap target. */
+.toggle-row-label { cursor: pointer; }
 .toggle-track {
     position: absolute;
     inset: 0;

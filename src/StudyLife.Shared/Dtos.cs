@@ -1485,10 +1485,27 @@ public class PushPublicKeyResponseDto
     public string PublicKey { get; set; } = "";
 }
 
+/// <summary>The wire values of <see cref="SystemCapabilitiesResponseDto.RegistrationMode"/>.</summary>
+public static class RegistrationModes
+{
+    /// <summary>Anyone may register.</summary>
+    public const string Open = "open";
+    /// <summary>Registering needs a valid invite link.</summary>
+    public const string Invite = "invite";
+    /// <summary>Nobody may register, not even with an invite.</summary>
+    public const string Closed = "closed";
+}
+
 /// <summary>Response of GET /api/system/capabilities.</summary>
 public class SystemCapabilitiesResponseDto
 {
     public bool RawBackupSupported { get; set; }
+
+    /// <summary>Who may create an account on this installation (Registration:Mode), one of
+    /// <see cref="RegistrationModes"/>. The client hides what the mode makes pointless - the
+    /// invite card while registration is closed (a closed installation rejects invite links) -
+    /// instead of guessing. An older server omits it; the default keeps today's behavior.</summary>
+    public string RegistrationMode { get; set; } = RegistrationModes.Invite;
 
     /// <summary>Share of client sessions that report timing telemetry (0..1); errors are always
     /// reported. Server-side so an operator can turn it up on a small deployment (one user at

@@ -41,6 +41,46 @@ public class SystemCapabilitiesTests : IClassFixture<CustomWebApplicationFactory
     }
 
     [Fact]
+    public async Task Capabilities_ReportTheRegistrationMode_OfTheInstallation()
+    {
+        // The client hides what the mode makes pointless (the invite card while closed) instead of
+        // guessing; one host per mode, same factories as the registration gate tests.
+        await using var open = new OpenModeFactory();
+        await using var invite = new InviteModeFactory();
+        await using var closed = new ClosedModeFactory();
+
+        Assert.Equal(StudyLife.Shared.RegistrationModes.Open, await RegistrationModeOfAsync(open));
+        Assert.Equal(StudyLife.Shared.RegistrationModes.Invite, await RegistrationModeOfAsync(invite));
+        Assert.Equal(StudyLife.Shared.RegistrationModes.Closed, await RegistrationModeOfAsync(closed));
+    }
+
+    [Fact]
+    public async Task SetupOverviewBundle_CarriesTheSameRegistrationMode()
+    {
+        await using var closed = new ClosedModeFactory();
+        var client = closed.CreateClient();
+
+        var overview = await client.GetFromJsonAsync<StudyLife.Shared.SetupOverviewDto>("/api/setup/overview");
+
+        Assert.Equal(StudyLife.Shared.RegistrationModes.Closed, overview!.Capabilities!.RegistrationMode);
+    }
+
+    private static async Task<string> RegistrationModeOfAsync(CustomWebApplicationFactory factory)
+    {
+        var caps = await factory.CreateClient().GetFromJsonAsync<StudyLife.Shared.SystemCapabilitiesResponseDto>("/api/system/capabilities");
+        return caps!.RegistrationMode;
+    }
+
+    [Theory]
+    [InlineData(RegistrationMode.Open, "open")]
+    [InlineData(RegistrationMode.Invite, "invite")]
+    [InlineData(RegistrationMode.Closed, "closed")]
+    public void ToWireValue_UsesTheSharedConstants(RegistrationMode mode, string expected)
+    {
+        Assert.Equal(expected, RegistrationGateService.ToWireValue(mode));
+    }
+
+    [Fact]
     public async Task UnknownApiPath_Returns404_NotSpaFallbackHtml()
     {
         // Regression for the NSURLCache poisoning of the native app: unknown /api paths

@@ -92,6 +92,14 @@ public class RegistrationGateService(StudyLifeDb db, IOptionsMonitor<Registratio
             _ => RegistrationMode.Invite,
         };
 
+    /// <summary>The mode as the API reports it (<see cref="StudyLife.Shared.RegistrationModes"/>).</summary>
+    public static string ToWireValue(RegistrationMode mode) => mode switch
+    {
+        RegistrationMode.Open => StudyLife.Shared.RegistrationModes.Open,
+        RegistrationMode.Closed => StudyLife.Shared.RegistrationModes.Closed,
+        _ => StudyLife.Shared.RegistrationModes.Invite,
+    };
+
     // Scoped service that used to read the key per call - a monitor keeps that "always the
     // current value" behaviour without rebinding the section on every request.
     public RegistrationMode CurrentMode => GetMode(registrationOptions.CurrentValue);

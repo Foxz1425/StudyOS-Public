@@ -17,13 +17,7 @@
     <div class="ss-label">@T.TelemetryHeading</div>
     <p class="ss-desc">@T.TelemetryDesc</p>
 
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@_consent" @onchange="OnToggleChanged" disabled="@_busy" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@(_consent ? T.Enabled : T.Disabled)</span>
-    </div>
+    <SetupToggleRow Label="@(_consent ? T.Enabled : T.Disabled)" Checked="@_consent" Disabled="@_busy" CheckedChanged="OnToggleChanged" />
 </div>
 
 @code {
@@ -38,13 +32,13 @@
         _consent = settings.TelemetryConsent == true;
     }
 
-    private async Task OnToggleChanged(ChangeEventArgs e)
+    private async Task OnToggleChanged(bool consent)
     {
         _busy = true;
         StateHasChanged();
         try
         {
-            await State.SetTelemetryConsentAsync((bool)(e.Value ?? false));
+            await State.SetTelemetryConsentAsync(consent);
             // Show what the server holds: the toggle snaps back when the answer was not stored.
             _consent = (await State.GetSettingsAsync()).TelemetryConsent == true;
         }

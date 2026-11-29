@@ -21,6 +21,8 @@
    IsOwnerAsync() and Forbid() themselves), so hiding the card here is purely UX, not the actual
    access control. *@
 
+@if (RegistrationMode != RegistrationModes.Closed)
+{
 <div class="setup-section">
     <div class="ss-label">@T.InvitesHeading</div>
     <p class="ss-desc">@T.InvitesDesc</p>
@@ -72,9 +74,14 @@
         <p class="ss-desc">@T.InvitesEmpty</p>
     }
 </div>
+}
 
 @code {
     private I18nText.SetupText T = new();
+
+    /// <summary>The installation's Registration:Mode (<see cref="RegistrationModes"/>). A closed
+    /// installation rejects every invite link, so the card offers nothing there and stays away.</summary>
+    [Parameter] public string RegistrationMode { get; set; } = RegistrationModes.Invite;
 
     [CascadingParameter]
     public SetupOverviewDto? Overview { get; set; }
@@ -99,8 +106,9 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (OverviewTask is not null) Overview = await OverviewTask;
         T = await I18nText.GetTextTableAsync<I18nText.SetupText>(this);
+        if (RegistrationMode == RegistrationModes.Closed) return; // nothing is shown, nothing to load
+        if (OverviewTask is not null) Overview = await OverviewTask;
         // Non-null (even an empty list) only for an owner session - see SetupOverviewDto.Invites.
         // A later reload (after Generate/RevokeAsync) always goes through LoadAsync's own fetch.
         if (Overview?.Invites is { } bundled)

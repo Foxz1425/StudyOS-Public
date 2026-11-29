@@ -5,13 +5,7 @@
 <div class="setup-section">
     <div class="ss-label">@Label</div>
     <p class="ss-desc">@Desc</p>
-    <div class="toggle-row">
-        <label class="toggle">
-            <input type="checkbox" checked="@AutoSwitchFocus" @onchange="e => AutoSwitchFocusChanged.InvokeAsync((bool)(e.Value ?? false))" />
-            <span class="toggle-track"></span>
-        </label>
-        <span>@(AutoSwitchFocus ? EnabledText : DisabledText)</span>
-    </div>
+    <SetupToggleRow Label="@(AutoSwitchFocus ? EnabledText : DisabledText)" Checked="@AutoSwitchFocus" CheckedChanged="AutoSwitchFocusChanged" />
     @if (AutoSwitchFocus)
     {
         <div class="field" style="margin-top:1rem">

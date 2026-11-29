@@ -396,7 +396,7 @@
                  Self-contained card (own SetupText table + HTTP calls), see SetupInvitesCard.
                  Entirely owner-only, same client-side gate as SetupRestoreCard below - the server
                  independently enforces this via AuthController's own IsOwnerAsync()/Forbid(). -->
-            <SetupInvitesCard />
+            <SetupInvitesCard RegistrationMode="@_registrationMode" />
             <!-- Add-on approvals (2026-11-16 audit M5): other users' OAuth client registrations
                  wait here until the owner approves them. The server enforces owner-only itself
                  (OAuthClientReviewService). See SetupClientReviewCard. -->
@@ -628,6 +628,8 @@
     // for not flashing a broken control (and firing a request that goes nowhere useful) by
     // default - the right way around for a raw-database-access feature.
     private bool _rawBackupSupported;
+    // The installation's Registration:Mode (capabilities); the invites card hides itself when it is closed.
+    private string _registrationMode = RegistrationModes.Invite;
 
     // Progressive render (phase 1): _isOwnerTask/capabilities/settings/courses - gates every
     // settings-bound card (theme, courses, timer modes, notification toggles, backup cards,
@@ -773,6 +775,7 @@
         if (overview?.Capabilities is { } bundledCaps)
         {
             _rawBackupSupported = bundledCaps.RawBackupSupported;
+            _registrationMode = bundledCaps.RegistrationMode;
             return;
         }
         try
@@ -792,6 +795,9 @@
                 using var caps = System.Text.Json.JsonDocument.Parse(
                     await capsResponse.Content.ReadAsStringAsync());
                 _rawBackupSupported = caps.RootElement.GetProperty("rawBackupSupported").GetBoolean();
+                // Absent on a server that predates the field: keep the default (card stays).
+                if (caps.RootElement.TryGetProperty("registrationMode", out var mode) && mode.GetString() is { Length: > 0 } m)
+                    _registrationMode = m;
             }
         }
         catch { /* fail-open, see above */ }
