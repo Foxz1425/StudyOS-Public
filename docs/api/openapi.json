@@ -9466,6 +9466,7 @@
       "MetricsQuotaDto": {
         "required": [
           "hours",
+          "plannedHours",
           "targetMin",
           "targetMax",
           "percent",
@@ -9476,6 +9477,14 @@
         "type": "object",
         "properties": {
           "hours": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "plannedHours": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
             "type": [
               "number",

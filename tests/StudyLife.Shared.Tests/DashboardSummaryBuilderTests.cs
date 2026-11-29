@@ -227,44 +227,55 @@ public class DashboardSummaryBuilderTests
         Assert.Equal(100.0 / 3, focus.Percent, 6);
     }
 
-    /// <summary>The two quota tiles are the deliberate exception to "hours = studied": they answer
-    /// "how much is on the plan for this week/month?", so every session of the window counts,
-    /// planned ones included - these numbers are therefore unchanged.</summary>
+    /// <summary>The quota tiles measure STUDIED time only (owner decision 2026-11-29): planned
+    /// sessions never count toward progress, and "still need" is the distance to the MINIMUM.</summary>
     [Fact]
-    public void Quotas_CountPlannedSessionsToo_AndMatchTheOriginalPercentsAndLabels()
+    public void Quotas_CountStudiedHoursOnly_AndMissingIsMeasuredToTheMinimum()
     {
         var s = DashboardSummaryBuilder.Build(Input()).Sessions;
 
-        Assert.Equal("11h 30m", s.WeekQuota.HoursLabel);
+        Assert.Equal("6h 30m", s.WeekQuota.HoursLabel);
         Assert.Equal(25, s.WeekQuota.TargetMin);
         Assert.Equal(30, s.WeekQuota.TargetMax);
-        Assert.Equal(33.333333, s.WeekQuota.Percent, 5);
+        Assert.Equal(18.840580, s.WeekQuota.Percent, 5);
         Assert.Equal(72.463768, s.WeekQuota.MinPercent, 5);
         Assert.True(s.WeekQuota.Warning);
-        Assert.Equal("13h 30m", s.WeekQuota.MissingLabel);
+        Assert.Equal("18h 30m", s.WeekQuota.MissingLabel); // 25 - 6.5, not 30 - 6.5
 
-        Assert.Equal("9h 30m", s.MonthQuota.HoursLabel);
+        Assert.Equal("4h 30m", s.MonthQuota.HoursLabel);
         Assert.Equal(100, s.MonthQuota.TargetMin);
         Assert.Equal(130, s.MonthQuota.TargetMax);
-        Assert.Equal(6.354515, s.MonthQuota.Percent, 5);
+        Assert.Equal(3.010033, s.MonthQuota.Percent, 5);
         Assert.Equal(66.889632, s.MonthQuota.MinPercent, 5);
         Assert.True(s.MonthQuota.Warning);
-        Assert.Equal("90h 30m", s.MonthQuota.MissingLabel);
+        Assert.Equal("95h 30m", s.MonthQuota.MissingLabel);
     }
 
-    /// <summary>The quota tiles name their planned share, so they add up with the studied-only
-    /// figures: week 6h 30m studied ("This week" card) + 5h planned (#28 running, #29 tonight,
-    /// #30 Sunday) = the 11h 30m quota; month 4h 30m studied + the same 5h = 9h 30m.</summary>
+    /// <summary>The "This week" card and the quota tile show the SAME studied number (14h vs 17h
+    /// on the device was the bug); the planned share is its own figure next to it.</summary>
     [Fact]
-    public void Quotas_NameThePlannedShare_SoTheyAddUpWithTheStudiedHours()
+    public void WeekCardAndQuotaTile_ShowTheSameStudiedHours_PlannedIsSeparate()
     {
         var s = DashboardSummaryBuilder.Build(Input()).Sessions;
 
         Assert.Equal("6h 30m", s.WeekHoursLabel);
-        Assert.Equal("5h", s.WeekQuota.PlannedLabel);
-        Assert.Equal("11h 30m", s.WeekQuota.HoursLabel);
+        Assert.Equal(s.WeekHoursLabel, s.WeekQuota.HoursLabel);
+        Assert.Equal("5h", s.WeekQuota.PlannedLabel); // #28 running, #29 tonight, #30 Sunday
         Assert.Equal("5h", s.MonthQuota.PlannedLabel);
-        Assert.Equal("9h 30m", s.MonthQuota.HoursLabel);
+        Assert.Equal("4h 30m", s.MonthQuota.HoursLabel);
+    }
+
+    [Fact]
+    public void Quota_IsOnTarget_OnceTheMinimumIsStudied_EvenBelowTheMaximum()
+    {
+        var input = Input();
+        input.Settings.WeeklyGoalMinHours = 6; // 6.5h studied this week
+        input.Settings.WeeklyGoalMaxHours = 30;
+
+        var s = DashboardSummaryBuilder.Build(input).Sessions;
+
+        Assert.False(s.WeekQuota.Warning);
+        Assert.Equal("", s.WeekQuota.MissingLabel);
     }
 
     [Fact]
@@ -443,11 +454,13 @@ public class DashboardSummaryBuilderTests
     {
         var p = DashboardSummaryBuilder.Build(Input()).Progress;
 
+        // Like-for-like: Sep 1-4 (4h 30m studied) against Aug 1-4 (Aug 3 + Aug 4 = 4h) and
+        // Sep 1-4 of last year (nothing) - not against the full 39h of August.
         Assert.Equal("4h 30m", p.MonthComparison.CurrentLabel);
-        Assert.Equal("34h 30m", p.MonthComparison.VsLastMonthLabel);
-        Assert.False(p.MonthComparison.VsLastMonthUp);
+        Assert.Equal("0h 30m", p.MonthComparison.VsLastMonthLabel);
+        Assert.True(p.MonthComparison.VsLastMonthUp);
         Assert.True(p.MonthComparison.HasYearData);
-        Assert.Equal("1h 30m", p.MonthComparison.VsLastYearLabel);
+        Assert.Equal("4h 30m", p.MonthComparison.VsLastYearLabel);
         Assert.True(p.MonthComparison.VsLastYearUp);
 
         Assert.Equal("5h", p.BestRecords.BestDayHoursLabel);

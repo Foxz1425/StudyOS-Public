@@ -206,9 +206,11 @@ public class MetricsControllerTests
         Assert.Null(dto.NeglectedCourse); // only 1 active (non-completed) selected course - below the 2+-courses gate
         Assert.Empty(dto.UpcomingCourseGoals);
 
+        // Like-for-like: 'now' is March 1st, so only February 1st is compared - the sessions on
+        // Feb 19 lie outside that day range (the full-month comparison used to read -220h).
         Assert.Equal(0.0, dto.MonthComparison.CurrentMonthHours);
-        Assert.Equal(220.0, dto.MonthComparison.PreviousMonthHours, precision: 6);
-        Assert.Equal(-220.0, dto.MonthComparison.DeltaVsPreviousMonth, precision: 6);
+        Assert.Equal(0.0, dto.MonthComparison.PreviousMonthHours, precision: 6);
+        Assert.Equal(0.0, dto.MonthComparison.DeltaVsPreviousMonth, precision: 6);
         Assert.False(dto.MonthComparison.HasYearData);
 
         Assert.Equal("2026-W08", dto.WeeklyReport.WeekId);
@@ -219,13 +221,13 @@ public class MetricsControllerTests
     }
 
     [Fact]
-    public async Task WeekAndMonthHours_StudiedOnly_QuotaTilesStayPlanned()
+    public async Task WeekAndMonthHours_AndQuota_AreStudiedOnly_PlannedIsReportedSeparately()
     {
         // "week_start_monday_and_studied_semantics" scenario, endpoint-level: a completed
         // session and one still scheduled for later today, both in the current week/month.
-        // Hours.Week/Month must count only the completed one (StudyMetrics.IsStudied), while
-        // WeekQuota/MonthQuota's own Hours field keeps counting both - see
-        // docs/ARCHITECTURE.md "Number semantics".
+        // Hours.Week/Month AND WeekQuota/MonthQuota.Hours count only the completed one
+        // (StudyMetrics.IsStudied); the scheduled hour is PlannedHours, and MissingHours is the
+        // distance to the minimum - see docs/ARCHITECTURE.md "Number semantics".
         using var factory = new CustomWebApplicationFactory();
         var client = factory.CreateClient();
 
@@ -257,9 +259,13 @@ public class MetricsControllerTests
         Assert.NotNull(dto);
 
         Assert.Equal(2.0, dto!.Hours.Week, precision: 6); // only the 09-11 studied session
-        Assert.Equal(3.0, dto.WeekQuota.Hours, precision: 6); // both sessions scheduled this week
+        Assert.Equal(dto.Hours.Week, dto.WeekQuota.Hours, precision: 6); // same number on every card
+        Assert.Equal(1.0, dto.WeekQuota.PlannedHours, precision: 6); // the 20-21 session, not counted
+        Assert.Equal(dto.WeekQuota.TargetMin - 2.0, dto.WeekQuota.MissingHours, precision: 6); // to the MINIMUM
         Assert.Equal(2.0, dto.Hours.Month, precision: 6);
-        Assert.Equal(3.0, dto.MonthQuota.Hours, precision: 6);
+        Assert.Equal(dto.Hours.Month, dto.MonthQuota.Hours, precision: 6);
+        Assert.Equal(1.0, dto.MonthQuota.PlannedHours, precision: 6);
+        Assert.Equal(dto.MonthQuota.TargetMin - 2.0, dto.MonthQuota.MissingHours, precision: 6);
     }
 
     [Fact]

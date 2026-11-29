@@ -247,7 +247,7 @@ https://github.com/user-attachments/assets/0498d54b-f7e3-4854-b7cf-8eea538dd112
 - Study rhythm: distribution by weekday and time of day
 - Monthly course history (last 6 months) as a stacked bar chart
 - Year in review: summary of your study year (total hours, strongest course, most productive day/time, longest streak, total sessions)
-- ECTS forecast and month comparison (previous month) in the study progress tile
+- ECTS forecast and month comparison (month so far vs. the same days of the previous month) in the study progress tile
 - Study report as a printable PDF: total hours, hours per course, ECTS progress including grade average, course goal status - for scholarship applications or academic advising
 - Cardio fitness (VO2max) trend (native app only): chart of Apple Watch-measured cardio fitness over the last year, via Apple HealthKit
 - All of these numbers come from one shared metrics implementation (`StudyLife.Shared/StudyMetrics.cs`) that the dashboard, the evaluation page, the report, and the `GET /api/metrics/*` API used by Home Assistant and other add-ons all share

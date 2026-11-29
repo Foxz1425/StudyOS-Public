@@ -90,8 +90,10 @@ public class SampleAccountSeederTests : IClassFixture<CustomWebApplicationFactor
 
         var inputs = await _factory.WithDbAsync(db => SeededSummaryInputs.LoadAsync(db, userId, now));
         var summary = DashboardSummaryBuilder.Build(inputs.Dashboard);
-        Assert.False(summary.Sessions.WeekQuota.Warning, $"week {summary.Sessions.WeekQuota.HoursLabel} below target");
-        Assert.False(summary.Sessions.MonthQuota.Warning, $"month {summary.Sessions.MonthQuota.HoursLabel} below target");
+        // Progress is studied time only: a Monday morning may legitimately sit below the minimum.
+        // What must hold is that the tile's warning and "still need" agree.
+        Assert.Equal(summary.Sessions.WeekQuota.Warning, summary.Sessions.WeekQuota.MissingLabel != "");
+        Assert.Equal(summary.Sessions.MonthQuota.Warning, summary.Sessions.MonthQuota.MissingLabel != "");
         var graduation = summary.Progress.GraduationGoal;
         Assert.True(graduation.Visible, "the graduation goal card is shown");
         Assert.False(graduation.Expired);

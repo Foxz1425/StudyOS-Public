@@ -252,45 +252,21 @@ public static class DashboardSummaryBuilder
             };
         }
 
-        // Weekly quota (configurable target, default 25-30 h/week). Deliberately the PLANNED
-        // week - unlike every other hours figure on this page, this tile answers "how much is
-        // scheduled/done this week against the goal?", so a session already in the calendar for
-        // tonight counts toward it.
+        // Weekly quota (configurable target, default 25-30 h/week). Progress is STUDIED time only,
+        // the remainder is measured to the MINIMUM, and planned sessions are a separate figure
+        // (TargetStatus is the single definition, owner decision 2026-11-29).
         var weekMin = settings.WeeklyGoalMinHours;
         var weekMax = settings.WeeklyGoalMaxHours;
-        var weekHoursVal = weekSessions.Sum(s => (s.EndTime - s.StartTime).TotalHours);
-        var weekQuota = StudyMetrics.CalcQuota(weekHoursVal, weekMin, weekMax);
-        result.WeekQuota = new DashboardQuotaTileDto
-        {
-            TargetMin = weekMin,
-            TargetMax = weekMax,
-            Percent = weekQuota.Percent,
-            MinPercent = weekQuota.MinPercent,
-            Warning = weekQuota.Warning,
-            HoursLabel = StudyMetrics.FormatHoursMinutes(weekHoursVal, omitZeroMinutes: true),
-            MissingLabel = weekQuota.Warning ? StudyMetrics.FormatHoursMinutes(weekQuota.MissingHours, omitZeroMinutes: true) : "",
-            PlannedLabel = PlannedHoursLabel(weekSessions, now),
-        };
+        var weekStatus = StudyMetrics.CalcTargetStatus(history, weekStart, weekEnd, now, weekMin, weekMax);
+        result.WeekQuota = BuildQuotaTile(weekStatus);
 
         // Monthly quota: absolute monthly goal, independently configurable from the weekly goal.
         // Deliberately NOT prorated - the full goal applies to the label, the bar and the warning
         // alike, so early-month progress simply shows as a small fill against the whole month.
         var monthStart = new DateTime(today.Year, today.Month, 1);
-        // Planned month, for the same reason as the weekly quota above.
-        var monthSessions = history.Where(s => s.StartTime.Date >= monthStart).ToList();
-        var monthHoursVal = monthSessions.Sum(s => (s.EndTime - s.StartTime).TotalHours);
-        var monthQuota = StudyMetrics.CalcQuota(monthHoursVal, settings.MonthlyGoalMinHours, settings.MonthlyGoalMaxHours);
-        result.MonthQuota = new DashboardQuotaTileDto
-        {
-            TargetMin = settings.MonthlyGoalMinHours,
-            TargetMax = settings.MonthlyGoalMaxHours,
-            Percent = monthQuota.Percent,
-            MinPercent = monthQuota.MinPercent,
-            Warning = monthQuota.Warning,
-            HoursLabel = StudyMetrics.FormatHoursMinutes(monthHoursVal, omitZeroMinutes: true),
-            MissingLabel = monthQuota.Warning ? StudyMetrics.FormatHoursMinutes(monthQuota.MissingHours, omitZeroMinutes: true) : "",
-            PlannedLabel = PlannedHoursLabel(monthSessions, now),
-        };
+        var monthStatus = StudyMetrics.CalcTargetStatus(
+            history, monthStart, DateTime.MaxValue, now, settings.MonthlyGoalMinHours, settings.MonthlyGoalMaxHours);
+        result.MonthQuota = BuildQuotaTile(monthStatus);
 
         // Weekly trend (last 8 weeks) - studied hours, same semantics as the week stats card, so
         // the current bar never counts a session that is only scheduled for later this week.
@@ -370,15 +346,24 @@ public static class DashboardSummaryBuilder
     }
 
     /// <summary>
-    /// The not-yet-studied share of a quota tile's sessions as an hours label, or "" when there is
-    /// none. The quota tiles count the planned week/month (studied + planned), every other hours
-    /// figure on the page only what was studied; naming the planned share on the tile is what lets
-    /// the two add up for the reader (e.g. 14h studied this week, a quota of 17h incl. 3h planned).
+    /// A quota tile straight from the <see cref="TargetStatus"/>: studied hours drive the label,
+    /// bar and warning, "still need" is the distance to the minimum, and the planned hours are
+    /// their own label ("" when nothing is planned) - never added to the progress.
     /// </summary>
-    private static string PlannedHoursLabel(IEnumerable<StudySessionDto> sessions, DateTime now)
+    private static DashboardQuotaTileDto BuildQuotaTile(TargetStatus status)
     {
-        var plannedHours = sessions.Where(s => !StudyMetrics.IsStudied(s, now)).Sum(s => (s.EndTime - s.StartTime).TotalHours);
-        return plannedHours > 0 ? StudyMetrics.FormatHoursMinutes(plannedHours, omitZeroMinutes: true) : "";
+        var quota = StudyMetrics.CalcQuota(status);
+        return new DashboardQuotaTileDto
+        {
+            TargetMin = (int)status.MinHours,
+            TargetMax = (int)status.MaxHours,
+            Percent = quota.Percent,
+            MinPercent = quota.MinPercent,
+            Warning = !status.OnTarget,
+            HoursLabel = StudyMetrics.FormatHoursMinutes(status.StudiedHours, omitZeroMinutes: true),
+            MissingLabel = status.OnTarget ? "" : StudyMetrics.FormatHoursMinutes(status.RemainingToMinHours, omitZeroMinutes: true),
+            PlannedLabel = status.PlannedHours > 0 ? StudyMetrics.FormatHoursMinutes(status.PlannedHours, omitZeroMinutes: true) : "",
+        };
     }
 
     /// <summary>Weekdays of the current week that have already happened: 1 (Monday) .. 7 (Sunday).</summary>

@@ -103,29 +103,22 @@ public class MetricsController : ControllerBase
         var today = asOf.Date;
         var weekStart = StudyMetrics.WeekStartOf(today);
         var weekEnd = weekStart.AddDays(7);
-        // Two different questions about the same week, same split as the dashboard (see
-        // docs/ARCHITECTURE.md "Number semantics"): `weekHours` is everything SCHEDULED in it
-        // (feeds WeekQuota - "how much is on the plan?"), `weekStudiedHours` only what has
-        // actually been studied (feeds Hours.Week - "how much did I do?").
-        var weekHours = scoped.Where(s => s.StartTime.Date >= weekStart && s.StartTime.Date < weekEnd)
-            .Sum(s => (s.EndTime - s.StartTime).TotalHours);
-        var weekStudiedHours = studiedHistory.Where(s => s.StartTime.Date >= weekStart && s.StartTime.Date < weekEnd)
-            .Sum(s => (s.EndTime - s.StartTime).TotalHours);
+        // Quota and Hours.Week/Month are the same STUDIED figure; planned hours are reported
+        // separately (TargetStatus is the single definition, docs/ARCHITECTURE.md "Number semantics").
+        var weekStatus = StudyMetrics.CalcTargetStatus(
+            scoped, weekStart, weekEnd, asOf, settings.WeeklyGoalMinHours, settings.WeeklyGoalMaxHours);
+        var weekStudiedHours = weekStatus.StudiedHours;
 
         var monthStart = new DateTime(today.Year, today.Month, 1);
-        // Planned month, for the same reason as the weekly quota above.
-        var monthHours = scoped.Where(s => s.StartTime.Date >= monthStart)
-            .Sum(s => (s.EndTime - s.StartTime).TotalHours);
-        var monthStudiedHours = studiedHistory.Where(s => s.StartTime.Date >= monthStart)
-            .Sum(s => (s.EndTime - s.StartTime).TotalHours);
+        var monthStatus = StudyMetrics.CalcTargetStatus(
+            scoped, monthStart, DateTime.MaxValue, asOf, settings.MonthlyGoalMinHours, settings.MonthlyGoalMaxHours);
+        var monthStudiedHours = monthStatus.StudiedHours;
 
         var totalHours = studiedHistory.Sum(s => (s.EndTime - s.StartTime).TotalHours);
         var totalSessions = studiedHistory.Count;
         var streak = StudyMetrics.CalcStreak(studiedHistory.Select(s => s.StartTime), today);
         var longestStreak = StudyMetrics.CalcLongestStreak(studiedHistory.Select(s => s.StartTime));
 
-        var weekQuota = StudyMetrics.CalcQuota(weekHours, settings.WeeklyGoalMinHours, settings.WeeklyGoalMaxHours);
-        var monthQuota = StudyMetrics.CalcQuota(monthHours, settings.MonthlyGoalMinHours, settings.MonthlyGoalMaxHours);
 
         var ectsTotal = CourseCatalog.CalcTotalEcts(catalog, groupQuotas);
         var ectsEarned = CourseCatalog.CalcEctsEarned(catalog, settings.CompletedCourseIds, groupQuotas);
@@ -152,8 +145,8 @@ public class MetricsController : ControllerBase
             Program = programDto,
             Streak = new MetricsStreakDto { Current = streak, Longest = longestStreak },
             Hours = new MetricsHoursDto { Week = weekStudiedHours, Month = monthStudiedHours, Total = totalHours, TotalSessions = totalSessions },
-            WeekQuota = ToQuotaDto(weekHours, settings.WeeklyGoalMinHours, settings.WeeklyGoalMaxHours, weekQuota),
-            MonthQuota = ToQuotaDto(monthHours, settings.MonthlyGoalMinHours, settings.MonthlyGoalMaxHours, monthQuota),
+            WeekQuota = ToQuotaDto(weekStatus),
+            MonthQuota = ToQuotaDto(monthStatus),
             Ects = new MetricsEctsDto { Earned = ectsEarned, Total = ectsTotal },
             AverageGrade = averageGrade,
             Forecast = new MetricsForecastDto
@@ -275,16 +268,21 @@ public class MetricsController : ControllerBase
             tiers.Add(new MetricsAchievementTierDto { Category = category, Threshold = tier.Threshold, Unlocked = tier.Unlocked, Current = tier.Current });
     }
 
-    private static MetricsQuotaDto ToQuotaDto(double hours, int targetMin, int targetMax, StudyMetrics.QuotaResult quota) => new()
+    private static MetricsQuotaDto ToQuotaDto(TargetStatus status)
     {
-        Hours = hours,
-        TargetMin = targetMin,
-        TargetMax = targetMax,
-        Percent = quota.Percent,
-        MinPercent = quota.MinPercent,
-        Warning = quota.Warning,
-        MissingHours = quota.MissingHours,
-    };
+        var quota = StudyMetrics.CalcQuota(status);
+        return new MetricsQuotaDto
+        {
+            Hours = status.StudiedHours,
+            PlannedHours = status.PlannedHours,
+            TargetMin = (int)status.MinHours,
+            TargetMax = (int)status.MaxHours,
+            Percent = quota.Percent,
+            MinPercent = quota.MinPercent,
+            Warning = !status.OnTarget,
+            MissingHours = status.RemainingToMinHours,
+        };
+    }
 
     /// <summary>
     /// Programme resolution: same 0/absent convention as GET /api/courses (CoursesController.GetAll) -

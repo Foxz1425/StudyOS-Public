@@ -142,7 +142,7 @@
             else
             {
             <div class="planner-form dash-card">
-                <div class="quota-legend">@string.Format(T.CurrentWeekHours, LocalNumber.Number(_weekAlreadyHours, "0.0"), WeekMin, WeekMax)</div>
+                <div class="quota-legend">@string.Format(T.CurrentWeekHours, LocalNumber.Number(_weekStatus.StudiedHours, "0.0"), WeekMin, WeekMax, LocalNumber.Number(_weekStatus.PlannedHours, "0.0"))</div>
                 <div class="field">
                     <label>@T.FieldSessionLength</label>
                     <select class="select" @bind="_weekSessionLengthMinutes">
@@ -152,14 +152,21 @@
                         <option value="120">120 @T.MinutesSuffix</option>
                     </select>
                 </div>
-                @if (_weekRemainingHours <= 0)
+                @if (_weekStatus.OnTarget)
                 {
                     <div class="planner-topics-hint done">@T.AlreadyOnTrack</div>
                 }
                 else
                 {
-                    <div class="planner-topics-hint">@string.Format(T.RemainingHoursLabel, LocalNumber.Number(_weekRemainingHours, "0.0"))</div>
-                    <button class="btn-primary" @onclick="GenerateWeekPlan">✦ @T.GenerateWeekPlanButton</button>
+                    <div class="planner-topics-hint">@string.Format(T.RemainingHoursLabel, LocalNumber.Number(_weekStatus.RemainingToMinHours, "0.0"))</div>
+                    @if (_weekStatus.UnscheduledToMinHours <= 0)
+                    {
+                        <div class="planner-topics-hint done">@T.WeekMinimumPlanned</div>
+                    }
+                    else
+                    {
+                        <button class="btn-primary" @onclick="GenerateWeekPlan">✦ @T.GenerateWeekPlanButton</button>
+                    }
                 }
             </div>
             }
@@ -250,7 +257,7 @@
     // Progressive render (2026-09): gates the exam-planner form (settings+courses+goals, so
     // OnExamCourseChanged's exam-date/topic defaults are computed from real goals instead of an
     // empty list that would then silently change) and the week-plan quota form (sessions, so
-    // _weekAlreadyHours/_weekRemainingHours aren't shown as 0/full-target before they're real).
+    // _weekStatus isn't shown as 0 studied / full minimum remaining before it's real).
     protected override bool RenderShellBeforeData => true;
     private bool _examLoading = true;
     private bool _weekLoading = true;
@@ -273,8 +280,7 @@
 
     // Weekly plan
     private int _weekSessionLengthMinutes = 90;
-    private double _weekAlreadyHours;
-    private double _weekRemainingHours;
+    private TargetStatus _weekStatus; // studied / planned / remaining-to-minimum, see StudyMetrics.CalcTargetStatus
     private List<PlanProposal> _weekProposals = new();
     private string _weekViewMode = "list"; // "list" | "calendar"
     private HashSet<int> _weekFallbackCourseIds = new(); // course ids whose proposals' Topic came from T.ReviewTopicFallback
@@ -548,10 +554,13 @@
     {
         var weekStart = CurrentWeekStart();
         var weekEnd = weekStart.AddDays(7);
-        _weekAlreadyHours = _sessions
-            .Where(s => s.StartTime >= weekStart && s.StartTime < weekEnd)
-            .Sum(s => s.Duration.TotalHours);
-        _weekRemainingHours = Math.Max(0, WeekMax - _weekAlreadyHours);
+        // The one shared definition (TargetStatus): studied time is progress, planned time is its own
+        // figure, "remaining" is the distance to the MINIMUM.
+        var dtos = _sessions.Select(s => new StudySessionDto
+        {
+            StartTime = s.StartTime, EndTime = s.EndTime, IsCompleted = s.IsCompleted,
+        });
+        _weekStatus = StudyMetrics.CalcTargetStatus(dtos, weekStart, weekEnd, Clock.LocalNow(), WeekMin, WeekMax);
     }
 
     private async Task GenerateWeekPlan()
@@ -563,7 +572,8 @@
         _weekHintFacts.Clear();
         _weekFallbackCourseIds.Clear();
         _weekGenerated = true;
-        if (_weekRemainingHours <= 0 || _courses.Count == 0) return;
+        // Fills only what is neither studied nor already in the calendar, up to the minimum.
+        if (_weekStatus.UnscheduledToMinHours <= 0 || _courses.Count == 0) return;
 
         _settings = await State.GetSettingsAsync();
         _sessions = await State.GetSessionsAsync();
@@ -572,7 +582,7 @@
         var weekEnd = weekStart.AddDays(6); // Sonntag
 
         var sessionLength = TimeSpan.FromMinutes(_weekSessionLengthMinutes);
-        var totalSessions = Math.Max(1, (int)Math.Ceiling(_weekRemainingHours * 60 / _weekSessionLengthMinutes));
+        var totalSessions = Math.Max(1, (int)Math.Ceiling(_weekStatus.UnscheduledToMinHours * 60 / _weekSessionLengthMinutes));
 
         var completedHistory = _history.Where(s => s.IsCompleted || s.EndTime <= Clock.LocalNow()).ToList();
         var lastStudiedByCourse = completedHistory

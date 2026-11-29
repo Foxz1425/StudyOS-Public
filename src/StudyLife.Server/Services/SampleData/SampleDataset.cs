@@ -39,11 +39,12 @@ public static class SampleDataset
 
     /// <summary>
     /// Keeps the demo's month comparison ("vs last month") from showing an artificial drop. The app
-    /// compares the month in progress with the WHOLE earlier month, so an evenly spread history
-    /// always reads as a fall, whatever the day of the month. The earlier month is therefore thinned
-    /// out (every other session first, never the live-streak days) until it holds at most
-    /// <see cref="EarlierMonthShare"/> of what the current month has so far; the dashboard then
-    /// shows growth. Does nothing while the current month has no history yet.
+    /// compares the month so far with the same day range of the earlier month (like-for-like), and
+    /// the demo's history is not evenly spread. The earlier month is therefore thinned out (every
+    /// other session first, never the live-streak days) until the WHOLE month holds at most
+    /// <see cref="EarlierMonthShare"/> of what the current month has so far - a stricter bound than
+    /// the like-for-like range needs, so the dashboard always shows growth. Does nothing while the
+    /// current month has no history yet.
     /// </summary>
     internal static void ShapeMonthTrend(List<StudySessionEntity> history, DateTime today)
     {
@@ -86,9 +87,8 @@ public static class SampleDataset
 
     /// <summary>
     /// Plans the rest of the current week and month up to the minimum study goals, the way a
-    /// student fills the calendar with the planner. The dashboard's quota tiles count planned
-    /// sessions of the week/month too, so without this the seeded demo read "below target" on
-    /// most days (a Monday morning has hardly anything studied yet). Free future days are filled
+    /// student fills the calendar with the planner (shown on the tiles as "planned", never counted
+    /// as progress: the quota tiles measure studied time only). Free future days are filled
     /// in order, weekdays before weekends, one evening session each, until both minimums are met
     /// or no free day within the week/month is left. Returns only the added sessions;
     /// <paramref name="plan"/> builds one from its start and a running number.

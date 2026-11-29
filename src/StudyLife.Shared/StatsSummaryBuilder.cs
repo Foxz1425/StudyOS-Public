@@ -813,15 +813,9 @@ public static class StatsSummaryBuilder
 
     private static StatsMonthComparisonDto BuildMonthComparison(List<StudySessionDto> history, DateTime today)
     {
-        double HoursInMonth(int year, int month) => history
-            .Where(s => s.StartTime.Year == year && s.StartTime.Month == month)
-            .Sum(s => (s.EndTime - s.StartTime).TotalHours);
-
-        var thisMonthHours = HoursInMonth(today.Year, today.Month);
-        var lastMonthDate = today.AddMonths(-1);
-        var lastMonthHours = HoursInMonth(lastMonthDate.Year, lastMonthDate.Month);
-
-        var delta = thisMonthHours - lastMonthHours;
+        // Like-for-like month-to-date vs. the same day range of the previous month: the one
+        // shared definition, not a second copy of the arithmetic.
+        var delta = StudyMetrics.CalcMonthComparison(history, today).DeltaVsPreviousMonth;
         return new StatsMonthComparisonDto
         {
             Up = delta >= 0,

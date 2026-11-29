@@ -151,19 +151,28 @@ public static partial class StudyMetrics
     /// onlyCompleted=true, see /api/sessions/history). The year-over-year fields are only
     /// populated once history actually reaches back over the whole same calendar month last
     /// year - otherwise a "0h" comparison would be misleading, not informative.
+    /// LIKE-FOR-LIKE (owner decision 2026-11-29): the current month counts only up to
+    /// <paramref name="today"/>'s day number, and the previous month / same month last year only the
+    /// same day range (days 1..today.Day, capped at that month's length - on the 31st a 30-day
+    /// month is compared in full). A month in progress is never held against a finished one.
     /// </summary>
     public static MonthComparisonResult CalcMonthComparison(IEnumerable<StudySessionDto> allTimeHistory, DateTime today)
     {
         var history = allTimeHistory as IReadOnlyList<StudySessionDto> ?? allTimeHistory.ToList();
-        double HoursInMonth(int year, int month) => history
-            .Where(s => s.StartTime.Year == year && s.StartTime.Month == month)
-            .Sum(s => (s.EndTime - s.StartTime).TotalHours);
+        // Hours of the first `today.Day` days of the given month (fewer when the month is shorter).
+        double HoursInMonthToDay(int year, int month)
+        {
+            var lastDay = Math.Min(today.Day, DateTime.DaysInMonth(year, month));
+            return history
+                .Where(s => s.StartTime.Year == year && s.StartTime.Month == month && s.StartTime.Day <= lastDay)
+                .Sum(s => (s.EndTime - s.StartTime).TotalHours);
+        }
 
-        var thisMonthHours = HoursInMonth(today.Year, today.Month);
+        var thisMonthHours = HoursInMonthToDay(today.Year, today.Month);
         var lastMonthDate = today.AddMonths(-1);
-        var lastMonthHours = HoursInMonth(lastMonthDate.Year, lastMonthDate.Month);
+        var lastMonthHours = HoursInMonthToDay(lastMonthDate.Year, lastMonthDate.Month);
         var lastYearDate = today.AddYears(-1);
-        var lastYearHours = HoursInMonth(lastYearDate.Year, lastYearDate.Month);
+        var lastYearHours = HoursInMonthToDay(lastYearDate.Year, lastYearDate.Month);
 
         var earliestSession = history.Count > 0 ? history.Min(s => s.StartTime) : (DateTime?)null;
         var lastYearMonthStart = new DateTime(lastYearDate.Year, lastYearDate.Month, 1);

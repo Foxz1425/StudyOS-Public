@@ -1009,12 +1009,24 @@ pages - **hours mean STUDIED hours**. A session counts only once `StudyMetrics.I
 contributes to an hours figure. That covers the dashboard's week stats card, today ring, weekly
 trend and week-over-week delta, and on Stats the rhythm charts, both heatmaps, the donut (its
 drilldown included), the monthly stacks, the month comparison and the course comparison/balance.
-The **two quota tiles are the deliberate exception**: "Diese Woche - Lernpensum" and "Dieser
-Monat" (`WeekQuota`/`MonthQuota`) answer "how much is scheduled/done against the goal?", so every
-session of the window counts, planned ones included. Each tile names its planned share
-(`DashboardQuotaTileDto.PlannedLabel`, the not-yet-studied hours; the tile reads "incl. 3h planned",
-`QuotaIncludesPlanned`, and shows no such line when nothing is planned), so a quota of 17h next to
-the week card's 14h studied adds up for the reader instead of looking like a contradiction (2026-11).
+**Target status, one definition (2026-11-29, owner decision):** the two quota tiles ("This
+week"/"This month", `WeekQuota`/`MonthQuota`), the weekly plan on the Planner page and the metrics
+API all read one value, `StudyLife.Shared.TargetStatus` (built by `StudyMetrics.CalcTargetStatus`,
+quota bar via `StudyMetrics.CalcQuota(TargetStatus)`); no card does its own arithmetic.
+(1) **Progress is studied time only** - planned (not yet studied) sessions never count toward it;
+they are a separate figure (`DashboardQuotaTileDto.PlannedLabel` / `MetricsQuotaDto.PlannedHours`,
+shown as "3h planned - not counted yet", `QuotaPlannedNote`, and absent when nothing is planned).
+The quota tile's number therefore equals the week card's number. (2) **"Remaining" is measured to
+the MINIMUM** of the target range everywhere (`RemainingToMinHours`, the quota's "still need",
+`MetricsQuotaDto.MissingHours`, the Planner's "Still needed to reach the minimum"); reaching the
+minimum is on target (`OnTarget`), the range stays visible as the goal. The one planning-only
+figure is `UnscheduledToMinHours` (minimum minus studied minus planned): the week plan generator
+fills exactly that, so it never double-books hours that are already in the calendar - it is never
+shown as progress. (3) **The month comparison is like-for-like** (`StudyMetrics.CalcMonthComparison`,
+also used by Stats): the month in progress is compared with the same day range of the previous
+month (and of the same month last year), days 1..today's day number, capped at the length of the
+compared month (on the 31st a 30-day month is compared in full; Feb 29 against a 28-day February
+likewise).
 Three further conventions follow from the
 same decision: the **week-over-week delta is like-for-like** - the previous week is counted only
 up to the same weekday that has elapsed in the current one (shared `PartialWeekHours`, the
@@ -1024,9 +1036,11 @@ than the near-term session window, so a course last studied semesters ago keeps 
 trend arrow and its sparkline; and every **"Xh Ym" label rounds to whole minutes** through the one
 shared `StudyMetrics.FormatHoursMinutes` (client label call sites included) instead of truncating
 each site's own way. **The Home Assistant/MCP metrics API follows the same rule (2026-09):**
-`GET /api/metrics/summary`'s `Hours.Week`/`Hours.Month` are studied-only, while `WeekQuota`/
-`MonthQuota` keep counting the planned window like the dashboard's quota tiles - see
-`MetricsController.ComputeSummaryAsync` and `docs/api/metrics-fixtures.json`.
+`GET /api/metrics/summary`'s `Hours.Week`/`Hours.Month` and `WeekQuota`/`MonthQuota` (`Hours`,
+`Percent`, `Warning`, `MissingHours` to the minimum) are all studied-only; `PlannedHours` carries
+the scheduled share separately - see `MetricsController.ComputeSummaryAsync` and
+`docs/api/metrics-fixtures.json` (which the Home Assistant integration's tests also consume;
+`monthComparison` is month-to-date against the same days of the previous month).
 
 **Progressive render on every page (2026-09):** the same shape now applies to Calendar, Planner,
 Stats, Report, WeekPlan, Wrapped, Notes, Setup and Focus. `Shared/LocalizedComponentBase.cs`

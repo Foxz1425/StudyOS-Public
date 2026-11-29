@@ -62,8 +62,10 @@ public class DemoStoreNumbersTests : IClassFixture<CustomWebApplicationFactory>
         Assert.True(graduation.Visible && !graduation.Expired && graduation.OnTrack,
             $"graduation goal behind pace: needs {graduation.RequiredValue} h/week, pace {graduation.PaceValue}");
 
-        Assert.False(sessions.WeekQuota.Warning, $"week {sessions.WeekQuota.HoursLabel} below {sessions.WeekQuota.TargetMin}h");
-        Assert.False(sessions.MonthQuota.Warning, $"month {sessions.MonthQuota.HoursLabel} below {sessions.MonthQuota.TargetMin}h");
+        // Progress is studied time only (planned sessions never count), so early in the week the
+        // tile may sit below the minimum; warning and "still need" must agree either way.
+        Assert.Equal(sessions.WeekQuota.Warning, sessions.WeekQuota.MissingLabel != "");
+        Assert.Equal(sessions.MonthQuota.Warning, sessions.MonthQuota.MissingLabel != "");
         Assert.Equal(SampleStudyGoals.SamplePace.WeeklyMinHours, sessions.WeekQuota.TargetMin);
         Assert.Equal(SampleStudyGoals.SamplePace.MonthlyMaxHours, sessions.MonthQuota.TargetMax);
     }

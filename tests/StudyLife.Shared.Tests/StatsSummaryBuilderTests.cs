@@ -276,15 +276,15 @@ public class StatsSummaryBuilderTests
     }
 
     [Fact]
-    public void MonthComparison_IsThisMonthAgainstLastMonth()
+    public void MonthComparison_IsThisMonthSoFarAgainstTheSameDaysOfLastMonth()
     {
         var comparison = Core().MonthComparison;
 
-        // studied-only: September so far is 6.5h, not 11.5h (the 1h running session, the 2h at
-        // 18:00 and Sunday's 2h have not been studied), against the whole of August (43h)
-        // -> 36h 30m behind instead of 31h 30m.
-        Assert.False(comparison.Up);
-        Assert.Equal("36h 30m", comparison.DeltaLabel);
+        // studied-only AND like-for-like: September 1-4 is 6.5h (the 1h running session, the 2h at
+        // 18:00 and Sunday's 2h have not been studied), against August 1-4 (2h) - not against the
+        // whole of August (43h, which read "36h 30m behind").
+        Assert.True(comparison.Up);
+        Assert.Equal("4h 30m", comparison.DeltaLabel);
     }
 
     [Fact]

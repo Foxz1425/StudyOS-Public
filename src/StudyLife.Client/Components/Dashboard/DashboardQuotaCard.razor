@@ -49,8 +49,8 @@
         string ZeroLabel,
         string TargetLegend,
         MarkupString? Hint,
-        // "incl. 3h planned": the tile counts the planned week/month, the page's other hours
-        // figures only studied time - this names the difference. Empty = nothing planned, no line.
+        // "3h planned - not counted yet": planned time is its own figure, never part of the tile's
+        // hours. Empty = nothing planned, no line.
         string PlannedNote = "");
 
     [Parameter] public QuotaCardData Data { get; set; } = new("", "", "", "", false, 0, 0, "", "", null);

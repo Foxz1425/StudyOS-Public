@@ -72,8 +72,8 @@ public class MetricsGoldenFixtureTests
 
     private record MetricsExpected(
         int Streak, int LongestStreak,
-        double WeekHours, double WeekStudiedHours, double WeekQuotaPercent, bool WeekQuotaWarning, double WeekQuotaMissingHours,
-        double MonthHours, double MonthStudiedHours, double MonthQuotaPercent, bool MonthQuotaWarning, double MonthQuotaMissingHours,
+        double WeekPlannedHours, double WeekStudiedHours, double WeekQuotaPercent, bool WeekQuotaWarning, double WeekQuotaMissingHours,
+        double MonthPlannedHours, double MonthStudiedHours, double MonthQuotaPercent, bool MonthQuotaWarning, double MonthQuotaMissingHours,
         decimal? AverageGrade, int EctsEarned, int EctsTotal,
         bool ForecastAvailable, DateTime? ForecastDate, double? ForecastRecentWeeklyHours);
 
@@ -116,34 +116,25 @@ public class MetricsGoldenFixtureTests
 
         var weekStart = StudyMetrics.WeekStartOf(today);
         var weekEnd = weekStart.AddDays(7);
-        // Mirrors Index.razor.cs's week-sessions filter (bounded to [weekStart, weekEnd)) -
-        // this bound lives as plain LINQ at every call site, not inside StudyMetrics itself, but
-        // it IS the real, live app behavior being pinned here (see the
-        // week_quota_future_dated_session_drift scenario's description for why this matters).
-        var weekSessions = s.Sessions.Where(x => x.StartTime.Date >= weekStart && x.StartTime.Date < weekEnd).ToList();
-        var weekHours = weekSessions.Sum(x => (x.EndTime - x.StartTime).TotalHours);
-
+        // The single definition (TargetStatus) exactly as MetricsController.ComputeSummaryAsync
+        // builds it: week bounded to [weekStart, weekEnd), month with deliberately NO upper bound
+        // (shared, non-drifting behavior with coordinator.py; see the
+        // week_quota_future_dated_session_drift scenario). Progress = studied only, planned
+        // sessions are reported separately.
+        var weekStatus = StudyMetrics.CalcTargetStatus(
+            s.Sessions, weekStart, weekEnd, now, s.Settings.WeeklyGoalMinHours, s.Settings.WeeklyGoalMaxHours);
         var monthStart = new DateTime(today.Year, today.Month, 1);
-        // Also mirrors Index.razor.cs: deliberately NO upper bound (this one IS shared,
-        // non-drifting behavior between C# and coordinator.py - both lack an upper bound here).
-        var monthSessions = s.Sessions.Where(x => x.StartTime.Date >= monthStart).ToList();
-        var monthHours = monthSessions.Sum(x => (x.EndTime - x.StartTime).TotalHours);
+        var monthStatus = StudyMetrics.CalcTargetStatus(
+            s.Sessions, monthStart, DateTime.MaxValue, now, s.Settings.MonthlyGoalMinHours, s.Settings.MonthlyGoalMaxHours);
 
         var studied = s.Sessions.Where(x => StudyMetrics.IsStudied(x, now)).ToList();
         var streak = StudyMetrics.CalcStreak(studied.Select(x => x.StartTime), today);
         var longestStreak = StudyMetrics.CalcLongestStreak(studied.Select(x => x.StartTime));
 
-        // MetricsHoursDto.Week/Month (unlike weekHours/monthHours above, which feed
-        // WeekQuota/MonthQuota only) are STUDIED-only - same window, same studied filter
-        // MetricsController.ComputeSummaryAsync applies. See docs/ARCHITECTURE.md "Number
-        // semantics" and the fixture's own $fieldNotes.
-        var weekStudiedHours = studied.Where(x => x.StartTime.Date >= weekStart && x.StartTime.Date < weekEnd)
-            .Sum(x => (x.EndTime - x.StartTime).TotalHours);
-        var monthStudiedHours = studied.Where(x => x.StartTime.Date >= monthStart)
-            .Sum(x => (x.EndTime - x.StartTime).TotalHours);
-
-        var weekQuota = StudyMetrics.CalcQuota(weekHours, s.Settings.WeeklyGoalMinHours, s.Settings.WeeklyGoalMaxHours);
-        var monthQuota = StudyMetrics.CalcQuota(monthHours, s.Settings.MonthlyGoalMinHours, s.Settings.MonthlyGoalMaxHours);
+        var weekStudiedHours = weekStatus.StudiedHours;
+        var monthStudiedHours = monthStatus.StudiedHours;
+        var weekQuota = StudyMetrics.CalcQuota(weekStatus);
+        var monthQuota = StudyMetrics.CalcQuota(monthStatus);
 
         var gradedCourses = s.CourseGoals
             .Where(g => g.Grade.HasValue)
@@ -185,16 +176,20 @@ public class MetricsGoldenFixtureTests
         Assert.Equal(expected.Streak, streak);
         Assert.Equal(expected.LongestStreak, longestStreak);
 
-        Assert.Equal(expected.WeekHours, weekHours, precision: 6);
+        Assert.Equal(expected.WeekPlannedHours, weekStatus.PlannedHours, precision: 6);
         Assert.Equal(expected.WeekStudiedHours, weekStudiedHours, precision: 6);
         Assert.Equal(expected.WeekQuotaPercent, weekQuota.Percent, precision: 6);
+        Assert.Equal(expected.WeekQuotaWarning, !weekStatus.OnTarget);
         Assert.Equal(expected.WeekQuotaWarning, weekQuota.Warning);
+        Assert.Equal(expected.WeekQuotaMissingHours, weekStatus.RemainingToMinHours, precision: 6);
         Assert.Equal(expected.WeekQuotaMissingHours, weekQuota.MissingHours, precision: 6);
 
-        Assert.Equal(expected.MonthHours, monthHours, precision: 6);
+        Assert.Equal(expected.MonthPlannedHours, monthStatus.PlannedHours, precision: 6);
         Assert.Equal(expected.MonthStudiedHours, monthStudiedHours, precision: 6);
         Assert.Equal(expected.MonthQuotaPercent, monthQuota.Percent, precision: 6);
+        Assert.Equal(expected.MonthQuotaWarning, !monthStatus.OnTarget);
         Assert.Equal(expected.MonthQuotaWarning, monthQuota.Warning);
+        Assert.Equal(expected.MonthQuotaMissingHours, monthStatus.RemainingToMinHours, precision: 6);
         Assert.Equal(expected.MonthQuotaMissingHours, monthQuota.MissingHours, precision: 6);
 
         // Rounded to 6 decimals: StudyMetrics.CalcWeightedAverageGrade returns a raw, unrounded

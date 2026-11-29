@@ -1756,13 +1756,14 @@ public class MetricsHoursDto
     public int TotalSessions { get; set; }
 }
 
-/// <summary>Shape shared by WeekQuota and MonthQuota (StudyMetrics.CalcQuota). Hours here is the
-/// PLANNED window total, not studied-only - these two tiles deliberately count every session
-/// scheduled in the window against the goal, same exception as the dashboard's quota tiles (see
-/// docs/ARCHITECTURE.md "Number semantics").</summary>
+/// <summary>Shape shared by WeekQuota and MonthQuota (TargetStatus). Hours is STUDIED time only
+/// (equal to Hours.Week/Month above), MissingHours is the distance to TargetMin (not TargetMax),
+/// and PlannedHours is the not-yet-studied, scheduled time - reported separately, never part of
+/// Hours/Percent/Warning (owner decision 2026-11-29, docs/ARCHITECTURE.md "Number semantics").</summary>
 public class MetricsQuotaDto
 {
     public double Hours { get; set; }
+    public double PlannedHours { get; set; }
     public int TargetMin { get; set; }
     public int TargetMax { get; set; }
     public double Percent { get; set; }

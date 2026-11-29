@@ -57,10 +57,10 @@ public partial class Index
     private string _quotaMissing = "";
     private string _quotaPlanned = "";
 
-    // The quota tiles count the planned week/month, the "This week" card and the month comparison
-    // only studied time: the tile names its planned share ("incl. 3h planned") so both add up.
+    // Every figure on this page is studied time. The quota tiles name the planned share on its own
+    // line ("3h planned - not counted yet"); it is never added to the tile's hours.
     private string QuotaPlannedNote(string plannedLabel) =>
-        string.IsNullOrEmpty(plannedLabel) ? "" : string.Format(T.QuotaIncludesPlanned ?? "", plannedLabel);
+        string.IsNullOrEmpty(plannedLabel) ? "" : string.Format(T.QuotaPlannedNote ?? "", plannedLabel);
 
     private DashboardQuotaCard.QuotaCardData WeekQuotaData => new(
         "card-quota-week",
