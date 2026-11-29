@@ -110,7 +110,7 @@ spec:
             - name: Apns__KeyPath
               value: /secrets/apns/apns-key.p8
             - name: Apns__KeyId
-              value: "97652S754C"
+              value: "MRQDAG7X98"
             - name: Apns__TeamId
               value: "GAP8W46W8A"
             - name: Apns__BundleId
