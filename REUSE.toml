@@ -56,3 +56,11 @@ SPDX-License-Identifier = "OFL-1.1"
 path = "tools/licences/texts/*.txt"
 SPDX-FileCopyrightText = "2026 Lukas Körber"
 SPDX-License-Identifier = "AGPL-3.0-only"
+
+# Apple's official "Download on the App Store" badge, committed unmodified as Apple's marketing
+# guidelines require (https://developer.apple.com/app-store/marketing/guidelines/). It is Apple's
+# artwork, not covered by the project licence; the licence reference below says so.
+[[annotations]]
+path = "docs/app-store-badges/*.svg"
+SPDX-FileCopyrightText = "Apple Inc."
+SPDX-License-Identifier = "LicenseRef-Apple-App-Store-Badge"

@@ -1,0 +1,7 @@
+Apple "Download on the App Store" badge
+
+The badge artwork is the property of Apple Inc. It is used unmodified, only to link to the
+StudyAtrium listing in the App Store, under Apple's App Store Marketing Guidelines
+(https://developer.apple.com/app-store/marketing/guidelines/) and the Apple Marketing Tools
+terms. It is not covered by this project's licence and gives no right to use Apple's trademarks
+for any other purpose.
