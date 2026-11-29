@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minutit fookust, 20 minutit pausi. Kui pead täielikult probleemi sisse kaduma.",
   "TimerModeDesc_marathon": "180 minutit fookust, 30 minutit pausi. Üks pikk, katkematu pingutus — eksamiks õppimise territoorium.",
   "AriaStartTimer": "Käivita taimer",
-  "AriaPauseTimer": "Peata taimer"
+  "AriaPauseTimer": "Peata taimer",
+  "UpNextUnderMinute": "vähem kui ühe minuti",
+  "UpNextMinutes": "{0} minuti"
 }

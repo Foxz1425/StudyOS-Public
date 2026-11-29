@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minučių fokuso, 20 minučių pertrauka. Kai reikia visiškai dingti problemoje.",
   "TimerModeDesc_marathon": "180 minučių fokuso, 30 minučių pertrauka. Vienas ilgas, nepertraukiamas stūmimas — egzaminų pasiruošimo teritorija.",
   "AriaStartTimer": "Paleisti laikmatį",
-  "AriaPauseTimer": "Pristabdyti laikmatį"
+  "AriaPauseTimer": "Pristabdyti laikmatį",
+  "UpNextUnderMinute": "mažiau nei minutės",
+  "UpNextMinutes": "one={0} minutės|few={0} minučių|other={0} minučių"
 }

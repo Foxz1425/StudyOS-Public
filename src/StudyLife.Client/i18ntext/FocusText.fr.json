@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minutes de concentration, 20 minutes de pause. Pour quand tu dois disparaître dans un problème.",
   "TimerModeDesc_marathon": "180 minutes de concentration, 30 minutes de pause. Une longue poussée ininterrompue — terrain de révisions d'examen.",
   "AriaStartTimer": "Démarrer la minuterie",
-  "AriaPauseTimer": "Mettre la minuterie en pause"
+  "AriaPauseTimer": "Mettre la minuterie en pause",
+  "UpNextUnderMinute": "moins d'une minute",
+  "UpNextMinutes": "one={0} minute|other={0} minutes"
 }

@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 de minute concentrare, 20 de minute pauză. Pentru când trebuie să dispari complet într-o problemă.",
   "TimerModeDesc_marathon": "180 de minute concentrare, 30 de minute pauză. O singură, lungă și neîntreruptă tragere — teritoriu de pregătire pentru examen.",
   "AriaStartTimer": "Pornește cronometrul",
-  "AriaPauseTimer": "Pune cronometrul pe pauză"
+  "AriaPauseTimer": "Pune cronometrul pe pauză",
+  "UpNextUnderMinute": "mai puțin de un minut",
+  "UpNextMinutes": "one={0} minut|few={0} minute|other={0} de minute"
 }

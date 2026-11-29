@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minút fokusu, 20 minút pauzy. Pre chvíle, keď sa potrebuješ stratiť v probléme.",
   "TimerModeDesc_marathon": "180 minút fokusu, 30 minút pauzy. Jeden dlhý, neprerušovaný ťah — teritórium prípravy na skúšky.",
   "AriaStartTimer": "Spustiť časovač",
-  "AriaPauseTimer": "Pozastaviť časovač"
+  "AriaPauseTimer": "Pozastaviť časovač",
+  "UpNextUnderMinute": "menej ako minútu",
+  "UpNextMinutes": "one={0} minútu|few={0} minúty|other={0} minút"
 }

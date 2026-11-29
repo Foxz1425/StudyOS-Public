@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minūtes fokusa, 20 minūtes pauzes. Kad tev jāpazūd pilnībā kādā problēmā.",
   "TimerModeDesc_marathon": "180 minūtes fokusa, 30 minūtes pauzes. Viens garš, nepārtraukts spriegums — eksāmenu sagatavošanās teritorija.",
   "AriaStartTimer": "Sākt taimeri",
-  "AriaPauseTimer": "Apturēt taimeri"
+  "AriaPauseTimer": "Apturēt taimeri",
+  "UpNextUnderMinute": "mazāk nekā minūtes",
+  "UpNextMinutes": "zero={0} minūtēm|one={0} minūtes|other={0} minūtēm"
 }

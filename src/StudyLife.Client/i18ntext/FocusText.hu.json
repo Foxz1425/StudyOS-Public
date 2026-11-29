@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 perc fókusz, 20 perc szünet. Amikor teljesen el kell tűnnöd egy probléma mélyén.",
   "TimerModeDesc_marathon": "180 perc fókusz, 30 perc szünet. Egy hosszú, megszakítás nélküli lendület — vizsgafelkészülési terep.",
   "AriaStartTimer": "Időzítő indítása",
-  "AriaPauseTimer": "Időzítő szüneteltetése"
+  "AriaPauseTimer": "Időzítő szüneteltetése",
+  "UpNextUnderMinute": "kevesebb mint egy perc",
+  "UpNextMinutes": "{0} perc"
 }

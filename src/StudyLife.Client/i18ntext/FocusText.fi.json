@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minuuttia fokusta, 20 minuutin tauko. Kun sinun täytyy kadota kokonaan ongelmaan.",
   "TimerModeDesc_marathon": "180 minuuttia fokusta, 30 minuutin tauko. Yksi pitkä, keskeytymätön veto — tenttiin lukemisen aluetta.",
   "AriaStartTimer": "Käynnistä ajastin",
-  "AriaPauseTimer": "Keskeytä ajastin"
+  "AriaPauseTimer": "Keskeytä ajastin",
+  "UpNextUnderMinute": "alle minuutin",
+  "UpNextMinutes": "{0} minuutin"
 }

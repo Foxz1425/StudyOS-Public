@@ -3,6 +3,8 @@
   SPDX-License-Identifier: AGPL-3.0-only
 *@
 @using StudyLife.Client.Models
+@using StudyLife.Client.Services
+@using StudyLife.Shared
 @inject TimeProvider Clock
 
 @if (UpcomingSession == null)
@@ -28,12 +30,16 @@ else
     [Parameter] public string PlanSessionPrompt { get; set; } = "";
     [Parameter] public string OpenCalendarText { get; set; } = "";
     [Parameter] public string UpNextInFormat { get; set; } = "";
+    /// <summary>What fills "Up next in {0}" within the last minute ("less than a minute").</summary>
+    [Parameter] public string UpNextUnderMinuteText { get; set; } = "";
+    /// <summary>Plural template for 1..59 minutes ("one={0} minute|other={0} minutes").</summary>
+    [Parameter] public string UpNextMinutesFormat { get; set; } = "";
 
     private string TimeUntil(DateTime dt)
     {
         var diff = dt - Clock.LocalNow();
-        if (diff.TotalMinutes < 1) return "less than a minute";
-        if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes} minutes";
-        return $"{(int)diff.TotalHours}h {diff.Minutes}m";
+        if (diff.TotalMinutes < 1) return UpNextUnderMinuteText;
+        if (diff.TotalMinutes < 60) return Plural.Format(UpNextMinutesFormat, (int)diff.TotalMinutes);
+        return StudyMetrics.FormatHoursMinutes(diff.TotalHours);
     }
 }

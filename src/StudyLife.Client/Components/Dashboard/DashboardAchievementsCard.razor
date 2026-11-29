@@ -7,7 +7,7 @@
     <div class="achievements-grid">
         @foreach (var a in Achievements)
         {
-            <div class="achievement-badge @(a.Unlocked ? "unlocked" : "locked")" title="@a.Name: @((int)a.Current)/@((int)a.Threshold)">
+            <div class="achievement-badge @(a.Unlocked ? "unlocked" : "locked")" title="@a.Name: @((int)a.Progress)/@((int)a.Threshold)">
                 <span class="achievement-icon">@a.Icon</span>
                 <span class="achievement-name">@a.Name</span>
             </div>
@@ -16,7 +16,12 @@
 </div>
 
 @code {
-    public record Achievement(string Icon, string Name, bool Unlocked, double Current, double Threshold);
+    public record Achievement(string Icon, string Name, bool Unlocked, double Current, double Threshold)
+    {
+        /// <summary>The progress shown to the user: never beyond the goal ("4/2" reads as a bug; the
+        /// tier is simply reached). <see cref="Current"/> keeps the true value.</summary>
+        public double Progress => Math.Clamp(Current, 0, Threshold);
+    }
 
     [Parameter] public string HeaderText { get; set; } = "";
     [Parameter] public List<Achievement> Achievements { get; set; } = new();

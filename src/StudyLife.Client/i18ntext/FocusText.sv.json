@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minuters fokus, 20 minuters paus. När du behöver försvinna helt in i ett problem.",
   "TimerModeDesc_marathon": "180 minuters fokus, 30 minuters paus. Ett långt, oavbrutet ryck — tentaplugg-territorium.",
   "AriaStartTimer": "Starta timer",
-  "AriaPauseTimer": "Pausa timer"
+  "AriaPauseTimer": "Pausa timer",
+  "UpNextUnderMinute": "mindre än en minut",
+  "UpNextMinutes": "one={0} minut|other={0} minuter"
 }

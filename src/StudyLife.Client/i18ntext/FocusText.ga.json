@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 nóiméad fócais, 20 nóiméad sosa. Nuair a bheidh ort dul as radharc go hiomlán i bhfadhb.",
   "TimerModeDesc_marathon": "180 nóiméad fócais, 30 nóiméad sosa. Brú fada gan bhriseadh amháin — críoch ullmhúcháin scrúdaithe.",
   "AriaStartTimer": "Tosaigh an t-amadóir",
-  "AriaPauseTimer": "Cuir an t-amadóir ar sos"
+  "AriaPauseTimer": "Cuir an t-amadóir ar sos",
+  "UpNextUnderMinute": "níos lú ná nóiméad",
+  "UpNextMinutes": "{0} nóiméad"
 }

@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minuti di focus, 20 minuti di pausa. Per quando devi sparire dentro un problema.",
   "TimerModeDesc_marathon": "180 minuti di focus, 30 minuti di pausa. Una lunga spinta ininterrotta — territorio da preparazione esami.",
   "AriaStartTimer": "Avvia timer",
-  "AriaPauseTimer": "Metti in pausa il timer"
+  "AriaPauseTimer": "Metti in pausa il timer",
+  "UpNextUnderMinute": "meno di un minuto",
+  "UpNextMinutes": "one={0} minuto|other={0} minuti"
 }

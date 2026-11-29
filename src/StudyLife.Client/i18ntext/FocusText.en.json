@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minutes focus, 20 minute break. For when you need to disappear into a problem.",
   "TimerModeDesc_marathon": "180 minutes focus, 30 minute break. One long, uninterrupted push - exam-prep territory.",
   "AriaStartTimer": "Start timer",
-  "AriaPauseTimer": "Pause timer"
+  "AriaPauseTimer": "Pause timer",
+  "UpNextUnderMinute": "less than a minute",
+  "UpNextMinutes": "one={0} minute|other={0} minutes"
 }

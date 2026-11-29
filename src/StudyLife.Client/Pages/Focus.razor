@@ -99,7 +99,8 @@
     @if (!_modeLoading && _activeSession == null)
     {
         <FocusSessionStatus UpcomingSession="_upcomingSession" NoSessionTitle="@T.NoSessionActive" PlanSessionPrompt="@T.PlanSessionPrompt"
-                             OpenCalendarText="@T.OpenCalendar" UpNextInFormat="@T.UpNextIn" />
+                             OpenCalendarText="@T.OpenCalendar" UpNextInFormat="@T.UpNextIn"
+                             UpNextUnderMinuteText="@T.UpNextUnderMinute" UpNextMinutesFormat="@T.UpNextMinutes" />
     }
 
     @if (_modeLoading)
@@ -393,6 +394,7 @@
         _isBreak = false;
         _currentRound = 1;
         _isRunning = false;
+        _ = ShowIdleTitleAsync();
         _ = SyncAmbientPlayback();
     }
 
@@ -417,6 +419,7 @@
             _isBreak = false;
             _currentRound = 1;
             _isRunning = false;
+            await ShowIdleTitleAsync();
             await SyncAmbientPlayback();
             StateHasChanged();
         });
@@ -453,6 +456,7 @@
         _isBreak = false;
         _currentRound = 1;
         _isRunning = false;
+        _ = ShowIdleTitleAsync();
         _ = SyncAmbientPlayback();
     }
 
@@ -476,9 +480,25 @@
             _motivationText = GetRandomMotivation();
         }
         // Best-effort: async-void timer handler - an unhandled throw here would crash the app.
-        try { await JS.InvokeVoidAsync("setPageTitle", $"{FormatTime(secondsLeft)} · {(isBreak ? T.PhaseBreakLabel : T.PhaseFocusLabel)}"); } catch { /* ignore */ }
+        await ShowTimeInPageTitleAsync(secondsLeft, isBreak);
         await SyncAmbientPlayback(); // no-op if the target state doesn't change (called every second)
         await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>The browser tab title mirrors a running timer ("24:59 · focus"). Best-effort: the
+    /// tab title is a courtesy and callers include async-void timer handlers.</summary>
+    private async Task ShowTimeInPageTitleAsync(int secondsLeft, bool isBreak)
+    {
+        try { await JS.InvokeVoidAsync("setPageTitle", $"{FormatTime(secondsLeft)} · {(isBreak ? T.PhaseBreakLabel : T.PhaseFocusLabel)}"); }
+        catch { /* ignore */ }
+    }
+
+    /// <summary>The timer was reset or another mode was loaded, so nothing is counting down: the tab
+    /// goes back to the page title instead of keeping the previous mode's time.</summary>
+    private async Task ShowIdleTitleAsync()
+    {
+        try { await JS.InvokeVoidAsync("setPageTitle", T.FocusPageTitle ?? "StudyAtrium"); }
+        catch { /* ignore */ }
     }
 
     private async void OnBreakStarted()

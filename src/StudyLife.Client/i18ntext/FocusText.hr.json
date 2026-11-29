@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minuta fokusa, 20 minuta pauze. Za kad se trebaš potpuno izgubiti u problemu.",
   "TimerModeDesc_marathon": "180 minuta fokusa, 30 minuta pauze. Jedan dugi, neprekinuti pritisak — teritorij pripreme za ispit.",
   "AriaStartTimer": "Pokreni mjerač vremena",
-  "AriaPauseTimer": "Pauziraj mjerač vremena"
+  "AriaPauseTimer": "Pauziraj mjerač vremena",
+  "UpNextUnderMinute": "manje od minute",
+  "UpNextMinutes": "one={0} minutu|few={0} minute|other={0} minuta"
 }

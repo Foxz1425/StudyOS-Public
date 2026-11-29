@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minut skupienia, 20 minut przerwy. Gdy musisz całkowicie zniknąć w problemie.",
   "TimerModeDesc_marathon": "180 minut skupienia, 30 minut przerwy. Jedno długie, nieprzerwane pchnięcie — terytorium przygotowań do egzaminu.",
   "AriaStartTimer": "Uruchom minutnik",
-  "AriaPauseTimer": "Wstrzymaj minutnik"
+  "AriaPauseTimer": "Wstrzymaj minutnik",
+  "UpNextUnderMinute": "mniej niż minutę",
+  "UpNextMinutes": "one={0} minutę|few={0} minuty|many={0} minut|other={0} minuty"
 }

@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minuta fokus, 20 minuta mistrieħ. Għal meta jkollok bżonn tisparixxi għal kollox f'xi problema.",
   "TimerModeDesc_marathon": "180 minuta fokus, 30 minuta mistrieħ. Spinta twila u mingħajr waqfien — territorju ta' tħejjija għall-eżamijiet.",
   "AriaStartTimer": "Ibda t-timer",
-  "AriaPauseTimer": "Waqqaf it-timer"
+  "AriaPauseTimer": "Waqqaf it-timer",
+  "UpNextUnderMinute": "inqas minn minuta",
+  "UpNextMinutes": "one={0} minuta|few={0} minuti|many={0} minuta|other={0} minuta"
 }

@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minutos de enfoque, 20 minutos de descanso. Para cuando necesitas desaparecer dentro de un problema.",
   "TimerModeDesc_marathon": "180 minutos de enfoque, 30 minutos de descanso. Un empujón largo e ininterrumpido — territorio de preparación de exámenes.",
   "AriaStartTimer": "Iniciar temporizador",
-  "AriaPauseTimer": "Pausar temporizador"
+  "AriaPauseTimer": "Pausar temporizador",
+  "UpNextUnderMinute": "menos de un minuto",
+  "UpNextMinutes": "one={0} minuto|other={0} minutos"
 }

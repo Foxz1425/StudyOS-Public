@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minutos de foco, 20 minutos de pausa. Para quando precisas de desaparecer dentro de um problema.",
   "TimerModeDesc_marathon": "180 minutos de foco, 30 minutos de pausa. Um longo esforço ininterrupto — território de preparação para exames.",
   "AriaStartTimer": "Iniciar temporizador",
-  "AriaPauseTimer": "Pausar temporizador"
+  "AriaPauseTimer": "Pausar temporizador",
+  "UpNextUnderMinute": "menos de um minuto",
+  "UpNextMinutes": "one={0} minuto|other={0} minutos"
 }

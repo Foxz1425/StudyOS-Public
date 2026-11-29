@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 minutters fokus, 20 minutters pause. Når du skal forsvinde helt ind i et problem.",
   "TimerModeDesc_marathon": "180 minutters fokus, 30 minutters pause. Ét langt, uafbrudt ryk — eksamenslæsnings-territorium.",
   "AriaStartTimer": "Start timer",
-  "AriaPauseTimer": "Sæt timer på pause"
+  "AriaPauseTimer": "Sæt timer på pause",
+  "UpNextUnderMinute": "mindre end et minut",
+  "UpNextMinutes": "one={0} minut|other={0} minutter"
 }

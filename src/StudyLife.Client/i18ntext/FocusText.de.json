@@ -64,5 +64,7 @@
   "TimerModeDesc_deepdive": "120 Minuten Fokus, 20 Minuten Pause. Für wenn du komplett in einem Problem verschwinden musst.",
   "TimerModeDesc_marathon": "180 Minuten Fokus, 30 Minuten Pause. Ein langer, ununterbrochener Push — Prüfungsvorbereitungs-Territorium.",
   "AriaStartTimer": "Timer starten",
-  "AriaPauseTimer": "Timer pausieren"
+  "AriaPauseTimer": "Timer pausieren",
+  "UpNextUnderMinute": "weniger als einer Minute",
+  "UpNextMinutes": "one={0} Minute|other={0} Minuten"
 }
