@@ -147,6 +147,8 @@ button.heatmap-day.selected { outline: 2px solid var(--accent); outline-offset: 
 }
 .heatmap-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.4rem; }
 .heatmap-detail-date { font-size: 0.8rem; font-weight: 500; text-transform: capitalize; }
+/* A user-entered name (course) shown as the panel heading: kept exactly as typed, unlike a date. */
+.heatmap-detail-title { font-size: 0.8rem; font-weight: 500; }
 .heatmap-detail-close { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 0.85rem; line-height: 1; padding: 0.15rem; }
 .heatmap-detail-close:hover { color: var(--text); }
 .heatmap-detail-empty { font-size: 0.78rem; color: var(--text3); }

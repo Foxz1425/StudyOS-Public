@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Sélectionnez vos cours actuels. Cliquez une fois pour actif, encore pour terminé, encore pour inactif.",
   "GradeLabel": "Note",
   "NotifActiveMessage": "✅ Les notifications sont actives.",
-  "NotifBlockedMessage": "🚫 Les notifications ont été bloquées. Veuillez les autoriser dans les réglages de Safari pour ce site et recharger la page.",
+  "NotifBlockedMessage": "🚫 Les notifications ont été bloquées. Veuillez les autoriser dans les réglages du navigateur pour ce site et recharger la page.",
   "NotifIosMessage": "📲 Sur iOS, les notifications ne fonctionnent que si StudyAtrium a été ajouté à l'écran d'accueil. Dans Safari, appuyez sur <strong>Partager → Sur l'écran d'accueil</strong>, ouvrez l'application depuis l'écran d'accueil, puis revenez ici.",
   "NotifUnsupportedMessage": "⚠️ Votre navigateur ne prend pas en charge les notifications. Veuillez utiliser Safari ou un navigateur de bureau récent.",
   "NotifDefaultMessage": "Autorisez les notifications pour que StudyAtrium puisse vous rappeler vos sessions d'étude.",

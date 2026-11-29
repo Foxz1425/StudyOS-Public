@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Selecteer je huidige vakken. Klik eenmaal voor actief, nogmaals voor voltooid, nogmaals voor inactief.",
   "GradeLabel": "Cijfer",
   "NotifActiveMessage": "✅ Meldingen zijn actief.",
-  "NotifBlockedMessage": "🚫 Meldingen zijn geblokkeerd. Sta ze toe in de instellingen van Safari voor deze site en herlaad de pagina.",
+  "NotifBlockedMessage": "🚫 Meldingen zijn geblokkeerd. Sta ze toe in de instellingen van je browser voor deze site en herlaad de pagina.",
   "NotifIosMessage": "📲 Meldingen werken op iOS alleen als StudyAtrium aan het beginscherm is toegevoegd. Tik in Safari op <strong>Delen → Zet op beginscherm</strong>, open de app vanaf het beginscherm en kom dan hier terug.",
   "NotifUnsupportedMessage": "⚠️ Je browser ondersteunt geen meldingen. Gebruik Safari of een moderne desktopbrowser.",
   "NotifDefaultMessage": "Sta meldingen toe zodat StudyAtrium je kan herinneren aan studiesessies.",

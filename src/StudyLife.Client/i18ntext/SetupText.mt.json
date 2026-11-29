@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Agħżel il-korsijiet attwali tiegħek. Agħfas darba għal attiv, darb'oħra għal komplut, u darb'oħra għal mhux attiv.",
   "GradeLabel": "Marka",
   "NotifActiveMessage": "✅ In-notifiki huma attivi.",
-  "NotifBlockedMessage": "🚫 In-notifiki ġew imblukkati. Jekk jogħġbok ippermettihom fis-settings ta' Safari għal dan is-sit u erġa' tella' l-paġna.",
+  "NotifBlockedMessage": "🚫 In-notifiki ġew imblukkati. Jekk jogħġbok ippermettihom fis-settings tal-browser għal dan is-sit u erġa' tella' l-paġna.",
   "NotifIosMessage": "📲 In-notifiki jaħdmu biss fuq iOS jekk StudyAtrium ġie miżjud mal-home screen. F'Safari, agħfas <strong>Share → Add to Home Screen</strong>, iftaħ l-app mill-home screen, u mbagħad erġa' lura hawn.",
   "NotifUnsupportedMessage": "⚠️ Il-browser tiegħek ma jappoġġjax in-notifiki. Jekk jogħġbok uża Safari jew browser modern tad-desktop.",
   "NotifDefaultMessage": "Ippermetti n-notifiki biex StudyAtrium ikun jista' jfakkrek dwar is-sessjonijiet ta' studju.",

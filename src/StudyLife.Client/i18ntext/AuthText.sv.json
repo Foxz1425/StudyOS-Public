@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Ny passkey har lagts till — den måste godkännas nedan innan den kan användas för att logga in.",
   "LoginPendingApproval": "Den här passkeyn väntar på godkännande på en enhet som redan är inloggad. Öppna nyckellistan där, godkänn den och försök igen.",
   "LinkNewDeviceButton": "Länka en ny enhet",
-  "LinkNewDeviceInstructions": "Öppna /link i en webbläsare på den nya enheten (samma adress som den här appen) och ange den här koden:",
+  "LinkNewDeviceInstructions": "Öppna inloggningsskärmen på den nya enheten och välj ”{0}” (i en webbläsare kan du också öppna /link – samma adress som den här appen). Ange sedan den här koden:",
   "LinkNewDeviceExpiresFormat": "one=Giltig i {0} minut till.|other=Giltig i {0} minuter till.",
   "LinkNewDeviceDone": "Klar",
   "LinkHeading": "Länka den här enheten",

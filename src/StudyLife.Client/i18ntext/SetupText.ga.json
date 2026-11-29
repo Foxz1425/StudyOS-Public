@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Roghnaigh do chúrsaí reatha. Cliceáil uair amháin le haghaidh gníomhach, arís le haghaidh críochnaithe, arís le haghaidh neamhghníomhach.",
   "GradeLabel": "Grád",
   "NotifActiveMessage": "✅ Tá na fógraí gníomhach.",
-  "NotifBlockedMessage": "🚫 Tá na fógraí coiscthe. Ceadaigh iad i socruithe Safari don suíomh seo agus athlódáil an leathanach.",
+  "NotifBlockedMessage": "🚫 Tá na fógraí coiscthe. Ceadaigh iad i socruithe an bhrabhsálaí don suíomh seo agus athlódáil an leathanach.",
   "NotifIosMessage": "📲 Ní oibríonn fógraí ar iOS ach amháin má cuireadh StudyAtrium le scáileán an bhaile. In Safari, tapáil <strong>Comhroinn → Cuir Leis an Scáileán Baile</strong>, oscail an aip ón scáileán baile, agus tar ar ais anseo ansin.",
   "NotifUnsupportedMessage": "⚠️ Ní thacaíonn do bhrabhsálaí le fógraí. Bain úsáid as Safari nó as brabhsálaí deisce nua-aimseartha.",
   "NotifDefaultMessage": "Ceadaigh fógraí ionas gur féidir le StudyAtrium cuimhneamh duit faoi sheisiúin staidéir.",

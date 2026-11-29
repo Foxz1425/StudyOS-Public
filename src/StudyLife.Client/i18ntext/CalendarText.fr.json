@@ -34,7 +34,7 @@
   "ImportIcsDescription": "Importez un fichier .ics (par ex. l'emploi du temps de votre université). Les événements récurrents ne sont importés qu'avec leur première occurrence — les répétitions ne sont pas développées.",
   "ImportUploadFailed": "Le fichier n'a pas pu être importé ou lu. Vérifiez qu'il s'agit d'un fichier .ics valide.",
   "ImportNoEventsFound": "Aucun événement importable n'a été trouvé dans ce fichier.",
-  "ImportReviewCount": "{0} événement(s) sur {1} sélectionné(s). Choisissez un cours pour chacun et confirmez ci-dessous.",
+  "ImportReviewCount": "Événements sélectionnés : {0} sur {1}. Choisissez un cours pour chacun et confirmez ci-dessous.",
   "ImportUntitledEvent": "Événement sans titre",
   "ImportRecurrenceWarning": "Événement récurrent — seule la première date a été importée.",
   "ImportParseButton": "Lire le fichier",

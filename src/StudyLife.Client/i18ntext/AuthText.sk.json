@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Pridaný nový prístupový kľúč — je potrebné ho nižšie schváliť, kým sa bude dať použiť na prihlásenie.",
   "LoginPendingApproval": "Tento prístupový kľúč čaká na schválenie na už prihlásenom zariadení. Otvorte tam zoznam kľúčov, schváľte ho a skúste to znova.",
   "LinkNewDeviceButton": "Prepojiť nové zariadenie",
-  "LinkNewDeviceInstructions": "Na novom zariadení otvorte v prehliadači /link (rovnaká adresa ako táto aplikácia) a zadajte tento kód:",
+  "LinkNewDeviceInstructions": "Na novom zariadení otvorte prihlasovaciu obrazovku a vyberte „{0}“ (v prehliadači môžete otvoriť aj /link – rovnaká adresa ako táto aplikácia). Potom zadajte tento kód:",
   "LinkNewDeviceExpiresFormat": "one=Platný ešte {0} minútu.|few=Platný ešte {0} minúty.|other=Platný ešte {0} minút.",
   "LinkNewDeviceDone": "Hotovo",
   "LinkHeading": "Prepojiť toto zariadenie",

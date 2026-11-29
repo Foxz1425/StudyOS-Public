@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Dodan je novi pristupni ključ — mora se odobriti ispod prije nego što se može koristiti za prijavu.",
   "LoginPendingApproval": "Ovaj pristupni ključ čeka odobrenje na već prijavljenom uređaju. Otvorite tamo popis ključeva, odobrite ga i pokušajte ponovno.",
   "LinkNewDeviceButton": "Poveži novi uređaj",
-  "LinkNewDeviceInstructions": "Na novom uređaju otvorite /link u pregledniku (ista adresa kao ova aplikacija) i unesite ovaj kod:",
+  "LinkNewDeviceInstructions": "Na novom uređaju otvorite zaslon za prijavu i odaberite „{0}“ (u pregledniku možete otvoriti i /link – ista adresa kao ova aplikacija). Zatim unesite ovaj kod:",
   "LinkNewDeviceExpiresFormat": "one=Vrijedi još {0} minutu.|few=Vrijedi još {0} minute.|other=Vrijedi još {0} minuta.",
   "LinkNewDeviceDone": "Gotovo",
   "LinkHeading": "Poveži ovaj uređaj",

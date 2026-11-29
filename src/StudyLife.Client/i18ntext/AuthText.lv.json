@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Pievienota jauna piekļuves atslēga — tā jāapstiprina zemāk, pirms to var izmantot pieteikšanās.",
   "LoginPendingApproval": "Šī piekļuves atslēga gaida apstiprinājumu jau pieteiktā ierīcē. Atveriet tur atslēgu sarakstu, apstipriniet to un mēģiniet vēlreiz.",
   "LinkNewDeviceButton": "Savienot jaunu ierīci",
-  "LinkNewDeviceInstructions": "Jaunajā ierīcē pārlūkprogrammā atveriet /link (tā pati adrese, kas šai lietotnei) un ievadiet šo kodu:",
+  "LinkNewDeviceInstructions": "Jaunajā ierīcē atveriet pieteikšanās ekrānu un izvēlieties „{0}“ (pārlūkprogrammā varat atvērt arī /link – tā pati adrese, kas šai lietotnei). Pēc tam ievadiet šo kodu:",
   "LinkNewDeviceExpiresFormat": "one=Derīgs vēl {0} minūti.|other=Derīgs vēl {0} minūtes.",
   "LinkNewDeviceDone": "Gatavs",
   "LinkHeading": "Savienot šo ierīci",

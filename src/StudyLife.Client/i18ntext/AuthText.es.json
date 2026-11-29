@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Nueva llave de acceso añadida — apruébala abajo antes de poder usarla para iniciar sesión.",
   "LoginPendingApproval": "Esta llave de acceso está esperando aprobación en un dispositivo ya conectado. Abre allí la lista de llaves, apruébala e inténtalo de nuevo.",
   "LinkNewDeviceButton": "Vincular un nuevo dispositivo",
-  "LinkNewDeviceInstructions": "En el nuevo dispositivo, abre /link en un navegador (la misma dirección que esta app) e introduce este código:",
+  "LinkNewDeviceInstructions": "En el nuevo dispositivo, abre la pantalla de inicio de sesión y elige «{0}» (en un navegador también puedes abrir /link, la misma dirección que esta app). Después introduce este código:",
   "LinkNewDeviceExpiresFormat": "one=Válido durante {0} minuto más.|other=Válido durante {0} minutos más.",
   "LinkNewDeviceDone": "Listo",
   "LinkHeading": "Vincular este dispositivo",

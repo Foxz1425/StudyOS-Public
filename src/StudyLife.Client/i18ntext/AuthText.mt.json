@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Ġie miżjud passkey ġdid — irid jiġi approvat hawn taħt qabel ma jkun jista' jintuża biex tidħol.",
   "LoginPendingApproval": "Dan il-passkey qed jistenna approvazzjoni fuq apparat li diġà daħal. Iftaħ il-lista tal-passkeys hemm, approvah, u erġa' pprova.",
   "LinkNewDeviceButton": "Għaqqad apparat ġdid",
-  "LinkNewDeviceInstructions": "Fuq l-apparat il-ġdid, iftaħ /link f'browser (l-istess indirizz ta' din l-app) u daħħal dan il-kodiċi:",
+  "LinkNewDeviceInstructions": "Fuq l-apparat il-ġdid, iftaħ l-iskrin tal-login u agħżel “{0}” (f'browser tista' tiftaħ ukoll /link – l-istess indirizz ta' din l-app). Imbagħad daħħal dan il-kodiċi:",
   "LinkNewDeviceExpiresFormat": "one=Validu għal {0} minuta oħra.|other=Validu għal {0} minuti oħra.",
   "LinkNewDeviceDone": "Lest",
   "LinkHeading": "Għaqqad dan l-apparat",

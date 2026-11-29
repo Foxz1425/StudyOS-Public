@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Uus pääsuvõti lisatud — enne sisselogimiseks kasutamist tuleb see allpool kinnitada.",
   "LoginPendingApproval": "See pääsuvõti ootab kinnitust juba sisse logitud seadmes. Ava seal võtmete loend, kinnita see ja proovi uuesti.",
   "LinkNewDeviceButton": "Ühenda uus seade",
-  "LinkNewDeviceInstructions": "Ava uues seadmes brauseris /link (sama aadress mis sellel rakendusel) ja sisesta see kood:",
+  "LinkNewDeviceInstructions": "Ava uues seadmes sisselogimisvaade ja vali „{0}“ (brauseris saad avada ka /link – sama aadress mis sellel rakendusel). Seejärel sisesta see kood:",
   "LinkNewDeviceExpiresFormat": "one=Kehtib veel {0} minut.|other=Kehtib veel {0} minutit.",
   "LinkNewDeviceDone": "Valmis",
   "LinkHeading": "Selle seadme ühendamine",

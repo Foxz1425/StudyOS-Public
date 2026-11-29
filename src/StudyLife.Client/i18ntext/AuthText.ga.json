@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Eochair rochtana nua curtha leis — caithfear í a cheadú thíos sula féidir í a úsáid le síniú isteach.",
   "LoginPendingApproval": "Tá an eochair rochtana seo ag fanacht le ceadú ar ghléas atá sínithe isteach cheana féin. Oscail an liosta eochracha ansin, ceadaigh í, agus bain triail eile as.",
   "LinkNewDeviceButton": "Nasc gléas nua",
-  "LinkNewDeviceInstructions": "Ar an ngléas nua, oscail /link i mbrabhsálaí (an seoladh céanna leis an aip seo) agus cuir isteach an cód seo:",
+  "LinkNewDeviceInstructions": "Ar an ngléas nua, oscail an scáileán sínithe isteach agus roghnaigh “{0}” (i mbrabhsálaí, is féidir leat /link a oscailt freisin – an seoladh céanna leis an aip seo). Ansin cuir isteach an cód seo:",
   "LinkNewDeviceExpiresFormat": "Bailí ar feadh {0} nóiméad eile.",
   "LinkNewDeviceDone": "Críochnaithe",
   "LinkHeading": "Nasc an gléas seo",

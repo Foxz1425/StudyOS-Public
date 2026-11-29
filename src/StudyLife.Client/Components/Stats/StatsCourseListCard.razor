@@ -39,7 +39,7 @@
             </div>
             <div class="csr-meta">
                 <span>@row.HoursLabel</span>
-                <span>@row.SessionCount Session@(row.SessionCount == 1 ? "" : "s")</span>
+                <span>@Plural.Format(SessionCountFormat, row.SessionCount)</span>
                 @if (row.TrendArrow != null)
                 {
                     <span class="@row.TrendCssClass" title="@TrendTooltip">@row.TrendArrow @row.TrendLabel</span>
@@ -125,6 +125,7 @@
     [Parameter] public string EmptyText { get; set; } = "";
     [Parameter] public string CompletedBadgeText { get; set; } = "";
     [Parameter] public string GradeFormat { get; set; } = "";
+    [Parameter] public string SessionCountFormat { get; set; } = "";
     [Parameter] public string DueInDaysFormat { get; set; } = "";
     [Parameter] public string OverdueByDaysFormat { get; set; } = "";
     [Parameter] public string TrendTooltip { get; set; } = "";

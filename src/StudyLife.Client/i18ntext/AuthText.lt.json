@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Pridėtas naujas prieigos raktas — jį reikia patvirtinti žemiau, kad būtų galima naudoti prisijungimui.",
   "LoginPendingApproval": "Šis prieigos raktas laukia patvirtinimo jau prisijungusiame įrenginyje. Ten atidarykite raktų sąrašą, patvirtinkite jį ir bandykite dar kartą.",
   "LinkNewDeviceButton": "Susieti naują įrenginį",
-  "LinkNewDeviceInstructions": "Naujame įrenginyje naršyklėje atidarykite /link (tas pats adresas kaip šioje programėlėje) ir įveskite šį kodą:",
+  "LinkNewDeviceInstructions": "Naujame įrenginyje atidarykite prisijungimo ekraną ir pasirinkite „{0}“ (naršyklėje galite atidaryti ir /link – tas pats adresas kaip šioje programėlėje). Tada įveskite šį kodą:",
   "LinkNewDeviceExpiresFormat": "Galioja dar {0} min.",
   "LinkNewDeviceDone": "Atlikta",
   "LinkHeading": "Susieti šį įrenginį",

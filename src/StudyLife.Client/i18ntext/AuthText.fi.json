@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Uusi avainkoodi lisätty — se täytyy hyväksyä alla ennen kuin sitä voi käyttää kirjautumiseen.",
   "LoginPendingApproval": "Tämä avainkoodi odottaa hyväksyntää jo kirjautuneella laitteella. Avaa siellä avainlista, hyväksy se ja yritä uudelleen.",
   "LinkNewDeviceButton": "Yhdistä uusi laite",
-  "LinkNewDeviceInstructions": "Avaa uudella laitteella selaimessa /link (sama osoite kuin tässä sovelluksessa) ja syötä tämä koodi:",
+  "LinkNewDeviceInstructions": "Avaa uudella laitteella kirjautumisnäkymä ja valitse ”{0}” (selaimessa voit avata myös /link – sama osoite kuin tässä sovelluksessa). Syötä sitten tämä koodi:",
   "LinkNewDeviceExpiresFormat": "one=Voimassa vielä {0} minuutin.|other=Voimassa vielä {0} minuuttia.",
   "LinkNewDeviceDone": "Valmis",
   "LinkHeading": "Yhdistä tämä laite",

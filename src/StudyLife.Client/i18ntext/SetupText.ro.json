@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Selectează cursurile tale actuale. Un clic pentru activ, încă unul pentru finalizat, încă unul pentru inactiv.",
   "GradeLabel": "Notă",
   "NotifActiveMessage": "✅ Notificările sunt active.",
-  "NotifBlockedMessage": "🚫 Notificările au fost blocate. Te rugăm să le permiți în setările Safari pentru acest site și să reîncarci pagina.",
+  "NotifBlockedMessage": "🚫 Notificările au fost blocate. Te rugăm să le permiți în setările browserului pentru acest site și să reîncarci pagina.",
   "NotifIosMessage": "📲 Pe iOS, notificările funcționează doar dacă StudyAtrium a fost adăugat pe ecranul principal. În Safari, apasă <strong>Distribuie → Adaugă pe ecranul principal</strong>, deschide aplicația de pe ecranul principal, apoi revino aici.",
   "NotifUnsupportedMessage": "⚠️ Browserul tău nu acceptă notificări. Te rugăm să folosești Safari sau un browser desktop modern.",
   "NotifDefaultMessage": "Permite notificările pentru ca StudyAtrium să îți poată aminti de sesiunile de studiu.",

@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Wybierz swoje bieżące kursy. Kliknij raz, aby oznaczyć jako aktywny, ponownie jako ukończony, jeszcze raz jako nieaktywny.",
   "GradeLabel": "Ocena",
   "NotifActiveMessage": "✅ Powiadomienia są aktywne.",
-  "NotifBlockedMessage": "🚫 Powiadomienia zostały zablokowane. Zezwól na nie w ustawieniach Safari dla tej strony i odśwież ją.",
+  "NotifBlockedMessage": "🚫 Powiadomienia zostały zablokowane. Zezwól na nie w ustawieniach przeglądarki dla tej strony i odśwież ją.",
   "NotifIosMessage": "📲 Na iOS powiadomienia działają tylko wtedy, gdy StudyAtrium zostało dodane do ekranu głównego. W Safari dotknij <strong>Udostępnij → Dodaj do ekranu głównego</strong>, otwórz aplikację z ekranu głównego, a następnie wróć tutaj.",
   "NotifUnsupportedMessage": "⚠️ Twoja przeglądarka nie obsługuje powiadomień. Użyj Safari lub nowoczesnej przeglądarki na komputerze.",
   "NotifDefaultMessage": "Zezwól na powiadomienia, aby StudyAtrium mogło przypominać Ci o sesjach nauki.",

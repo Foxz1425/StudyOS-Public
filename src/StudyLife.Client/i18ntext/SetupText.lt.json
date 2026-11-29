@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Pasirinkite savo dabartinius kursus. Spustelėkite kartą – aktyvus, dar kartą – baigtas, dar kartą – neaktyvus.",
   "GradeLabel": "Pažymys",
   "NotifActiveMessage": "✅ Pranešimai įjungti.",
-  "NotifBlockedMessage": "🚫 Pranešimai užblokuoti. Įjunkite juos Safari šio puslapio nustatymuose ir perkraukite puslapį.",
+  "NotifBlockedMessage": "🚫 Pranešimai užblokuoti. Įjunkite juos naršyklės šio puslapio nustatymuose ir perkraukite puslapį.",
   "NotifIosMessage": "📲 „iOS“ įrenginiuose pranešimai veikia tik tada, kai „StudyAtrium“ pridėta prie pagrindinio ekrano. Naršyklėje „Safari“ palieskite <strong>Bendrinti → Į pagrindinį ekraną</strong>, atidarykite programėlę iš pagrindinio ekrano ir grįžkite čia.",
   "NotifUnsupportedMessage": "⚠️ Jūsų naršyklė nepalaiko pranešimų. Naudokite „Safari“ arba modernią kompiuterio naršyklę.",
   "NotifDefaultMessage": "Leiskite pranešimus, kad „StudyAtrium“ galėtų priminti apie mokymosi sesijas.",

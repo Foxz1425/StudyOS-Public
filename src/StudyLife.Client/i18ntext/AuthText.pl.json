@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Dodano nowy klucz dostępu — trzeba go zatwierdzić poniżej, zanim będzie można go użyć do logowania.",
   "LoginPendingApproval": "Ten klucz dostępu czeka na zatwierdzenie na już zalogowanym urządzeniu. Otwórz tam listę kluczy, zatwierdź go i spróbuj ponownie.",
   "LinkNewDeviceButton": "Połącz nowe urządzenie",
-  "LinkNewDeviceInstructions": "Na nowym urządzeniu otwórz /link w przeglądarce (ten sam adres co ta aplikacja) i wpisz ten kod:",
+  "LinkNewDeviceInstructions": "Na nowym urządzeniu otwórz ekran logowania i wybierz „{0}” (w przeglądarce możesz też otworzyć /link – ten sam adres co ta aplikacja). Następnie wpisz ten kod:",
   "LinkNewDeviceExpiresFormat": "one=Ważny jeszcze przez {0} minutę.|few=Ważny jeszcze przez {0} minuty.|many=Ważny jeszcze przez {0} minut.|other=Ważny jeszcze przez {0} minut.",
   "LinkNewDeviceDone": "Gotowe",
   "LinkHeading": "Połącz to urządzenie",

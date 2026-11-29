@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Nieuwe passkey toegevoegd — deze moet hieronder worden goedgekeurd voordat hij gebruikt kan worden om in te loggen.",
   "LoginPendingApproval": "Deze passkey wacht op goedkeuring op een al ingelogd apparaat. Open daar de passkeylijst, keur hem goed en probeer het opnieuw.",
   "LinkNewDeviceButton": "Nieuw apparaat koppelen",
-  "LinkNewDeviceInstructions": "Open op het nieuwe apparaat /link in een browser (hetzelfde adres als deze app) en voer deze code in:",
+  "LinkNewDeviceInstructions": "Open op het nieuwe apparaat het inlogscherm en kies “{0}” (in een browser kun je ook /link openen – hetzelfde adres als deze app). Voer daarna deze code in:",
   "LinkNewDeviceExpiresFormat": "one=Nog {0} minuut geldig.|other=Nog {0} minuten geldig.",
   "LinkNewDeviceDone": "Klaar",
   "LinkHeading": "Dit apparaat koppelen",

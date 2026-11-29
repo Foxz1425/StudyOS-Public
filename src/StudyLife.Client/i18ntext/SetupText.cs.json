@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Vyberte své aktuální kurzy. Jedním kliknutím nastavíte aktivní, dalším dokončený, dalším neaktivní.",
   "GradeLabel": "Známka",
   "NotifActiveMessage": "✅ Oznámení jsou aktivní.",
-  "NotifBlockedMessage": "🚫 Oznámení byla zablokována. Povolte je prosím v nastavení Safari pro tento web a načtěte stránku znovu.",
+  "NotifBlockedMessage": "🚫 Oznámení byla zablokována. Povolte je prosím v nastavení prohlížeče pro tento web a načtěte stránku znovu.",
   "NotifIosMessage": "📲 Na iOS fungují oznámení pouze v případě, že byl StudyAtrium přidán na plochu. V Safari klepněte na <strong>Sdílet → Přidat na plochu</strong>, otevřete aplikaci z plochy a poté se vraťte sem.",
   "NotifUnsupportedMessage": "⚠️ Váš prohlížeč nepodporuje oznámení. Použijte prosím Safari nebo moderní desktopový prohlížeč.",
   "NotifDefaultMessage": "Povolte oznámení, aby vám StudyAtrium mohl připomínat studijní bloky.",

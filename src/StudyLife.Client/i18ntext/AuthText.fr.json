@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Nouvelle clé d'accès ajoutée — approuvez-la ci-dessous avant de pouvoir l'utiliser pour vous connecter.",
   "LoginPendingApproval": "Cette clé d'accès attend une approbation sur un appareil déjà connecté. Ouvrez-y la liste des clés, approuvez-la, puis réessayez.",
   "LinkNewDeviceButton": "Associer un nouvel appareil",
-  "LinkNewDeviceInstructions": "Sur le nouvel appareil, ouvrez /link dans un navigateur (même adresse que cette application) et saisissez ce code :",
+  "LinkNewDeviceInstructions": "Sur le nouvel appareil, ouvrez l'écran de connexion et choisissez « {0} » (dans un navigateur, vous pouvez aussi ouvrir /link – même adresse que cette application). Saisissez ensuite ce code :",
   "LinkNewDeviceExpiresFormat": "one=Valide encore {0} minute.|other=Valide encore {0} minutes.",
   "LinkNewDeviceDone": "Terminé",
   "LinkHeading": "Associer cet appareil",

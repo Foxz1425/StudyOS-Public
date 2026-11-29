@@ -41,7 +41,7 @@
                  cards, just with a monthly mini-chart + session history instead of a course list. -->
             <div class="heatmap-detail donut-detail">
                 <div class="heatmap-detail-head">
-                    <span class="heatmap-detail-date"><span class="donut-swatch" style="background:@_selected.Color"></span> @_selected.Name</span>
+                    <span class="heatmap-detail-title"><span class="donut-swatch" style="background:@_selected.Color"></span> @_selected.Name</span>
                     <button type="button" class="heatmap-detail-close" aria-label="@CloseDetailsLabel" @onclick="() => _selected = null">✕</button>
                 </div>
                 <div class="heatmap-detail-summary">@_selected.HoursLabel · @Plural.Format(SessionCountFormat, _selected.SessionCount)</div>

@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Valitse nykyiset kurssisi. Klikkaa kerran aktiiviseksi, uudelleen suoritetuksi ja vielä kerran ei-aktiiviseksi.",
   "GradeLabel": "Arvosana",
   "NotifActiveMessage": "✅ Ilmoitukset ovat käytössä.",
-  "NotifBlockedMessage": "🚫 Ilmoitukset on estetty. Salli ne Safarin asetuksista tälle sivustolle ja lataa sivu uudelleen.",
+  "NotifBlockedMessage": "🚫 Ilmoitukset on estetty. Salli ne selaimen asetuksista tälle sivustolle ja lataa sivu uudelleen.",
   "NotifIosMessage": "📲 iOS:ssa ilmoitukset toimivat vain, jos StudyAtrium on lisätty aloitusnäyttöön. Napauta Safarissa <strong>Jaa → Lisää Koti-valikkoon</strong>, avaa sovellus aloitusnäytöltä ja palaa sitten tänne.",
   "NotifUnsupportedMessage": "⚠️ Selaimesi ei tue ilmoituksia. Käytä Safaria tai modernia työpöytäselainta.",
   "NotifDefaultMessage": "Salli ilmoitukset, jotta StudyAtrium voi muistuttaa sinua opiskelujaksoista.",

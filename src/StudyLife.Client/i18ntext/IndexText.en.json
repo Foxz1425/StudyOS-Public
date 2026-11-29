@@ -65,7 +65,7 @@
   "AchievementSessionsName": "one={0} session|other={0} sessions",
   "AchievementCoursesName": "one={0} course completed|other={0} courses completed",
   "AchievementAllCoursesName": "All courses completed",
-  "AchievementProgramsName": "one={0} degree program completed|other={0} degree programs completed",
+  "AchievementProgramsName": "one={0} degree programme completed|other={0} degree programmes completed",
   "InactivityNudgeText": "one=No study session in {0} day - time for another round!|other=No study session in {0} days - time for another round!",
   "RecurringSessionHint": "Part of a recurring series",
   "TopicsProgressDashLabel": "Topics progress",

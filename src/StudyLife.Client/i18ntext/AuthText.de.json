@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Neuer Passkey hinzugefügt — gib ihn unten frei, bevor er zum Anmelden verwendet werden kann.",
   "LoginPendingApproval": "Dieser Passkey wartet auf Freigabe auf einem bereits angemeldeten Gerät. Öffne dort die Passkey-Liste, gib ihn frei und versuch es dann erneut.",
   "LinkNewDeviceButton": "Neues Gerät verknüpfen",
-  "LinkNewDeviceInstructions": "Öffne auf dem neuen Gerät /link im Browser (dieselbe Adresse wie diese App) und gib diesen Code ein:",
+  "LinkNewDeviceInstructions": "Öffne auf dem neuen Gerät den Anmeldebildschirm und wähle „{0}“ (im Browser geht auch /link – dieselbe Adresse wie diese App). Gib dann diesen Code ein:",
   "LinkNewDeviceExpiresFormat": "one=Gültig für noch {0} Minute.|other=Gültig für noch {0} Minuten.",
   "LinkNewDeviceDone": "Fertig",
   "LinkHeading": "Dieses Gerät verknüpfen",

@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Vælg dine nuværende fag. Klik én gang for aktiv, igen for gennemført, igen for inaktiv.",
   "GradeLabel": "Karakter",
   "NotifActiveMessage": "✅ Notifikationer er aktive.",
-  "NotifBlockedMessage": "🚫 Notifikationer er blevet blokeret. Tillad dem venligst i Safaris indstillinger for dette websted, og genindlæs siden.",
+  "NotifBlockedMessage": "🚫 Notifikationer er blevet blokeret. Tillad dem venligst i browserens indstillinger for dette websted, og genindlæs siden.",
   "NotifIosMessage": "📲 Notifikationer virker kun på iOS, hvis StudyAtrium er blevet føjet til hjemmeskærmen. Tryk i Safari på <strong>Del → Føj til hjemmeskærm</strong>, åbn appen fra hjemmeskærmen, og kom så tilbage hertil.",
   "NotifUnsupportedMessage": "⚠️ Din browser understøtter ikke notifikationer. Brug venligst Safari eller en moderne desktopbrowser.",
   "NotifDefaultMessage": "Tillad notifikationer, så StudyAtrium kan minde dig om studiesessioner.",

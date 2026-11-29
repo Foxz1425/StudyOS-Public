@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Odaberi svoje trenutne kolegije. Klikni jednom za aktivan, ponovno za završen, ponovno za neaktivan.",
   "GradeLabel": "Ocjena",
   "NotifActiveMessage": "✅ Obavijesti su aktivne.",
-  "NotifBlockedMessage": "🚫 Obavijesti su blokirane. Omogući ih u Safarijevim postavkama za ovu stranicu i ponovno učitaj stranicu.",
+  "NotifBlockedMessage": "🚫 Obavijesti su blokirane. Omogući ih u postavkama preglednika za ovu stranicu i ponovno učitaj stranicu.",
   "NotifIosMessage": "📲 Obavijesti na iOS-u rade samo ako je StudyAtrium dodan na početni zaslon. U Safariju dodirni <strong>Dijeli → Dodaj na početni zaslon</strong>, otvori aplikaciju s početnog zaslona, a zatim se vrati ovamo.",
   "NotifUnsupportedMessage": "⚠️ Tvoj preglednik ne podržava obavijesti. Koristi Safari ili moderan preglednik za računalo.",
   "NotifDefaultMessage": "Dopusti obavijesti kako bi te StudyAtrium mogao podsjetiti na sesije učenja.",

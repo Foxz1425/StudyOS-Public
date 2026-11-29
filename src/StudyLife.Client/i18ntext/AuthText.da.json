@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Ny adgangsnøgle tilføjet — den skal godkendes nedenfor, før den kan bruges til login.",
   "LoginPendingApproval": "Denne adgangsnøgle afventer godkendelse på en allerede logget ind enhed. Åbn nøglelisten der, godkend den, og prøv igen.",
   "LinkNewDeviceButton": "Tilknyt en ny enhed",
-  "LinkNewDeviceInstructions": "Åbn /link i en browser på den nye enhed (samme adresse som denne app), og indtast denne kode:",
+  "LinkNewDeviceInstructions": "Åbn login-skærmen på den nye enhed, og vælg “{0}” (i en browser kan du også åbne /link – samme adresse som denne app). Indtast derefter denne kode:",
   "LinkNewDeviceExpiresFormat": "one=Gyldig i {0} minut endnu.|other=Gyldig i {0} minutter endnu.",
   "LinkNewDeviceDone": "Færdig",
   "LinkHeading": "Tilknyt denne enhed",

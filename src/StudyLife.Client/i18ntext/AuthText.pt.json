@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Nova chave de acesso adicionada — precisa de ser aprovada abaixo antes de poder ser usada para iniciar sessão.",
   "LoginPendingApproval": "Esta chave de acesso está a aguardar aprovação num dispositivo já com sessão iniciada. Abra lá a lista de chaves, aprove-a e tente novamente.",
   "LinkNewDeviceButton": "Associar um novo dispositivo",
-  "LinkNewDeviceInstructions": "No novo dispositivo, abre /link num navegador (o mesmo endereço desta app) e introduz este código:",
+  "LinkNewDeviceInstructions": "No novo dispositivo, abre o ecrã de início de sessão e escolhe «{0}» (num navegador também podes abrir /link – o mesmo endereço desta app). Depois introduz este código:",
   "LinkNewDeviceExpiresFormat": "one=Válido por mais {0} minuto.|other=Válido por mais {0} minutos.",
   "LinkNewDeviceDone": "Concluído",
   "LinkHeading": "Associar este dispositivo",

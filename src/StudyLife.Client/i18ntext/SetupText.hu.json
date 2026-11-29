@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Válaszd ki a jelenlegi tantárgyaidat. Egy kattintás: aktív, még egy: teljesített, még egy: inaktív.",
   "GradeLabel": "Jegy",
   "NotifActiveMessage": "✅ Az értesítések aktívak.",
-  "NotifBlockedMessage": "🚫 Az értesítések le vannak tiltva. Engedélyezd őket a Safari beállításaiban erre az oldalra, majd töltsd újra az oldalt.",
+  "NotifBlockedMessage": "🚫 Az értesítések le vannak tiltva. Engedélyezd őket a böngésző beállításaiban erre az oldalra, majd töltsd újra az oldalt.",
   "NotifIosMessage": "📲 iOS-en az értesítések csak akkor működnek, ha a StudyAtrium hozzá lett adva a kezdőképernyőhöz. A Safariban koppints a <strong>Megosztás → Hozzáadás a kezdőképernyőhöz</strong> lehetőségre, nyisd meg az appot a kezdőképernyőről, majd gyere vissza ide.",
   "NotifUnsupportedMessage": "⚠️ A böngésződ nem támogatja az értesítéseket. Használj Safarit vagy egy modern asztali böngészőt.",
   "NotifDefaultMessage": "Engedélyezd az értesítéseket, hogy a StudyAtrium emlékeztethessen a tanulási munkameneteidre.",

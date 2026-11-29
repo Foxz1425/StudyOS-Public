@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "New passkey added — approve it below before it can be used to sign in.",
   "LoginPendingApproval": "This passkey is waiting for approval on an already signed-in device. Open the passkey list there, approve it, then try again.",
   "LinkNewDeviceButton": "Link a new device",
-  "LinkNewDeviceInstructions": "On the new device, open /link in a browser (same address as this app) and enter this code:",
+  "LinkNewDeviceInstructions": "On the new device, open the sign-in screen and choose “{0}” (in a browser you can also open /link – same address as this app). Then enter this code:",
   "LinkNewDeviceExpiresFormat": "one=Valid for {0} more minute.|other=Valid for {0} more minutes.",
   "LinkNewDeviceDone": "Done",
   "LinkHeading": "Link this device",

@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "A fost adăugată o cheie de acces nouă — trebuie aprobată mai jos înainte de a putea fi folosită la autentificare.",
   "LoginPendingApproval": "Această cheie de acces așteaptă aprobare pe un dispozitiv deja autentificat. Deschide acolo lista de chei, aprob-o și încearcă din nou.",
   "LinkNewDeviceButton": "Conectează un dispozitiv nou",
-  "LinkNewDeviceInstructions": "Pe noul dispozitiv, deschide /link într-un browser (aceeași adresă ca a acestei aplicații) și introdu acest cod:",
+  "LinkNewDeviceInstructions": "Pe noul dispozitiv, deschide ecranul de autentificare și alege „{0}” (într-un browser poți deschide și /link – aceeași adresă ca a acestei aplicații). Apoi introdu acest cod:",
   "LinkNewDeviceExpiresFormat": "one=Valabil încă {0} minut.|other=Valabil încă {0} minute.",
   "LinkNewDeviceDone": "Gata",
   "LinkHeading": "Conectează acest dispozitiv",

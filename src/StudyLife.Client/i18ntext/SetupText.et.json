@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Vali oma praegused kursused. Klõpsa üks kord aktiivseks, veel kord lõpetatuks, veel kord mitteaktiivseks.",
   "GradeLabel": "Hinne",
   "NotifActiveMessage": "✅ Teavitused on aktiivsed.",
-  "NotifBlockedMessage": "🚫 Teavitused on blokeeritud. Luba need Safari seadistes selle saidi jaoks ja laadi leht uuesti.",
+  "NotifBlockedMessage": "🚫 Teavitused on blokeeritud. Luba need brauseri seadistes selle saidi jaoks ja laadi leht uuesti.",
   "NotifIosMessage": "📲 iOS-is töötavad teavitused ainult siis, kui StudyAtrium on lisatud avakuvale. Puuduta Safaris <strong>Jaga → Lisa avakuvale</strong>, ava rakendus avakuvalt ja tule seejärel siia tagasi.",
   "NotifUnsupportedMessage": "⚠️ Sinu brauser ei toeta teavitusi. Palun kasuta Safarit või mõnda uuemat lauaarvuti brauserit.",
   "NotifDefaultMessage": "Luba teavitused, et StudyAtrium saaks sulle õppeseanssidest meelde tuletada.",

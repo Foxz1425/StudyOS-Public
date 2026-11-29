@@ -47,7 +47,7 @@
   "PasskeysAddedPendingInfo": "Új azonosítókulcs hozzáadva — jóvá kell hagyni lent, mielőtt bejelentkezéshez használható lenne.",
   "LoginPendingApproval": "Ez az azonosítókulcs jóváhagyásra vár egy már bejelentkezett eszközön. Nyisd meg ott a kulcslistát, hagyd jóvá, majd próbáld újra.",
   "LinkNewDeviceButton": "Új eszköz összekapcsolása",
-  "LinkNewDeviceInstructions": "Az új eszközön nyisd meg a /link oldalt a böngészőben (ugyanaz a cím, mint ennél az appnál), és add meg ezt a kódot:",
+  "LinkNewDeviceInstructions": "Az új eszközön nyisd meg a bejelentkező képernyőt, és válaszd a(z) „{0}” lehetőséget (böngészőben a /link oldalt is megnyithatod – ugyanaz a cím, mint ennél az appnál). Ezután add meg ezt a kódot:",
   "LinkNewDeviceExpiresFormat": "Még {0} percig érvényes.",
   "LinkNewDeviceDone": "Kész",
   "LinkHeading": "Ezen eszköz összekapcsolása",

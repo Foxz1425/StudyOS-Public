@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Välj dina nuvarande kurser. Klicka en gång för aktiv, igen för avslutad, igen för inaktiv.",
   "GradeLabel": "Betyg",
   "NotifActiveMessage": "✅ Aviseringar är aktiverade.",
-  "NotifBlockedMessage": "🚫 Aviseringar har blockerats. Tillåt dem i Safaris inställningar för den här webbplatsen och ladda om sidan.",
+  "NotifBlockedMessage": "🚫 Aviseringar har blockerats. Tillåt dem i webbläsarens inställningar för den här webbplatsen och ladda om sidan.",
   "NotifIosMessage": "📲 Aviseringar fungerar bara på iOS om StudyAtrium har lagts till på hemskärmen. Tryck i Safari på <strong>Dela → Lägg till på hemskärmen</strong>, öppna appen från hemskärmen och kom sedan tillbaka hit.",
   "NotifUnsupportedMessage": "⚠️ Din webbläsare stöder inte aviseringar. Använd Safari eller en modern webbläsare på dator.",
   "NotifDefaultMessage": "Tillåt aviseringar så att StudyAtrium kan påminna dig om studiesessioner.",

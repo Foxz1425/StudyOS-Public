@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Izvēlieties savus pašreizējos kursus. Vienreiz noklikšķinot — aktīvs, vēlreiz — pabeigts, vēlreiz — neaktīvs.",
   "GradeLabel": "Atzīme",
   "NotifActiveMessage": "✅ Paziņojumi ir aktīvi.",
-  "NotifBlockedMessage": "🚫 Paziņojumi ir bloķēti. Lūdzu, atļaujiet tos Safari iestatījumos šai vietnei un pārlādējiet lapu.",
+  "NotifBlockedMessage": "🚫 Paziņojumi ir bloķēti. Lūdzu, atļaujiet tos pārlūkprogrammas iestatījumos šai vietnei un pārlādējiet lapu.",
   "NotifIosMessage": "📲 iOS ierīcēs paziņojumi darbojas tikai tad, ja StudyAtrium ir pievienots sākuma ekrānam. Safari pārlūkā pieskarieties <strong>Kopīgot → Pievienot sākuma ekrānam</strong>, atveriet lietotni no sākuma ekrāna un pēc tam atgriezieties šeit.",
   "NotifUnsupportedMessage": "⚠️ Jūsu pārlūkprogramma neatbalsta paziņojumus. Lūdzu, izmantojiet Safari vai modernu datora pārlūkprogrammu.",
   "NotifDefaultMessage": "Atļaujiet paziņojumus, lai StudyAtrium varētu atgādināt par mācību sesijām.",

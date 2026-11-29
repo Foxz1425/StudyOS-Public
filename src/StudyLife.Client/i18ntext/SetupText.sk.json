@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Vyberte svoje aktuálne kurzy. Jedno kliknutie = aktívny, ďalšie = dokončený, ďalšie = neaktívny.",
   "GradeLabel": "Známka",
   "NotifActiveMessage": "✅ Upozornenia sú aktívne.",
-  "NotifBlockedMessage": "🚫 Upozornenia boli zablokované. Povoľte ich prosím v nastaveniach Safari pre túto stránku a stránku znova načítajte.",
+  "NotifBlockedMessage": "🚫 Upozornenia boli zablokované. Povoľte ich prosím v nastaveniach prehliadača pre túto stránku a stránku znova načítajte.",
   "NotifIosMessage": "📲 Upozornenia fungujú na iOS iba vtedy, ak bola aplikácia StudyAtrium pridaná na plochu. V Safari klepnite na <strong>Zdieľať → Pridať na plochu</strong>, otvorte aplikáciu z plochy a potom sa vráťte sem.",
   "NotifUnsupportedMessage": "⚠️ Váš prehliadač nepodporuje upozornenia. Použite prosím Safari alebo moderný desktopový prehliadač.",
   "NotifDefaultMessage": "Povoľte upozornenia, aby vám StudyAtrium mohla pripomínať študijné relácie.",

@@ -17,7 +17,7 @@
   "CourseSelectionDesc": "Izberi svoje trenutne predmete. Klikni enkrat za aktiven, še enkrat za zaključen, še enkrat za neaktiven.",
   "GradeLabel": "Ocena",
   "NotifActiveMessage": "✅ Obvestila so aktivna.",
-  "NotifBlockedMessage": "🚫 Obvestila so blokirana. Omogoči jih v nastavitvah Safarija za to spletno mesto in znova naloži stran.",
+  "NotifBlockedMessage": "🚫 Obvestila so blokirana. Omogoči jih v nastavitvah brskalnika za to spletno mesto in znova naloži stran.",
   "NotifIosMessage": "📲 Na iOS-u obvestila delujejo le, če je bil StudyAtrium dodan na začetni zaslon. V Safariju se dotakni <strong>Deli → Dodaj na začetni zaslon</strong>, odpri aplikacijo z začetnega zaslona in se nato vrni sem.",
   "NotifUnsupportedMessage": "⚠️ Tvoj brskalnik ne podpira obvestil. Uporabi Safari ali sodoben namizni brskalnik.",
   "NotifDefaultMessage": "Dovoli obvestila, da te StudyAtrium lahko opomni na učne seje.",

@@ -179,7 +179,7 @@ public class PluralTests
     [Theory]
     [InlineData("en", "AchievementCoursesName", "1 course completed", "10 courses completed")]
     [InlineData("en", "AchievementPerfectWeekName", "1 perfect week", "4 perfect weeks")]
-    [InlineData("en", "AchievementProgramsName", "1 degree program completed", "2 degree programs completed")]
+    [InlineData("en", "AchievementProgramsName", "1 degree programme completed", "2 degree programmes completed")]
     [InlineData("de", "AchievementCoursesName", "1 Kurs abgeschlossen", "10 Kurse abgeschlossen")]
     [InlineData("de", "AchievementPerfectWeekName", "1 perfekte Woche", "4 perfekte Wochen")]
     [InlineData("de", "AchievementProgramsName", "1 Studiengang abgeschlossen", "2 Studiengänge abgeschlossen")]
