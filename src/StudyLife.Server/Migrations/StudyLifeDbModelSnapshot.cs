@@ -426,6 +426,35 @@ namespace StudyLife.Server.Migrations
                     b.ToTable("InstanceInfo");
                 });
 
+            modelBuilder.Entity("StudyLife.Server.Data.LiveActivityTokenEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AuthSessionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AuthUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthSessionId");
+
+                    b.HasIndex("AuthUserId", "AuthSessionId")
+                        .IsUnique();
+
+                    b.ToTable("LiveActivityTokens");
+                });
+
             modelBuilder.Entity("StudyLife.Server.Data.NoteEntity", b =>
                 {
                     b.Property<int>("Id")

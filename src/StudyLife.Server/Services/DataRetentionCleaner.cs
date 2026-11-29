@@ -56,6 +56,19 @@ public sealed class DataRetentionCleaner(RetentionOptions options)
                 && !db.AuthSessions.IgnoreQueryFilters().Any(s => s.Id == p.AuthSessionId))
             .ExecuteDeleteAsync(ct);
 
+        // Same two backstops for the per-device Live Activity tokens (LiveActivityTokenEntity): a
+        // token of a vanished session, and one nobody has re-registered for longer than an
+        // activity can live (it ends within hours) - the latter also ends the session-less rows
+        // migrated from the former per-user column, which have no session to expire with.
+        var orphanedTokens = await db.LiveActivityTokens.IgnoreQueryFilters()
+            .Where(t => t.AuthSessionId != null
+                && !db.AuthSessions.IgnoreQueryFilters().Any(s => s.Id == t.AuthSessionId))
+            .ExecuteDeleteAsync(ct);
+        var tokenCutoff = utcNow.AddDays(-LiveActivityTokenMaxAgeDays);
+        var staleTokens = await db.LiveActivityTokens.IgnoreQueryFilters()
+            .Where(t => t.UpdatedAt < tokenCutoff)
+            .ExecuteDeleteAsync(ct);
+
         var pushCutoff = utcNow.AddDays(-options.InactivePushSubscriptionDays);
         var pushSubscriptions = await db.PushSubscriptions.IgnoreQueryFilters()
             .Where(p => (p.CreatedAt == null || p.CreatedAt < pushCutoff)
@@ -99,8 +112,13 @@ public sealed class DataRetentionCleaner(RetentionOptions options)
 
         reminders += await DeleteOrphanedCourseGoalMarkersAsync(db, ct);
 
-        return new Result(sessions, invites, recoveryCodes, passkeys, pushSubscriptions + orphanedBound, reminders);
+        return new Result(sessions, invites, recoveryCodes, passkeys,
+            pushSubscriptions + orphanedBound + orphanedTokens + staleTokens, reminders);
     }
+
+    /// <summary>An ActivityKit activity ends after 8 hours (plus up to 4 on the lock screen), so a
+    /// token that was not registered again for two days belongs to no activity any more.</summary>
+    private const int LiveActivityTokenMaxAgeDays = 2;
 
     /// <summary>
     /// "coursegoal:{courseId}:reminder{n}d" markers deduplicate the goal reminders for as long as the

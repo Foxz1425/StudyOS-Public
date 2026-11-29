@@ -111,7 +111,8 @@ public class TimerStateConcurrencyTests : IClassFixture<CustomWebApplicationFact
         var controller = new TimerStateController(new TimerStateService(
             db,
             scope.ServiceProvider.GetRequiredService<WebhooksProxyClient>(),
-            scope.ServiceProvider.GetRequiredService<ICurrentUserAccessor>()));
+            scope.ServiceProvider.GetRequiredService<ICurrentUserAccessor>(),
+            scope.ServiceProvider.GetRequiredService<ILiveActivityTokenService>()));
 
         var result = await controller.Save(new TimerStateDto
         {
@@ -131,32 +132,38 @@ public class TimerStateConcurrencyTests : IClassFixture<CustomWebApplicationFact
     }
 
     [Fact]
-    public async Task SetLiveActivityPushToken_OnConflict_ReloadsAndKeepsTheNewToken()
+    public async Task SetLiveActivityPushToken_DoesNotTouchTheTimerRow_SoItCannotConflictWithTheWorker()
     {
-        await SeedAsync(e => { e.TimerModeId = 1; e.LiveActivityPushToken = "tok-old"; });
+        // The token used to live on this row and a registration racing the worker's write had to
+        // be reloaded and re-applied. It is stored per device in its own table now: registering
+        // while the timer row is changed underneath cannot conflict, and leaves the row alone.
+        await SeedAsync(e => { e.TimerModeId = 1; e.CurrentRound = 1; });
 
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<StudyLifeDb>();
-        _ = await db.TimerState.FirstAsync();
+        var timerRowBefore = await db.TimerState.AsNoTracking().FirstAsync();
 
-        // The worker decides the old token is expired and clears it, right as the app registers
-        // a new one - the registration must survive, otherwise the live activity is orphaned.
         await _factory.WithDbAsync(async other =>
         {
             var row = await other.TimerState.FirstAsync();
-            row.LiveActivityPushToken = null;
+            row.CurrentRound = 5;
             await other.SaveChangesAsync();
         });
 
         var controller = new TimerStateController(new TimerStateService(
             db,
             scope.ServiceProvider.GetRequiredService<WebhooksProxyClient>(),
-            scope.ServiceProvider.GetRequiredService<ICurrentUserAccessor>()));
+            scope.ServiceProvider.GetRequiredService<ICurrentUserAccessor>(),
+            new LiveActivityTokenService(db, scope.ServiceProvider.GetRequiredService<ICurrentUserAccessor>())));
 
-        var response = await controller.SetLiveActivityPushToken(new LiveActivityPushTokenDto { Token = "tok-fresh" });
+        var response = await controller.SetLiveActivityPushToken(new LiveActivityPushTokenDto { Token = "tok-fresh-registered" });
 
         Assert.IsType<Microsoft.AspNetCore.Mvc.OkResult>(response);
-        Assert.Equal("tok-fresh", (await ReadAsync()).LiveActivityPushToken);
+        Assert.Contains("tok-fresh-registered", await _factory.WithDbAsync(d =>
+            d.LiveActivityTokens.AsNoTracking().Select(t => t.Token).ToListAsync()));
+        var timerRowAfter = await ReadAsync();
+        Assert.Equal(5, timerRowAfter.CurrentRound); // the other writer's change stands
+        Assert.NotEqual(timerRowBefore.RowVersion, timerRowAfter.RowVersion);
     }
 }
 
@@ -213,18 +220,35 @@ public class LiveActivityPushConcurrencyTests : IClassFixture<CustomWebApplicati
             e.CurrentRound = 1;
             e.TimerModeId = 1;
             e.PhaseEndsAt = phaseEndsAt;
-            e.LiveActivityPushToken = "tok-in-flight";
+        });
+        await _factory.WithDbAsync(async db =>
+        {
+            await db.LiveActivityTokens.IgnoreQueryFilters().ExecuteDeleteAsync();
+            db.LiveActivityTokens.Add(new LiveActivityTokenEntity
+            {
+                AuthUserId = 1,
+                AuthSessionId = 2001,
+                Token = "tok-in-flight",
+                UpdatedAt = DateTime.UtcNow,
+            });
+            await db.SaveChangesAsync();
         });
 
         // Runs while the worker is waiting on APNs: the user stops the timer and the app
-        // registers a fresh live-activity token.
+        // registers a fresh live-activity token (another device's row, in its own table).
         var service = CreateService(() =>
         {
             using var scope = _factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<StudyLifeDb>();
             var row = db.TimerState.First();
             row.IsRunning = false;
-            row.LiveActivityPushToken = "tok-registered-while-in-flight";
+            db.LiveActivityTokens.Add(new LiveActivityTokenEntity
+            {
+                AuthUserId = 1,
+                AuthSessionId = 2002,
+                Token = "tok-registered-while-in-flight",
+                UpdatedAt = DateTime.UtcNow,
+            });
             db.SaveChanges();
         });
 
@@ -232,7 +256,8 @@ public class LiveActivityPushConcurrencyTests : IClassFixture<CustomWebApplicati
 
         var stored = await _factory.WithDbAsync(async db => await db.TimerState.AsNoTracking().FirstAsync());
         Assert.False(stored.IsRunning); // the user's stop stands
-        Assert.Equal("tok-registered-while-in-flight", stored.LiveActivityPushToken);
+        Assert.Contains("tok-registered-while-in-flight", await _factory.WithDbAsync(db =>
+            db.LiveActivityTokens.AsNoTracking().Select(t => t.Token).ToListAsync()));
         Assert.False(stored.IsBreak); // the worker's computed transition was NOT applied
         Assert.Equal(1, stored.CurrentRound);
         Assert.Equal(phaseEndsAt, stored.PhaseEndsAt); // next tick recomputes from the fresh row
@@ -248,7 +273,18 @@ public class LiveActivityPushConcurrencyTests : IClassFixture<CustomWebApplicati
             e.CurrentRound = 1;
             e.TimerModeId = 1;
             e.PhaseEndsAt = DateTime.Now.AddSeconds(-10);
-            e.LiveActivityPushToken = "tok-shared-context";
+        });
+        await _factory.WithDbAsync(async db =>
+        {
+            await db.LiveActivityTokens.IgnoreQueryFilters().ExecuteDeleteAsync();
+            db.LiveActivityTokens.Add(new LiveActivityTokenEntity
+            {
+                AuthUserId = 1,
+                AuthSessionId = 2003,
+                Token = "tok-shared-context",
+                UpdatedAt = DateTime.UtcNow,
+            });
+            await db.SaveChangesAsync();
         });
 
         var service = CreateService(() =>

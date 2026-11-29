@@ -202,7 +202,7 @@ public class LiveActivityTokenDeletionTests : IClassFixture<CustomWebApplication
 
     private Task<string?> StoredTokenAsync(int userId) =>
         _factory.WithDbAsync(async db =>
-            (await db.TimerState.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(t => t.AuthUserId == userId))?.LiveActivityPushToken);
+            (await db.LiveActivityTokens.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(t => t.AuthUserId == userId))?.Token);
 
     private static JsonContent Token(string token) => JsonContent.Create(new LiveActivityPushTokenDto { Token = token });
 
@@ -266,13 +266,14 @@ public class LiveActivityTokenDeletionTests : IClassFixture<CustomWebApplication
     }
 
     [Fact]
-    public Task AccountDeletion_RemovesTheLiveActivityToken_WithTheTimerStateRow()
+    public Task AccountDeletion_RemovesTheLiveActivityTokens_AsAPerUserTable()
     {
-        // TimerStateEntity has an AuthUserId column, so the generic per-user delete of the account
-        // deletion (UserDataCatalog.PerUserTables) covers the token; pinned here so a refactor of
-        // that catalog cannot silently leave it behind.
+        // LiveActivityTokenEntity has an AuthUserId column, so the generic per-user delete of the
+        // account deletion (UserDataCatalog.PerUserTables) covers every device's token; pinned
+        // here so a refactor of that catalog cannot silently leave them behind.
         using var scope = _factory.Services.CreateScope();
         var model = scope.ServiceProvider.GetRequiredService<StudyLifeDb>().Model;
+        Assert.Contains(UserDataCatalog.PerUserTables(model), t => t.ClrType == typeof(LiveActivityTokenEntity));
         Assert.Contains(UserDataCatalog.PerUserTables(model), t => t.ClrType == typeof(TimerStateEntity));
         Assert.Contains(UserDataCatalog.PerUserTables(model), t => t.ClrType == typeof(PushSubscriptionEntity));
         return Task.CompletedTask;

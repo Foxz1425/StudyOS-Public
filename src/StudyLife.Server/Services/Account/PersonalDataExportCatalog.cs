@@ -47,6 +47,10 @@ public static class PersonalDataExportCatalog
     /// <summary>User data deliberately left out of the export, each with the reason.</summary>
     public static readonly IReadOnlyDictionary<Type, string> NotExported = new Dictionary<Type, string>
     {
+        [typeof(LiveActivityTokenEntity)] =
+            "Short-lived ActivityKit push credential of the focus timer on one device (it lives as long as the lock-screen " +
+            "card, at most hours) - like the web-push keys and APNs tokens of account.pushDevices, which are exported as a " +
+            "device list without the credentials. The former per-user column was not part of account.timerState either.",
         [typeof(AiKeyOutboxEntity)] =
             "Delivery queue to the add-ons: a pending row can hold a freshly generated AI key in plaintext, and the rest " +
             "is retry bookkeeping. Whether an AI key exists is exported as account.accessKeys.",

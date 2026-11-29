@@ -34,9 +34,12 @@ public class LiveActivityPushEndpointTests : IClassFixture<CustomWebApplicationF
         _client = factory.CreateClient();
     }
 
-    private async Task<string?> ReadStoredTokenAsync()
-        => await _factory.WithDbAsync(async db =>
-            (await db.TimerState.AsNoTracking().FirstOrDefaultAsync())?.LiveActivityPushToken);
+    // Every test of this class registers through the factory's one seeded session, so the stored
+    // token of that device is the single row the previous test left behind (replaced on the next
+    // PUT) - the tests therefore look for their own unique token instead of "the" token.
+    private async Task<List<string>> ReadStoredTokensAsync()
+        => await _factory.WithDbAsync(db =>
+            db.LiveActivityTokens.AsNoTracking().Select(t => t.Token).ToListAsync());
 
     [Fact]
     public async Task SetLiveActivityPushToken_PersistsToken()
@@ -45,7 +48,7 @@ public class LiveActivityPushEndpointTests : IClassFixture<CustomWebApplicationF
             new LiveActivityPushTokenDto { Token = "activity-token-abc" });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("activity-token-abc", await ReadStoredTokenAsync());
+        Assert.Contains("activity-token-abc", await ReadStoredTokensAsync());
     }
 
     [Fact]
@@ -65,7 +68,7 @@ public class LiveActivityPushEndpointTests : IClassFixture<CustomWebApplicationF
         });
         Assert.Equal(HttpStatusCode.OK, putResponse.StatusCode);
 
-        Assert.Equal("activity-token-keep-me", await ReadStoredTokenAsync());
+        Assert.Contains("activity-token-keep-me", await ReadStoredTokensAsync());
     }
 
     [Fact]
@@ -78,7 +81,7 @@ public class LiveActivityPushEndpointTests : IClassFixture<CustomWebApplicationF
             new LiveActivityPushTokenDto { Token = null });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Null(await ReadStoredTokenAsync());
+        Assert.DoesNotContain("activity-token-to-clear", await ReadStoredTokensAsync());
     }
 
     [Theory]
@@ -92,7 +95,7 @@ public class LiveActivityPushEndpointTests : IClassFixture<CustomWebApplicationF
             new LiveActivityPushTokenDto { Token = token });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Null(await ReadStoredTokenAsync());
+        Assert.DoesNotContain(token, await ReadStoredTokensAsync());
     }
 }
 
@@ -116,7 +119,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
         return path;
     }
 
-    private (BackgroundTaskService Service, StubHttpHandler Handler) CreateService()
+    private (BackgroundTaskService Service, StubHttpHandler Handler) CreateService(
+        Func<HttpRequestMessage, HttpResponseMessage>? responder = null)
     {
         var config = new Dictionary<string, string?>
         {
@@ -127,9 +131,120 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             ["Apns:Endpoint"] = "https://apns.test",
         };
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(config).Build();
-        var handler = new StubHttpHandler(_ => new HttpResponseMessage(HttpStatusCode.OK));
+        var handler = new StubHttpHandler(responder ?? (_ => new HttpResponseMessage(HttpStatusCode.OK)));
         var sender = new ApnsSender(TestOptions.For<ApnsOptions>(configuration), NullLogger<ApnsSender>.Instance, new HttpClient(handler));
         return (BackgroundTaskServiceTestFactory.Create(_factory, sender), handler);
+    }
+
+    private Task SeedDueFocusPhaseAsync() => SeedTimerStateAsync(e =>
+    {
+        e.IsRunning = true;
+        e.IsBreak = false;
+        e.CurrentRound = 1;
+        e.TimerModeId = 1;
+        e.PhaseEndsAt = DateTime.Now.AddSeconds(-10);
+    });
+
+    [Fact]
+    public async Task RunLiveActivityPushAsync_TwoDevices_EachDeviceGetsItsOwnUpdate()
+    {
+        await SeedDueFocusPhaseAsync();
+        await SeedTokensAsync("tok-phone-aaaa", "tok-tablet-bbbb");
+        var (service, handler) = CreateService();
+
+        await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
+
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Contains(handler.Requests, r => r.Uri.EndsWith("/3/device/tok-phone-aaaa"));
+        Assert.Contains(handler.Requests, r => r.Uri.EndsWith("/3/device/tok-tablet-bbbb"));
+        Assert.All(handler.Requests, r => Assert.Contains("\"event\":\"update\"", r.Body));
+        Assert.Equal(["tok-phone-aaaa", "tok-tablet-bbbb"], await StoredTokensAsync());
+        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
+        Assert.True(stored.IsBreak); // adopted once, not once per device
+    }
+
+    [Fact]
+    public async Task RunLiveActivityPushAsync_OneDeviceTokenInvalid_RemovesOnlyThatDevicesToken()
+    {
+        await SeedDueFocusPhaseAsync();
+        await SeedTokensAsync("tok-phone-good1", "tok-tablet-dead1");
+        var (service, handler) = CreateService(request =>
+            new HttpResponseMessage(request.RequestUri!.AbsolutePath.EndsWith("tok-tablet-dead1")
+                ? HttpStatusCode.Gone
+                : HttpStatusCode.OK));
+
+        await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
+
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(["tok-phone-good1"], await StoredTokensAsync());
+        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
+        Assert.True(stored.IsBreak); // the working device got the transition, so it is adopted
+    }
+
+    [Fact]
+    public async Task RunLiveActivityPushAsync_BadDeviceTokenAnswer_AlsoRemovesThatDevicesToken()
+    {
+        await SeedDueFocusPhaseAsync();
+        await SeedTokensAsync("tok-phone-good2", "tok-tablet-bad22");
+        var (service, _) = CreateService(request =>
+            request.RequestUri!.AbsolutePath.EndsWith("tok-tablet-bad22")
+                ? new HttpResponseMessage(HttpStatusCode.BadRequest)
+                {
+                    Content = new StringContent("{\"reason\":\"BadDeviceToken\"}"),
+                }
+                : new HttpResponseMessage(HttpStatusCode.OK));
+
+        await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
+
+        Assert.Equal(["tok-phone-good2"], await StoredTokensAsync());
+    }
+
+    [Fact]
+    public async Task RunLiveActivityPushAsync_OneDeviceFailsTransiently_OtherDelivered_TransitionIsAdopted_TokenKept()
+    {
+        await SeedDueFocusPhaseAsync();
+        await SeedTokensAsync("tok-phone-good3", "tok-tablet-slow3");
+        var (service, _) = CreateService(request =>
+            new HttpResponseMessage(request.RequestUri!.AbsolutePath.EndsWith("tok-tablet-slow3")
+                ? HttpStatusCode.InternalServerError
+                : HttpStatusCode.OK));
+
+        await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
+
+        Assert.Equal(["tok-phone-good3", "tok-tablet-slow3"], await StoredTokensAsync());
+        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
+        Assert.True(stored.IsBreak);
+    }
+
+    [Fact]
+    public async Task RunLiveActivityPushAsync_EveryDeviceFailsTransiently_DoesNotAdvance_ButStillDropsTheDeadToken()
+    {
+        await SeedDueFocusPhaseAsync();
+        await SeedTokensAsync("tok-phone-slow4", "tok-tablet-dead4");
+        var (service, _) = CreateService(request =>
+            new HttpResponseMessage(request.RequestUri!.AbsolutePath.EndsWith("tok-tablet-dead4")
+                ? HttpStatusCode.Gone
+                : HttpStatusCode.InternalServerError));
+
+        await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
+
+        Assert.Equal(["tok-phone-slow4"], await StoredTokensAsync());
+        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
+        Assert.False(stored.IsBreak); // retried on the next tick
+    }
+
+    [Fact]
+    public async Task RunLiveActivityPushAsync_SessionEnd_StopsPushesToThatDeviceOnly()
+    {
+        await SeedDueFocusPhaseAsync();
+        await SeedTokensAsync("tok-phone-keep5", "tok-tablet-out5"); // sessions 1001 and 1002
+        await _factory.WithDbAsync(db => PushService.DeleteBoundToSessionsAsync(db, [1002]));
+        var (service, handler) = CreateService();
+
+        await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
+
+        var request = Assert.Single(handler.Requests);
+        Assert.EndsWith("/3/device/tok-phone-keep5", request.Uri);
     }
 
     private async Task SeedTimerStateAsync(Action<TimerStateEntity> configure) =>
@@ -141,6 +256,27 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             await db.SaveChangesAsync();
         });
 
+    /// <summary>Replaces the user's Live Activity tokens with one row per given token, each on its
+    /// own (made-up) session = its own device. Pass nothing for "no device has the activity".</summary>
+    private async Task SeedTokensAsync(params string[] tokens) =>
+        await _factory.WithDbAsync(async db =>
+        {
+            await db.LiveActivityTokens.IgnoreQueryFilters().ExecuteDeleteAsync();
+            var session = 1000;
+            foreach (var token in tokens)
+                db.LiveActivityTokens.Add(new LiveActivityTokenEntity
+                {
+                    AuthUserId = 1,
+                    AuthSessionId = ++session,
+                    Token = token,
+                    UpdatedAt = DateTime.UtcNow,
+                });
+            await db.SaveChangesAsync();
+        });
+
+    private async Task<List<string>> StoredTokensAsync() =>
+        await _factory.WithDbAsync(db => db.LiveActivityTokens.AsNoTracking().OrderBy(t => t.Id).Select(t => t.Token).ToListAsync());
+
     [Fact]
     public async Task RunLiveActivityPushAsync_NoToken_SendsNothing()
     {
@@ -149,8 +285,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             e.IsRunning = true;
             e.TimerModeId = 1;
             e.PhaseEndsAt = DateTime.Now.AddSeconds(-5);
-            e.LiveActivityPushToken = null;
         });
+        await SeedTokensAsync();
         var (service, handler) = CreateService();
 
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
@@ -166,8 +302,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             e.IsRunning = true;
             e.TimerModeId = 1;
             e.PhaseEndsAt = DateTime.Now.AddMinutes(10); // still in the future
-            e.LiveActivityPushToken = "tok-not-due";
         });
+        await SeedTokensAsync("tok-not-due");
         var (service, handler) = CreateService();
 
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
@@ -187,8 +323,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             e.CurrentRound = 1;
             e.TimerModeId = 1;
             e.PhaseEndsAt = DateTime.Now.AddSeconds(-1);
-            e.LiveActivityPushToken = "tok-head-start";
         });
+        await SeedTokensAsync("tok-head-start");
         var (service, handler) = CreateService();
 
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
@@ -216,8 +352,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             e.IsRunning = false; // paused/stopped
             e.TimerModeId = 1;
             e.PhaseEndsAt = DateTime.Now.AddSeconds(-5);
-            e.LiveActivityPushToken = "tok-paused";
         });
+        await SeedTokensAsync("tok-paused");
         var (service, handler) = CreateService();
 
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
@@ -236,8 +372,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             e.CurrentRound = 1;
             e.TimerModeId = 1;
             e.PhaseEndsAt = DateTime.Now.AddSeconds(-10);
-            e.LiveActivityPushToken = "tok-focus-to-break";
         });
+        await SeedTokensAsync("tok-focus-to-break");
         var (service, handler) = CreateService();
 
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
@@ -258,7 +394,7 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
         Assert.True(stored!.IsBreak);
         Assert.Equal(1, stored.CurrentRound); // the break doesn't increment the round yet
         Assert.True(stored.IsRunning);
-        Assert.Equal("tok-focus-to-break", stored.LiveActivityPushToken);
+        Assert.Equal(["tok-focus-to-break"], await StoredTokensAsync());
         Assert.True(stored.PhaseEndsAt > DateTime.Now); // advanced to the new (break) phase
     }
 
@@ -277,8 +413,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             e.CurrentRound = 1;
             e.TimerModeId = 1;
             e.PhaseEndsAt = DateTime.Now.AddSeconds(-10);
-            e.LiveActivityPushToken = "tok-transient-fail";
         });
+        await SeedTokensAsync("tok-transient-fail");
         var config = new Dictionary<string, string?>
         {
             ["Apns:KeyPath"] = _keyPath,
@@ -299,7 +435,7 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
         var stored = await _factory.WithDbAsync(async db => await db.TimerState.AsNoTracking().FirstOrDefaultAsync());
         Assert.Equal(originalPhaseEndsAt, stored!.PhaseEndsAt); // unchanged, not advanced to the break
         Assert.False(stored.IsBreak); // transition was NOT applied
-        Assert.Equal("tok-transient-fail", stored.LiveActivityPushToken); // token stays (not an expired token)
+        Assert.Equal(["tok-transient-fail"], await StoredTokensAsync()); // token stays (not an expired token)
     }
 
     [Fact]
@@ -315,8 +451,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             e.CurrentRound = 1;
             e.TimerModeId = 1;
             e.PhaseEndsAt = DateTime.Now.AddSeconds(-10);
-            e.LiveActivityPushToken = "tok-break-to-focus";
         });
+        await SeedTokensAsync("tok-break-to-focus");
         var (service, handler) = CreateService();
 
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
@@ -345,8 +481,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             e.CurrentRound = 4;
             e.TimerModeId = 1;
             e.PhaseEndsAt = DateTime.Now.AddSeconds(-10);
-            e.LiveActivityPushToken = "tok-session-complete";
         });
+        await SeedTokensAsync("tok-session-complete");
         var (service, handler) = CreateService();
 
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
@@ -368,8 +504,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             e.CurrentRound = 1;
             e.TimerModeId = 1;
             e.PhaseEndsAt = DateTime.Now.AddSeconds(-10);
-            e.LiveActivityPushToken = "tok-now-invalid";
         });
+        await SeedTokensAsync("tok-now-invalid");
         var config = new Dictionary<string, string?>
         {
             ["Apns:KeyPath"] = _keyPath,
@@ -385,8 +521,7 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
 
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
 
-        var stored = await _factory.WithDbAsync(async db => await db.TimerState.AsNoTracking().FirstOrDefaultAsync());
-        Assert.Null(stored!.LiveActivityPushToken);
+        Assert.Empty(await StoredTokensAsync());
     }
 
     /// <summary>Same stub pattern as ApnsPushTests.StubHttpHandler (private there) - a separate,
@@ -421,8 +556,8 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
             e.CurrentRound = 1;
             e.TimerModeId = 1;
             e.PhaseEndsAt = new DateTime(2, 1, 1);
-            e.LiveActivityPushToken = "tok-ancient-phase";
         });
+        await SeedTokensAsync("tok-ancient-phase");
         var (service, handler) = CreateService();
 
         var run = _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));

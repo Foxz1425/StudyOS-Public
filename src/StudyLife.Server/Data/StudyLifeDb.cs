@@ -39,6 +39,7 @@ public class StudyLifeDb : DbContext
     public DbSet<StudySessionEntity> Sessions => Set<StudySessionEntity>();
     public DbSet<UserSettingsEntity> Settings => Set<UserSettingsEntity>();
     public DbSet<PushSubscriptionEntity> PushSubscriptions => Set<PushSubscriptionEntity>();
+    public DbSet<LiveActivityTokenEntity> LiveActivityTokens => Set<LiveActivityTokenEntity>();
     public DbSet<SentReminderEntity> SentReminders => Set<SentReminderEntity>();
     public DbSet<TelemetryConsentLogEntity> TelemetryConsentLog => Set<TelemetryConsentLogEntity>();
     public DbSet<AiKeyOutboxEntity> AiKeyOutbox => Set<AiKeyOutboxEntity>();
@@ -116,6 +117,11 @@ public class StudyLifeDb : DbContext
         // physical endpoint, each only gets ITS OWN reminders on a push event.
         modelBuilder.Entity<PushSubscriptionEntity>().HasIndex(s => new { s.AuthUserId, s.Endpoint }).IsUnique();
         modelBuilder.Entity<PushSubscriptionEntity>().HasIndex(s => s.AuthSessionId);
+        // One Live Activity token per device (sign-in session) and user. A NULL session (a token
+        // from before the per-device storage, or from a credential that is not a session) never
+        // collides in the unique index - LiveActivityTokenService keeps that one row per user itself.
+        modelBuilder.Entity<LiveActivityTokenEntity>().HasIndex(t => new { t.AuthUserId, t.AuthSessionId }).IsUnique();
+        modelBuilder.Entity<LiveActivityTokenEntity>().HasIndex(t => t.AuthSessionId);
         modelBuilder.Entity<CourseGroupEntity>().HasIndex(g => g.StudyProgramId);
         modelBuilder.Entity<CustomCourseEntity>().HasIndex(c => c.StudyProgramId);
         modelBuilder.Entity<CourseResourceEntity>().HasIndex(r => r.CourseId);
@@ -200,6 +206,7 @@ public class StudyLifeDb : DbContext
         modelBuilder.Entity<StudySessionEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<UserSettingsEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<PushSubscriptionEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<LiveActivityTokenEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<SentReminderEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<TelemetryConsentLogEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<NoteEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
@@ -928,6 +935,37 @@ public class PushSubscriptionEntity
 }
 
 /// <summary>
+/// ActivityKit push token of the focus-timer Live Activity running on ONE device (native iOS
+/// app, paid profile) - hex-encoded like <see cref="PushSubscriptionEntity.ApnsToken"/>. A token
+/// belongs to a single activity on a single device, so it is keyed like the push registrations
+/// are: by the sign-in session of that device (<see cref="AuthSessionId"/>). Every device of a
+/// user with a running activity gets its own row and its own updates; ending a session
+/// (logout, "sign out everywhere else", expiry) removes exactly that device's row, and the
+/// worker removes a row whose token APNs reports as invalid. Replaces the former single
+/// <c>TimerStateEntity.LiveActivityPushToken</c> per user, which one device overwrote or cleared
+/// for all the others. Not part of TimerStateDto: the app registers it through its own endpoint.
+/// </summary>
+public class LiveActivityTokenEntity
+{
+    public int Id { get; set; }
+    public int AuthUserId { get; set; }
+
+    /// <summary>The sign-in session (AuthSessionEntity.Id) of the device that registered the
+    /// token. Null = not tied to a session: a row migrated from the per-user column, which no
+    /// longer knows its device, or a registration by a credential that is not a session. Such a
+    /// row is replaced as soon as a session registers the same token, and otherwise ends with an
+    /// APNs "invalid token" answer or the retention cleanup. Deliberately no foreign key, like
+    /// <see cref="PushSubscriptionEntity.AuthSessionId"/>.</summary>
+    public int? AuthSessionId { get; set; }
+
+    public string Token { get; set; } = "";
+
+    /// <summary>Last (re-)registration - the activity lives at most a few hours, so a row this
+    /// old is dead whatever APNs would say (DataRetentionCleaner).</summary>
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
 /// Persistently stores reminders already sent, so that after a server restart
 /// no duplicates or missing reminders occur.
 /// </summary>
@@ -1217,7 +1255,13 @@ public class TimerStateEntity
     /// Save(): this field is set exclusively via its own liveactivity-token endpoint,
     /// so that the normal state push from TimerService (start/pause/stop, runs on
     /// EVERY platform incl. web) doesn't overwrite it with null on every call. The worker
-    /// (BackgroundTaskService) clears it itself when the session ends.</summary>
+    /// (BackgroundTaskService) clears it itself when the session ends.
+    ///
+    /// LEGACY, no longer read or written: the token is stored per device now
+    /// (<see cref="LiveActivityTokenEntity"/>); the migration PerDeviceLiveActivityTokens moved
+    /// the values there and nulled this column. Kept (always null) for one release so a
+    /// not-yet-updated pod during a rolling deploy still maps the table - like the plaintext link
+    /// token columns, a later release drops it.</summary>
     public string? LiveActivityPushToken { get; set; }
 
     /// <summary>
@@ -1225,10 +1269,10 @@ public class TimerStateEntity
     /// UserSettingsEntity.Version above, which is deliberately only an app-level precondition.
     /// The difference is who the racing writers are: this row is written by the API AND by the
     /// worker, and the worker (RunLiveActivityPushAsync) holds its read across an outbound APNs
-    /// HTTP call that can take seconds. In that window the client can stop/pause the timer or
-    /// register a fresh live-activity token, and the worker's follow-up write would silently
-    /// resurrect the phase it computed from the now-stale row (or null out the brand-new push
-    /// token). Since worker and web run as separate processes/pods (k8s/05-worker.yaml), no
+    /// HTTP call that can take seconds. In that window the client can stop/pause the timer,
+    /// and the worker's follow-up write would silently resurrect the phase it computed from
+    /// the now-stale row (the Live Activity tokens used to share this row and could be nulled
+    /// the same way; they are per-device rows of their own now). Since worker and web run as separate processes/pods (k8s/05-worker.yaml), no
     /// in-process synchronization can close that window - only a WHERE clause on the row's own
     /// version can, which is exactly what the token adds to every UPDATE.
     ///

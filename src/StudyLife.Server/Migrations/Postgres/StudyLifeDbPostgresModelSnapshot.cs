@@ -449,6 +449,37 @@ namespace StudyLife.Server.Migrations.Postgres
                     b.ToTable("InstanceInfo");
                 });
 
+            modelBuilder.Entity("StudyLife.Server.Data.LiveActivityTokenEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AuthSessionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AuthUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthSessionId");
+
+                    b.HasIndex("AuthUserId", "AuthSessionId")
+                        .IsUnique();
+
+                    b.ToTable("LiveActivityTokens");
+                });
+
             modelBuilder.Entity("StudyLife.Server.Data.NoteEntity", b =>
                 {
                     b.Property<int>("Id")

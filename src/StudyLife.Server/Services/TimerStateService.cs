@@ -11,21 +11,27 @@ namespace StudyLife.Server.Services;
 /// <summary>
 /// The /api/timerstate domain operations: reading the shared timer row, the fire-and-forget
 /// state push with its out-of-order rejection and optimistic-concurrency retry, and the
-/// app-only live-activity token registration. <see cref="TimerStateController"/> keeps only
+/// app-only live-activity token registration (stored per device by
+/// <see cref="LiveActivityTokenService"/>). <see cref="TimerStateController"/> keeps only
 /// route binding - all three endpoints always answer 200, so there is nothing to map.
 /// </summary>
 public interface ITimerStateService
 {
     Task<TimerStateDto> GetAsync();
     Task<TimerStateDto> SaveAsync(TimerStateDto dto);
-    Task<ServiceResult> SetLiveActivityPushTokenAsync(LiveActivityPushTokenDto dto);
 
-    /// <summary>Deletes the caller's own Live Activity push token (idempotent) - the explicit
-    /// deletion path for "activity ended" and for sign-out.</summary>
-    Task<ServiceResult> DeleteLiveActivityPushTokenAsync();
+    /// <param name="sessionId">The sign-in session (= device) making the call; the token is
+    /// stored for that device only (see <see cref="LiveActivityTokenEntity"/>). Null for a
+    /// credential that is not a session.</param>
+    Task<ServiceResult> SetLiveActivityPushTokenAsync(LiveActivityPushTokenDto dto, int? sessionId);
+
+    /// <summary>Deletes the Live Activity push token of the calling device - and only that one
+    /// (idempotent) - the explicit deletion path for "activity ended" and for sign-out.</summary>
+    Task<ServiceResult> DeleteLiveActivityPushTokenAsync(int? sessionId);
 }
 
-public class TimerStateService(StudyLifeDb db, WebhooksProxyClient webhooks, ICurrentUserAccessor currentUser) : ITimerStateService
+public class TimerStateService(StudyLifeDb db, WebhooksProxyClient webhooks, ICurrentUserAccessor currentUser,
+    ILiveActivityTokenService liveActivityTokens) : ITimerStateService
 {
     /// <summary>
     /// How many times a write here is re-applied on top of a concurrently changed row before
@@ -150,7 +156,7 @@ public class TimerStateService(StudyLifeDb db, WebhooksProxyClient webhooks, ICu
     /// the normal state push from TimerService (start/pause/stop, runs on every platform incl.
     /// web) doesn't know about this app-only field and would otherwise overwrite it with null on
     /// every call. Only invoked by the app with the push entitlement (paid profile).</summary>
-    public async Task<ServiceResult> SetLiveActivityPushTokenAsync(LiveActivityPushTokenDto dto)
+    public async Task<ServiceResult> SetLiveActivityPushTokenAsync(LiveActivityPushTokenDto dto, int? sessionId)
     {
         // The token ends up in the APNs request path (ApnsSender), so it gets the same shape
         // check as a device token (audit L6). Null/empty stays the "activity ended" clear.
@@ -158,30 +164,17 @@ public class TimerStateService(StudyLifeDb db, WebhooksProxyClient webhooks, ICu
         if (token is not null && !PushService.IsValidApnsToken(token))
             return ServiceResult.Invalid("Invalid Live Activity push token.");
 
-        // Same retry-and-re-apply shape as SaveAsync above, and the most important place for it:
-        // the worker nulls this very field when it sees an expired token, so a registration
-        // racing that write is precisely the update that must not be lost - without it the app
-        // would sit with a live activity the server will never push to again.
-        for (var attempt = 0; ; attempt++)
-        {
-            var entity = await db.TimerState.GetOrCreateAsync(db);
-            entity.LiveActivityPushToken = token;
-            if (await SaveWithReloadAsync(attempt)) return ServiceResult.Success();
-        }
+        // Stored per device in its own table, no longer on the timer row: the worker's write to
+        // that row (phase advance) cannot race a registration any more, so the retry-and-reload
+        // dance this method used to need is gone with the shared column.
+        await liveActivityTokens.SetAsync(token, sessionId);
+        return ServiceResult.Success();
     }
 
-    public async Task<ServiceResult> DeleteLiveActivityPushTokenAsync()
+    public async Task<ServiceResult> DeleteLiveActivityPushTokenAsync(int? sessionId)
     {
-        // Same retry-and-re-apply shape as SetLiveActivityPushTokenAsync (the worker writes this
-        // row too). The row is per user (global query filter), so only the caller's own token is
-        // ever reachable. No row yet = nothing stored = already deleted.
-        for (var attempt = 0; ; attempt++)
-        {
-            var entity = await db.TimerState.FirstOrDefaultAsync();
-            if (entity?.LiveActivityPushToken is null) return ServiceResult.Success();
-            entity.LiveActivityPushToken = null;
-            if (await SaveWithReloadAsync(attempt)) return ServiceResult.Success();
-        }
+        await liveActivityTokens.DeleteAsync(sessionId);
+        return ServiceResult.Success();
     }
 
     /// <summary>

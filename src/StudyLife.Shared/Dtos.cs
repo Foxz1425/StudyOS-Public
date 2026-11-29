@@ -393,8 +393,9 @@ public class TimerStateDto
 }
 
 /// <summary>PUT api/timerstate/liveactivity-token - body for the app-only reporting of an
-/// ActivityKit push token (live activity push, paid profile). Null/empty = activity ended,
-/// delete token (no further push delivery for this user).</summary>
+/// ActivityKit push token (live activity push, paid profile). The token is stored for the
+/// calling device (its sign-in session); other devices of the user keep theirs. Null/empty =
+/// activity ended, delete this device's token (no further push delivery to this device).</summary>
 public class LiveActivityPushTokenDto
 {
     [MaxLength(512)]

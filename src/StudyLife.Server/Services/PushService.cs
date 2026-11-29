@@ -205,7 +205,8 @@ public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder) : IPus
     }
 
     /// <summary>
-    /// Deletes every web-push and APNs registration bound to one of the given (just ended)
+    /// Deletes every web-push and APNs registration - and the Live Activity token
+    /// (<see cref="LiveActivityTokenService"/>) - bound to one of the given (just ended)
     /// sessions - the server-side half of "signing out stops the pushes". Static and taking the
     /// caller's context, like <see cref="IsValidApnsToken"/>: it runs inside the session-ending
     /// operations (AuthAccountService, AuthRecoveryService, DataRetentionCleaner), which have no
@@ -218,9 +219,10 @@ public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder) : IPus
     {
         if (sessionIds.Count == 0) return 0;
         var ids = sessionIds.Select(id => (int?)id).ToList();
-        return await db.PushSubscriptions.IgnoreQueryFilters()
+        var registrations = await db.PushSubscriptions.IgnoreQueryFilters()
             .Where(p => ids.Contains(p.AuthSessionId))
             .ExecuteDeleteAsync(ct);
+        return registrations + await LiveActivityTokenService.DeleteBoundToSessionsAsync(db, sessionIds, ct);
     }
 
     private static string SyntheticApnsEndpoint(string token) => $"apns:{token}";

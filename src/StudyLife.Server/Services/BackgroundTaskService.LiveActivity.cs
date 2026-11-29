@@ -17,7 +17,7 @@ public partial class BackgroundTaskService
     /// than necessary
     /// (staleDate grace period in LiveActivityBridge.swift, see there). The "power switch" gate
     /// is ApnsSender.Enabled - without Apns config (free tier or config missing) this is a
-    /// silent no-op, TimerState/LiveActivityPushToken remain untouched.
+    /// silent no-op, TimerState/LiveActivityTokens remain untouched.
     ///
     /// Independently recomputes the phase-transition state machine from TimerService.Tick()
     /// (client): the device is locked/suspended in the meantime, so the client itself can no
@@ -31,7 +31,10 @@ public partial class BackgroundTaskService
 
         var state = await db.TimerState.FirstOrDefaultAsync();
         if (state is not { IsRunning: true, PhaseEndsAt: { } phaseEndsAt }) return;
-        if (state.LiveActivityPushToken is not { Length: > 0 } token) return;
+        // One token per device that currently has the activity (LiveActivityTokenEntity); each
+        // device is pushed to and cleaned up on its own, see PushToDevicesAsync.
+        var tokens = await db.LiveActivityTokens.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
+        if (tokens.Count == 0) return;
 
         // Local server time as everywhere else in the timer context (TimerStateService.GetAsync/
         // PushStateAsync in the client) - PhaseEndsAt was written in the same time base.
@@ -72,16 +75,15 @@ public partial class BackgroundTaskService
 
         if (complete)
         {
-            var outcome = await _apnsSender.SendLiveActivityEndAsync(token,
+            var adopt = await PushToDevicesAsync(db, tokens, token => _apnsSender.SendLiveActivityEndAsync(token,
                 new DateTimeOffset(endsAt), isBreak, secondsLeft: 0,
-                phaseTotalSeconds: 0, round: mode.Rounds, totalRounds: mode.Rounds);
+                phaseTotalSeconds: 0, round: mode.Rounds, totalRounds: mode.Rounds));
             // On a transient failure (Apple's sandbox environment is occasionally slow/
             // unreliable) save NOTHING - IsRunning/PhaseEndsAt stay at the old (already
             // expired) state, so the next tick (5s later) retries the same transition instead
             // of silently swallowing it.
-            if (outcome == ApnsSendOutcome.Failed) return;
+            if (!adopt) return;
             state.IsRunning = false;
-            if (outcome == ApnsSendOutcome.ExpiredToken) state.LiveActivityPushToken = null;
             await TrySaveTimerStateAsync(db, state);
             return;
         }
@@ -90,22 +92,56 @@ public partial class BackgroundTaskService
         var phaseTotalSeconds = (isBreak ? mode.BreakMinutes : mode.FocusMinutes) * 60;
         // Every push from here is a phase change the user did not see happen in the app (it is
         // closed or suspended, see the head start above), so make it audible.
-        var updateOutcome = await _apnsSender.SendLiveActivityUpdateAsync(token,
-            new DateTimeOffset(endsAt), isBreak, secondsLeft, phaseTotalSeconds, round, mode.Rounds,
-            BuildPhaseChangeAlert(mode.Name, isBreak, round, mode.Rounds, isBreak ? mode.BreakMinutes : mode.FocusMinutes, settings?.Language));
+        var alert = BuildPhaseChangeAlert(mode.Name, isBreak, round, mode.Rounds, isBreak ? mode.BreakMinutes : mode.FocusMinutes, settings?.Language);
+        var adoptUpdate = await PushToDevicesAsync(db, tokens, token => _apnsSender.SendLiveActivityUpdateAsync(token,
+            new DateTimeOffset(endsAt), isBreak, secondsLeft, phaseTotalSeconds, round, mode.Rounds, alert));
 
         // Same principle as above: only adopt the new phase state on a definitive outcome
         // (delivered OR token permanently invalid). A plain "Failed" leaves PhaseEndsAt in the
         // past - the next tick sends the same transition again instead of skipping it (observed
         // live: the card stayed frozen at 0:00 until the FOLLOWING phase expired, because the
         // failure caused the actual transition to be skipped).
-        if (updateOutcome == ApnsSendOutcome.Failed) return;
+        if (!adoptUpdate) return;
 
         state.IsBreak = isBreak;
         state.CurrentRound = round;
         state.PhaseEndsAt = endsAt;
-        if (updateOutcome == ApnsSendOutcome.ExpiredToken) state.LiveActivityPushToken = null;
         await TrySaveTimerStateAsync(db, state);
+    }
+
+    /// <summary>
+    /// Sends one phase change to every device that registered a Live Activity token and deletes
+    /// the token of each device APNs reports as permanently invalid (410/BadDeviceToken) - per
+    /// device, so one dead token never takes the others with it. Returns whether the caller may
+    /// adopt the transition: yes unless a send failed transiently and no device got it. If a
+    /// transient failure hits only some devices, the others have the update, so the transition
+    /// is adopted; the failed device then catches up when its app next opens (the card there
+    /// shows the stale state until then) - retrying would push the same alert again to the
+    /// devices that already have it. The deletes go straight to the table, not through the
+    /// timer row's save, so a concurrency conflict on that row cannot swallow them.
+    /// </summary>
+    private static async Task<bool> PushToDevicesAsync(
+        StudyLifeDb db, IReadOnlyList<LiveActivityTokenEntity> tokens, Func<string, Task<ApnsSendOutcome>> send)
+    {
+        var delivered = false;
+        var failed = false;
+        foreach (var device in tokens)
+        {
+            switch (await send(device.Token))
+            {
+                case ApnsSendOutcome.Delivered:
+                    delivered = true;
+                    break;
+                case ApnsSendOutcome.ExpiredToken:
+                    var id = device.Id;
+                    await db.LiveActivityTokens.Where(t => t.Id == id).ExecuteDeleteAsync();
+                    break;
+                default:
+                    failed = true;
+                    break;
+            }
+        }
+        return delivered || !failed;
     }
 
     /// <summary>How long after a phase end the worker leaves the transition to a running app
@@ -127,10 +163,9 @@ public partial class BackgroundTaskService
     /// Persists this tick's phase transition, treating an optimistic-concurrency conflict as
     /// "the client already moved on". The read at the top of RunLiveActivityPushAsync is
     /// separated from this write by an outbound APNs call (seconds, on an unreliable network),
-    /// and web and worker are separate processes - so a user pressing pause/stop, or the app
-    /// registering a fresh live-activity token, can land in between. Re-applying our computed
-    /// phase on top of that would resurrect a timer the user just stopped, or blank a token that
-    /// is seconds old (see TimerStateEntity.RowVersion). Dropping this tick's write costs
+    /// and web and worker are separate processes - so a user pressing pause/stop can land in
+    /// between. Re-applying our computed phase on top of that would resurrect a timer the user
+    /// just stopped (see TimerStateEntity.RowVersion). Dropping this tick's write costs
     /// nothing: the next tick is 5s away and recomputes the state machine from the row as it
     /// then actually stands. Deliberately no retry loop here, unlike TimerStateController -
     /// retrying would re-assert exactly the stale decision the conflict just rejected.

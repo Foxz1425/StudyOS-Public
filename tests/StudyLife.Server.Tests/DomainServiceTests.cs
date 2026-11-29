@@ -606,10 +606,12 @@ public class TimerStateServiceTests : IClassFixture<CustomWebApplicationFactory>
         }));
 
         await _factory.WithServiceAsync<ITimerStateService>(
-            (timer, _) => timer.SetLiveActivityPushTokenAsync(new LiveActivityPushTokenDto { Token = "tok-abc-123" }));
+            (timer, _) => timer.SetLiveActivityPushTokenAsync(new LiveActivityPushTokenDto { Token = "tok-abc-123" }, 4242));
 
         var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
-        Assert.Equal("tok-abc-123", stored.LiveActivityPushToken);
+        var token = await _factory.WithDbAsync(db => db.LiveActivityTokens.AsNoTracking().SingleAsync(t => t.AuthSessionId == 4242));
+        Assert.Equal("tok-abc-123", token.Token);
+        Assert.Null(stored.LiveActivityPushToken); // the legacy per-user column is not written any more
         Assert.True(stored.IsRunning);
         Assert.Equal(3, stored.CurrentRound);
     }
