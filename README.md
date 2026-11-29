@@ -609,6 +609,7 @@ Copyright (C) 2026 Lukas Koerber
 [AGPL-3.0](LICENSE) - if you run a modified version of this app as a network service, you
 must make your modified source available to its users. The Home Assistant integration is
 maintained as a separate, MIT-licensed repository: see [Home Assistant Integration](#home-assistant-integration).
+The licence covers the code, not the name, icon or App Store listing; see [TRADEMARKS.md](TRADEMARKS.md).
 
 Setup has an **About** section (web and native apps) with the version of the server and of the app
 you are running, the licence, a link to the source code of exactly that build (the commit or release

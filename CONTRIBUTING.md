@@ -53,7 +53,8 @@ small - but it is the same for every change, including the maintainer's own.
   royalty-free, perpetual licence to distribute your contribution as part of the app through app
   stores, including Apple's App Store, under their terms. Submitting such a pull request with
   signed-off commits grants it. If you do not want to grant it, say so in the pull request; the
-  change is then not merged into code that ships in the app.
+  change is then not merged into code that ships in the app. The name, icon and App Store
+  listing are not part of the licence, see [TRADEMARKS.md](TRADEMARKS.md).
 - **Licence headers.** Every new file states its licence and copyright, see
   [Licence headers](#licence-headers) (checked by `reuse lint` in `test-lint`).
 - **All 26 languages.** UI strings live in the resource tables checked by `tools/check-i18n.py`
