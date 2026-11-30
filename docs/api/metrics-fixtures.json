@@ -3,7 +3,7 @@
   "$fieldNotes": {
     "sessions[].startTime/endTime": "Naive local datetime, no timezone offset - matches StudySessionDto/StudySession's convention (server always uses DateTime.Now, never UtcNow, for these fields).",
     "expected.forecastDate": "Naive local datetime string (StudyMetrics.ForecastResult.ForecastDate), compared by DATE only.",
-    "expected.weekStudiedHours/monthStudiedHours vs. weekPlannedHours/monthPlannedHours": "One definition (StudyLife.Shared TargetStatus, docs/ARCHITECTURE.md 'Number semantics', owner decision 2026-11-29): progress is STUDIED time only (sessions StudyMetrics.IsStudied holds for). weekStudiedHours/monthStudiedHours are what MetricsHoursDto.Week/Month AND WeekQuota/MonthQuota's Hours, percent and warning are computed from; weekQuotaMissingHours/monthQuotaMissingHours are the distance to the MINIMUM target (not the maximum). weekPlannedHours/monthPlannedHours are the scheduled, not-yet-studied hours of the window (MetricsQuotaDto.PlannedHours): shown separately, never added to progress."
+    "expected.weekStudiedHours/monthStudiedHours vs. weekPlannedHours/monthPlannedHours": "One definition (StudyLife.Shared TargetStatus, docs/ARCHITECTURE.md 'Number semantics', owner decision 2026-11-29): progress is STUDIED time only (sessions StudyMetrics.IsStudied holds for). weekQuotaWarning/monthQuotaWarning (owner decision 2026-11-30) fire only when studied time is behind the pro-rata pace of the minimum over the COMPLETED days (before the 'now' day) of the window: minimum x completed days / days in the window (the month's real day count); a window that is over would keep studied < minimum. On the 1st of a month or a Monday nothing is expected yet, so there is no warning. weekStudiedHours/monthStudiedHours are what MetricsHoursDto.Week/Month AND WeekQuota/MonthQuota's Hours, percent and warning are computed from; weekQuotaMissingHours/monthQuotaMissingHours are the distance to the MINIMUM target (not the maximum). weekPlannedHours/monthPlannedHours are the scheduled, not-yet-studied hours of the window (MetricsQuotaDto.PlannedHours): shown separately, never added to progress."
   },
   "scenarios": [
     {
@@ -1603,7 +1603,7 @@
         "monthPlannedHours": 0.0,
         "monthStudiedHours": 0.0,
         "monthQuotaPercent": 0.0,
-        "monthQuotaWarning": true,
+        "monthQuotaWarning": false,
         "monthQuotaMissingHours": 100.0,
         "averageGrade": null,
         "ectsEarned": 90,
@@ -1660,7 +1660,7 @@
         "monthPlannedHours": 0.0,
         "monthStudiedHours": 0.0,
         "monthQuotaPercent": 0.0,
-        "monthQuotaWarning": true,
+        "monthQuotaWarning": false,
         "monthQuotaMissingHours": 100.0,
         "averageGrade": null,
         "ectsEarned": 180,

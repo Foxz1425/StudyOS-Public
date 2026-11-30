@@ -132,6 +132,7 @@ public class DashboardQuotaTileDto
     public int TargetMax { get; set; }
     public double Percent { get; set; }
     public double MinPercent { get; set; }
+    /// <summary>Behind the pro-rata pace of the minimum (TargetStatus.IsBehind), not merely below the minimum.</summary>
     public bool Warning { get; set; }
     /// <summary>Shortfall to the minimum goal, formatted; empty when there is no shortfall.</summary>
     public string MissingLabel { get; set; } = "";

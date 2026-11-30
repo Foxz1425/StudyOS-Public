@@ -1780,7 +1780,9 @@ public class MetricsHoursDto
 /// <summary>Shape shared by WeekQuota and MonthQuota (TargetStatus). Hours is STUDIED time only
 /// (equal to Hours.Week/Month above), MissingHours is the distance to TargetMin (not TargetMax),
 /// and PlannedHours is the not-yet-studied, scheduled time - reported separately, never part of
-/// Hours/Percent/Warning (owner decision 2026-11-29, docs/ARCHITECTURE.md "Number semantics").</summary>
+/// Hours/Percent/Warning. Warning is the pace rule (studied behind the pro-rata minimum of the
+/// completed days, TargetStatus.IsBehind), MissingHours stays the plain distance to the minimum
+/// (owner decisions 2026-11-29 and 2026-11-30, docs/ARCHITECTURE.md "Number semantics").</summary>
 public class MetricsQuotaDto
 {
     public double Hours { get; set; }

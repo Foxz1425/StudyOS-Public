@@ -261,8 +261,8 @@ public static class DashboardSummaryBuilder
         result.WeekQuota = BuildQuotaTile(weekStatus);
 
         // Monthly quota: absolute monthly goal, independently configurable from the weekly goal.
-        // Deliberately NOT prorated - the full goal applies to the label, the bar and the warning
-        // alike, so early-month progress simply shows as a small fill against the whole month.
+        // The label and the bar use the full goal (early-month progress is a small fill against the
+        // whole month); only the WARNING follows the pace of the completed days (TargetStatus.IsBehind).
         var monthStart = new DateTime(today.Year, today.Month, 1);
         var monthStatus = StudyMetrics.CalcTargetStatus(
             history, monthStart, DateTime.MaxValue, now, settings.MonthlyGoalMinHours, settings.MonthlyGoalMaxHours);
@@ -347,7 +347,7 @@ public static class DashboardSummaryBuilder
 
     /// <summary>
     /// A quota tile straight from the <see cref="TargetStatus"/>: studied hours drive the label,
-    /// bar and warning, "still need" is the distance to the minimum, and the planned hours are
+    /// and bar, the warning is the pace rule (<see cref="TargetStatus.IsBehind"/>), "still need" is the distance to the minimum, and the planned hours are
     /// their own label ("" when nothing is planned) - never added to the progress.
     /// </summary>
     private static DashboardQuotaTileDto BuildQuotaTile(TargetStatus status)
@@ -359,7 +359,7 @@ public static class DashboardSummaryBuilder
             TargetMax = (int)status.MaxHours,
             Percent = quota.Percent,
             MinPercent = quota.MinPercent,
-            Warning = !status.OnTarget,
+            Warning = status.IsBehind,
             HoursLabel = StudyMetrics.FormatHoursMinutes(status.StudiedHours, omitZeroMinutes: true),
             MissingLabel = status.OnTarget ? "" : StudyMetrics.FormatHoursMinutes(status.RemainingToMinHours, omitZeroMinutes: true),
             PlannedLabel = status.PlannedHours > 0 ? StudyMetrics.FormatHoursMinutes(status.PlannedHours, omitZeroMinutes: true) : "",

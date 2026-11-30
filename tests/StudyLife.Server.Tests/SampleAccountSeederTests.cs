@@ -65,7 +65,8 @@ public class SampleAccountSeederTests : IClassFixture<CustomWebApplicationFactor
     public static TheoryData<string, SampleDataLanguage> SeedDays()
     {
         var data = new TheoryData<string, SampleDataLanguage>();
-        foreach (var day in new[] { "2026-11-30", "2026-12-01", "2026-12-11", "2026-12-31" })
+        foreach (var day in new[] { "2026-11-30", "2026-12-01", "2026-12-11", "2026-12-31",
+                                   "2026-11-30 00:05", "2026-11-30 08:31", "2026-12-01 00:05", "2026-12-31 23:50" })
             foreach (var language in new[] { SampleDataLanguage.German, SampleDataLanguage.English })
                 data.Add(day, language);
         return data;
@@ -75,9 +76,10 @@ public class SampleAccountSeederTests : IClassFixture<CustomWebApplicationFactor
     [MemberData(nameof(SeedDays))]
     public async Task Seed_GoalsMatchTheSamplePace_QuotasOnTrack_GraduationNotBehind(string day, SampleDataLanguage language)
     {
-        var username = $"sample.pace.{day.Replace("-", "")}.{language}".ToLowerInvariant();
+        var username = $"sample.pace.{day.Replace("-", "").Replace(" ", "").Replace(":", "")}.{language}".ToLowerInvariant();
         var userId = await CreatePasswordAccountAsync(username);
-        var now = DateTime.Parse(day, System.Globalization.CultureInfo.InvariantCulture).Add(new TimeSpan(9, 41, 0));
+        var now = DateTime.Parse(day, System.Globalization.CultureInfo.InvariantCulture);
+        if (!day.Contains(' ')) now = now.Add(new TimeSpan(9, 41, 0)); // a bare date means the screenshot clock
 
         Assert.Equal(SampleAccountSeedOutcome.Seeded,
             await _factory.WithDbAsync(db => SampleAccountSeeder.SeedAsync(db, username, now, language)));
@@ -90,10 +92,10 @@ public class SampleAccountSeederTests : IClassFixture<CustomWebApplicationFactor
 
         var inputs = await _factory.WithDbAsync(db => SeededSummaryInputs.LoadAsync(db, userId, now));
         var summary = DashboardSummaryBuilder.Build(inputs.Dashboard);
-        // Progress is studied time only: a Monday morning may legitimately sit below the minimum.
-        // What must hold is that the tile's warning and "still need" agree.
-        Assert.Equal(summary.Sessions.WeekQuota.Warning, summary.Sessions.WeekQuota.MissingLabel != "");
-        Assert.Equal(summary.Sessions.MonthQuota.Warning, summary.Sessions.MonthQuota.MissingLabel != "");
+        // The warning follows the pace of the completed days: never on a Monday or the 1st, and
+        // the sample student studies at its goals' pace on every other day.
+        Assert.False(summary.Sessions.WeekQuota.Warning, $"week tile warns: {summary.Sessions.WeekQuota.HoursLabel}, still need {summary.Sessions.WeekQuota.MissingLabel}");
+        Assert.False(summary.Sessions.MonthQuota.Warning, $"month tile warns: {summary.Sessions.MonthQuota.HoursLabel}, still need {summary.Sessions.MonthQuota.MissingLabel}");
         var graduation = summary.Progress.GraduationGoal;
         Assert.True(graduation.Visible, "the graduation goal card is shown");
         Assert.False(graduation.Expired);

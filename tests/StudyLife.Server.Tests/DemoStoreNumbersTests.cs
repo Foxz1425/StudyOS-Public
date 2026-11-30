@@ -62,12 +62,39 @@ public class DemoStoreNumbersTests : IClassFixture<CustomWebApplicationFactory>
         Assert.True(graduation.Visible && !graduation.Expired && graduation.OnTrack,
             $"graduation goal behind pace: needs {graduation.RequiredValue} h/week, pace {graduation.PaceValue}");
 
-        // Progress is studied time only (planned sessions never count), so early in the week the
-        // tile may sit below the minimum; warning and "still need" must agree either way.
-        Assert.Equal(sessions.WeekQuota.Warning, sessions.WeekQuota.MissingLabel != "");
-        Assert.Equal(sessions.MonthQuota.Warning, sessions.MonthQuota.MissingLabel != "");
+        AssertNoBelowTargetWarning(sessions);
         Assert.Equal(SampleStudyGoals.SamplePace.WeeklyMinHours, sessions.WeekQuota.TargetMin);
         Assert.Equal(SampleStudyGoals.SamplePace.MonthlyMaxHours, sessions.MonthQuota.TargetMax);
+    }
+
+    /// <summary>Progress is studied time only, so the tile may sit below the minimum early in a
+    /// window ("still need" stays), but the "below target" warning follows the pace of the
+    /// completed days and the sample student is on pace on every seeded day.</summary>
+    private static void AssertNoBelowTargetWarning(DashboardSessionsSummaryDto sessions)
+    {
+        Assert.False(sessions.WeekQuota.Warning, $"week tile warns: studied {sessions.WeekQuota.HoursLabel}, still need {sessions.WeekQuota.MissingLabel}");
+        Assert.False(sessions.MonthQuota.Warning, $"month tile warns: studied {sessions.MonthQuota.HoursLabel}, still need {sessions.MonthQuota.MissingLabel}");
+    }
+
+    public static TheoryData<string, SampleDataLanguage> EdgeTimes()
+    {
+        // Monday just after midnight and mid-morning, the 1st, the month's last day (late), a
+        // 28-day February's last day and a Sunday evening.
+        var data = new TheoryData<string, SampleDataLanguage>();
+        foreach (var at in new[] { "2026-11-30 00:05", "2026-11-30 08:31", "2026-12-01 00:05", "2026-12-01 08:31",
+                                   "2026-12-31 23:50", "2026-12-06 21:00", "2027-02-28 12:00", "2027-03-01 00:05" })
+            foreach (var language in new[] { SampleDataLanguage.German, SampleDataLanguage.English })
+                data.Add(at, language);
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(EdgeTimes))]
+    public async Task The_demo_never_shows_below_target_at_edge_times(string at, SampleDataLanguage language)
+    {
+        var seeded = await SeedAsync(DateTime.Parse(at, System.Globalization.CultureInfo.InvariantCulture), language);
+
+        AssertNoBelowTargetWarning(DashboardSummaryBuilder.Build(seeded.Dashboard).Sessions);
     }
 
     [Fact]

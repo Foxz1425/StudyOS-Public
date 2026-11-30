@@ -279,7 +279,7 @@ public class MetricsController : ControllerBase
             TargetMax = (int)status.MaxHours,
             Percent = quota.Percent,
             MinPercent = quota.MinPercent,
-            Warning = !status.OnTarget,
+            Warning = status.IsBehind,
             MissingHours = status.RemainingToMinHours,
         };
     }

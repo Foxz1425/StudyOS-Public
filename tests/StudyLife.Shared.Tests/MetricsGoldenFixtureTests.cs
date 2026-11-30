@@ -179,7 +179,7 @@ public class MetricsGoldenFixtureTests
         Assert.Equal(expected.WeekPlannedHours, weekStatus.PlannedHours, precision: 6);
         Assert.Equal(expected.WeekStudiedHours, weekStudiedHours, precision: 6);
         Assert.Equal(expected.WeekQuotaPercent, weekQuota.Percent, precision: 6);
-        Assert.Equal(expected.WeekQuotaWarning, !weekStatus.OnTarget);
+        Assert.Equal(expected.WeekQuotaWarning, weekStatus.IsBehind);
         Assert.Equal(expected.WeekQuotaWarning, weekQuota.Warning);
         Assert.Equal(expected.WeekQuotaMissingHours, weekStatus.RemainingToMinHours, precision: 6);
         Assert.Equal(expected.WeekQuotaMissingHours, weekQuota.MissingHours, precision: 6);
@@ -187,7 +187,7 @@ public class MetricsGoldenFixtureTests
         Assert.Equal(expected.MonthPlannedHours, monthStatus.PlannedHours, precision: 6);
         Assert.Equal(expected.MonthStudiedHours, monthStudiedHours, precision: 6);
         Assert.Equal(expected.MonthQuotaPercent, monthQuota.Percent, precision: 6);
-        Assert.Equal(expected.MonthQuotaWarning, !monthStatus.OnTarget);
+        Assert.Equal(expected.MonthQuotaWarning, monthStatus.IsBehind);
         Assert.Equal(expected.MonthQuotaWarning, monthQuota.Warning);
         Assert.Equal(expected.MonthQuotaMissingHours, monthStatus.RemainingToMinHours, precision: 6);
         Assert.Equal(expected.MonthQuotaMissingHours, monthQuota.MissingHours, precision: 6);
