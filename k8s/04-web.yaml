@@ -114,7 +114,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: studylife
-          image: ghcr.io/lukislp/studylife-server:3.39.24 # set by the deploy-bump job (ci-cd.yml) on every release
+          image: ghcr.io/lukislp/studylife-server:3.40.0 # set by the deploy-bump job (ci-cd.yml) on every release
           imagePullPolicy: Always
           lifecycle:
             preStop:
