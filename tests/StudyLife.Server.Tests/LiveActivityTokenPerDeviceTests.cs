@@ -378,7 +378,9 @@ public class LiveActivityTokenMigrationTests : IDisposable
 #pragma warning restore EF1002
             }
 
-            await migrator.MigrateAsync();
+            // Only up to this migration: the next one (PerDeviceTimerState) drops the legacy
+            // column, whose emptying is what this test checks.
+            await migrator.MigrateAsync(ThisMigration);
         }
 
         using (var db = NewContext())
@@ -389,8 +391,12 @@ public class LiveActivityTokenMigrationTests : IDisposable
             Assert.Equal("legacytoken1111aaaa", row.Token);
             Assert.True(row.UpdatedAt > DateTime.UtcNow.AddMinutes(-5)); // "now", not the old timer row's date
 
-            Assert.All(await db.TimerState.IgnoreQueryFilters().AsNoTracking().ToListAsync(),
-                t => Assert.Null(t.LiveActivityPushToken));
+            var remaining = await db.Database
+                .SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM TimerState WHERE LiveActivityPushToken IS NOT NULL")
+                .SingleAsync();
+            Assert.Equal(0, remaining);
         }
     }
+
+    private const string ThisMigration = "20261129135256_PerDeviceLiveActivityTokens";
 }

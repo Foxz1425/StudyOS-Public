@@ -64,9 +64,10 @@ public class AuthAccountService(StudyLifeDb db, AuthSessionCache sessionCache, S
     public async Task LogoutAsync(int sessionId, string? sessionTokenHash)
     {
         await db.AuthSessions.Where(s => s.Id == sessionId).ExecuteDeleteAsync();
-        // The device this session registered for push must stop receiving pushes with it - done
-        // here, server side, so it does not depend on the app's best-effort unsubscribe call.
-        await PushService.DeleteBoundToSessionsAsync(db, [sessionId]);
+        // The device this session registered for push must stop receiving pushes with it, and its
+        // focus timer goes too - done here, server side, so it does not depend on the app's
+        // best-effort unsubscribe call (SessionBoundDeviceData).
+        await SessionBoundDeviceData.DeleteAsync(db, [sessionId]);
         // The handler's per-pod session cache (AuthSessionCache) would otherwise keep answering
         // for this token for up to 30 more seconds on THIS pod.
         if (sessionTokenHash is not null) sessionCache.Remove(sessionTokenHash);
@@ -147,7 +148,7 @@ public class AuthAccountService(StudyLifeDb db, AuthSessionCache sessionCache, S
         var revoked = await others.Select(s => new { s.Id, s.TokenHash }).ToListAsync();
         var revokedHashes = revoked.Select(s => s.TokenHash);
         var deleted = await others.ExecuteDeleteAsync();
-        await PushService.DeleteBoundToSessionsAsync(db, revoked.Select(s => s.Id).ToList());
+        await SessionBoundDeviceData.DeleteAsync(db, revoked.Select(s => s.Id).ToList());
         foreach (var hash in revokedHashes) sessionCache.Remove(hash);
         return deleted;
     }

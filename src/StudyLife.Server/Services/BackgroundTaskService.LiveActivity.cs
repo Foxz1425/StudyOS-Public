@@ -24,13 +24,15 @@ public partial class BackgroundTaskService
     /// longer tick. Both sides call TimerModeCatalog.AdvancePhase (StudyLife.Shared) for the
     /// actual transition math (audit finding D5) - any deviation would make the client and
     /// server displays drift apart.
+    ///
+    /// Per device: every device runs its own timer (TimerStateEntity, one row per sign-in
+    /// session), and each timer's phase changes go only to the Live Activity of the same device
+    /// (DeviceTimers.IsSameDevice) - the iPad's timer never reaches the iPhone's lock screen.
     /// </summary>
     internal async Task RunLiveActivityPushAsync(StudyLifeDb db)
     {
         if (!_apnsSender.Enabled) return;
 
-        var state = await db.TimerState.FirstOrDefaultAsync();
-        if (state is not { IsRunning: true, PhaseEndsAt: { } phaseEndsAt }) return;
         // One token per device that currently has the activity (LiveActivityTokenEntity); each
         // device is pushed to and cleaned up on its own, see PushToDevicesAsync.
         var tokens = await db.LiveActivityTokens.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
@@ -44,9 +46,31 @@ public partial class BackgroundTaskService
         // in-app chime. Acting on the very first tick after phaseEndsAt raced that PUT and could
         // add a second, alerting push on top. A few seconds stay well inside the card's 12s
         // stale grace (ApnsSender.LiveActivityStaleGrace).
-        if (now < phaseEndsAt + LiveActivityAppHeadStart) return;
+        var dueBefore = now - LiveActivityAppHeadStart;
+        var dueTimers = await db.TimerState
+            .Where(t => t.IsRunning && t.PhaseEndsAt != null && t.PhaseEndsAt <= dueBefore)
+            .OrderBy(t => t.Id)
+            .ToListAsync();
+        UserSettingsEntity? settings = null;
+        foreach (var timer in dueTimers)
+        {
+            var deviceTokens = tokens.Where(t => DeviceTimers.IsSameDevice(timer, t)).ToList();
+            if (deviceTokens.Count == 0) continue; // this device has no Live Activity to keep current
+            settings ??= await db.Settings.FirstOrDefaultAsync();
+            await AdvanceDeviceTimerAsync(db, timer, deviceTokens, settings, now);
+        }
+    }
 
-        var settings = await db.Settings.FirstOrDefaultAsync();
+    /// <summary>
+    /// One device's timer: computes the phase change(s) that happened while its app could not
+    /// tick, pushes them to that device's Live Activity token(s) and adopts the new state on the
+    /// device's row - run once per due device timer, so a transient failure or a concurrency
+    /// conflict on one device never holds back another.
+    /// </summary>
+    private async Task AdvanceDeviceTimerAsync(StudyLifeDb db, TimerStateEntity state,
+        IReadOnlyList<LiveActivityTokenEntity> tokens, UserSettingsEntity? settings, DateTime now)
+    {
+        var phaseEndsAt = state.PhaseEndsAt!.Value;
         var mode = ServerTimerModes.Resolve(state.TimerModeId, settings?.CustomTimerModes);
         if (mode == null) return; // Mode deleted/unknown - no crash, just skip the push
 
@@ -110,14 +134,15 @@ public partial class BackgroundTaskService
     }
 
     /// <summary>
-    /// Sends one phase change to every device that registered a Live Activity token and deletes
-    /// the token of each device APNs reports as permanently invalid (410/BadDeviceToken) - per
-    /// device, so one dead token never takes the others with it. Returns whether the caller may
-    /// adopt the transition: yes unless a send failed transiently and no device got it. If a
-    /// transient failure hits only some devices, the others have the update, so the transition
-    /// is adopted; the failed device then catches up when its app next opens (the card there
-    /// shows the stale state until then) - retrying would push the same alert again to the
-    /// devices that already have it. The deletes go straight to the table, not through the
+    /// Sends one phase change of a device's timer to that device's Live Activity token(s) - one
+    /// in practice, as the token is stored per device, but a legacy session-less token can sit
+    /// next to the session-less timer - and deletes each token APNs reports as permanently
+    /// invalid (410/BadDeviceToken), so one dead token never takes the others with it. Returns
+    /// whether the caller may adopt the transition on this device's timer: yes unless a send
+    /// failed transiently and no token got it. The decision is per device: another device's
+    /// transient failure has no say over this one, and if a transient failure hits only some
+    /// tokens of the device, the others have the update, so the transition is adopted (retrying
+    /// would push the same alert again). The deletes go straight to the table, not through the
     /// timer row's save, so a concurrency conflict on that row cannot swallow them.
     /// </summary>
     private static async Task<bool> PushToDevicesAsync(

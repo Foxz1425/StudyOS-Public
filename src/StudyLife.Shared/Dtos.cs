@@ -357,6 +357,10 @@ public class CreateStudyProgramCourseDto
 /// consumers (e.g. Home Assistant) can see whether a focus session is
 /// currently running - without duplicating the full timer logic. Only pushed on state
 /// transitions (start/pause/phase change/completion), not every second.
+/// Every device (sign-in session) has its own timer: GET/PUT api/timerstate from a signed-in
+/// device read and write that device's timer; any other credential (an add-on's API key) reads
+/// and writes the user's representative timer - the most recently active running one, or the
+/// most recently changed one if none runs. All timers: GET api/timerstate/devices.
 /// </summary>
 public class TimerStateDto
 {
@@ -390,6 +394,23 @@ public class TimerStateDto
     /// falls back to plain last-write-wins, exactly as before this field existed.
     /// </summary>
     public long? ClientSequence { get; set; }
+}
+
+/// <summary>
+/// One device's focus timer in GET api/timerstate/devices. The list is in representative order:
+/// the first entry is the timer a credential that is not a session gets from GET api/timerstate
+/// (the most recently active running timer, else the most recently changed one), so a consumer
+/// never has to re-implement that rule. ServerNow is set on every entry.
+/// </summary>
+public class DeviceTimerStateDto : TimerStateDto
+{
+    /// <summary>Stable id of this timer (it lives as long as the device stays signed in).</summary>
+    public int Id { get; set; }
+    /// <summary>True for the timer of the device making the request (a signed-in session).</summary>
+    public bool IsCurrentDevice { get; set; }
+    /// <summary>False for the "unknown device" timer: one written by an add-on while no device had
+    /// a timer, or the single timer from before the per-device timers.</summary>
+    public bool IsSignedInDevice { get; set; }
 }
 
 /// <summary>PUT api/timerstate/liveactivity-token - body for the app-only reporting of an

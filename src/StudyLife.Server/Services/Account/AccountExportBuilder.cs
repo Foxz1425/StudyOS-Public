@@ -102,10 +102,11 @@ public sealed class AccountExportBuilder(StudyLifeDb db) : IAccountExportBuilder
                 .Where(i => i.CreatedByUserId == userId).OrderBy(i => i.CreatedAt)
                 .Select(i => new InviteExportDto { CreatedAt = i.CreatedAt, ExpiresAt = i.ExpiresAt, UsedAt = i.UsedAt })
                 .ToListAsync(),
-            TimerState = await db.TimerState.IgnoreQueryFilters().AsNoTracking()
-                .Where(t => t.AuthUserId == userId)
+            TimerStates = await db.TimerState.IgnoreQueryFilters().AsNoTracking()
+                .Where(t => t.AuthUserId == userId).OrderBy(t => t.Id)
                 .Select(t => new TimerStateExportDto
                 {
+                    SignedInDevice = t.AuthSessionId != null,
                     SessionId = t.SessionId,
                     IsRunning = t.IsRunning,
                     IsBreak = t.IsBreak,
@@ -113,7 +114,7 @@ public sealed class AccountExportBuilder(StudyLifeDb db) : IAccountExportBuilder
                     TimerModeId = t.TimerModeId,
                     PhaseEndsAt = t.PhaseEndsAt,
                     UpdatedAt = t.UpdatedAt,
-                }).FirstOrDefaultAsync(),
+                }).ToListAsync(),
             SentNotifications = await db.SentReminders.IgnoreQueryFilters().AsNoTracking()
                 .Where(r => r.AuthUserId == userId).OrderBy(r => r.SentAt)
                 .Select(r => new SentNotificationExportDto { Key = r.Key, SentAt = r.SentAt })

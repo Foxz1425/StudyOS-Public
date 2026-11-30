@@ -550,6 +550,9 @@ public class TimerStateServiceTests : IClassFixture<CustomWebApplicationFactory>
 
     public TimerStateServiceTests(CustomWebApplicationFactory factory) => _factory = factory;
 
+    /// <summary>A made-up sign-in session = the device these tests write as.</summary>
+    private const int Device = 9001;
+
     [Fact]
     public async Task SaveAsync_ThenGetAsync_RoundTripsTheStateAndStampsServerNow()
     {
@@ -560,9 +563,9 @@ public class TimerStateServiceTests : IClassFixture<CustomWebApplicationFactory>
             CurrentRound = 2,
             TimerModeId = 1,
             ClientSequence = 100,
-        }));
+        }, Device));
 
-        var current = await _factory.WithServiceAsync<ITimerStateService, TimerStateDto>((timer, _) => timer.GetAsync());
+        var current = await _factory.WithServiceAsync<ITimerStateService, TimerStateDto>((timer, _) => timer.GetAsync(Device));
 
         Assert.True(current.IsRunning);
         Assert.Equal(2, current.CurrentRound);
@@ -579,7 +582,7 @@ public class TimerStateServiceTests : IClassFixture<CustomWebApplicationFactory>
             CurrentRound = 5,
             TimerModeId = 1,
             ClientSequence = 200,
-        }));
+        }, Device));
 
         var stale = await _factory.WithServiceAsync<ITimerStateService, TimerStateDto>((timer, _) => timer.SaveAsync(new TimerStateDto
         {
@@ -587,7 +590,7 @@ public class TimerStateServiceTests : IClassFixture<CustomWebApplicationFactory>
             CurrentRound = 1,
             TimerModeId = 1,
             ClientSequence = 199,
-        }));
+        }, Device));
 
         // Dropped silently (no exception, no 409) and answered with the row as it stands.
         Assert.True(stale.IsRunning);
@@ -603,15 +606,14 @@ public class TimerStateServiceTests : IClassFixture<CustomWebApplicationFactory>
             IsRunning = true,
             CurrentRound = 3,
             TimerModeId = 1,
-        }));
+        }, 4242));
 
         await _factory.WithServiceAsync<ITimerStateService>(
             (timer, _) => timer.SetLiveActivityPushTokenAsync(new LiveActivityPushTokenDto { Token = "tok-abc-123" }, 4242));
 
-        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
+        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().SingleAsync(t => t.AuthSessionId == 4242));
         var token = await _factory.WithDbAsync(db => db.LiveActivityTokens.AsNoTracking().SingleAsync(t => t.AuthSessionId == 4242));
         Assert.Equal("tok-abc-123", token.Token);
-        Assert.Null(stored.LiveActivityPushToken); // the legacy per-user column is not written any more
         Assert.True(stored.IsRunning);
         Assert.Equal(3, stored.CurrentRound);
     }

@@ -927,6 +927,9 @@ namespace StudyLife.Server.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("AuthSessionId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("AuthUserId")
                         .HasColumnType("INTEGER");
 
@@ -941,9 +944,6 @@ namespace StudyLife.Server.Migrations
 
                     b.Property<long?>("LastClientSequence")
                         .HasColumnType("INTEGER");
-
-                    b.Property<string>("LiveActivityPushToken")
-                        .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("PhaseEndsAt")
                         .HasColumnType("TEXT");
@@ -963,8 +963,14 @@ namespace StudyLife.Server.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AuthUserId")
+                    b.HasIndex("AuthSessionId");
+
+                    b.HasIndex("AuthUserId", "AuthSessionId")
                         .IsUnique();
+
+                    b.HasIndex(new[] { "AuthUserId" }, "IX_TimerState_AuthUserId_Sessionless")
+                        .IsUnique()
+                        .HasFilter("\"AuthSessionId\" IS NULL");
 
                     b.ToTable("TimerState");
                 });

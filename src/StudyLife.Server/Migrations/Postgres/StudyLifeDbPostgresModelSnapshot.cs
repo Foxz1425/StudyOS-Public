@@ -978,6 +978,9 @@ namespace StudyLife.Server.Migrations.Postgres
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AuthSessionId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("AuthUserId")
                         .HasColumnType("integer");
 
@@ -992,9 +995,6 @@ namespace StudyLife.Server.Migrations.Postgres
 
                     b.Property<long?>("LastClientSequence")
                         .HasColumnType("bigint");
-
-                    b.Property<string>("LiveActivityPushToken")
-                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PhaseEndsAt")
                         .HasColumnType("timestamp without time zone");
@@ -1014,8 +1014,14 @@ namespace StudyLife.Server.Migrations.Postgres
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AuthUserId")
+                    b.HasIndex("AuthSessionId");
+
+                    b.HasIndex("AuthUserId", "AuthSessionId")
                         .IsUnique();
+
+                    b.HasIndex(new[] { "AuthUserId" }, "IX_TimerState_AuthUserId_Sessionless")
+                        .IsUnique()
+                        .HasFilter("\"AuthSessionId\" IS NULL");
 
                     b.ToTable("TimerState");
                 });

@@ -9,16 +9,25 @@ using StudyLife.Shared;
 namespace StudyLife.Server.Services;
 
 /// <summary>
-/// The /api/timerstate domain operations: reading the shared timer row, the fire-and-forget
-/// state push with its out-of-order rejection and optimistic-concurrency retry, and the
-/// app-only live-activity token registration (stored per device by
-/// <see cref="LiveActivityTokenService"/>). <see cref="TimerStateController"/> keeps only
-/// route binding - all three endpoints always answer 200, so there is nothing to map.
+/// The /api/timerstate domain operations: reading the caller's timer and the list of all device
+/// timers, the fire-and-forget state push with its out-of-order rejection and
+/// optimistic-concurrency retry, and the app-only live-activity token registration (stored per
+/// device by <see cref="LiveActivityTokenService"/>). Every device (sign-in session) has its own
+/// timer; which row a caller gets is decided by <see cref="DeviceTimers"/>.
+/// <see cref="TimerStateController"/> keeps only route binding.
 /// </summary>
 public interface ITimerStateService
 {
-    Task<TimerStateDto> GetAsync();
-    Task<TimerStateDto> SaveAsync(TimerStateDto dto);
+    /// <param name="sessionId">The sign-in session (= device) making the call: it reads its own
+    /// timer. Null for a credential that is not a session: it reads the representative timer.</param>
+    Task<TimerStateDto> GetAsync(int? sessionId);
+
+    /// <summary>Every timer of the user, one per device, in representative order.</summary>
+    Task<List<DeviceTimerStateDto>> ListAsync(int? sessionId);
+
+    /// <param name="sessionId">As for <see cref="GetAsync"/>: a device writes its own timer, any
+    /// other credential the representative one.</param>
+    Task<TimerStateDto> SaveAsync(TimerStateDto dto, int? sessionId);
 
     /// <param name="sessionId">The sign-in session (= device) making the call; the token is
     /// stored for that device only (see <see cref="LiveActivityTokenEntity"/>). Null for a
@@ -35,23 +44,42 @@ public class TimerStateService(StudyLifeDb db, WebhooksProxyClient webhooks, ICu
 {
     /// <summary>
     /// How many times a write here is re-applied on top of a concurrently changed row before
-    /// giving up - see SaveWithReloadAsync. Three is plenty for the only real contender
-    /// (BackgroundTaskService.RunLiveActivityPushAsync, which writes this row at most once per
-    /// 5s tick and backs off on its own conflict); a higher number would only ever matter
-    /// against a writer that is hammering the row faster than we can re-read it, which is not a
-    /// shape any caller of this endpoint has.
+    /// giving up - see SaveWithReloadAsync. Three is plenty for the only real contenders
+    /// (BackgroundTaskService.RunLiveActivityPushAsync, which writes a device's row at most once
+    /// per 5s tick and backs off on its own conflict, and a second device taking over the
+    /// session-less row at the same moment); a higher number would only ever matter against a
+    /// writer that is hammering the row faster than we can re-read it, which is not a shape any
+    /// caller of this endpoint has.
     /// </summary>
     private const int MaxConcurrencyRetries = 3;
 
-    public async Task<TimerStateDto> GetAsync()
+    public async Task<TimerStateDto> GetAsync(int? sessionId)
     {
-        var entity = await db.TimerState.FirstOrDefaultAsync()
+        var entity = await DeviceTimers.FindForCallerAsync(db, sessionId)
             ?? new TimerStateEntity();
         var dto = ToDto(entity);
         // Server clock as the shared reference for the remaining-time display on other
         // devices (see TimerStateDto.ServerNow) - DateTime.Now like everywhere else (TZ=Europe/Berlin).
         dto.ServerNow = DateTime.Now;
         return dto;
+    }
+
+    public async Task<List<DeviceTimerStateDto>> ListAsync(int? sessionId)
+    {
+        var rows = await db.TimerState.AsNoTracking().InRepresentativeOrder().ToListAsync();
+        var now = DateTime.Now;
+        return rows.Select(e =>
+        {
+            var dto = new DeviceTimerStateDto
+            {
+                Id = e.Id,
+                IsCurrentDevice = sessionId is not null && e.AuthSessionId == sessionId,
+                IsSignedInDevice = e.AuthSessionId is not null,
+                ServerNow = now,
+            };
+            CopyState(e, dto);
+            return dto;
+        }).ToList();
     }
 
     /// <summary>
@@ -66,21 +94,21 @@ public class TimerStateService(StudyLifeDb db, WebhooksProxyClient webhooks, ICu
     /// would be useless here for the same reason spelled out for the sequence check below:
     /// TimerService fires this PUT unawaited, there is no interactive caller to retry.
     /// </summary>
-    public async Task<TimerStateDto> SaveAsync(TimerStateDto dto)
+    public async Task<TimerStateDto> SaveAsync(TimerStateDto dto, int? sessionId)
     {
         for (var attempt = 0; ; attempt++)
         {
-            if (await TrySaveAsync(dto, attempt) is { } result) return result;
+            if (await TrySaveAsync(dto, sessionId, attempt) is { } result) return result;
         }
     }
 
     /// <summary>One attempt of <see cref="SaveAsync"/>; null means "the row changed underneath us,
-    /// call again". Split out so the whole read-modify-write (including the sequence check and
-    /// the wasRunning edge detection, both of which must be judged against the row as it
-    /// ACTUALLY stands) is what gets retried, not just the SaveChangesAsync call.</summary>
-    private async Task<TimerStateDto?> TrySaveAsync(TimerStateDto dto, int attempt)
+    /// call again". Split out so the whole read-modify-write (including which row is the caller's,
+    /// the sequence check and the wasRunning edge detection, all of which must be judged against
+    /// the rows as they ACTUALLY stand) is what gets retried, not just the SaveChangesAsync call.</summary>
+    private async Task<TimerStateDto?> TrySaveAsync(TimerStateDto dto, int? sessionId, int attempt)
     {
-        var entity = await db.TimerState.GetOrCreateAsync(db);
+        var entity = await DeviceTimers.GetOrCreateForCallerAsync(db, sessionId);
         var wasRunning = entity.IsRunning;
 
         // Sequence-based out-of-order rejection (audit S6): TimerService fires this PUT
@@ -106,7 +134,7 @@ public class TimerStateService(StudyLifeDb db, WebhooksProxyClient webhooks, ICu
         // silently nulled rather than rejected with 400 - this is the high-frequency, fire-and-
         // forget timer sync path (see the SaveAsync doc comment above), and a hard failure here
         // would just break the timer push for no one to retry.
-        entity.SessionId = dto.SessionId is { } sessionId && await db.Sessions.AnyAsync(s => s.Id == sessionId)
+        entity.SessionId = dto.SessionId is { } studySessionId && await db.Sessions.AnyAsync(s => s.Id == studySessionId)
             ? dto.SessionId
             : null;
         entity.IsRunning = dto.IsRunning;
@@ -207,15 +235,22 @@ public class TimerStateService(StudyLifeDb db, WebhooksProxyClient webhooks, ICu
         }
     }
 
-    private static TimerStateDto ToDto(TimerStateEntity e) => new()
+    private static TimerStateDto ToDto(TimerStateEntity e)
     {
-        SessionId = e.SessionId,
-        IsRunning = e.IsRunning,
-        IsBreak = e.IsBreak,
-        CurrentRound = e.CurrentRound,
-        TimerModeId = e.TimerModeId,
-        PhaseEndsAt = e.PhaseEndsAt,
-        UpdatedAt = e.UpdatedAt,
-        ClientSequence = e.LastClientSequence,
-    };
+        var dto = new TimerStateDto();
+        CopyState(e, dto);
+        return dto;
+    }
+
+    private static void CopyState(TimerStateEntity e, TimerStateDto dto)
+    {
+        dto.SessionId = e.SessionId;
+        dto.IsRunning = e.IsRunning;
+        dto.IsBreak = e.IsBreak;
+        dto.CurrentRound = e.CurrentRound;
+        dto.TimerModeId = e.TimerModeId;
+        dto.PhaseEndsAt = e.PhaseEndsAt;
+        dto.UpdatedAt = e.UpdatedAt;
+        dto.ClientSequence = e.LastClientSequence;
+    }
 }

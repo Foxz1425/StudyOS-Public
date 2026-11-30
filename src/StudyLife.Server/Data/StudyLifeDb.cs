@@ -126,17 +126,25 @@ public class StudyLifeDb : DbContext
         modelBuilder.Entity<CustomCourseEntity>().HasIndex(c => c.StudyProgramId);
         modelBuilder.Entity<CourseResourceEntity>().HasIndex(r => r.CourseId);
 
-        // "One row per user" enforced at the DB level (bug fix): UserSettingsEntity/TimerStateEntity
-        // were previously singleton-per-user by convention only - multiple independent
-        // get-or-create call sites (SettingsService.SaveAsync, BackupController.
-        // TouchLastBackupDownloadAt, TimerStateService.SaveAsync/SetLiveActivityPushTokenAsync) could
-        // race on a user's very first write and each insert their own row, after which
-        // FirstOrDefaultAsync picked one of the duplicates nondeterministically forever. The
-        // migration adding these indexes (AddPerUserUniqueRows/-Postgres) deduplicates any
-        // already-existing poisoned rows first; EntityUpsertHelper.GetOrCreateAsync now relies on
-        // this index as the actual race lock (same claim-first pattern as SentReminders).
+        // "One row per user" enforced at the DB level (bug fix): UserSettingsEntity was previously
+        // singleton-per-user by convention only - multiple independent get-or-create call sites
+        // (SettingsService.SaveAsync, BackupController.TouchLastBackupDownloadAt) could race on a
+        // user's very first write and each insert their own row, after which FirstOrDefaultAsync
+        // picked one of the duplicates nondeterministically forever. The migration adding these
+        // indexes (AddPerUserUniqueRows/-Postgres) deduplicates any already-existing poisoned rows
+        // first; EntityUpsertHelper.GetOrCreateAsync now relies on this index as the actual race
+        // lock (same claim-first pattern as SentReminders).
         modelBuilder.Entity<UserSettingsEntity>().HasIndex(s => s.AuthUserId).IsUnique();
-        modelBuilder.Entity<TimerStateEntity>().HasIndex(s => s.AuthUserId).IsUnique();
+        // One focus timer per device (sign-in session) and user - same key as the Live Activity
+        // tokens above. The unique index is the race lock for a device's first write
+        // (DeviceTimers.GetOrCreateForCallerAsync). A NULL session never collides in it, so the
+        // single session-less "unknown device" row per user has its own filtered unique index;
+        // the filter is plain SQL both providers understand.
+        modelBuilder.Entity<TimerStateEntity>().HasIndex(s => new { s.AuthUserId, s.AuthSessionId }).IsUnique();
+        modelBuilder.Entity<TimerStateEntity>().HasIndex(s => s.AuthUserId, "IX_TimerState_AuthUserId_Sessionless")
+            .IsUnique()
+            .HasFilter("\"AuthSessionId\" IS NULL");
+        modelBuilder.Entity<TimerStateEntity>().HasIndex(s => s.AuthSessionId);
 
         // Optimistic concurrency for the ONE table that the API and the worker both write while
         // the worker is holding its read across an outbound APNs call - see
@@ -941,9 +949,11 @@ public class PushSubscriptionEntity
 /// are: by the sign-in session of that device (<see cref="AuthSessionId"/>). Every device of a
 /// user with a running activity gets its own row and its own updates; ending a session
 /// (logout, "sign out everywhere else", expiry) removes exactly that device's row, and the
-/// worker removes a row whose token APNs reports as invalid. Replaces the former single
-/// <c>TimerStateEntity.LiveActivityPushToken</c> per user, which one device overwrote or cleared
-/// for all the others. Not part of TimerStateDto: the app registers it through its own endpoint.
+/// worker removes a row whose token APNs reports as invalid. Replaces the former single token
+/// column on the per-user timer row, which one device overwrote or cleared for all the others.
+/// The worker pushes a token only with the timer of the same session
+/// (<see cref="TimerStateEntity.AuthSessionId"/>). Not part of TimerStateDto: the app registers
+/// it through its own endpoint.
 /// </summary>
 public class LiveActivityTokenEntity
 {
@@ -1227,14 +1237,31 @@ public class CourseGoalEntity
 }
 
 /// <summary>
-/// Singleton row (like UserSettingsEntity) with the last focus timer state reported
-/// by the client. The client only pushes here on state changes, not
-/// every second - see TimerStateDto in StudyLife.Shared.
+/// The last focus timer state ONE device reported - one row per device (sign-in session) of a
+/// user, keyed like <see cref="LiveActivityTokenEntity"/> by <see cref="AuthSessionId"/>, so the
+/// device's timer and the token of its Live Activity share one device key. Each device runs its
+/// own timer; the timers are not synchronized between devices. The client only pushes here on
+/// state changes, not every second - see TimerStateDto in StudyLife.Shared. Which row a caller
+/// reads and writes (its own device's, or the representative one for a credential that is not a
+/// session) is decided in one place, <see cref="StudyLife.Server.Services.DeviceTimers"/>.
 /// </summary>
 public class TimerStateEntity
 {
     public int Id { get; set; }
     public int AuthUserId { get; set; }
+
+    /// <summary>The sign-in session (AuthSessionEntity.Id) of the device whose timer this is.
+    /// Null = the "unknown device" timer: the per-user row from before the per-device timers
+    /// (migration PerDeviceTimerState), or one created by a credential that is not a session (an
+    /// add-on's API key) while the user had no timer at all. At most one such row per user
+    /// (filtered unique index); the first device that writes its own timer takes it over (see
+    /// DeviceTimers.GetOrCreateForCallerAsync). Deliberately no foreign key, like
+    /// <see cref="LiveActivityTokenEntity.AuthSessionId"/>: ending the session deletes the row
+    /// through the session-ending path (SessionBoundDeviceData).</summary>
+    public int? AuthSessionId { get; set; }
+
+    /// <summary>The study session (StudySessionEntity.Id) the timer runs for - not the device; see
+    /// <see cref="AuthSessionId"/> for that.</summary>
     public int? SessionId { get; set; }
     public bool IsRunning { get; set; }
     public bool IsBreak { get; set; }
@@ -1250,20 +1277,6 @@ public class TimerStateEntity
     /// next sequence-carrying PUT is then always accepted (nothing to compare against).</summary>
     public long? LastClientSequence { get; set; }
 
-    /// <summary>ActivityKit push token of the currently running live activity (native iOS app,
-    /// paid profile) - hex-encoded like ApnsToken. Deliberately NOT part of TimerStateDto/
-    /// Save(): this field is set exclusively via its own liveactivity-token endpoint,
-    /// so that the normal state push from TimerService (start/pause/stop, runs on
-    /// EVERY platform incl. web) doesn't overwrite it with null on every call. The worker
-    /// (BackgroundTaskService) clears it itself when the session ends.
-    ///
-    /// LEGACY, no longer read or written: the token is stored per device now
-    /// (<see cref="LiveActivityTokenEntity"/>); the migration PerDeviceLiveActivityTokens moved
-    /// the values there and nulled this column. Kept (always null) for one release so a
-    /// not-yet-updated pod during a rolling deploy still maps the table - like the plaintext link
-    /// token columns, a later release drops it.</summary>
-    public string? LiveActivityPushToken { get; set; }
-
     /// <summary>
     /// Real optimistic-concurrency token (EF IsConcurrencyToken, see OnModelCreating) - unlike
     /// UserSettingsEntity.Version above, which is deliberately only an app-level precondition.
@@ -1271,8 +1284,8 @@ public class TimerStateEntity
     /// worker, and the worker (RunLiveActivityPushAsync) holds its read across an outbound APNs
     /// HTTP call that can take seconds. In that window the client can stop/pause the timer,
     /// and the worker's follow-up write would silently resurrect the phase it computed from
-    /// the now-stale row (the Live Activity tokens used to share this row and could be nulled
-    /// the same way; they are per-device rows of their own now). Since worker and web run as separate processes/pods (k8s/05-worker.yaml), no
+    /// the now-stale row. The token guards each device's row on its own: a write to the iPad's
+    /// timer never conflicts with the worker advancing the iPhone's. Since worker and web run as separate processes/pods (k8s/05-worker.yaml), no
     /// in-process synchronization can close that window - only a WHERE clause on the row's own
     /// version can, which is exactly what the token adds to every UPDATE.
     ///

@@ -679,8 +679,11 @@
     }
 
     // ── "Timer running on another device" display ──────────────────────────────
-    // api/timerstate is per-user (query filter on AuthUserId) - so only this user's OWN
-    // timer from another device can ever appear here, never another user's.
+    // Every device has its own timer on the server; api/timerstate/devices lists them in
+    // representative order (most recently active running first) and marks this device's own.
+    // The banner shows the first running timer of ANOTHER device - display only, the timers
+    // are not synchronized. The list is per-user (query filter on AuthUserId) - so only this
+    // user's OWN timer from another device can ever appear here, never another user's.
     // The ticker runs as long as the page is open: advance the display every second,
     // fetch the server state every 30s - this way the banner also appears if device A only
     // starts WHILE this page is already open. Remaining time is anchored to the SERVER
@@ -698,7 +701,8 @@
         _remoteTicker ??= new System.Threading.Timer(_ => _ = InvokeAsync(OnRemoteTickAsync), null, 1000, 1000);
         try
         {
-            var dto = await Http.GetFromJsonAsync<TimerStateDto>("api/timerstate");
+            var timers = await Http.GetFromJsonAsync<List<DeviceTimerStateDto>>("api/timerstate/devices");
+            var dto = timers?.FirstOrDefault(t => t.IsRunning && !t.IsCurrentDevice);
             var remaining = dto is { IsRunning: true, PhaseEndsAt: { } endsAt }
                 ? (endsAt - (dto.ServerNow ?? DateTime.Now)).TotalSeconds
                 : 0;

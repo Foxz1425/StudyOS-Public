@@ -39,7 +39,7 @@ public static class PersonalDataExportCatalog
         [typeof(ClientApiKeyEntity)] = "account.connectedApps",
         [typeof(OAuthClientEntity)] = "account.registeredApps",
         [typeof(AuthInviteEntity)] = "account.invitesCreated",
-        [typeof(TimerStateEntity)] = "account.timerState",
+        [typeof(TimerStateEntity)] = "account.timerStates",
         [typeof(SentReminderEntity)] = "account.sentNotifications",
         [typeof(TelemetryConsentLogEntity)] = "account.telemetryConsent.history",
     };
@@ -50,7 +50,7 @@ public static class PersonalDataExportCatalog
         [typeof(LiveActivityTokenEntity)] =
             "Short-lived ActivityKit push credential of the focus timer on one device (it lives as long as the lock-screen " +
             "card, at most hours) - like the web-push keys and APNs tokens of account.pushDevices, which are exported as a " +
-            "device list without the credentials. The former per-user column was not part of account.timerState either.",
+            "device list without the credentials. The former per-user token column was not part of the exported timer state either.",
         [typeof(AiKeyOutboxEntity)] =
             "Delivery queue to the add-ons: a pending row can hold a freshly generated AI key in plaintext, and the rest " +
             "is retry bookkeeping. Whether an AI key exists is exported as account.accessKeys.",

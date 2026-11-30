@@ -215,6 +215,7 @@ public class LiveActivityPushConcurrencyTests : IClassFixture<CustomWebApplicati
         var phaseEndsAt = DateTime.Now.AddSeconds(-10);
         await SeedAsync(e =>
         {
+            e.AuthSessionId = 2001; // the device whose Live Activity token is seeded below
             e.IsRunning = true;
             e.IsBreak = false;
             e.CurrentRound = 1;
@@ -268,6 +269,7 @@ public class LiveActivityPushConcurrencyTests : IClassFixture<CustomWebApplicati
     {
         await SeedAsync(e =>
         {
+            e.AuthSessionId = 2003;
             e.IsRunning = true;
             e.IsBreak = false;
             e.CurrentRound = 1;
@@ -314,6 +316,61 @@ public class LiveActivityPushConcurrencyTests : IClassFixture<CustomWebApplicati
         var stored = await _factory.WithDbAsync(async db => await db.TimerState.AsNoTracking().FirstAsync());
         Assert.Equal(4, stored.CurrentRound);
         Assert.False(stored.IsBreak);
+    }
+
+    [Fact]
+    public async Task RunLiveActivityPushAsync_StopOnOneDeviceInFlight_IsKept_TheOtherDeviceStillAdvances()
+    {
+        // The token guards each device's row on its own: the iPhone user stops their timer while
+        // the worker is pushing, which must neither be overwritten (no resurrection) nor hold back
+        // the iPad's own transition.
+        const int phone = 2101, tablet = 2102;
+        var phaseEndsAt = DateTime.Now.AddSeconds(-10);
+        await _factory.WithDbAsync(async db =>
+        {
+            await db.TimerState.IgnoreQueryFilters().ExecuteDeleteAsync();
+            await db.LiveActivityTokens.IgnoreQueryFilters().ExecuteDeleteAsync();
+            foreach (var device in new[] { phone, tablet })
+            {
+                db.TimerState.Add(new TimerStateEntity
+                {
+                    AuthUserId = 1,
+                    AuthSessionId = device,
+                    IsRunning = true,
+                    CurrentRound = 1,
+                    TimerModeId = 1,
+                    PhaseEndsAt = phaseEndsAt,
+                });
+                db.LiveActivityTokens.Add(new LiveActivityTokenEntity
+                {
+                    AuthUserId = 1,
+                    AuthSessionId = device,
+                    Token = $"tok-device-{device}",
+                    UpdatedAt = DateTime.UtcNow,
+                });
+            }
+            await db.SaveChangesAsync();
+        });
+
+        var service = CreateService(() =>
+        {
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<StudyLifeDb>();
+            var row = db.TimerState.First(t => t.AuthSessionId == phone);
+            row.IsRunning = false;
+            db.SaveChanges(); // a no-op from the second send on (already stopped)
+        });
+
+        await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
+
+        var rows = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().ToListAsync());
+        var phoneRow = rows.Single(t => t.AuthSessionId == phone);
+        var tabletRow = rows.Single(t => t.AuthSessionId == tablet);
+        Assert.False(phoneRow.IsRunning); // the user's stop stands
+        Assert.False(phoneRow.IsBreak);
+        Assert.Equal(phaseEndsAt, phoneRow.PhaseEndsAt);
+        Assert.True(tabletRow.IsRunning);
+        Assert.True(tabletRow.IsBreak); // the iPad's own transition was adopted
     }
 
     /// <summary>Stub APNs transport that runs <paramref name="onSend"/> - the "concurrent client

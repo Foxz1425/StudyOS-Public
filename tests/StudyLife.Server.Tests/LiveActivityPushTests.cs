@@ -136,14 +136,22 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
         return (BackgroundTaskServiceTestFactory.Create(_factory, sender), handler);
     }
 
-    private Task SeedDueFocusPhaseAsync() => SeedTimerStateAsync(e =>
+    /// <summary>The made-up sign-in sessions of the two "devices" (SeedTokensAsync numbers its
+    /// tokens from Phone on).</summary>
+    private const int Phone = 1001;
+    private const int Tablet = 1002;
+
+    private static void DueFocusPhase(TimerStateEntity e)
     {
         e.IsRunning = true;
         e.IsBreak = false;
         e.CurrentRound = 1;
         e.TimerModeId = 1;
         e.PhaseEndsAt = DateTime.Now.AddSeconds(-10);
-    });
+    }
+
+    /// <summary>Both devices run their own timer, and both are due for the focus-to-break change.</summary>
+    private Task SeedDueFocusPhaseAsync() => SeedTimerStateAsync(DueFocusPhase, Phone, Tablet);
 
     [Fact]
     public async Task RunLiveActivityPushAsync_TwoDevices_EachDeviceGetsItsOwnUpdate()
@@ -159,8 +167,69 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
         Assert.Contains(handler.Requests, r => r.Uri.EndsWith("/3/device/tok-tablet-bbbb"));
         Assert.All(handler.Requests, r => Assert.Contains("\"event\":\"update\"", r.Body));
         Assert.Equal(["tok-phone-aaaa", "tok-tablet-bbbb"], await StoredTokensAsync());
-        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
-        Assert.True(stored.IsBreak); // adopted once, not once per device
+        Assert.True((await TimerOfAsync(Phone)).IsBreak); // each device's own timer is advanced
+        Assert.True((await TimerOfAsync(Tablet)).IsBreak);
+    }
+
+    [Fact]
+    public async Task RunLiveActivityPushAsync_EachDeviceGetsOnlyItsOwnTimer_NeverTheOtherDevicesState()
+    {
+        // The device test that found the bug: iPhone and iPad run different timers. Only the
+        // iPhone's is due; the iPad's Live Activity must not get the iPhone's phase change.
+        await SeedTimerStateAsync(DueFocusPhase, Phone);
+        await AddTimerAsync(Tablet, e =>
+        {
+            e.IsRunning = true;
+            e.IsBreak = true;
+            e.CurrentRound = 3;
+            e.TimerModeId = 2;
+            e.PhaseEndsAt = DateTime.Now.AddMinutes(4);
+        });
+        await SeedTokensAsync("tok-phone-own1", "tok-tablet-own1");
+        var (service, handler) = CreateService();
+
+        await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
+
+        var request = Assert.Single(handler.Requests);
+        Assert.EndsWith("/3/device/tok-phone-own1", request.Uri);
+        Assert.Contains("\"round\":1", request.Body);
+        var tablet = await TimerOfAsync(Tablet);
+        Assert.True(tablet.IsBreak); // untouched
+        Assert.Equal(3, tablet.CurrentRound);
+    }
+
+    [Fact]
+    public async Task RunLiveActivityPushAsync_TimerOfADeviceWithoutActivity_IsNotPushedToAnotherDevicesActivity()
+    {
+        // The iPad runs a due timer but has no Live Activity; only the iPhone registered one.
+        await SeedTimerStateAsync(DueFocusPhase, Tablet);
+        await SeedTokensAsync("tok-phone-only"); // session Phone
+        var (service, handler) = CreateService();
+
+        await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
+
+        Assert.Empty(handler.Requests);
+        Assert.False((await TimerOfAsync(Tablet)).IsBreak); // nothing to push, nothing adopted
+    }
+
+    [Fact]
+    public async Task RunLiveActivityPushAsync_SessionlessTimer_GoesToTheSessionlessTokenOnly()
+    {
+        // What the migrations leave behind: the former per-user timer and per-user token, both
+        // without a session. They stay paired (same key), and a device's token is not pushed to.
+        await SeedTimerStateAsync(DueFocusPhase, (int?)null);
+        await SeedTokensAsync("tok-phone-legacy");
+        await _factory.WithDbAsync(async db =>
+        {
+            db.LiveActivityTokens.Add(new LiveActivityTokenEntity { AuthUserId = 1, AuthSessionId = null, Token = "tok-sessionless-legacy", UpdatedAt = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+        });
+        var (service, handler) = CreateService();
+
+        await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
+
+        var request = Assert.Single(handler.Requests);
+        Assert.EndsWith("/3/device/tok-sessionless-legacy", request.Uri);
     }
 
     [Fact]
@@ -177,8 +246,7 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
 
         Assert.Equal(2, handler.Requests.Count);
         Assert.Equal(["tok-phone-good1"], await StoredTokensAsync());
-        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
-        Assert.True(stored.IsBreak); // the working device got the transition, so it is adopted
+        Assert.True((await TimerOfAsync(Phone)).IsBreak); // the working device got the transition, so it is adopted
     }
 
     [Fact]
@@ -200,8 +268,11 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
     }
 
     [Fact]
-    public async Task RunLiveActivityPushAsync_OneDeviceFailsTransiently_OtherDelivered_TransitionIsAdopted_TokenKept()
+    public async Task RunLiveActivityPushAsync_OneDeviceFailsTransiently_OtherDelivered_EachDeviceDecidesForItself()
     {
+        // The "adopt on a partial transient failure" rule is per device now: the device that got
+        // the update adopts its transition, the one whose send failed keeps its due phase and is
+        // retried on the next tick - it cannot be skipped because another device was reached.
         await SeedDueFocusPhaseAsync();
         await SeedTokensAsync("tok-phone-good3", "tok-tablet-slow3");
         var (service, _) = CreateService(request =>
@@ -212,12 +283,12 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
 
         Assert.Equal(["tok-phone-good3", "tok-tablet-slow3"], await StoredTokensAsync());
-        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
-        Assert.True(stored.IsBreak);
+        Assert.True((await TimerOfAsync(Phone)).IsBreak);
+        Assert.False((await TimerOfAsync(Tablet)).IsBreak); // retried on the next tick
     }
 
     [Fact]
-    public async Task RunLiveActivityPushAsync_EveryDeviceFailsTransiently_DoesNotAdvance_ButStillDropsTheDeadToken()
+    public async Task RunLiveActivityPushAsync_TransientFailureOnOneDevice_DeadTokenOnTheOther()
     {
         await SeedDueFocusPhaseAsync();
         await SeedTokensAsync("tok-phone-slow4", "tok-tablet-dead4");
@@ -229,32 +300,55 @@ public class LiveActivityPushWorkerTests : IClassFixture<CustomWebApplicationFac
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
 
         Assert.Equal(["tok-phone-slow4"], await StoredTokensAsync());
-        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
-        Assert.False(stored.IsBreak); // retried on the next tick
+        Assert.False((await TimerOfAsync(Phone)).IsBreak); // retried on the next tick
+        Assert.True((await TimerOfAsync(Tablet)).IsBreak); // definitive outcome (token gone) - adopted
     }
 
     [Fact]
-    public async Task RunLiveActivityPushAsync_SessionEnd_StopsPushesToThatDeviceOnly()
+    public async Task RunLiveActivityPushAsync_SessionEnd_StopsPushesToThatDeviceOnly_AndRemovesItsTimer()
     {
         await SeedDueFocusPhaseAsync();
-        await SeedTokensAsync("tok-phone-keep5", "tok-tablet-out5"); // sessions 1001 and 1002
-        await _factory.WithDbAsync(db => PushService.DeleteBoundToSessionsAsync(db, [1002]));
+        await SeedTokensAsync("tok-phone-keep5", "tok-tablet-out5"); // sessions Phone and Tablet
+        await _factory.WithDbAsync(db => SessionBoundDeviceData.DeleteAsync(db, [Tablet]));
         var (service, handler) = CreateService();
 
         await _factory.WithDbAsync(db => service.RunLiveActivityPushAsync(db));
 
         var request = Assert.Single(handler.Requests);
         Assert.EndsWith("/3/device/tok-phone-keep5", request.Uri);
+        Assert.Null(await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstOrDefaultAsync(t => t.AuthSessionId == Tablet)));
+        Assert.True((await TimerOfAsync(Phone)).IsBreak);
     }
 
-    private async Task SeedTimerStateAsync(Action<TimerStateEntity> configure) =>
+    /// <summary>Replaces the user's timers with one row per given device (sign-in session; null =
+    /// the session-less row), each configured the same way. Default: just the Phone.</summary>
+    private async Task SeedTimerStateAsync(Action<TimerStateEntity> configure, params int?[] sessions)
+    {
+        if (sessions.Length == 0) sessions = [Phone];
         await _factory.WithDbAsync(async db =>
         {
-            var entity = await db.TimerState.FirstOrDefaultAsync() ?? new TimerStateEntity();
-            configure(entity);
-            if (entity.Id == 0) db.TimerState.Add(entity);
+            await db.TimerState.IgnoreQueryFilters().ExecuteDeleteAsync();
+            foreach (var session in sessions)
+            {
+                var entity = new TimerStateEntity { AuthUserId = 1, AuthSessionId = session };
+                configure(entity);
+                db.TimerState.Add(entity);
+            }
             await db.SaveChangesAsync();
         });
+    }
+
+    private Task AddTimerAsync(int? session, Action<TimerStateEntity> configure) =>
+        _factory.WithDbAsync(async db =>
+        {
+            var entity = new TimerStateEntity { AuthUserId = 1, AuthSessionId = session };
+            configure(entity);
+            db.TimerState.Add(entity);
+            await db.SaveChangesAsync();
+        });
+
+    private Task<TimerStateEntity> TimerOfAsync(int? session) =>
+        _factory.WithDbAsync(db => db.TimerState.AsNoTracking().SingleAsync(t => t.AuthSessionId == session));
 
     /// <summary>Replaces the user's Live Activity tokens with one row per given token, each on its
     /// own (made-up) session = its own device. Pass nothing for "no device has the activity".</summary>

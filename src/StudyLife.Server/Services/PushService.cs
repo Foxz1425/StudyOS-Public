@@ -209,7 +209,8 @@ public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder) : IPus
     /// (<see cref="LiveActivityTokenService"/>) - bound to one of the given (just ended)
     /// sessions - the server-side half of "signing out stops the pushes". Static and taking the
     /// caller's context, like <see cref="IsValidApnsToken"/>: it runs inside the session-ending
-    /// operations (AuthAccountService, AuthRecoveryService, DataRetentionCleaner), which have no
+    /// operations (through <see cref="SessionBoundDeviceData"/>, which also removes the device's
+    /// timer), which have no
     /// reason to depend on the whole subscribe/unsubscribe service. Ignores the per-user query
     /// filter because a recovery login or the retention worker has no current user. Returns the
     /// number of registrations removed.

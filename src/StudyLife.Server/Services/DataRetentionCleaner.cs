@@ -11,7 +11,8 @@ namespace StudyLife.Server.Services;
 /// <summary>
 /// Deletes rows that have outlived their purpose (GDPR audit F-15): expired login sessions, used
 /// or expired invites, spent recovery codes, never-approved additional passkeys, push
-/// subscriptions of long-inactive accounts, achievement markers that no category produces any
+/// subscriptions of long-inactive accounts, the focus timers and push registrations of devices
+/// whose session vanished, achievement markers that no category produces any
 /// more, aged session/inactivity/motivation reminder markers and course-goal markers whose goal
 /// can no longer fire them. Instance-wide (all users in one pass, hence IgnoreQueryFilters), idempotent, and driven by
 /// <see cref="RetentionOptions"/>; BackgroundTaskService runs it once a day.
@@ -20,9 +21,9 @@ public sealed class DataRetentionCleaner(RetentionOptions options)
 {
     /// <summary>How many rows each rule removed - what the worker logs.</summary>
     public sealed record Result(
-        int Sessions, int Invites, int RecoveryCodes, int Passkeys, int PushSubscriptions, int Reminders)
+        int Sessions, int Invites, int RecoveryCodes, int Passkeys, int PushSubscriptions, int Reminders, int DeviceTimers)
     {
-        public int Total => Sessions + Invites + RecoveryCodes + Passkeys + PushSubscriptions + Reminders;
+        public int Total => Sessions + Invites + RecoveryCodes + Passkeys + PushSubscriptions + Reminders + DeviceTimers;
     }
 
     public async Task<Result> RunAsync(StudyLifeDb db, DateTime utcNow, CancellationToken ct = default)
@@ -69,6 +70,15 @@ public sealed class DataRetentionCleaner(RetentionOptions options)
             .Where(t => t.UpdatedAt < tokenCutoff)
             .ExecuteDeleteAsync(ct);
 
+        // The per-device focus timers (TimerStateEntity.AuthSessionId) get the same orphan
+        // backstop: a device whose session expired is signed out, so its timer goes with it. The
+        // session-less "unknown device" row (null) is never touched here - it is the timer of
+        // the add-ons, and the first device to write takes it over (DeviceTimers).
+        var orphanedTimers = await db.TimerState.IgnoreQueryFilters()
+            .Where(t => t.AuthSessionId != null
+                && !db.AuthSessions.IgnoreQueryFilters().Any(s => s.Id == t.AuthSessionId))
+            .ExecuteDeleteAsync(ct);
+
         var pushCutoff = utcNow.AddDays(-options.InactivePushSubscriptionDays);
         var pushSubscriptions = await db.PushSubscriptions.IgnoreQueryFilters()
             .Where(p => (p.CreatedAt == null || p.CreatedAt < pushCutoff)
@@ -113,7 +123,7 @@ public sealed class DataRetentionCleaner(RetentionOptions options)
         reminders += await DeleteOrphanedCourseGoalMarkersAsync(db, ct);
 
         return new Result(sessions, invites, recoveryCodes, passkeys,
-            pushSubscriptions + orphanedBound + orphanedTokens + staleTokens, reminders);
+            pushSubscriptions + orphanedBound + orphanedTokens + staleTokens, reminders, orphanedTimers);
     }
 
     /// <summary>An ActivityKit activity ends after 8 hours (plus up to 4 on the lock screen), so a

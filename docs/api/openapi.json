@@ -5657,6 +5657,44 @@
         }
       }
     },
+    "/api/timerstate/devices": {
+      "get": {
+        "tags": [
+          "TimerState"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceTimerStateDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceTimerStateDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceTimerStateDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/timerstate/liveactivity-token": {
       "put": {
         "tags": [
@@ -8419,6 +8457,100 @@
           "code": {
             "maxLength": 50,
             "type": "string"
+          }
+        }
+      },
+      "DeviceTimerStateDto": {
+        "required": [
+          "id",
+          "isCurrentDevice",
+          "isSignedInDevice",
+          "isRunning",
+          "isBreak",
+          "currentRound",
+          "timerModeId",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isCurrentDevice": {
+            "type": "boolean"
+          },
+          "isSignedInDevice": {
+            "type": "boolean"
+          },
+          "sessionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isRunning": {
+            "type": "boolean"
+          },
+          "isBreak": {
+            "type": "boolean"
+          },
+          "currentRound": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "timerModeId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "phaseEndsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "clientNow": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "serverNow": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "clientSequence": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         }
       },

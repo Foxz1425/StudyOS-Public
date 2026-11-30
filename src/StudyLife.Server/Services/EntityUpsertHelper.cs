@@ -7,7 +7,7 @@ using StudyLife.Server.Data;
 namespace StudyLife.Server.Services;
 
 /// <summary>
-/// Get-or-create for "one row per user" tables (UserSettingsEntity, TimerStateEntity) that are
+/// Get-or-create for "one row per user" tables (UserSettingsEntity) that are
 /// query-filtered by AuthUserId but have no in-app synchronization of their own. Without this,
 /// two concurrent first-writes for the same user (e.g. two tabs opened at once, both PUTting
 /// settings before either row exists) could both pass FirstOrDefaultAsync as null and both

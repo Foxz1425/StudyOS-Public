@@ -123,8 +123,8 @@ public class AuthRecoveryService(StudyLifeDb db, AuthSessionCache sessionCache) 
         var revoked = await priorSessions.Select(s => new { s.Id, s.TokenHash }).ToListAsync();
         var revokedHashes = revoked.Select(s => s.TokenHash);
         await priorSessions.ExecuteDeleteAsync();
-        // Their devices' push registrations go with them (see PushSubscriptionEntity.AuthSessionId).
-        await PushService.DeleteBoundToSessionsAsync(db, revoked.Select(s => s.Id).ToList());
+        // Their devices' push registrations and timers go with them (see SessionBoundDeviceData).
+        await SessionBoundDeviceData.DeleteAsync(db, revoked.Select(s => s.Id).ToList());
         // Same reasoning as AuthAccountService.RevokeOtherSessionsAsync: the revoked tokens must
         // also leave this pod's AuthSessionCache, not just the table.
         foreach (var revokedHash in revokedHashes) sessionCache.Remove(revokedHash);

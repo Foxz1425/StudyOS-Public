@@ -189,7 +189,7 @@ https://github.com/user-attachments/assets/0498d54b-f7e3-4854-b7cf-8eea538dd112
 - Six built-in modes (Classic 25/5, Flow State, Ultradian Rhythm, Steady Focus, Sprint Bursts, Micro Focus) plus your own custom modes (focus/break length and rounds, defined in Setup)
 - Animated timer with progress ring
 - Keeps running in the background when switching pages (singleton service)
-- The timer state lives on the server: a session started in the browser, the native app, VS Code, or Telegram is the same session everywhere, and the worker keeps the iOS Live Activity in step with it while the app is closed
+- Every device runs its own focus timer, and the server keeps each one separately (one per signed-in device): an iPhone and an iPad can time different sessions at the same time, and the worker keeps each iOS Live Activity in step with the timer of its own device while the app is closed. Add-ons that show or control "the" timer (tray, Stream Deck, VS Code, Telegram, Home Assistant, ...) get the most recently active running one
 - Automatic switching between focus and break phases; optional automatic switch to the Focus page when a planned session starts
 - Browser tab title shows the remaining time while the timer is running
 - Sound and vibration feedback when a session completes

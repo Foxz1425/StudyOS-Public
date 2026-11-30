@@ -41,9 +41,9 @@ public class TimerStateLimitsTests : IClassFixture<CustomWebApplicationFactory>
             CurrentRound = int.MaxValue,
             TimerModeId = 1,
             PhaseEndsAt = DateTime.MinValue.AddDays(1),
-        }));
+        }, 9101));
 
-        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().FirstAsync());
+        var stored = await _factory.WithDbAsync(db => db.TimerState.AsNoTracking().SingleAsync(t => t.AuthSessionId == 9101));
         Assert.Equal(TimerStateLimits.MaxRound, stored.CurrentRound);
         Assert.True(stored.PhaseEndsAt > DateTime.Now - TimerStateLimits.MaxPhaseOffset - TimeSpan.FromMinutes(1));
     }

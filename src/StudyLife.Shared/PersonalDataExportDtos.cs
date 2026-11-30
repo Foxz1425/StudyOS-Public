@@ -46,8 +46,10 @@ public class AccountExportDto
     /// <summary>Invites the user created (owner only); who used one is another person's data
     /// and is left out.</summary>
     public List<InviteExportDto> InvitesCreated { get; set; } = new();
-    /// <summary>Last focus-timer state the user's devices reported; null when none.</summary>
-    public TimerStateExportDto? TimerState { get; set; }
+    /// <summary>Last focus-timer state of each device (one entry per signed-in device that ran
+    /// the timer, plus at most one written by an add-on); empty when none. Was a single
+    /// <c>timerState</c> object while the server kept one timer per user.</summary>
+    public List<TimerStateExportDto> TimerStates { get; set; } = new();
     /// <summary>Notifications already sent, kept so none is sent twice.</summary>
     public List<SentNotificationExportDto> SentNotifications { get; set; } = new();
 }
@@ -166,6 +168,9 @@ public class InviteExportDto
 
 public class TimerStateExportDto
 {
+    /// <summary>True for the timer of a signed-in device (listed in signInSessions), false for the
+    /// one written by an add-on or kept from before the per-device timers.</summary>
+    public bool SignedInDevice { get; set; }
     public int? SessionId { get; set; }
     public bool IsRunning { get; set; }
     public bool IsBreak { get; set; }
