@@ -15,6 +15,7 @@ using StudyLife.Server.Configuration;
 using StudyLife.Server.Controllers;
 using StudyLife.Server.Data;
 using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 using StudyLife.Shared;
 
 namespace StudyLife.Server.Tests;
@@ -243,7 +244,7 @@ public class BackgroundTaskServiceCancelledClaimTests : IClassFixture<CustomWebA
             _factory.Services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             _factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-            _factory.Services.GetRequiredService<ApnsSender>(),
+            _factory.Services.GetRequiredService<IAppleDevicePush>(),
             claim);
 
         await service.StartAsync(CancellationToken.None);
@@ -312,7 +313,7 @@ public class BackgroundTaskServiceFaultToleranceTests : IClassFixture<CustomWebA
             _factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
             // Enabled sender, so RunLiveActivityPushAsync gets past its Enabled gate and its DB
             // access lands in the LiveActivityPushService catch as well.
-            ApnsStubSender.Create(HttpStatusCode.OK),
+            new ApnsAppleDevicePush(ApnsStubSender.Create(HttpStatusCode.OK)),
             shardClaim: null,
             backupService: backup);
 

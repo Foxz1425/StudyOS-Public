@@ -13,6 +13,7 @@ using StudyLife.Server.Configuration;
 using StudyLife.Server.Controllers;
 using StudyLife.Server.Data;
 using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 
 namespace StudyLife.Server.Tests;
 
@@ -353,7 +354,7 @@ public class ApnsPushTests : IClassFixture<CustomWebApplicationFactory>
 
             await sender.SendLiveActivityUpdateAsync("activity-tok-alert", DateTimeOffset.UtcNow.AddMinutes(5),
                 isBreak: true, secondsLeft: 300, phaseTotalSeconds: 300, round: 1, totalRounds: 4,
-                new LiveActivityAlert("Zeit für eine Pause", "Runde 1 geschafft"));
+                new PushAlert("Zeit für eine Pause", "Runde 1 geschafft"));
 
             var body = Assert.Single(handler.Requests).Body;
             Assert.Contains("\"alert\":{\"title\":\"Zeit für eine Pause\",\"body\":\"Runde 1 geschafft\",\"sound\":\"default\"}", body);

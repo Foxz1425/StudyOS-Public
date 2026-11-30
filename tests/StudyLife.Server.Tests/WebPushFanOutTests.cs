@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StudyLife.Server.Data;
 using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 using StudyLife.Server.Services.Outbound;
 
 namespace StudyLife.Server.Tests;
@@ -120,7 +121,7 @@ public class WebPushFanOutTests : IClassFixture<CustomWebApplicationFactory>
             _factory.Services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             _factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-            _factory.Services.GetRequiredService<ApnsSender>(),
+            _factory.Services.GetRequiredService<IAppleDevicePush>(),
             webPush: new WebPushDelivery(_factory.Services.GetRequiredService<VapidKeysHolder>(), _factory.Services.GetRequiredService<UserSuppliedUrlHttpClient>(), TimeSpan.FromSeconds(60)))
         {
             PerUserPushBudget = TimeSpan.FromMilliseconds(500),

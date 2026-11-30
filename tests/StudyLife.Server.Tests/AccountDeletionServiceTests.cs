@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using StudyLife.Server.Configuration;
 using StudyLife.Server.Data;
 using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 using StudyLife.Server.Services.Account;
 
 namespace StudyLife.Server.Tests;
@@ -204,7 +205,7 @@ public class AccountDeletionServiceTests : IClassFixture<CustomWebApplicationFac
         var worker = new BackgroundTaskService(services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             NullLogger<BackgroundTaskService>.Instance,
-            _factory.Services.GetRequiredService<ApnsSender>(),
+            _factory.Services.GetRequiredService<IAppleDevicePush>(),
             aiProxyClient: back.AiClient);
         await _factory.WithDbAsync(db => db.AiKeyOutbox.Where(o => o.AuthUserId == a)
             .ExecuteUpdateAsync(s => s.SetProperty(o => o.LastAttemptAt, DateTime.UtcNow.AddHours(-2))));
@@ -305,7 +306,7 @@ public class AccountDeletionServiceTests : IClassFixture<CustomWebApplicationFac
         var worker = new BackgroundTaskService(services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             NullLogger<BackgroundTaskService>.Instance,
-            _factory.Services.GetRequiredService<ApnsSender>(),
+            _factory.Services.GetRequiredService<IAppleDevicePush>(),
             aiProxyClient: back.AiClient);
         await _factory.WithDbAsync(db => db.AiKeyOutbox.Where(o => o.AuthUserId == a)
             .ExecuteUpdateAsync(s => s.SetProperty(o => o.LastAttemptAt, DateTime.UtcNow.AddHours(-2))));

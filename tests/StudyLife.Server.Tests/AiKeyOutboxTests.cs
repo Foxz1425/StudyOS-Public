@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using StudyLife.Server.Configuration;
 using StudyLife.Server.Data;
 using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 using StudyLife.Server.Services.Account;
 using StudyLife.Shared;
 
@@ -337,7 +338,7 @@ public class AiKeyOutboxDrainTests : IClassFixture<CustomWebApplicationFactory>
         var service = new BackgroundTaskService(
             new ServiceCollection().AddSingleton(purges).BuildServiceProvider(),
             _factory.Services.GetRequiredService<VapidKeysHolder>(), log,
-            _factory.Services.GetRequiredService<ApnsSender>(), aiProxyClient: aiClient);
+            _factory.Services.GetRequiredService<IAppleDevicePush>(), aiProxyClient: aiClient);
         return (service, ai, mcp, log);
     }
 

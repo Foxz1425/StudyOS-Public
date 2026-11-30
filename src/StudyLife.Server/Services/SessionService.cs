@@ -4,6 +4,7 @@
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using StudyLife.Server.Data;
+using StudyLife.Server.Services.Push;
 using StudyLife.Server.Texts;
 using StudyLife.Shared;
 
@@ -73,17 +74,17 @@ public class SessionService : ISessionService
     private readonly WebPushDelivery _webPush;
     private readonly ICurrentUserAccessor _currentUser;
     private readonly ICourseResolver _courseResolver;
-    private readonly ApnsSender _apnsSender;
+    private readonly PushDispatcher _pushDispatcher;
     private readonly WebhooksProxyClient _webhooks;
 
     public SessionService(StudyLifeDb db, SessionHistoryCacheVersion historyCacheVersion, WebPushDelivery webPush,
-        ICurrentUserAccessor currentUser, ApnsSender apnsSender, ICourseResolver courseResolver, WebhooksProxyClient webhooks)
+        ICurrentUserAccessor currentUser, PushDispatcher pushDispatcher, ICourseResolver courseResolver, WebhooksProxyClient webhooks)
     {
         _db = db;
         _historyCacheVersion = historyCacheVersion;
         _webPush = webPush;
         _currentUser = currentUser;
-        _apnsSender = apnsSender;
+        _pushDispatcher = pushDispatcher;
         _courseResolver = courseResolver;
         _webhooks = webhooks;
     }
@@ -404,28 +405,11 @@ public class SessionService : ISessionService
         var body = t.T("record.body", duration.TotalHours);
         var payload = System.Text.Json.JsonSerializer.Serialize(new { title, body });
 
-        var expired = new List<PushSubscriptionEntity>();
-        await Task.WhenAll(subscriptions.Select(async sub =>
-        {
-            // APNs branch like in BackgroundTaskService.SendPushAsync: same payload,
-            // different envelope; silent no-op without a configured channel.
-            if (sub.Channel == PushSubscriptionEntity.ChannelApns)
-            {
-                if (!_apnsSender.Enabled || sub.ApnsToken is not { Length: > 0 }) return;
-                var outcome = await _apnsSender.SendPayloadAsync(sub.ApnsToken, payload);
-                if (outcome == ApnsSendOutcome.ExpiredToken)
-                    lock (expired) expired.Add(sub);
-                return;
-            }
-
-            // Best effort, like BackgroundTaskService.SendPushAsync - a single failed delivery must
-            // not abort the instant feedback for other devices. The shared transport bounds each
-            // delivery (WebPushDelivery.RequestTimeout), so the request that saved the session
-            // never waits long on a slow push service.
-            var (pushOutcome, _) = await _webPush.SendAsync(sub, payload, CancellationToken.None);
-            if (pushOutcome == WebPushOutcome.Expired)
-                lock (expired) expired.Add(sub);
-        }));
+        // Best effort, like BackgroundTaskService.SendPushAsync - a single failed delivery must
+        // not abort the instant feedback for other devices. The shared Web Push transport bounds
+        // each delivery (WebPushDelivery.RequestTimeout), so the request that saved the session
+        // never waits long on a slow push service.
+        var expired = await _pushDispatcher.SendToAllAsync(subscriptions, payload, _webPush, CancellationToken.None);
 
         if (expired.Count > 0)
             _db.PushSubscriptions.RemoveRange(expired);

@@ -9,13 +9,9 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Options;
 using StudyLife.Server.Configuration;
 
-namespace StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 
-/// <summary>Visible part of a Live Activity update: lights up the lock screen / expands the
-/// Dynamic Island with a sound. Without it an update changes the card silently, which is easy
-/// to miss while the app is closed - nothing else announces a phase change then, because the
-/// in-app chime runs in the suspended app process.</summary>
-public sealed record LiveActivityAlert(string Title, string Body);
+namespace StudyLife.Server.Services;
 
 public enum ApnsSendOutcome
 {
@@ -46,7 +42,7 @@ public sealed class ApnsSender
     /// staleDate = endsAt + 12s): a remotely updated card must go stale exactly like a locally
     /// updated one if the NEXT transition push does not arrive. An update without stale-date
     /// clears the card's stale date, so it would freeze at 0:00 instead.</summary>
-    internal static readonly TimeSpan LiveActivityStaleGrace = TimeSpan.FromSeconds(12);
+    internal static readonly TimeSpan LiveActivityStaleGrace = LiveActivityTiming.StaleGrace;
 
     // APNs rejects payloads over 4096 bytes (413 PayloadTooLarge), the notification would then
     // never arrive. Title and body are user-influenced (course name, topic), so cap them; a
@@ -106,24 +102,20 @@ public sealed class ApnsSender
         if (!Enabled)
             return ApnsSendOutcome.Failed; // Callers treat Failed as a best-effort no-op
 
-        string title = "StudyAtrium";
-        string body = "";
-        try
-        {
-            using var doc = JsonDocument.Parse(webPushPayloadJson);
-            if (doc.RootElement.TryGetProperty("title", out var t)) title = t.GetString() ?? title;
-            if (doc.RootElement.TryGetProperty("body", out var b)) body = b.GetString() ?? "";
-        }
-        catch (JsonException)
-        {
-            body = webPushPayloadJson; // defensive: show unknown payload raw instead of discarding it
-        }
+        return await SendAlertAsync(deviceToken, PushAlert.FromPayloadJson(webPushPayloadJson));
+    }
+
+    /// <summary>Wraps a ready alert as an aps alert.</summary>
+    internal async Task<ApnsSendOutcome> SendAlertAsync(string deviceToken, PushAlert alert)
+    {
+        if (!Enabled)
+            return ApnsSendOutcome.Failed;
 
         var apsJson = JsonSerializer.Serialize(new
         {
             aps = new
             {
-                alert = new { title = Truncate(title, MaxAlertTitleLength), body = Truncate(body, MaxAlertBodyLength) },
+                alert = new { title = Truncate(alert.Title, MaxAlertTitleLength), body = Truncate(alert.Body, MaxAlertBodyLength) },
                 sound = "default",
             },
         }, AlertJsonOptions);
@@ -147,11 +139,19 @@ public sealed class ApnsSender
     /// lit lock screen); RunLiveActivityPushAsync sets it on every phase change.</para></summary>
     public async Task<ApnsSendOutcome> SendLiveActivityUpdateAsync(string pushToken,
         DateTimeOffset endsAt, bool isBreak, int secondsLeft, int phaseTotalSeconds, int round, int totalRounds,
-        LiveActivityAlert? alert = null)
+        PushAlert? alert = null)
+        => await SendLiveActivityUpdateAsync(pushToken, endsAt, LiveActivityTiming.StaleAt(endsAt), isBreak,
+            secondsLeft, phaseTotalSeconds, round, totalRounds, alert);
+
+    /// <summary><see cref="SendLiveActivityUpdateAsync(string, DateTimeOffset, bool, int, int, int, int, PushAlert?)"/>
+    /// with the stale instant chosen by the caller.</summary>
+    internal async Task<ApnsSendOutcome> SendLiveActivityUpdateAsync(string pushToken,
+        DateTimeOffset endsAt, DateTimeOffset staleAt, bool isBreak, int secondsLeft, int phaseTotalSeconds,
+        int round, int totalRounds, PushAlert? alert = null)
     {
         if (!Enabled) return ApnsSendOutcome.Failed;
 
-        var staleDate = (endsAt + LiveActivityStaleGrace).ToUnixTimeSeconds();
+        var staleDate = staleAt.ToUnixTimeSeconds();
         var aps = new JsonObject
         {
             ["timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),

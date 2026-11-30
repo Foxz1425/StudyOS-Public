@@ -20,6 +20,7 @@ using StudyLife.Server.Discovery;
 using StudyLife.Server.OpenApi;
 using StudyLife.Server.Services;
 using StudyLife.Server.Services.Outbound;
+using StudyLife.Server.Services.Push;
 using StudyLife.Server.Services.SampleData;
 
 // Run-time assertions (docs/SECURITY-ASSURANCE.md 8.5): in a Debug build, failed Debug.Assert
@@ -600,6 +601,8 @@ builder.Services.AddScoped<IRegistrationGateService, RegistrationGateService>();
 // APNs channel for the native app shell - permanently inactive without Apns:* configuration
 // (see the ApnsSender comment), web push/VAPID is unaffected by this.
 builder.Services.AddSingleton<ApnsSender>();
+builder.Services.AddSingleton<IAppleDevicePush, ApnsAppleDevicePush>();
+builder.Services.AddSingleton<PushDispatcher>();
 // studylife-ai integration - permanently inactive without StudyLifeAi:* configuration
 // (see the AiProxyClient comment).
 // All three add-on clients get their HttpClient from AddonTlsTrust: a plain HttpClient by

@@ -3,6 +3,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using StudyLife.Server.Data;
+using StudyLife.Server.Services.Push;
 using StudyLife.Server.Texts;
 using StudyLife.Shared;
 
@@ -16,7 +17,7 @@ public partial class BackgroundTaskService
     /// transitions need to arrive promptly, otherwise the lock-screen card shows "stale" longer
     /// than necessary
     /// (staleDate grace period in LiveActivityBridge.swift, see there). The "power switch" gate
-    /// is ApnsSender.Enabled - without Apns config (free tier or config missing) this is a
+    /// is IAppleDevicePush.IsAvailable - without Apns config (free tier or config missing) this is a
     /// silent no-op, TimerState/LiveActivityTokens remain untouched.
     ///
     /// Independently recomputes the phase-transition state machine from TimerService.Tick()
@@ -31,7 +32,7 @@ public partial class BackgroundTaskService
     /// </summary>
     internal async Task RunLiveActivityPushAsync(StudyLifeDb db)
     {
-        if (!_apnsSender.Enabled) return;
+        if (!_applePush.IsAvailable) return;
 
         // One token per device that currently has the activity (LiveActivityTokenEntity); each
         // device is pushed to and cleaned up on its own, see PushToDevicesAsync.
@@ -45,7 +46,7 @@ public partial class BackgroundTaskService
         // the new PhaseEndsAt right at the transition (TimerService), together with its own
         // in-app chime. Acting on the very first tick after phaseEndsAt raced that PUT and could
         // add a second, alerting push on top. A few seconds stay well inside the card's 12s
-        // stale grace (ApnsSender.LiveActivityStaleGrace).
+        // stale grace (LiveActivityTiming.StaleGrace).
         var dueBefore = now - LiveActivityAppHeadStart;
         var dueTimers = await db.TimerState
             .Where(t => t.IsRunning && t.PhaseEndsAt != null && t.PhaseEndsAt <= dueBefore)
@@ -99,9 +100,9 @@ public partial class BackgroundTaskService
 
         if (complete)
         {
-            var adopt = await PushToDevicesAsync(db, tokens, token => _apnsSender.SendLiveActivityEndAsync(token,
-                new DateTimeOffset(endsAt), isBreak, secondsLeft: 0,
-                phaseTotalSeconds: 0, round: mode.Rounds, totalRounds: mode.Rounds));
+            var endState = new LiveActivityState(new DateTimeOffset(endsAt), isBreak, SecondsLeft: 0,
+                PhaseTotalSeconds: 0, Round: mode.Rounds, TotalRounds: mode.Rounds);
+            var adopt = await PushToDevicesAsync(db, tokens, target => _applePush.EndLiveActivityAsync(target, endState));
             // On a transient failure (Apple's sandbox environment is occasionally slow/
             // unreliable) save NOTHING - IsRunning/PhaseEndsAt stay at the old (already
             // expired) state, so the next tick (5s later) retries the same transition instead
@@ -117,8 +118,10 @@ public partial class BackgroundTaskService
         // Every push from here is a phase change the user did not see happen in the app (it is
         // closed or suspended, see the head start above), so make it audible.
         var alert = BuildPhaseChangeAlert(mode.Name, isBreak, round, mode.Rounds, isBreak ? mode.BreakMinutes : mode.FocusMinutes, settings?.Language);
-        var adoptUpdate = await PushToDevicesAsync(db, tokens, token => _apnsSender.SendLiveActivityUpdateAsync(token,
-            new DateTimeOffset(endsAt), isBreak, secondsLeft, phaseTotalSeconds, round, mode.Rounds, alert));
+        var endsAtOffset = new DateTimeOffset(endsAt);
+        var updateState = new LiveActivityState(endsAtOffset, isBreak, secondsLeft, phaseTotalSeconds, round, mode.Rounds);
+        var adoptUpdate = await PushToDevicesAsync(db, tokens, target => _applePush.UpdateLiveActivityAsync(
+            target, updateState, LiveActivityTiming.StaleAt(endsAtOffset), alert));
 
         // Same principle as above: only adopt the new phase state on a definitive outcome
         // (delivered OR token permanently invalid). A plain "Failed" leaves PhaseEndsAt in the
@@ -146,18 +149,18 @@ public partial class BackgroundTaskService
     /// timer row's save, so a concurrency conflict on that row cannot swallow them.
     /// </summary>
     private static async Task<bool> PushToDevicesAsync(
-        StudyLifeDb db, IReadOnlyList<LiveActivityTokenEntity> tokens, Func<string, Task<ApnsSendOutcome>> send)
+        StudyLifeDb db, IReadOnlyList<LiveActivityTokenEntity> tokens, Func<LiveActivityTarget, Task<DeliveryOutcome>> send)
     {
         var delivered = false;
         var failed = false;
         foreach (var device in tokens)
         {
-            switch (await send(device.Token))
+            switch (await send(new LiveActivityTarget(device.Token)))
             {
-                case ApnsSendOutcome.Delivered:
+                case DeliveryOutcome.Delivered:
                     delivered = true;
                     break;
-                case ApnsSendOutcome.ExpiredToken:
+                case DeliveryOutcome.TargetGone:
                     var id = device.Id;
                     await db.LiveActivityTokens.Where(t => t.Id == id).ExecuteDeleteAsync();
                     break;
@@ -174,13 +177,13 @@ public partial class BackgroundTaskService
     internal static readonly TimeSpan LiveActivityAppHeadStart = TimeSpan.FromSeconds(3);
 
     /// <summary>Lock-screen alert for the phase that just began, in the user's language.</summary>
-    internal static LiveActivityAlert BuildPhaseChangeAlert(string modeName, bool isBreak, int round, int totalRounds, int phaseMinutes, string? language = null)
+    internal static PushAlert BuildPhaseChangeAlert(string modeName, bool isBreak, int round, int totalRounds, int phaseMinutes, string? language = null)
     {
         var t = ServerText.For(language);
         return isBreak
-            ? new LiveActivityAlert(t.T("liveActivity.break.title"),
+            ? new PushAlert(t.T("liveActivity.break.title"),
                 t.T("liveActivity.break.body", modeName, round, totalRounds, phaseMinutes))
-            : new LiveActivityAlert(t.T("liveActivity.focus.title"),
+            : new PushAlert(t.T("liveActivity.focus.title"),
                 t.T("liveActivity.focus.body", modeName, round, totalRounds, phaseMinutes));
     }
 

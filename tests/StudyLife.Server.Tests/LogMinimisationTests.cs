@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StudyLife.Server.Data;
 using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 using StudyLife.Server.Texts;
 using StudyLife.Shared;
 
@@ -59,7 +60,7 @@ public class LogMinimisationTests : IClassFixture<CustomWebApplicationFactory>
         _factory.Services,
         _factory.Services.GetRequiredService<VapidKeysHolder>(),
         logger,
-        _factory.Services.GetRequiredService<ApnsSender>(),
+        _factory.Services.GetRequiredService<IAppleDevicePush>(),
         backupService: _factory.Services.GetRequiredService<DatabaseBackupService>(),
         timeProvider: new FixedTimeProvider(PinnedClock.Instant),
         webPush: _factory.Services.GetRequiredService<WebPushDelivery>());

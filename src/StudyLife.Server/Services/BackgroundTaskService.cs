@@ -5,6 +5,7 @@ using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using StudyLife.Server.Data;
 using StudyLife.Server.Services.Outbound;
+using StudyLife.Server.Services.Push;
 using WebPush;
 
 namespace StudyLife.Server.Services;
@@ -108,7 +109,8 @@ public partial class BackgroundTaskService : BackgroundService
     // transition during a replica count change, when partition boundaries briefly overlap.
     private readonly IWorkerShardClaim _shardClaim;
 
-    private readonly ApnsSender _apnsSender;
+    private readonly IAppleDevicePush _applePush;
+    private readonly PushDispatcher _pushDispatcher;
     // Optional constructor param (like _backupService) purely so the 4 existing direct-
     // construction unit tests (none of which exercise capture enrichment) don't all need
     // updating for an unrelated new dependency - always resolved for real via DI in production
@@ -140,13 +142,14 @@ public partial class BackgroundTaskService : BackgroundService
         IServiceProvider services,
         VapidKeysHolder vapidKeysHolder,
         ILogger<BackgroundTaskService> logger,
-        ApnsSender apnsSender,
+        IAppleDevicePush applePush,
         IWorkerShardClaim? shardClaim = null,
         DatabaseBackupService? backupService = null,
         TimeProvider? timeProvider = null,
         AiProxyClient? aiProxyClient = null,
         IConfiguration? configuration = null,
-        WebPushDelivery? webPush = null)
+        WebPushDelivery? webPush = null,
+        PushDispatcher? pushDispatcher = null)
     {
         _services = services;
         _vapidKeys = vapidKeysHolder.Keys!; // always set - see VapidKeysHolder comment
@@ -154,7 +157,9 @@ public partial class BackgroundTaskService : BackgroundService
         // Not passed (direct-construction tests): a production-vetted transport, never an unvetted one.
         _webPush = webPush ?? new WebPushDelivery(vapidKeysHolder, new UserSuppliedUrlHttpClient());
         _logger = logger;
-        _apnsSender = apnsSender;
+        _applePush = applePush;
+        // The DI singleton in the app; tests that build the service by hand get one over their port.
+        _pushDispatcher = pushDispatcher ?? new PushDispatcher(applePush);
         _backupService = backupService;
         _shardClaim = shardClaim ?? new StaticWorkerShardClaim();
         _time = timeProvider ?? TimeProvider.System;
@@ -235,21 +240,13 @@ public partial class BackgroundTaskService : BackgroundService
         if (budget.IsCancellationRequested)
             return new PushSendResult(sub, false);
 
-        // APNs channel (native app shell): same payload, different envelope. Without a
-        // configured ApnsSender (free tier/no p8 key) this is a silent no-op -
-        // the subscription remains and becomes active as soon as the channel is configured.
-        if (sub.Channel == PushSubscriptionEntity.ChannelApns)
-        {
-            if (!_apnsSender.Enabled || sub.ApnsToken is not { Length: > 0 })
-                return new PushSendResult(sub, false);
-            var outcome = await _apnsSender.SendPayloadAsync(sub.ApnsToken, payload);
-            return new PushSendResult(sub, outcome == ApnsSendOutcome.ExpiredToken);
-        }
-
-        var (pushOutcome, error) = await client.SendAsync(sub, payload, budget);
+        // The dispatcher picks the channel. A native-app row without a configured channel (free
+        // tier/no p8 key) is a silent no-op - the subscription remains and becomes active as soon
+        // as the channel is configured.
+        var result = await _pushDispatcher.SendAsync(sub, payload, client, budget);
         // A delivery cut off by the budget is reported once per user (RunPerUserSubtasksAsync), not per endpoint.
-        if (pushOutcome == WebPushOutcome.Failed && !budget.IsCancellationRequested)
-            _logger.LogWarning(error, warningTemplate, sub.Id);
-        return new PushSendResult(sub, pushOutcome == WebPushOutcome.Expired);
+        if (result.ViaWebPush && result.Outcome == DeliveryOutcome.Failed && !budget.IsCancellationRequested)
+            _logger.LogWarning(result.WebPushError, warningTemplate, sub.Id);
+        return new PushSendResult(sub, result.RemoveSubscription);
     }
 }

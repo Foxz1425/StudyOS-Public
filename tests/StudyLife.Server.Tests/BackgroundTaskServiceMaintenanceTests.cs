@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using StudyLife.Server.Controllers;
 using StudyLife.Server.Data;
 using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 using StudyLife.Shared;
 
 namespace StudyLife.Server.Tests;
@@ -109,7 +110,7 @@ public class BackgroundTaskServiceBackupDumpWithoutServiceTests : IClassFixture<
             _factory.Services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             _factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-            _factory.Services.GetRequiredService<ApnsSender>());
+            _factory.Services.GetRequiredService<IAppleDevicePush>());
 
         await service.RunBackupDumpAsync();
 

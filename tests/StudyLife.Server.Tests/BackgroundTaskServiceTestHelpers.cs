@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using StudyLife.Server.Controllers;
 using StudyLife.Server.Data;
 using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 using StudyLife.Shared;
 
 namespace StudyLife.Server.Tests;
@@ -36,7 +37,7 @@ internal static class BackgroundTaskServiceTestFactory
         factory.Services,
         factory.Services.GetRequiredService<VapidKeysHolder>(),
         factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-        apnsSender ?? factory.Services.GetRequiredService<ApnsSender>(),
+        apnsSender is null ? factory.Services.GetRequiredService<IAppleDevicePush>() : new ApnsAppleDevicePush(apnsSender),
         backupService: factory.Services.GetRequiredService<DatabaseBackupService>(),
         aiProxyClient: aiProxyClient ?? factory.Services.GetRequiredService<AiProxyClient>(),
         // The host's Web Push transport: vetted client, whose filter CustomWebApplicationFactory

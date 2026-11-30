@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using StudyLife.Server.Controllers;
 using StudyLife.Server.Data;
 using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 using StudyLife.Shared;
 
 namespace StudyLife.Server.Tests;
@@ -58,7 +59,7 @@ internal static class PinnedClock
         factory.Services,
         factory.Services.GetRequiredService<VapidKeysHolder>(),
         factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-        apnsSender ?? factory.Services.GetRequiredService<ApnsSender>(),
+        apnsSender is null ? factory.Services.GetRequiredService<IAppleDevicePush>() : new ApnsAppleDevicePush(apnsSender),
         backupService: factory.Services.GetRequiredService<DatabaseBackupService>(),
         timeProvider: new FixedTimeProvider(Instant),
         webPush: factory.Services.GetRequiredService<WebPushDelivery>());
@@ -627,7 +628,7 @@ public class BackgroundTaskServiceDispatchCatchBlocksPinnedClockTests : IClassFi
             provider,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             logger,
-            _factory.Services.GetRequiredService<ApnsSender>(),
+            _factory.Services.GetRequiredService<IAppleDevicePush>(),
             shardClaim: null,
             backupService: backup,
             timeProvider: new FixedTimeProvider(PinnedClock.Instant));
