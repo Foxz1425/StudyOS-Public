@@ -110,6 +110,59 @@ public static class StudyPlanner
         return rounded;
     }
 
+    /// <summary>A session already in the calendar (from the exam planner, the weekly plan or entered by hand).</summary>
+    public readonly record struct ScheduledTopic(int CourseId, string? Topic, DateTime Start);
+
+    /// <summary>A weekly-plan slot with the topic chosen for it.</summary>
+    public readonly record struct WeekAssignment(
+        int CourseId, string Topic, bool IsFallbackTopic, DateTime Start, DateTime End);
+
+    /// <summary>
+    /// Chooses the topic for each weekly-plan slot (<paramref name="picks"/>[i] is the course of
+    /// <paramref name="slots"/>[i]). Sessions the exam planner (or anything else) already put in the
+    /// calendar are planned time for their course and topic: a topic that already has a session
+    /// that day gets no second one, and topics not yet scheduled in the plan's range come first, so
+    /// the plan spreads over the open topics instead of restarting at the first one the exam planner
+    /// also started with. Exam-planner sessions carry no marker (they are ordinary sessions of the
+    /// course with a topic), so course + topic + day is what identifies them. A slot for which the
+    /// picked course has no topic left that day stays empty.
+    /// </summary>
+    /// <param name="openTopics">Open topics per course; a course without any gets <paramref name="fallbackTopic"/>.</param>
+    /// <param name="existing">Sessions already in the calendar for the plan's range.</param>
+    public static List<WeekAssignment> AssignWeekTopics(
+        IReadOnlyList<int> picks,
+        IReadOnlyList<(DateTime Start, DateTime End)> slots,
+        IReadOnlyDictionary<int, IReadOnlyList<string>> openTopics,
+        IEnumerable<ScheduledTopic> existing,
+        string fallbackTopic)
+    {
+        static string Key(string topic) => topic.Trim().ToUpperInvariant();
+
+        var scheduled = existing.Where(e => !string.IsNullOrWhiteSpace(e.Topic)).ToList();
+        var takenOnDay = scheduled.Select(e => (e.CourseId, Key(e.Topic!), e.Start.Date)).ToHashSet();
+        var scheduledCount = scheduled.GroupBy(e => (e.CourseId, Key(e.Topic!))).ToDictionary(g => g.Key, g => g.Count());
+
+        var result = new List<WeekAssignment>();
+        for (var i = 0; i < Math.Min(picks.Count, slots.Count); i++)
+        {
+            var courseId = picks[i];
+            var (start, end) = slots[i];
+            var topics = openTopics.TryGetValue(courseId, out var open) && open.Count > 0 ? open : null;
+            var candidates = topics ?? [fallbackTopic];
+
+            var topic = candidates
+                .Where(t => !takenOnDay.Contains((courseId, Key(t), start.Date)))
+                .OrderBy(t => scheduledCount.GetValueOrDefault((courseId, Key(t))))
+                .FirstOrDefault();
+            if (topic is null) continue;
+
+            takenOnDay.Add((courseId, Key(topic), start.Date));
+            scheduledCount[(courseId, Key(topic))] = scheduledCount.GetValueOrDefault((courseId, Key(topic))) + 1;
+            result.Add(new WeekAssignment(courseId, topic, topics is null, start, end));
+        }
+        return result;
+    }
+
     /// <summary>
     /// Distributes <paramref name="totalCount"/> units proportionally to <paramref name="weights"/> across
     /// the respective keys, via "smooth weighted round-robin" (as e.g. nginx uses for load balancing) -

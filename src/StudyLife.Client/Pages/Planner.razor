@@ -620,28 +620,29 @@
         var slots = StudyPlanner.FindFreeSlots(Clock.LocalNow(), weekEnd, weekBusy, sessionLength, maxSlotsPerDay: 3, maxTotalSlots: totalSessions,
             dayStartHour: _settings.StudyWindowStartHour, dayEndHour: _settings.StudyWindowEndHour, allowedDays: weekAllowedDays);
 
-        var count = Math.Min(picks.Count, slots.Count);
-        var topicIndex = new Dictionary<int, int>();
+        // Sessions already in the calendar (the exam planner's among them) are planned time for
+        // their course and topic: no second session for a topic on a day that already has one.
+        var openTopics = _courses.ToDictionary(c => c.Id, c => (IReadOnlyList<string>)GetOpenTopics(c));
+        var inWeek = _sessions
+            .Where(s => s.StartTime.Date >= weekStart && s.StartTime.Date <= weekEnd)
+            .Select(s => new StudyPlanner.ScheduledTopic(s.CourseId, s.Topic, s.StartTime));
+        var assignments = StudyPlanner.AssignWeekTopics(picks, slots, openTopics, inWeek, T.ReviewTopicFallback);
+
         var proposals = new List<PlanProposal>();
         var fallbackCourseIds = new HashSet<int>();
-        for (var i = 0; i < count; i++)
+        foreach (var a in assignments)
         {
-            var courseId = picks[i];
-            var course = _courses.First(c => c.Id == courseId);
-            var openTopics = GetOpenTopics(course);
-            var idx = topicIndex.TryGetValue(courseId, out var v) ? v : 0;
-            topicIndex[courseId] = idx + 1;
-            var topic = openTopics.Count > 0 ? openTopics[idx % openTopics.Count] : T.ReviewTopicFallback;
-            if (openTopics.Count == 0) fallbackCourseIds.Add(courseId);
+            var course = _courses.First(c => c.Id == a.CourseId);
+            if (a.IsFallbackTopic) fallbackCourseIds.Add(a.CourseId);
 
             proposals.Add(new PlanProposal
             {
-                CourseId = courseId,
+                CourseId = a.CourseId,
                 CourseName = course.Name,
                 CourseColor = course.Color,
-                Topic = topic,
-                Start = slots[i].Start,
-                End = slots[i].End,
+                Topic = a.Topic,
+                Start = a.Start,
+                End = a.End,
             });
         }
         _weekFallbackCourseIds = fallbackCourseIds;

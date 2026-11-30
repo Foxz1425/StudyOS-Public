@@ -163,4 +163,89 @@ public class StudyPlannerTests
         Assert.NotEqual(picks[0], picks[1]);
         Assert.NotEqual(picks[2], picks[3]);
     }
+
+    // ── AssignWeekTopics (weekly plan next to exam-planner sessions) ──────────────────────
+
+    private static (DateTime Start, DateTime End) Slot(DateTime day, int hour) => (day.AddHours(hour), day.AddHours(hour + 1));
+
+    private static IReadOnlyDictionary<int, IReadOnlyList<string>> Topics(int courseId, params string[] topics) =>
+        new Dictionary<int, IReadOnlyList<string>> { [courseId] = topics };
+
+    [Fact]
+    public void AssignWeekTopics_NothingScheduled_RotatesTheOpenTopics()
+    {
+        var slots = new[] { Slot(Monday, 9), Slot(Monday.AddDays(1), 9), Slot(Monday.AddDays(2), 9) };
+
+        var result = StudyPlanner.AssignWeekTopics([1, 1, 1], slots, Topics(1, "A", "B"), [], "Review");
+
+        Assert.Equal(new[] { "A", "B", "A" }, result.Select(r => r.Topic));
+    }
+
+    [Fact]
+    public void AssignWeekTopics_ExamPlannerAlreadyScheduledTheTopicThatDay_NoSecondSessionForIt()
+    {
+        // The exam planner put topic A of course 1 on Sunday and Monday at 08:00; the weekly plan
+        // used to pick A again on the same days.
+        var sunday = Monday.AddDays(6);
+        var existing = new[]
+        {
+            new StudyPlanner.ScheduledTopic(1, "A", Monday.AddHours(8)),
+            new StudyPlanner.ScheduledTopic(1, "A", sunday.AddHours(8)),
+        };
+        var slots = new[] { Slot(Monday, 10), Slot(sunday, 10) };
+
+        var result = StudyPlanner.AssignWeekTopics([1, 1], slots, Topics(1, "A", "B"), existing, "Review");
+
+        Assert.Equal(new[] { "B", "B" }, result.Select(r => r.Topic));
+    }
+
+    [Fact]
+    public void AssignWeekTopics_TopicIsOnlyBlockedOnTheDayItIsScheduled()
+    {
+        var existing = new[] { new StudyPlanner.ScheduledTopic(1, "A", Monday.AddHours(8)) };
+        var slots = new[] { Slot(Monday, 10), Slot(Monday.AddDays(1), 10) };
+
+        var result = StudyPlanner.AssignWeekTopics([1, 1], slots, Topics(1, "A", "B"), existing, "Review");
+
+        // Monday: A is taken -> B. Tuesday: B was just used in the plan, A is only scheduled on Monday -> A.
+        Assert.Equal(new[] { "B", "A" }, result.Select(r => r.Topic));
+    }
+
+    [Fact]
+    public void AssignWeekTopics_NoTopicLeftThatDay_LeavesTheSlotEmpty()
+    {
+        var existing = new[] { new StudyPlanner.ScheduledTopic(1, "A", Monday.AddHours(8)) };
+        var slots = new[] { Slot(Monday, 10), Slot(Monday.AddDays(1), 10) };
+
+        var result = StudyPlanner.AssignWeekTopics([1, 1], slots, Topics(1, "A"), existing, "Review");
+
+        var only = Assert.Single(result);
+        Assert.Equal(Monday.AddDays(1).AddHours(10), only.Start);
+    }
+
+    [Fact]
+    public void AssignWeekTopics_PrefersTopicsNotYetScheduledInTheRange_AndIgnoresCaseAndSpaces()
+    {
+        var existing = new[]
+        {
+            new StudyPlanner.ScheduledTopic(1, " a ", Monday.AddDays(3).AddHours(8)),
+            new StudyPlanner.ScheduledTopic(2, "A", Monday.AddDays(3).AddHours(8)), // other course: unrelated
+        };
+
+        var result = StudyPlanner.AssignWeekTopics([1], [Slot(Monday, 10)], Topics(1, "A", "B"), existing, "Review");
+
+        Assert.Equal("B", Assert.Single(result).Topic);
+    }
+
+    [Fact]
+    public void AssignWeekTopics_CourseWithoutOpenTopics_UsesTheFallbackOncePerDay()
+    {
+        var empty = new Dictionary<int, IReadOnlyList<string>> { [1] = [] };
+        var slots = new[] { Slot(Monday, 9), Slot(Monday, 11), Slot(Monday.AddDays(1), 9) };
+
+        var result = StudyPlanner.AssignWeekTopics([1, 1, 1], slots, empty, [], "Review");
+
+        Assert.All(result, r => Assert.True(r.IsFallbackTopic));
+        Assert.Equal(new[] { Monday.AddHours(9), Monday.AddDays(1).AddHours(9) }, result.Select(r => r.Start));
+    }
 }
