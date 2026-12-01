@@ -93,6 +93,12 @@ spec:
       # (like this Docker Desktop test setup) - required would leave pods 2+ Pending forever
       # there, since no second node exists to fall back to.
       affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - {key: homelab/host, operator: In, values: [ms01]}
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
@@ -100,6 +106,10 @@ spec:
                 labelSelector:
                   matchLabels: {app: studylife-web}
                 topologyKey: kubernetes.io/hostname
+      # Prefer the ms01-k3s VM (offloads the Pi nodes), but fall back to the Pis if it is down:
+      # preferred (not required) node affinity + a toleration for its PreferNoSchedule taint.
+      tolerations:
+        - {key: dedicated, operator: Equal, value: ms01, effect: PreferNoSchedule}
       # runAsUser MUST be numeric (discovered live): the Dockerfile sets "USER app" (a name, not
       # a number) - with runAsNonRoot:true the kubelet cannot verify without a numeric UID that
       # the container process is really non-root ("cannot verify user is non-root"), and rejects
