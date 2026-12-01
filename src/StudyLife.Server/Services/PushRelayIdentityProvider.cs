@@ -27,9 +27,9 @@ public interface IPushRelayServerInfo
 /// <summary>
 /// The server's long-lived identity towards the push relay (contract <c>relay.v1</c>, section 2):
 /// an Ed25519 key whose public half names the server, <c>server_id = base64url(SHA-256(public
-/// key))</c>. The app registers its device with the relay for exactly this <c>server_id</c>, and a
-/// future sender signs every push with the key. This class is the only place in the server that
-/// touches the client library's identity type; nothing sends yet.
+/// key))</c>. The app registers its device with the relay for exactly this <c>server_id</c>, and
+/// the sender (<c>Services/Push/RelayDevicePush</c>) signs every push with the key. This class
+/// is the only place in the server that creates or stores the client library's identity type.
 /// <para>
 /// Where the key comes from, following the VAPID pattern (<see cref="SystemSecretsService"/>):
 /// <c>PushRelay:PrivateKey</c> when configured (nothing is written to the database), otherwise the

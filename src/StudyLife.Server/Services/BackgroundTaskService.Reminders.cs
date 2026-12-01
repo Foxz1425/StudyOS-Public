@@ -63,7 +63,7 @@ public partial class BackgroundTaskService
 
         var subscriptions = await getSubscriptions();
         _logger.LogDebug("Aktive Push-Subscriptions: {Count}", subscriptions.Count);
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         // Pre-load the resource count per affected course (instead of querying per session/reminder
         // individually) - appends a short addendum to the push text if resources are already
@@ -130,7 +130,7 @@ public partial class BackgroundTaskService
 
             _logger.LogInformation("Sende Reminder '{Key}'", key);
 
-            var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Push failed for subscription {SubscriptionId}")));
+            var results = await SendAlertAsync(client, subscriptions, payload, "Push failed for subscription {SubscriptionId}");
 
             foreach (var result in results)
             {
@@ -165,7 +165,7 @@ public partial class BackgroundTaskService
         if (!goals.Any()) return;
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         var expectedKeys = goals
             .SelectMany(g => ReminderDays.Select(d => $"coursegoal:{g.CourseId}:reminder{d}d"))
@@ -200,7 +200,7 @@ public partial class BackgroundTaskService
                 var body = t.T("goal.body", goal.CourseName, goal.TargetDate);
                 var payload = System.Text.Json.JsonSerializer.Serialize(new { title, body });
 
-                var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Course goal push failed for subscription {SubscriptionId}")));
+                var results = await SendAlertAsync(client, subscriptions, payload, "Course goal push failed for subscription {SubscriptionId}");
 
                 foreach (var result in results)
                 {
@@ -225,7 +225,7 @@ public partial class BackgroundTaskService
         var today = now.Date;
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         var lastPastSession = await db.Sessions
             .Where(s => s.StartTime <= now)
@@ -259,7 +259,7 @@ public partial class BackgroundTaskService
         var client = GetPushClient();
         bool dbChanged = false;
 
-        var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Inactivity push failed for subscription {SubscriptionId}")));
+        var results = await SendAlertAsync(client, subscriptions, payload, "Inactivity push failed for subscription {SubscriptionId}");
 
         foreach (var result in results)
         {
@@ -297,7 +297,7 @@ public partial class BackgroundTaskService
         var today = now.Date;
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         // Reference point "active anyway": the most recently started session across ALL courses.
         // If there isn't one at all, the global inactivity reminder applies instead.
@@ -335,7 +335,7 @@ public partial class BackgroundTaskService
             var body = t.T("courseInactivity.body", lastCourseSession.CourseName, daysSinceCourse);
             var payload = System.Text.Json.JsonSerializer.Serialize(new { title, body });
 
-            var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Course inactivity push failed for subscription {SubscriptionId}")));
+            var results = await SendAlertAsync(client, subscriptions, payload, "Course inactivity push failed for subscription {SubscriptionId}");
 
             foreach (var result in results)
             {

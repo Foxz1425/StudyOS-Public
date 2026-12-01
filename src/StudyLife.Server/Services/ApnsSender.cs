@@ -49,8 +49,8 @@ public sealed class ApnsSender
     // lock screen banner shows a few lines at most anyway. Worst case is 6 bytes per UTF-16
     // code unit (an emoji is still written as two \uXXXX escapes), so 100 + 500 units plus the
     // envelope stay below the limit.
-    private const int MaxAlertTitleLength = 100;
-    private const int MaxAlertBodyLength = 500;
+    private const int MaxAlertTitleLength = PushAlertText.MaxTitleLength;
+    private const int MaxAlertBodyLength = PushAlertText.MaxBodyLength;
 
     // Raw UTF-8 for umlauts and other BMP text instead of \uXXXX escapes: the default encoder
     // escapes every non-ASCII character, which only costs payload budget. APNs takes UTF-8 JSON.
@@ -214,13 +214,7 @@ public sealed class ApnsSender
 
     /// <summary>Cuts <paramref name="value"/> to at most <paramref name="maxLength"/> UTF-16 code
     /// units without splitting a surrogate pair (half an emoji is invalid UTF-8).</summary>
-    internal static string Truncate(string value, int maxLength)
-    {
-        if (value.Length <= maxLength) return value;
-        var cut = maxLength - 1; // room for the ellipsis
-        if (cut > 0 && char.IsHighSurrogate(value[cut - 1])) cut--;
-        return string.Concat(value.AsSpan(0, cut), "…");
-    }
+    internal static string Truncate(string value, int maxLength) => PushAlertText.Truncate(value, maxLength);
 
     private async Task<ApnsSendOutcome> SendAsync(string deviceToken, string apsJson, string pushType,
         string priority, string? topicSuffix = null, long? expiration = null)

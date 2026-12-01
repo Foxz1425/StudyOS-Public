@@ -3,6 +3,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using StudyLife.Server.Data;
+using StudyLife.Server.Services.Push;
 
 namespace StudyLife.Server.Services;
 
@@ -215,6 +216,9 @@ public partial class BackgroundTaskService
         _pushBudgetStarted = 0;
         using var scope = _services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<StudyLifeDb>();
+        // Over the worker's own dispatcher and this user's scope: the relay registrations are
+        // read through the same DbContext and the same ambient user as everything else here.
+        _userAlerts = new UserAlertFanOut(_pushDispatcher, scope.ServiceProvider.GetService<IRelayRegistrationService>());
 
         // Subscriptions are identical for all push sub-tasks of this tick -
         // load once and share via the same DbContext instead of fetching repeatedly.
@@ -257,6 +261,7 @@ public partial class BackgroundTaskService
             _logger.LogWarning("Push deliveries for user {AuthUserId} ran past {Budget}; the rest was skipped this tick.",
                 authUserId, PerUserPushBudget);
         _pushBudgetSource = null;
+        _userAlerts = null;
     }
 
     /// <summary>Instance-wide subtasks, run once after the user loop. internal for the same reason

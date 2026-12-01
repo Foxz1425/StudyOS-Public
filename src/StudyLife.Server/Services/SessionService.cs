@@ -74,17 +74,17 @@ public class SessionService : ISessionService
     private readonly WebPushDelivery _webPush;
     private readonly ICurrentUserAccessor _currentUser;
     private readonly ICourseResolver _courseResolver;
-    private readonly PushDispatcher _pushDispatcher;
+    private readonly UserAlertFanOut _userAlerts;
     private readonly WebhooksProxyClient _webhooks;
 
     public SessionService(StudyLifeDb db, SessionHistoryCacheVersion historyCacheVersion, WebPushDelivery webPush,
-        ICurrentUserAccessor currentUser, PushDispatcher pushDispatcher, ICourseResolver courseResolver, WebhooksProxyClient webhooks)
+        ICurrentUserAccessor currentUser, UserAlertFanOut userAlerts, ICourseResolver courseResolver, WebhooksProxyClient webhooks)
     {
         _db = db;
         _historyCacheVersion = historyCacheVersion;
         _webPush = webPush;
         _currentUser = currentUser;
-        _pushDispatcher = pushDispatcher;
+        _userAlerts = userAlerts;
         _courseResolver = courseResolver;
         _webhooks = webhooks;
     }
@@ -388,16 +388,17 @@ public class SessionService : ISessionService
     }
 
     // Small, locally kept push-sending path instead of reusing
-    // BackgroundTaskService.SendPushAsync/GetPushClient: those helpers are private instance
-    // methods of a different class built for the 30s polling cycle. For this single instant-
-    // feedback case, a lean, self-contained variant is enough.
+    // BackgroundTaskService.SendAlertAsync/GetPushClient: those helpers are instance methods of
+    // a different class built for the 30s polling cycle (per-user budget, per-endpoint log). For
+    // this single instant-feedback case, a lean, self-contained variant is enough.
     private async Task SendNewRecordPushAsync(TimeSpan duration)
     {
         var subscriptions = await _db.PushSubscriptions
             .OrderByDescending(s => s.CreatedAt).ThenByDescending(s => s.Id)
             .Take(PushService.MaxSubscriptionsPerUser)
             .ToListAsync();
-        if (subscriptions.Count == 0) return;
+        // A device registered with the push relay only has no subscription row.
+        if (subscriptions.Count == 0 && !await _userAlerts.HasRelayDevicesAsync()) return;
 
         var language = await _db.Settings.AsNoTracking().Select(s => s.Language).FirstOrDefaultAsync();
         var t = ServerText.For(language);
@@ -405,12 +406,15 @@ public class SessionService : ISessionService
         var body = t.T("record.body", duration.TotalHours);
         var payload = System.Text.Json.JsonSerializer.Serialize(new { title, body });
 
-        // Best effort, like BackgroundTaskService.SendPushAsync - a single failed delivery must
-        // not abort the instant feedback for other devices. The shared Web Push transport bounds
-        // each delivery (WebPushDelivery.RequestTimeout), so the request that saved the session
-        // never waits long on a slow push service.
-        var expired = await _pushDispatcher.SendToAllAsync(subscriptions, payload, _webPush, CancellationToken.None);
+        // Best effort, like BackgroundTaskService.SendAlertAsync - a single failed delivery must
+        // not abort the instant feedback for other devices. Every transport bounds its own
+        // delivery (WebPushDelivery.RequestTimeout, and the shorter RelayDevicePush.SendTimeout
+        // for a device reached through the push relay) and all run side by side, so the request
+        // that saved the session never waits long on a slow push service, and no delivery
+        // problem fails it.
+        var deliveries = await _userAlerts.SendAsync(subscriptions, payload, _webPush, CancellationToken.None);
 
+        var expired = deliveries.Where(d => d.Result.RemoveSubscription).Select(d => d.Subscription).ToList();
         if (expired.Count > 0)
             _db.PushSubscriptions.RemoveRange(expired);
     }

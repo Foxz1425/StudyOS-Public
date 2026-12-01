@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using StudyLife.Server.Auth;
 using StudyLife.Server.Configuration;
 using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 using StudyLife.Shared;
 
 namespace StudyLife.Server.Controllers;
@@ -101,6 +102,8 @@ public class SystemController : ControllerBase
                 AppId = pushRelay.AppId,
                 Contract = RelayContractSyntax.ContractVersion,
                 ServerId = pushRelay.ServerId,
+                // What is actually sent through the relay today; everything else stays direct.
+                Types = [.. RelayPushTypes.SentThroughRelay],
             },
         };
     }

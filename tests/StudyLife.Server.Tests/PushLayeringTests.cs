@@ -38,6 +38,37 @@ public class PushLayeringTests
             "Depend on IAppleDevicePush or PushDispatcher instead of ApnsSender: " + string.Join(", ", offenders));
     }
 
+    /// <summary>The relay's client library is used in two places only: the relay adapter(s) in
+    /// Services/Push/ send with it, and PushRelayIdentityProvider holds its identity type. The
+    /// DI wiring may name it. Everything else talks to the port and the dispatcher.</summary>
+    [Fact]
+    public void NoServerTypeOutsideThePushFolderTheIdentityProviderAndProgramReferencesTheRelayClientLibrary()
+    {
+        var serverDir = Path.Combine(FindRepoRoot(), "src", "StudyLife.Server");
+        var pushDir = Path.Combine(serverDir, "Services", "Push") + Path.DirectorySeparatorChar;
+        var identityProvider = Path.Combine(serverDir, "Services", "PushRelayIdentityProvider.cs");
+        var wiring = Path.Combine(serverDir, "Program.cs");
+        var reference = new Regex(@"\bPushRelay\.Client\b");
+
+        var offenders = Directory.EnumerateFiles(serverDir, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                        && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .Where(f => !f.StartsWith(pushDir, StringComparison.Ordinal) && f != identityProvider && f != wiring)
+            .Where(f => reference.IsMatch(StripComments(File.ReadAllText(f))))
+            .Select(f => Path.GetRelativePath(serverDir, f))
+            .ToList();
+
+        Assert.True(offenders.Count == 0,
+            "Depend on IRelayDevicePush or PushDispatcher instead of PushRelay.Client: " + string.Join(", ", offenders));
+        // And inside the push folder it is the adapter alone: the dispatcher and the fan-out stay
+        // free of the library, so another relay client could replace it behind the port.
+        var users = Directory.EnumerateFiles(pushDir, "*.cs")
+            .Where(f => reference.IsMatch(StripComments(File.ReadAllText(f))))
+            .Select(Path.GetFileName)
+            .ToList();
+        Assert.Equal(["RelayDevicePush.cs"], users);
+    }
+
     private static string StripComments(string source)
         => Regex.Replace(source, @"//[^\r\n]*|/\*.*?\*/", "", RegexOptions.Singleline);
 }

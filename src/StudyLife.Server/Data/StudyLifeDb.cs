@@ -1002,10 +1002,11 @@ public class LiveActivityTokenEntity
 /// relay (contract <c>relay.v1</c> of the push-relay project): the relay's ticket for the device
 /// and the content key the device generated for end-to-end encrypted alerts. One row per user and
 /// sign-in session (<see cref="AuthSessionId"/>), the same device key as
-/// <see cref="LiveActivityTokenEntity"/> and <see cref="TimerStateEntity"/>, so a future sender
-/// joins a device's ticket to its Live Activity token by that id. Deliberately not related to
-/// <see cref="PushSubscriptionEntity"/> (the direct Apple path, which goes away later). Written
-/// only by <c>RelayRegistrationService</c>. Nothing sends through the relay yet.
+/// <see cref="LiveActivityTokenEntity"/> and <see cref="TimerStateEntity"/>, so a sender joins
+/// a device's ticket to its Live Activity token by that id. Deliberately not related to
+/// <see cref="PushSubscriptionEntity"/> (the direct Apple path, which goes away later): the
+/// alert fan-out joins the two by the session only to keep one device from being notified
+/// twice (<c>PushDispatcher.SendToUserAsync</c>). Written only by <c>RelayRegistrationService</c>.
 /// <para><see cref="Ticket"/> and <see cref="ContentKey"/> are credentials, stored in plain columns
 /// like <see cref="PushSubscriptionEntity.P256dh"/>/<see cref="PushSubscriptionEntity.Auth"/>:
 /// they are never logged, never returned by an endpoint and not part of the personal data

@@ -10548,7 +10548,8 @@
           "enabled",
           "appId",
           "contract",
-          "serverId"
+          "serverId",
+          "types"
         ],
         "type": "object",
         "properties": {
@@ -10563,6 +10564,12 @@
           },
           "serverId": {
             "type": "string"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

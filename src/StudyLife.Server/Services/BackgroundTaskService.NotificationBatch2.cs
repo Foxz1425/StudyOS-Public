@@ -58,7 +58,7 @@ public partial class BackgroundTaskService
         if (await db.SentReminders.AnyAsync(r => r.Key == key)) return;
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         if (!await TryClaimReminderAsync(db, key, now)) return;
 
@@ -72,7 +72,7 @@ public partial class BackgroundTaskService
         var client = GetPushClient();
         bool dbChanged = false;
 
-        var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Comeback nudge push failed for subscription {SubscriptionId}")));
+        var results = await SendAlertAsync(client, subscriptions, payload, "Comeback nudge push failed for subscription {SubscriptionId}");
         foreach (var result in results)
         {
             if (!result.Expired) continue;
@@ -111,7 +111,7 @@ public partial class BackgroundTaskService
         }
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         if (!await TryClaimReminderAsync(db, key, now))
         {
@@ -180,7 +180,7 @@ public partial class BackgroundTaskService
         var client = GetPushClient();
         bool dbChanged = false;
 
-        var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Monthly recap push failed for subscription {SubscriptionId}")));
+        var results = await SendAlertAsync(client, subscriptions, payload, "Monthly recap push failed for subscription {SubscriptionId}");
         foreach (var result in results)
         {
             if (!result.Expired) continue;

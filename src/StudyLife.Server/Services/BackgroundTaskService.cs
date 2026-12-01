@@ -111,6 +111,14 @@ public partial class BackgroundTaskService : BackgroundService
 
     private readonly IAppleDevicePush _applePush;
     private readonly PushDispatcher _pushDispatcher;
+
+    // The running user's alert fan-out, set per user by RunPerUserSubtasksAsync next to the push
+    // budget: it works on that user's scope (database, relay registrations). A Run* method
+    // called on its own (tests) has no such scope and gets the fan-out over the subscription
+    // rows alone, which is also all there is while the push relay integration is off.
+    private UserAlertFanOut? _userAlerts;
+    private readonly UserAlertFanOut _subscriptionsOnlyAlerts;
+    private UserAlertFanOut UserAlerts => _userAlerts ?? _subscriptionsOnlyAlerts;
     // Optional constructor param (like _backupService) purely so the 4 existing direct-
     // construction unit tests (none of which exercise capture enrichment) don't all need
     // updating for an unrelated new dependency - always resolved for real via DI in production
@@ -160,6 +168,7 @@ public partial class BackgroundTaskService : BackgroundService
         _applePush = applePush;
         // The DI singleton in the app; tests that build the service by hand get one over their port.
         _pushDispatcher = pushDispatcher ?? new PushDispatcher(applePush);
+        _subscriptionsOnlyAlerts = new UserAlertFanOut(_pushDispatcher);
         _backupService = backupService;
         _shardClaim = shardClaim ?? new StaticWorkerShardClaim();
         _time = timeProvider ?? TimeProvider.System;
@@ -229,24 +238,35 @@ public partial class BackgroundTaskService : BackgroundService
 
     internal readonly record struct PushSendResult(PushSubscriptionEntity Subscription, bool Expired);
 
-    // Sends to a single subscription; error handling per task so that parallel sending
-    // (Task.WhenAll) doesn't mutate shared state - aggregation happens afterward in the caller.
+    /// <summary>True when the running user can be reached at all: by a subscription row, or by a
+    /// device that is registered with the push relay only (which has no such row).</summary>
+    private async Task<bool> HasPushRecipientsAsync(List<PushSubscriptionEntity> subscriptions)
+        => subscriptions.Count > 0 || await UserAlerts.HasRelayDevicesAsync();
+
+    // Sends one alert to the running user: all deliveries at once, one result per subscription
+    // row for the caller to aggregate (an expired row is the caller's to remove). Which way each
+    // device is reached on is the push layer's decision (UserAlertFanOut/PushDispatcher).
     // internal for the budget tests (WebPushFanOutTests), like the other Run*Async entry points.
-    internal async Task<PushSendResult> SendPushAsync(WebPushDelivery client, PushSubscriptionEntity sub, string payload, string warningTemplate)
+    internal async Task<PushSendResult[]> SendAlertAsync(WebPushDelivery client, IReadOnlyCollection<PushSubscriptionEntity> subscriptions, string payload, string warningTemplate)
     {
-        // This user's push time for the tick is used up (PerUserPushBudget): skip, keep the subscription.
+        // This user's push time for the tick is used up (PerUserPushBudget): skip, keep the subscriptions.
         StartPushBudget();
         var budget = PushBudget;
         if (budget.IsCancellationRequested)
-            return new PushSendResult(sub, false);
+            return [.. subscriptions.Select(sub => new PushSendResult(sub, false))];
 
-        // The dispatcher picks the channel. A native-app row without a configured channel (free
-        // tier/no p8 key) is a silent no-op - the subscription remains and becomes active as soon
-        // as the channel is configured.
-        var result = await _pushDispatcher.SendAsync(sub, payload, client, budget);
-        // A delivery cut off by the budget is reported once per user (RunPerUserSubtasksAsync), not per endpoint.
-        if (result.ViaWebPush && result.Outcome == DeliveryOutcome.Failed && !budget.IsCancellationRequested)
-            _logger.LogWarning(result.WebPushError, warningTemplate, sub.Id);
-        return new PushSendResult(sub, result.RemoveSubscription);
+        // A native-app row without a configured channel (free tier/no p8 key) is a silent no-op -
+        // the subscription remains and becomes active as soon as the channel is configured.
+        var deliveries = await UserAlerts.SendAsync(subscriptions, payload, client, budget);
+        var results = new PushSendResult[deliveries.Count];
+        for (var i = 0; i < deliveries.Count; i++)
+        {
+            var (sub, result) = deliveries[i];
+            // A delivery cut off by the budget is reported once per user (RunPerUserSubtasksAsync), not per endpoint.
+            if (result.ViaWebPush && result.Outcome == DeliveryOutcome.Failed && !budget.IsCancellationRequested)
+                _logger.LogWarning(result.WebPushError, warningTemplate, sub.Id);
+            results[i] = new PushSendResult(sub, result.RemoveSubscription);
+        }
+        return results;
     }
 }

@@ -1572,6 +1572,13 @@ public class PushRelayCapabilityDto
     /// <summary>The server's public relay identity, base64url(SHA-256(public key)), 43
     /// characters: what the app registers its device for.</summary>
     public string ServerId { get; set; } = "";
+
+    /// <summary>The push types this server sends through the relay, by their relay.v1 names
+    /// ("alert", "liveactivity", "background"). A type that is missing here still reaches the
+    /// device on the direct Apple way only, so the app keeps its direct registration for it. A
+    /// server from before this member omits it (the list is then empty): it has the identity but
+    /// sends nothing through the relay yet.</summary>
+    public List<string> Types { get; set; } = [];
 }
 
 /// <summary>One model of the studylife-ai add-on and who runs it (GET /api/system/capabilities).</summary>

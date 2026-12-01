@@ -11,8 +11,9 @@ namespace StudyLife.Server.Services;
 /// Storage of the push-relay registrations (see <see cref="RelayRegistrationEntity"/>): one row
 /// per sign-in session of the calling user, i.e. per device. The one place that knows the keying
 /// and the rules for what may be stored; the endpoints (<c>RelayRegistrationController</c>), the
-/// session-ending operations (<see cref="SessionBoundDeviceData"/>) and a future sender all go
-/// through it. It only stores: nothing here talks to the relay, and nothing sends through it yet.
+/// session-ending operations (<see cref="SessionBoundDeviceData"/>) and the sender
+/// (<c>Services/Push/UserAlertFanOut</c>) all go through it. It only stores: nothing here talks
+/// to the relay.
 /// <para>Ticket and content key are credentials. This class has no logger, puts no input into an
 /// error message and returns the stored values to nobody but the sender-side read
 /// (<see cref="IRelayRegistrationService.GetUsableAsync"/>).</para>
@@ -33,6 +34,19 @@ public interface IRelayRegistrationService
     /// <summary>For a sender: the calling user's registrations that can be pushed to right now -
     /// the ticket has not expired and the device's sign-in session is still valid. Untracked.</summary>
     Task<IReadOnlyList<RelayRegistrationEntity>> GetUsableAsync(CancellationToken ct = default);
+
+    /// <summary>For a sender, after the relay answered that <paramref name="sent"/> will never
+    /// work again (the device is gone, or the ticket is not this server's): removes that
+    /// registration. Only if it still holds the ticket that was sent - a device that handed over
+    /// a new registration in the meantime keeps it. Idempotent.</summary>
+    Task RemoveUnusableAsync(RelayRegistrationEntity sent, CancellationToken ct = default);
+
+    /// <summary>For a sender, after the relay answered that the ticket of <paramref name="sent"/>
+    /// is past its lifetime although the stored expiry said otherwise: sets the stored expiry to
+    /// now, so the registration is no longer usable until the device hands over a renewed ticket
+    /// (which replaces ticket and expiry). The row itself stays. Only if it still holds the
+    /// ticket that was sent. Idempotent.</summary>
+    Task MarkTicketExpiredAsync(RelayRegistrationEntity sent, CancellationToken ct = default);
 }
 
 public class RelayRegistrationService(
@@ -106,6 +120,27 @@ public class RelayRegistrationService(
                     && s.ExpiresAt > now && s.HardExpiresAt > now))
             .OrderBy(r => r.Id)
             .ToListAsync(ct);
+    }
+
+    public async Task RemoveUnusableAsync(RelayRegistrationEntity sent, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(sent);
+        // Compared by value, never looked up by it: the row is found by its key, the ticket only
+        // proves it is still the registration the answer was about.
+        await db.RelayRegistrations
+            .Where(r => r.Id == sent.Id && r.Ticket == sent.Ticket)
+            .ExecuteDeleteAsync(ct);
+    }
+
+    public async Task MarkTicketExpiredAsync(RelayRegistrationEntity sent, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(sent);
+        var now = _time.GetUtcNow().UtcDateTime;
+        // UpdatedAt stays: it says when the device last handed a registration over, and the cap
+        // (MakeRoomForOneMoreAsync) orders by it.
+        await db.RelayRegistrations
+            .Where(r => r.Id == sent.Id && r.Ticket == sent.Ticket && r.TicketExpiresAt > now)
+            .ExecuteUpdateAsync(set => set.SetProperty(r => r.TicketExpiresAt, now), ct);
     }
 
     /// <summary>Deletes the registrations of the given (just ended) sessions - the relay half of

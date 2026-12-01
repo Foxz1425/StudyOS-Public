@@ -54,7 +54,7 @@ public partial class BackgroundTaskService
         }
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         if (!await TryClaimReminderAsync(db, key, now))
         {
@@ -72,7 +72,7 @@ public partial class BackgroundTaskService
         var client = GetPushClient();
         bool dbChanged = false;
 
-        var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Motivation push failed for subscription {SubscriptionId}")));
+        var results = await SendAlertAsync(client, subscriptions, payload, "Motivation push failed for subscription {SubscriptionId}");
 
         foreach (var result in results)
         {

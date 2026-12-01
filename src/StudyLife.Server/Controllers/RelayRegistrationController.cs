@@ -13,7 +13,7 @@ namespace StudyLife.Server.Controllers;
 /// The hand-over of a device's push-relay registration to this server (see
 /// <see cref="IRelayRegistrationService"/>). Session-only: the registration belongs to the device
 /// behind the calling sign-in session, so an API key has nothing to set or remove here. Neither
-/// endpoint returns a stored value. Nothing sends through the relay yet.
+/// endpoint returns a stored value.
 /// </summary>
 [ApiController]
 [Route("api/push/relay-registration")]

@@ -123,10 +123,11 @@ public sealed class ApnsOptions
 /// <see cref="Services.PushRelayIdentityProvider"/>). Off by default: the integration is on once
 /// <see cref="AppId"/> and <see cref="BaseUrl"/> are both set. Only one of the two is a
 /// configuration error that stops the start (<see cref="PushRelayOptionsValidator"/>).
-/// <para>Nothing sends through the relay yet. While on, the server holds its relay identity and
-/// tells the app its <c>server_id</c> (GET api/system/capabilities). The relay address is for
-/// this server's own outbound calls and is never handed to a client: the app has its relay host
-/// compiled in.</para>
+/// <para>While on, the server holds its relay identity, tells the app its <c>server_id</c> (GET
+/// api/system/capabilities) and sends alerts to devices that registered with the relay through
+/// it (<see cref="Services.Push.RelayDevicePush"/>); Live Activity pushes still go to Apple
+/// directly. The relay address is for this server's own outbound calls and is never handed to a
+/// client: the app has its relay host compiled in.</para>
 /// </summary>
 public sealed class PushRelayOptions
 {

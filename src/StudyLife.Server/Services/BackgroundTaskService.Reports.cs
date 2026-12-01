@@ -23,7 +23,7 @@ public partial class BackgroundTaskService
         if (settings != null && !settings.AchievementNotificationsEnabled) return;
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         var now = LocalNow;
 
@@ -120,7 +120,7 @@ public partial class BackgroundTaskService
 
             _logger.LogInformation("Sende Achievement-Push '{Key}'", key);
 
-            var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Achievement push failed for subscription {SubscriptionId}")));
+            var results = await SendAlertAsync(client, subscriptions, payload, "Achievement push failed for subscription {SubscriptionId}");
 
             foreach (var result in results)
             {
@@ -165,7 +165,7 @@ public partial class BackgroundTaskService
         }
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         if (!await TryClaimReminderAsync(db, key, now))
         {
@@ -215,7 +215,7 @@ public partial class BackgroundTaskService
         var client = GetPushClient();
         bool dbChanged = false;
 
-        var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Weekly recap push failed for subscription {SubscriptionId}")));
+        var results = await SendAlertAsync(client, subscriptions, payload, "Weekly recap push failed for subscription {SubscriptionId}");
 
         foreach (var result in results)
         {

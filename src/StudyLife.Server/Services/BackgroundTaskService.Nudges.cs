@@ -59,7 +59,7 @@ public partial class BackgroundTaskService
         if (await db.SentReminders.AnyAsync(r => r.Key == key)) return;
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         if (!await TryClaimReminderAsync(db, key, now)) return;
 
@@ -73,7 +73,7 @@ public partial class BackgroundTaskService
         var client = GetPushClient();
         bool dbChanged = false;
 
-        var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Streak risk push failed for subscription {SubscriptionId}")));
+        var results = await SendAlertAsync(client, subscriptions, payload, "Streak risk push failed for subscription {SubscriptionId}");
         foreach (var result in results)
         {
             if (!result.Expired) continue;
@@ -120,7 +120,7 @@ public partial class BackgroundTaskService
         if (expectedSoFar <= 0 || studiedHours >= expectedSoFar * 0.5) return;
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         if (!await TryClaimReminderAsync(db, key, now)) return;
 
@@ -134,7 +134,7 @@ public partial class BackgroundTaskService
         var client = GetPushClient();
         bool dbChanged = false;
 
-        var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Weekly goal nudge push failed for subscription {SubscriptionId}")));
+        var results = await SendAlertAsync(client, subscriptions, payload, "Weekly goal nudge push failed for subscription {SubscriptionId}");
         foreach (var result in results)
         {
             if (!result.Expired) continue;
@@ -174,7 +174,7 @@ public partial class BackgroundTaskService
         if (activeCourses.Count == 0) return;
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         var now = LocalNow;
         var today = now.Date;
@@ -215,7 +215,7 @@ public partial class BackgroundTaskService
 
             _logger.LogInformation("Sende Fast-geschafft-Push '{Key}'", key);
 
-            var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Almost-done push failed for subscription {SubscriptionId}")));
+            var results = await SendAlertAsync(client, subscriptions, payload, "Almost-done push failed for subscription {SubscriptionId}");
             foreach (var result in results)
             {
                 if (!result.Expired) continue;
@@ -274,7 +274,7 @@ public partial class BackgroundTaskService
         if (!isNearBucketStart) return;
 
         var subscriptions = await getSubscriptions();
-        if (!subscriptions.Any()) return;
+        if (!await HasPushRecipientsAsync(subscriptions)) return;
 
         if (!await TryClaimReminderAsync(db, key, now)) return;
 
@@ -289,7 +289,7 @@ public partial class BackgroundTaskService
         var client = GetPushClient();
         bool dbChanged = false;
 
-        var results = await Task.WhenAll(subscriptions.Select(sub => SendPushAsync(client, sub, payload, "Best study time push failed for subscription {SubscriptionId}")));
+        var results = await SendAlertAsync(client, subscriptions, payload, "Best study time push failed for subscription {SubscriptionId}");
         foreach (var result in results)
         {
             if (!result.Expired) continue;

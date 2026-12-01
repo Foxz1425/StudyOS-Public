@@ -140,7 +140,7 @@ public class LogMinimisationTests : IClassFixture<CustomWebApplicationFactory>
 
         var logger = new CapturingLogger<BackgroundTaskService>();
         var service = CreateService(logger);
-        await service.SendPushAsync(service.GetPushClient(), sub, "{}", "push failed for subscription {SubscriptionId}");
+        await service.SendAlertAsync(service.GetPushClient(), [sub], "{}", "push failed for subscription {SubscriptionId}");
 
         var warnings = logger.Entries.Where(e => e.Level == LogLevel.Warning).ToList();
         Assert.Contains(warnings, e => e.Message.Contains("4242"));
