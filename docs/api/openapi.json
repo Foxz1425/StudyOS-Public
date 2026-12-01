@@ -3773,6 +3773,48 @@
         }
       }
     },
+    "/api/push/relay-registration": {
+      "put": {
+        "tags": [
+          "RelayRegistration"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelayRegistrationDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelayRegistrationDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelayRegistrationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "RelayRegistration"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/report/summary": {
       "get": {
         "tags": [
@@ -10589,6 +10631,51 @@
           }
         }
       },
+      "RelayRegistrationDto": {
+        "required": [
+          "ticket",
+          "contentKey",
+          "contentKeyId",
+          "ticketExpiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "maxLength": 2048,
+            "type": "string"
+          },
+          "ticketExpiresAt": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "contentKey": {
+            "maxLength": 43,
+            "type": "string"
+          },
+          "contentKeyId": {
+            "maxLength": 32,
+            "type": "string"
+          },
+          "deviceRef": {
+            "maxLength": 43,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "deviceName": {
+            "maxLength": 100,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ReportCourseRowDto": {
         "required": [
           "course",
@@ -14054,6 +14141,9 @@
     },
     {
       "name": "Push"
+    },
+    {
+      "name": "RelayRegistration"
     },
     {
       "name": "Report"

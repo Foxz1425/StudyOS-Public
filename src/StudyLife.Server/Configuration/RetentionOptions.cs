@@ -34,6 +34,14 @@ public sealed class RetentionOptions
     [Range(1, 3650)]
     public int InactivePushSubscriptionDays { get; set; } = 180;
 
+    /// <summary>A push-relay registration is deleted this long after its ticket expired. The
+    /// default is the relay's renewal window (relay.v1: a ticket can be renewed for 60 days after
+    /// its expiry and never after that), so the row goes exactly when it has become useless. A
+    /// lower value drops a device that has not opened the app for that long; it registers again
+    /// at its next start.</summary>
+    [Range(1, 3650)]
+    public int ExpiredRelayTicketDays { get; set; } = 60;
+
     /// <summary>"Already sent" markers of session, inactivity and motivation reminders are deleted
     /// after this long (a session reminder window is at most 61 minutes, inactivity and motivation
     /// markers deduplicate per calendar day). Achievement and course-goal markers are not aged by

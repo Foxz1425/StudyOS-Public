@@ -40,6 +40,7 @@ public class StudyLifeDb : DbContext
     public DbSet<UserSettingsEntity> Settings => Set<UserSettingsEntity>();
     public DbSet<PushSubscriptionEntity> PushSubscriptions => Set<PushSubscriptionEntity>();
     public DbSet<LiveActivityTokenEntity> LiveActivityTokens => Set<LiveActivityTokenEntity>();
+    public DbSet<RelayRegistrationEntity> RelayRegistrations => Set<RelayRegistrationEntity>();
     public DbSet<SentReminderEntity> SentReminders => Set<SentReminderEntity>();
     public DbSet<TelemetryConsentLogEntity> TelemetryConsentLog => Set<TelemetryConsentLogEntity>();
     public DbSet<AiKeyOutboxEntity> AiKeyOutbox => Set<AiKeyOutboxEntity>();
@@ -122,6 +123,19 @@ public class StudyLifeDb : DbContext
         // collides in the unique index - LiveActivityTokenService keeps that one row per user itself.
         modelBuilder.Entity<LiveActivityTokenEntity>().HasIndex(t => new { t.AuthUserId, t.AuthSessionId }).IsUnique();
         modelBuilder.Entity<LiveActivityTokenEntity>().HasIndex(t => t.AuthSessionId);
+        // One push-relay registration per device (sign-in session) and user; the session index
+        // serves the session-ending deletes. No index on the ticket, the content key or the
+        // relay's device reference: they are credentials or a changing hint, never a key.
+        modelBuilder.Entity<RelayRegistrationEntity>(e =>
+        {
+            e.HasIndex(r => new { r.AuthUserId, r.AuthSessionId }).IsUnique();
+            e.HasIndex(r => r.AuthSessionId);
+            e.Property(r => r.Ticket).HasMaxLength(RelayRegistrationLimits.MaxTicketLength);
+            e.Property(r => r.ContentKey).HasMaxLength(RelayRegistrationLimits.ContentKeyBytes);
+            e.Property(r => r.ContentKeyId).HasMaxLength(RelayRegistrationLimits.MaxContentKeyIdLength);
+            e.Property(r => r.DeviceRef).HasMaxLength(RelayRegistrationLimits.DeviceRefLength);
+            e.Property(r => r.DeviceName).HasMaxLength(RelayRegistrationLimits.MaxDeviceNameLength);
+        });
         modelBuilder.Entity<CourseGroupEntity>().HasIndex(g => g.StudyProgramId);
         modelBuilder.Entity<CustomCourseEntity>().HasIndex(c => c.StudyProgramId);
         modelBuilder.Entity<CourseResourceEntity>().HasIndex(r => r.CourseId);
@@ -215,6 +229,7 @@ public class StudyLifeDb : DbContext
         modelBuilder.Entity<UserSettingsEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<PushSubscriptionEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<LiveActivityTokenEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<RelayRegistrationEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<SentReminderEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<TelemetryConsentLogEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<NoteEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
@@ -972,6 +987,61 @@ public class LiveActivityTokenEntity
 
     /// <summary>Last (re-)registration - the activity lives at most a few hours, so a row this
     /// old is dead whatever APNs would say (DataRetentionCleaner).</summary>
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// What ONE device handed this server so that it can later push to that device through the push
+/// relay (contract <c>relay.v1</c> of the push-relay project): the relay's ticket for the device
+/// and the content key the device generated for end-to-end encrypted alerts. One row per user and
+/// sign-in session (<see cref="AuthSessionId"/>), the same device key as
+/// <see cref="LiveActivityTokenEntity"/> and <see cref="TimerStateEntity"/>, so a future sender
+/// joins a device's ticket to its Live Activity token by that id. Deliberately not related to
+/// <see cref="PushSubscriptionEntity"/> (the direct Apple path, which goes away later). Written
+/// only by <c>RelayRegistrationService</c>. Nothing sends through the relay yet.
+/// <para><see cref="Ticket"/> and <see cref="ContentKey"/> are credentials, stored in plain columns
+/// like <see cref="PushSubscriptionEntity.P256dh"/>/<see cref="PushSubscriptionEntity.Auth"/>:
+/// they are never logged, never returned by an endpoint and not part of the personal data
+/// export, and no index or key is built on them.</para>
+/// </summary>
+public class RelayRegistrationEntity
+{
+    public int Id { get; set; }
+    public int AuthUserId { get; set; }
+
+    /// <summary>The sign-in session (AuthSessionEntity.Id) of the device. Required: only a
+    /// session can register (the endpoints are session-only). Deliberately no foreign key, like
+    /// <see cref="PushSubscriptionEntity.AuthSessionId"/>: ending the session deletes the row
+    /// explicitly (SessionBoundDeviceData, DataRetentionCleaner backstop).</summary>
+    public int AuthSessionId { get; set; }
+
+    /// <summary>The relay's ticket (<c>t1.&lt;kid&gt;.&lt;b64&gt;</c>, at most 2048 characters).
+    /// Opaque to this server: it is encrypted for the relay and is never parsed here. Replaced at
+    /// every renewal.</summary>
+    public string Ticket { get; set; } = "";
+
+    /// <summary>When the ticket expires (UTC), as the relay told the device. A ticket can be
+    /// renewed for 60 days after this; then the row is dead (DataRetentionCleaner).</summary>
+    public DateTime TicketExpiresAt { get; set; }
+
+    /// <summary>The device's AES-256-GCM content key, exactly 32 bytes.</summary>
+    public byte[] ContentKey { get; set; } = [];
+
+    /// <summary>The key id the device gave <see cref="ContentKey"/> (1 to 32 characters of
+    /// A-Z a-z 0-9 _ -); sent in the clear with every encrypted alert.</summary>
+    public string ContentKeyId { get; set; } = "";
+
+    /// <summary>The relay's <c>device_ref</c> for this server and device, if the device handed
+    /// it over. A hint only: it can change at any renewal, so it is refreshed with every ticket
+    /// and nothing is keyed or indexed by it.</summary>
+    public string? DeviceRef { get; set; }
+
+    /// <summary>Display name of the device as the app reported it (e.g. "Alex's iPhone").</summary>
+    public string? DeviceName { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+
+    /// <summary>Last hand-over (registration, renewal or a new content key).</summary>
     public DateTime UpdatedAt { get; set; }
 }
 

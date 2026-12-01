@@ -71,6 +71,7 @@ public static class DemoSeeder
         await db.Settings.IgnoreQueryFilters().ExecuteDeleteAsync();
         await db.PushSubscriptions.IgnoreQueryFilters().ExecuteDeleteAsync();
         await db.LiveActivityTokens.IgnoreQueryFilters().ExecuteDeleteAsync();
+        await db.RelayRegistrations.IgnoreQueryFilters().ExecuteDeleteAsync();
         await db.SentReminders.IgnoreQueryFilters().ExecuteDeleteAsync();
         await db.SessionTemplates.IgnoreQueryFilters().ExecuteDeleteAsync();
         await db.CourseResources.IgnoreQueryFilters().ExecuteDeleteAsync();

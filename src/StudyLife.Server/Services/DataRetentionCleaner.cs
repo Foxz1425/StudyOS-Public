@@ -12,7 +12,8 @@ namespace StudyLife.Server.Services;
 /// Deletes rows that have outlived their purpose (GDPR audit F-15): expired login sessions, used
 /// or expired invites, spent recovery codes, never-approved additional passkeys, push
 /// subscriptions of long-inactive accounts, the focus timers and push registrations of devices
-/// whose session vanished, achievement markers that no category produces any
+/// whose session vanished, push-relay registrations whose ticket can no longer be renewed,
+/// achievement markers that no category produces any
 /// more, aged session/inactivity/motivation reminder markers and course-goal markers whose goal
 /// can no longer fire them. Instance-wide (all users in one pass, hence IgnoreQueryFilters), idempotent, and driven by
 /// <see cref="RetentionOptions"/>; BackgroundTaskService runs it once a day.
@@ -70,6 +71,18 @@ public sealed class DataRetentionCleaner(RetentionOptions options)
             .Where(t => t.UpdatedAt < tokenCutoff)
             .ExecuteDeleteAsync(ct);
 
+        // The push-relay registrations (RelayRegistrationEntity) get the orphan backstop too, and
+        // one rule of their own: the relay renews a ticket for 60 days after it expired and never
+        // after that, so a row whose ticket expired longer ago can only be replaced by a fresh
+        // registration - the ticket and the content key in it have no use left.
+        var orphanedRelay = await db.RelayRegistrations.IgnoreQueryFilters()
+            .Where(r => !db.AuthSessions.IgnoreQueryFilters().Any(s => s.Id == r.AuthSessionId))
+            .ExecuteDeleteAsync(ct);
+        var relayCutoff = utcNow.AddDays(-options.ExpiredRelayTicketDays);
+        var deadRelay = await db.RelayRegistrations.IgnoreQueryFilters()
+            .Where(r => r.TicketExpiresAt < relayCutoff)
+            .ExecuteDeleteAsync(ct);
+
         // The per-device focus timers (TimerStateEntity.AuthSessionId) get the same orphan
         // backstop: a device whose session expired is signed out, so its timer goes with it. The
         // session-less "unknown device" row (null) is never touched here - it is the timer of
@@ -123,7 +136,8 @@ public sealed class DataRetentionCleaner(RetentionOptions options)
         reminders += await DeleteOrphanedCourseGoalMarkersAsync(db, ct);
 
         return new Result(sessions, invites, recoveryCodes, passkeys,
-            pushSubscriptions + orphanedBound + orphanedTokens + staleTokens, reminders, orphanedTimers);
+            pushSubscriptions + orphanedBound + orphanedTokens + staleTokens + orphanedRelay + deadRelay,
+            reminders, orphanedTimers);
     }
 
     /// <summary>An ActivityKit activity ends after 8 hours (plus up to 4 on the lock screen), so a

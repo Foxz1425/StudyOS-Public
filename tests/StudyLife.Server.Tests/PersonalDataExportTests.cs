@@ -141,7 +141,7 @@ public class PersonalDataExportTests : IClassFixture<CustomWebApplicationFactory
         Assert.NotEqual(alex, blake);
     }
 
-    private static readonly Regex SecretName = new("Hash|Token|Secret|Plaintext|Endpoint|P256dh|PublicKey|CredentialId|^Auth$",
+    private static readonly Regex SecretName = new("Hash|Token|Secret|Plaintext|Endpoint|P256dh|PublicKey|CredentialId|^Auth$|Ticket|ContentKey|DeviceRef",
         RegexOptions.CultureInvariant);
 
     /// <summary>String columns of user-data tables whose name says they hold a secret.</summary>

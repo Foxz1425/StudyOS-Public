@@ -53,6 +53,8 @@ namespace StudyLife.Shared;
 // Setup page bundle (GET api/setup/overview): same "one root, nested DTOs reached through it"
 // treatment as DashboardSummaryDto above.
 [JsonSerializable(typeof(SetupOverviewDto))]
+// PUT api/push/relay-registration: sent by the native app at every start (ticket renewal).
+[JsonSerializable(typeof(RelayRegistrationDto))]
 public partial class StudyLifeJsonContext : JsonSerializerContext
 {
 }
