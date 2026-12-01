@@ -1543,6 +1543,35 @@ public class SystemCapabilitiesResponseDto
     /// the provider-info endpoint, or AI unavailable - consent is then required and the dialog
     /// names "the AI provider configured by this server's operator".</summary>
     public AiProviderInfoDto? AiProvider { get; set; }
+
+    /// <summary>This server's push relay integration, or null while it is off (the default, and
+    /// what an older server omits): the app then keeps today's direct Apple push registration.</summary>
+    public PushRelayCapabilityDto? PushRelay { get; set; }
+}
+
+/// <summary>
+/// What the app needs to register its device with the push relay for this server (GET
+/// /api/system/capabilities). Deliberately no relay host or URL: the app has its relay compiled
+/// in and never takes a relay address from a server.
+/// </summary>
+public class PushRelayCapabilityDto
+{
+    /// <summary>True when this server is set up to send Apple pushes through the relay, i.e. the
+    /// app should register its device with the relay for it. Always true while the block is
+    /// present today; a separate member so a server can later keep announcing its identity
+    /// while it does not use the relay.</summary>
+    public bool Enabled { get; set; }
+
+    /// <summary>The app id of the relay instance this server sends for. An app whose own app id
+    /// differs does not register.</summary>
+    public string AppId { get; set; } = "";
+
+    /// <summary>The relay contract version the server implements, e.g. "relay.v1".</summary>
+    public string Contract { get; set; } = "";
+
+    /// <summary>The server's public relay identity, base64url(SHA-256(public key)), 43
+    /// characters: what the app registers its device for.</summary>
+    public string ServerId { get; set; } = "";
 }
 
 /// <summary>One model of the studylife-ai add-on and who runs it (GET /api/system/capabilities).</summary>

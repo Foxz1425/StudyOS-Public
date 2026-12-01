@@ -668,6 +668,10 @@ builder.Services.AddScoped(sp => new StudyLife.Server.Services.Erasure.ErasureRe
 builder.Services.AddScoped<SystemSecretsService>();
 builder.Services.AddSingleton<IInstanceIdProvider, InstanceIdProvider>();
 builder.Services.AddSingleton<VapidKeysHolder>();
+// The server's identity towards the push relay - inert without PushRelay:* configuration (see
+// PushRelayIdentityProvider). The capabilities endpoints only see the key-free read side.
+builder.Services.AddSingleton<PushRelayIdentityProvider>();
+builder.Services.AddSingleton<IPushRelayServerInfo>(sp => sp.GetRequiredService<PushRelayIdentityProvider>());
 // HttpClient for URLs that come from users (Web Push endpoints): resolve, vet, connect to the
 // vetted public address only, no redirects (audit M4, see UserSuppliedUrlHttp).
 builder.Services.AddUserSuppliedUrlHttpClient();
@@ -809,6 +813,8 @@ if (!EF.IsDesignTime)
     var systemSecrets = scope.ServiceProvider.GetRequiredService<SystemSecretsService>();
     scope.ServiceProvider.GetRequiredService<VapidKeysHolder>().Keys =
         await systemSecrets.EnsureVapidKeysAsync();
+    // Same ordering guarantee for the push relay identity; a no-op while the integration is off.
+    await app.Services.GetRequiredService<PushRelayIdentityProvider>().InitializeAsync(systemSecrets);
 
     // After a restore of an older database backup: delete the accounts it brought back and
     // withdraw the consents it reverted, from the erasure journal outside the database. A no-op

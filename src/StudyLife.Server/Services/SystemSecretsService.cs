@@ -27,7 +27,8 @@ public sealed class VapidKeysHolder
 }
 
 /// <summary>
-/// Instance-wide secrets (VAPID key pair for web push, setup code for initial registration)
+/// Instance-wide secrets (VAPID key pair for web push, setup code for initial registration,
+/// private key of the push relay identity)
 /// - DB-backed instead of the former file-based storage in app_data/ (VapidKeyProvider/
 /// SetupSecretService, before the scalability branch). Reason: with multiple pods without a
 /// guaranteed shared volume (Kubernetes, multiple VPS instances), each pod would otherwise
@@ -122,6 +123,40 @@ public sealed class SystemSecretsService
             .FirstAsync();
         return (row.VapidPublicKey, row.VapidPrivateKey, row.VapidSubject);
     }
+
+    /// <summary>
+    /// The stored private key of the push relay identity, or - when none is stored yet - the one
+    /// <paramref name="generate"/> produces, persisted with the same "only set if still empty"
+    /// update as the VAPID pair above: web and worker starting together each generate a key, one
+    /// update wins, and the loser adopts the winner's key and wipes its own. This service only
+    /// stores the bytes; what they mean is the caller's business
+    /// (<see cref="PushRelayIdentityProvider"/>).
+    /// </summary>
+    /// <returns>The key that applies, and whether THIS call created it. The caller owns the
+    /// array and wipes it after use.</returns>
+    public async Task<(byte[] PrivateKey, bool Created)> EnsurePushRelayPrivateKeyAsync(Func<byte[]> generate)
+    {
+        ArgumentNullException.ThrowIfNull(generate);
+        await GetOrCreateRowAsync();
+        if (await ReadPushRelayPrivateKeyAsync() is { } existing) return (existing, false);
+
+        var generated = generate();
+        var rowsAffected = await _db.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE \"SystemSecrets\" SET \"PushRelayPrivateKey\" = {generated} WHERE \"Id\" = {RowId} AND \"PushRelayPrivateKey\" IS NULL");
+        if (rowsAffected == 1) return (generated, true);
+
+        // Another process was faster: its key applies, ours was never used or shown anywhere.
+        CryptographicOperations.ZeroMemory(generated);
+        var winner = await ReadPushRelayPrivateKeyAsync()
+            ?? throw new InvalidOperationException("Could not read the push relay key another process stored.");
+        return (winner, false);
+    }
+
+    private Task<byte[]?> ReadPushRelayPrivateKeyAsync() =>
+        _db.SystemSecrets.AsNoTracking()
+            .Where(x => x.Id == RowId)
+            .Select(x => x.PushRelayPrivateKey)
+            .FirstAsync();
 
     /// <summary>Reads the existing setup code or generates + persists a new one. Only call
     /// when no passkey exists yet (caller checks this beforehand).</summary>

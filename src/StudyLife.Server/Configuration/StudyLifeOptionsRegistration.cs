@@ -65,6 +65,12 @@ public static class StudyLifeOptionsRegistration
             services.AddOptions<AddonPurgeOptions>(target.Name).BindConfiguration(target.SectionPath).ValidateOnStart();
         services.AddOptions<ApnsOptions>().BindConfiguration(ApnsOptions.SectionName);
         services.AddOptions<AppleOptions>().BindConfiguration(AppleOptions.SectionName);
+        // Push relay (PushRelayOptions): off while the section is unset; a half-configured or
+        // malformed one stops the start (PushRelayOptionsValidator).
+        services.AddSingleton<Microsoft.Extensions.Options.IValidateOptions<PushRelayOptions>, PushRelayOptionsValidator>();
+        services.AddOptions<PushRelayOptions>()
+            .BindConfiguration(PushRelayOptions.SectionName)
+            .ValidateOnStart();
 
         // The only section with a value that can be validated unconditionally: a ReplicaCount
         // below 1 was never a workable configuration (the shard filter divides by it), so it is

@@ -26,6 +26,7 @@ unlocked device; availability under a determined denial-of-service attack beyond
 | Study data (sessions, notes, course goals, settings, timer state) | PostgreSQL (k8s) / SQLite (single container) | The user's personal data |
 | Credentials: passkey public keys, session tokens, per-slot API keys, calendar/share tokens, recovery codes, password hashes | Database, stored as SHA-256 hashes (except public keys; passwords as salted PBKDF2-HMAC-SHA512 hashes) | Account takeover |
 | Server secrets: DataProtection key ring, VAPID key, AI proxy signing secret, add-on shared secrets, APNs key, Redis/DB passwords | Kubernetes Secrets / SealedSecrets, mounted files; key ring encrypted at rest in Redis with a certificate | Forging tokens, impersonating the server |
+| Push relay identity: the server's Ed25519 private key (only while the `PushRelay` integration is on) | Database, `SystemSecrets.PushRelayPrivateKey`, in plain text like the VAPID key; or the `PushRelay:PrivateKey` setting from a Kubernetes Secret | Signing pushes to this installation's devices in the server's name; losing it makes every device register again |
 | Backups | Downloaded by the owner; optional AES-256-GCM encryption | Contain the whole database |
 | Release artifacts | `ghcr.io`, GitHub Releases | Supply-chain compromise of every installation |
 

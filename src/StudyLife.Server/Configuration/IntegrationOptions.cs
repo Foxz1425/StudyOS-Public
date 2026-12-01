@@ -118,6 +118,38 @@ public sealed class ApnsOptions
     public bool UseSandbox { get; set; }
 }
 
+/// <summary>
+/// Push relay integration (contract <c>relay.v1</c>, see
+/// <see cref="Services.PushRelayIdentityProvider"/>). Off by default: the integration is on once
+/// <see cref="AppId"/> and <see cref="BaseUrl"/> are both set. Only one of the two is a
+/// configuration error that stops the start (<see cref="PushRelayOptionsValidator"/>).
+/// <para>Nothing sends through the relay yet. While on, the server holds its relay identity and
+/// tells the app its <c>server_id</c> (GET api/system/capabilities). The relay address is for
+/// this server's own outbound calls and is never handed to a client: the app has its relay host
+/// compiled in.</para>
+/// </summary>
+public sealed class PushRelayOptions
+{
+    public const string SectionName = "PushRelay";
+
+    /// <summary>The app id of the relay instance this server sends for (relay.v1 section 1:
+    /// 1 to 63 characters of a-z, 0-9 and -, not starting with -).</summary>
+    public string? AppId { get; set; }
+
+    /// <summary>The relay's address for this server's own calls: an absolute https:// URL with
+    /// nothing but a host (and an optional port), for example https://push.example.org.</summary>
+    public string? BaseUrl { get; set; }
+
+    /// <summary>Optional operator-pinned private key of the server's relay identity: the 32-byte
+    /// Ed25519 seed as base64url without padding (43 characters). When set it wins over the
+    /// database-backed key and nothing is written to the database - the same shape as the
+    /// <see cref="VapidOptions"/> override. A secret: supply it from a secret store.</summary>
+    public string? PrivateKey { get; set; }
+
+    /// <summary>The "power switch": both required values are present.</summary>
+    public bool Enabled => !string.IsNullOrWhiteSpace(AppId) && !string.IsNullOrWhiteSpace(BaseUrl);
+}
+
 /// <summary>Apple App Site Association. Without a team id the well-known endpoint 404s.</summary>
 public sealed class AppleOptions
 {

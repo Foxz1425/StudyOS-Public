@@ -933,6 +933,9 @@ namespace StudyLife.Server.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<byte[]>("PushRelayPrivateKey")
+                        .HasColumnType("BLOB");
+
                     b.Property<string>("SetupSecretCode")
                         .HasColumnType("TEXT");
 

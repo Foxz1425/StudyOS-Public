@@ -130,6 +130,82 @@ public class SystemCapabilitiesTests : IClassFixture<CustomWebApplicationFactory
         }
     }
 
+    /// <summary>The default: no PushRelay section, so the block is null, no key is generated and
+    /// an app keeps today's direct Apple push registration.</summary>
+    [Fact]
+    public async Task Capabilities_WithoutPushRelayConfiguration_CarryNoPushRelayBlock_AndNoKeyIsGenerated()
+    {
+        var client = _factory.CreateClient();
+
+        using var capabilities = System.Text.Json.JsonDocument.Parse(await client.GetStringAsync("/api/system/capabilities"));
+        var overview = await client.GetFromJsonAsync<StudyLife.Shared.SetupOverviewDto>("/api/setup/overview");
+
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, capabilities.RootElement.GetProperty("pushRelay").ValueKind);
+        Assert.Null(overview!.Capabilities!.PushRelay);
+        Assert.Null(_factory.Services.GetRequiredService<IPushRelayServerInfo>().Current);
+        Assert.Null(await _factory.WithDbAsync(db =>
+            Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleAsync(
+                db.SystemSecrets.Select(x => x.PushRelayPrivateKey))));
+    }
+
+    [Fact]
+    public async Task Capabilities_WithPushRelayConfigured_ReportAppIdContractAndServerId_AndNothingElse()
+    {
+        await using var factory = new PushRelayFactory();
+        var client = factory.CreateClient();
+
+        var body = await client.GetStringAsync("/api/system/capabilities");
+        using var capabilities = System.Text.Json.JsonDocument.Parse(body);
+        var block = capabilities.RootElement.GetProperty("pushRelay");
+        var stored = await factory.WithDbAsync(db =>
+            Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleAsync(
+                db.SystemSecrets.Select(x => x.PushRelayPrivateKey)));
+        using var expected = PushRelay.Client.ServerIdentity.FromPrivateKey(stored);
+
+        // Exactly these four members: in particular no relay host or URL (the app has its own).
+        Assert.Equal(["appId", "contract", "enabled", "serverId"],
+            block.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
+        Assert.True(block.GetProperty("enabled").GetBoolean());
+        Assert.Equal(PushRelayTestValues.AppId, block.GetProperty("appId").GetString());
+        Assert.Equal("relay.v1", block.GetProperty("contract").GetString());
+        Assert.Equal(expected.ServerId, block.GetProperty("serverId").GetString());
+        Assert.DoesNotContain("push.example.test", body, StringComparison.OrdinalIgnoreCase);
+        PushRelayTestValues.AssertNoKeyIn(body, stored!);
+    }
+
+    [Fact]
+    public async Task SetupOverviewBundle_CarriesTheSamePushRelayBlock_WithoutHostOrKey()
+    {
+        await using var factory = new PushRelayFactory();
+        var client = factory.CreateClient();
+
+        var capabilities = await client.GetFromJsonAsync<StudyLife.Shared.SystemCapabilitiesResponseDto>("/api/system/capabilities");
+        var body = await client.GetStringAsync("/api/setup/overview");
+        var overview = System.Text.Json.JsonSerializer.Deserialize<StudyLife.Shared.SetupOverviewDto>(
+            body, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        var stored = await factory.WithDbAsync(db =>
+            Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleAsync(
+                db.SystemSecrets.Select(x => x.PushRelayPrivateKey)));
+
+        var block = overview!.Capabilities!.PushRelay!;
+        Assert.True(block.Enabled);
+        Assert.Equal(PushRelayTestValues.AppId, block.AppId);
+        Assert.Equal("relay.v1", block.Contract);
+        Assert.Equal(capabilities!.PushRelay!.ServerId, block.ServerId);
+        Assert.DoesNotContain("push.example.test", body, StringComparison.OrdinalIgnoreCase);
+        PushRelayTestValues.AssertNoKeyIn(body, stored!);
+    }
+
+    private sealed class PushRelayFactory : CustomWebApplicationFactory
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            base.ConfigureWebHost(builder);
+            builder.UseSetting("PushRelay:AppId", PushRelayTestValues.AppId);
+            builder.UseSetting("PushRelay:BaseUrl", PushRelayTestValues.BaseUrl);
+        }
+    }
+
     [Fact]
     public async Task Version_IsPubliclyReachable_AndReturnsNonEmptyVersion()
     {

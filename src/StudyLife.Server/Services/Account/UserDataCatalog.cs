@@ -58,7 +58,7 @@ public static class UserDataCatalog
     /// <summary>Tables that hold no user data at all: installation-wide configuration.</summary>
     public static readonly IReadOnlyDictionary<Type, string> InstanceWide = new Dictionary<Type, string>
     {
-        [typeof(SystemSecretsEntity)] = "VAPID key pair and the setup code of the installation.",
+        [typeof(SystemSecretsEntity)] = "VAPID key pair, the setup code and the push relay identity key of the installation.",
         [typeof(InstanceInfoEntity)] = "Random id of this installation.",
     };
 

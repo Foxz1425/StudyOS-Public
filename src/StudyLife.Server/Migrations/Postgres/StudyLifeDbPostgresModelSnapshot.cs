@@ -982,6 +982,9 @@ namespace StudyLife.Server.Migrations.Postgres
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<byte[]>("PushRelayPrivateKey")
+                        .HasColumnType("bytea");
+
                     b.Property<string>("SetupSecretCode")
                         .HasColumnType("text");
 

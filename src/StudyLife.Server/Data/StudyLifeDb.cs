@@ -669,6 +669,13 @@ public class SystemSecretsEntity
     public string? VapidPrivateKey { get; set; }
     public string? VapidSubject { get; set; }
     public string? SetupSecretCode { get; set; }
+
+    /// <summary>The private key of this server's push relay identity: the raw 32-byte Ed25519
+    /// seed (relay.v1 section 2). Null until the push relay integration is switched on for the
+    /// first time; then written exactly once (first writer wins, see
+    /// SystemSecretsService.EnsurePushRelayPrivateKeyAsync). Plain column, like the VAPID key.
+    /// The public key and the <c>server_id</c> are derived from it and stored nowhere.</summary>
+    public byte[]? PushRelayPrivateKey { get; set; }
 }
 
 /// <summary>

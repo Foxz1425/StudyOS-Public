@@ -10543,6 +10543,29 @@
           }
         }
       },
+      "PushRelayCapabilityDto": {
+        "required": [
+          "enabled",
+          "appId",
+          "contract",
+          "serverId"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "appId": {
+            "type": "string"
+          },
+          "contract": {
+            "type": "string"
+          },
+          "serverId": {
+            "type": "string"
+          }
+        }
+      },
       "PushSubscribeRequest": {
         "required": [
           "endpoint",
@@ -12944,6 +12967,16 @@
               },
               {
                 "$ref": "#/components/schemas/AiProviderInfoDto"
+              }
+            ]
+          },
+          "pushRelay": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PushRelayCapabilityDto"
               }
             ]
           }

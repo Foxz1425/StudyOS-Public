@@ -7,9 +7,10 @@ namespace StudyLife.Server.Services;
 
 /// <summary>
 /// The syntax rules of the push relay contract (<c>relay.v1</c>) for the values a device hands
-/// this server: ticket, content key, key id and device reference. Pure functions, no I/O - the
-/// one place the server knows these shapes, used by <see cref="RelayRegistrationService"/> before
-/// anything is stored. Each rule names the contract section it implements. A value that fails is
+/// this server (ticket, content key, key id and device reference) and for the two an operator
+/// configures (app id, private key). Pure functions, no I/O - the one place the server knows
+/// these shapes, used by <see cref="RelayRegistrationService"/> before anything is stored and by
+/// <see cref="Configuration.PushRelayOptionsValidator"/> at startup. Each rule names the contract section it implements. A value that fails is
 /// refused as a whole; nothing here trims, pads or shortens.
 /// <para>The ticket stays opaque: only its outer shape is checked. It is encrypted for the relay,
 /// and this server neither can nor tries to read it.</para>
@@ -56,6 +57,28 @@ public static class RelayContractSyntax
     /// <summary>Section 5: <c>device_ref = b64(HMAC-SHA-256(...))</c>, strict base64url of
     /// exactly 32 bytes (43 characters).</summary>
     public static bool IsDeviceRef(string? value) => TryDecodeExact(value, 32, out _);
+
+    /// <summary>The contract version this server implements, as the app is told it.</summary>
+    public const string ContractVersion = "relay.v1";
+
+    /// <summary>Section 2: a server's private key is the 32-byte Ed25519 seed (RFC 8032).</summary>
+    public const int ServerPrivateKeyBytes = 32;
+
+    /// <summary>Section 1: an <c>app_id</c> is 1 to 63 characters of a-z, 0-9 and -, not starting
+    /// with -.</summary>
+    public static bool IsAppId(string? value)
+    {
+        if (value is not { Length: >= 1 and <= 63 } || value[0] == '-') return false;
+        foreach (var c in value)
+            if (c is not ((>= 'a' and <= 'z') or (>= '0' and <= '9') or '-')) return false;
+        return true;
+    }
+
+    /// <summary>The server's own private key as an operator configures it: strict base64url
+    /// (section 1) of exactly <see cref="ServerPrivateKeyBytes"/> bytes. The caller owns
+    /// <paramref name="seed"/> and wipes it after use.</summary>
+    public static bool TryDecodeServerPrivateKey(string? value, out byte[] seed) =>
+        TryDecodeExact(value, ServerPrivateKeyBytes, out seed);
 
     private static bool TryDecodeExact(string? value, int byteLength, out byte[] bytes)
     {
