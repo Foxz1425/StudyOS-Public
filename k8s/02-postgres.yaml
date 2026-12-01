@@ -71,10 +71,16 @@ spec:
   # future CNPG version changes. "preferred" instead of "required": works identically on a
   # single-node test cluster (co-location instead of Pending forever) and on a real multi-node
   # cluster (real spreading) - see the k8s/04-web.yaml comment for the same logic.
+  # The toleration lets the scheduler treat the ms01-k3s VM (taint dedicated=ms01:PreferNoSchedule)
+  # like any other node for the instances: without it the PreferNoSchedule penalty kept all three
+  # instances together on pinode02 (2026-12-01), so a single node failure took the whole database
+  # down. With it, the preferred anti-affinity above spreads them over pinode02, pinode03 and ms01.
   affinity:
     enablePodAntiAffinity: true
     podAntiAffinityType: preferred
     topologyKey: kubernetes.io/hostname
+    tolerations:
+      - {key: dedicated, operator: Equal, value: ms01, effect: PreferNoSchedule}
   # Metrics endpoint (port 9187) TLS-encrypted - CNPG generates the server certificate itself
   # (the same internal CA mechanism as for Postgres client connections), no manual
   # certificate/cert-manager object needed. Prometheus scrape config switched accordingly to
