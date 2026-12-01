@@ -120,6 +120,13 @@ copyright = [
 text = "OFL-1.1"
 
 [[component]]
+name = "PushRelay.Client (push relay client library, git submodule external/push-relay, compiled into the server)"
+license = "Apache-2.0"
+url = "https://github.com/lukislp/push-relay/tree/main/clients/dotnet"
+copyright = ["Copyright 2026 Lukas Körber"]
+text = "Apache-2.0"
+
+[[component]]
 name = ".NET runtime and ASP.NET Core (the server's runtime and the Blazor WebAssembly runtime sent to the browser)"
 license = "MIT"
 url = "https://github.com/dotnet/runtime"

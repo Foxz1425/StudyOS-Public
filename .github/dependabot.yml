@@ -104,6 +104,18 @@ updates:
     reviewers:
       - "lukislp"
     open-pull-requests-limit: 5
+  # The push relay client library, a git submodule in external/push-relay pinned to a commit while
+  # the relay contract is a draft (it becomes a NuGet package later). The ci prefix releases
+  # nothing: the bump changes no run-time behaviour until the server uses the library.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: "ci"
+    reviewers:
+      - "lukislp"
+    open-pull-requests-limit: 5
   # The Codespaces dev container: the features in .devcontainer/devcontainer.json, pinned by
   # .devcontainer/devcontainer-lock.json. The "image" (mcr.microsoft.com/devcontainers/dotnet:10.0)
   # stays on its major.minor tag by design. All feature bumps share one PR. Dev tooling only, so

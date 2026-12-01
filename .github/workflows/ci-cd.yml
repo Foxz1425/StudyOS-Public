@@ -76,6 +76,8 @@ jobs:
             uploads.github.com:443
             *.data.mcr.microsoft.com:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -127,12 +129,14 @@ jobs:
       - name: Unit tests for the coverage badge script
         run: python3 -m unittest discover -s scripts/tests
       - run: dotnet tool restore
+      # PushRelay.Client is the push relay library (git submodule); its own repository tests it, so
+      # it stays out of this badge like the browser client.
       - run: >
           dotnet tool run reportgenerator
           -reports:"tests/**/TestResults/**/coverage.cobertura.xml"
           -targetdir:coverage-summary
           -reporttypes:JsonSummary
-          -assemblyfilters:"-StudyLife.Client"
+          -assemblyfilters:"-StudyLife.Client;-PushRelay.Client"
           -classfilters:"-StudyLife.Server.Migrations.*"
       # Line AND branch coverage go into the job summary on every run (branch coverage was
       # only ever measured by hand before); the badge itself stays line coverage.
@@ -208,6 +212,8 @@ jobs:
             uploads.github.com:443
             *.data.mcr.microsoft.com:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -259,6 +265,8 @@ jobs:
             pypi.org:443
             files.pythonhosted.org:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       # Licence and copyright of every file (REUSE Specification, CONTRIBUTING.md "Licence
       # headers"): source files carry SPDX headers, REUSE.toml covers the rest. The tool is
       # installed from a hash-pinned requirements file.
@@ -279,6 +287,12 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-
       - run: dotnet workload restore StudyLife.sln
+      # dotnet format loads the Client with the I18nText source generator as an analyzer that
+      # comes from StudyLife.I18nTextGenerator's build output. Since the push relay library joined
+      # the project graph (external/push-relay) that output is no longer built as a side effect of
+      # loading the workspace, and the typed texts (AboutText, ...) were reported as missing; so
+      # it is built first. Built without --configuration on purpose: same configuration as format.
+      - run: dotnet build src/StudyLife.I18nTextGenerator/StudyLife.I18nTextGenerator.csproj
       # Planner.razor / StudyPlanner.cs / PlannerController.cs are off-limits for reformatting
       # per project convention, so they're excluded rather than left to accumulate drift silently.
       - run: dotnet format StudyLife.sln --verify-no-changes --verbosity diagnostic --exclude src/StudyLife.Client/Pages/Planner.razor src/StudyLife.Shared/StudyPlanner.cs src/StudyLife.Server/Controllers/PlannerController.cs
@@ -329,6 +343,8 @@ jobs:
             uploads.github.com:443
             *.data.mcr.microsoft.com:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -384,6 +400,8 @@ jobs:
             uploads.github.com:443
             *.data.mcr.microsoft.com:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -451,6 +469,8 @@ jobs:
             uploads.github.com:443
             *.data.mcr.microsoft.com:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -622,6 +642,8 @@ jobs:
             uploads.github.com:443
             *.data.mcr.microsoft.com:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -700,6 +722,8 @@ jobs:
       # when the branch has moved on, so server.zip (stamped with NEXT_VERSION) and the tag always
       # come from the same tree.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}

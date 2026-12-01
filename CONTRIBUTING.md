@@ -157,11 +157,27 @@ dotnet test StudyLife.sln --collect:"XPlat Code Coverage" --settings coverlet.ru
 dotnet tool restore
 dotnet tool run reportgenerator -reports:"tests/**/TestResults/**/coverage.cobertura.xml" \
   -targetdir:coverage-summary -reporttypes:JsonSummary \
-  -assemblyfilters:"-StudyLife.Client" -classfilters:"-StudyLife.Server.Migrations.*"
+  -assemblyfilters:"-StudyLife.Client;-PushRelay.Client" -classfilters:"-StudyLife.Server.Migrations.*"
 python3 scripts/generate_coverage_badge.py coverage-summary/Summary.json coverage-badge.json
 ```
 
 ## Running things locally
+
+The push relay client library (`lukislp/push-relay`, Apache-2.0) is a git submodule in
+`external/push-relay`, pinned to a commit, because the relay contract is still a draft and the
+library is not on nuget.org yet. The server references it as a project, so a clone needs the
+submodule before anything builds:
+
+```bash
+git clone --recurse-submodules https://github.com/lukislp/studylife.git
+# or, in an existing clone:
+git submodule update --init
+```
+
+Without it, restore fails with a missing `PushRelay.Client.csproj`. Never edit files inside the
+submodule from this repo; a change to the library goes into `lukislp/push-relay`, then the pin here
+is bumped (Dependabot proposes the bump). Once the library is published as a package, the submodule
+is replaced by a package reference.
 
 ```bash
 dotnet restore StudyLife.sln

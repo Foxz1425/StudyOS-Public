@@ -82,6 +82,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          submodules: true
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -97,8 +98,15 @@ jobs:
             --runtime linux-x64 --no-self-contained -p:Version="$VERSION" --output "$RUNNER_TEMP/build-a"
       # Also stops the compiler and MSBuild servers, so the second build starts as cold as a
       # fresh checkout and cannot reuse anything the first one loaded.
+      # The submodule (external/push-relay) is cleaned too: restoring the library with a runtime
+      # identifier (the publish above) adds that runtime to the library's own packages.lock.json,
+      # and the second locked restore without one would then fail with NU1004.
       - name: Clean the tree
-        run: dotnet build-server shutdown && git clean -xdfq && git status --short
+        run: |
+          dotnet build-server shutdown
+          git clean -xdfq
+          git submodule foreach --recursive 'git checkout -q -- . && git clean -xdfq'
+          git status --short
       - name: Second build
         run: |
           dotnet restore StudyLife.sln --locked-mode

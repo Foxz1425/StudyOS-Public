@@ -110,6 +110,11 @@
     <ProjectReference Include="..\StudyLife.Shared\StudyLife.Shared.csproj" />
     <ProjectReference Include="..\StudyLife.Tts\StudyLife.Tts.csproj" />
     <ProjectReference Include="..\StudyLife.Stt\StudyLife.Stt.csproj" />
+    <!-- Push relay client library (Apache-2.0), consumed as a git submodule pinned to a commit
+         while the relay contract is still a draft; it becomes a NuGet package later (owner
+         decision 2026-11-30). The library has its own Directory.Build.props, so it builds with
+         its own settings, not this repo's. -->
+    <ProjectReference Include="..\..\external\push-relay\clients\dotnet\src\PushRelay.Client\PushRelay.Client.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The server text catalogue (Texts/ServerText.cs): one JSON table per language, read at start

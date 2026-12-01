@@ -412,6 +412,10 @@ Production uses GitOps, not a polling updater: Flux (`k8s/flux/`) reconciles `k8
 - Visual Studio 2022+ or Rider
 - Python 3 for the i18n/date-format checks (`tools/check-i18n.py`, `tools/check-date-formats.py`)
 
+The push relay client library is a git submodule (`external/push-relay`), so clone with
+`git clone --recurse-submodules` (or run `git submodule update --init` in an existing clone);
+see CONTRIBUTING.md, "Running things locally".
+
 ### Starting
 
 ```bash
