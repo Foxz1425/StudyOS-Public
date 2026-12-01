@@ -104,12 +104,17 @@ public partial class BackgroundTaskService
         {
             var endState = new LiveActivityState(new DateTimeOffset(endsAt), isBreak, SecondsLeft: 0,
                 PhaseTotalSeconds: 0, Round: mode.Rounds, TotalRounds: mode.Rounds);
-            var adopt = await PushToDevicesAsync(db, tokens, device => LiveActivities.EndAsync(device, endState));
+            var ended = await PushToDevicesAsync(db, tokens, device => LiveActivities.EndAsync(device, endState));
+            if (ended == DevicePush.StateRefused)
+            {
+                await EndRefusedTimerAsync(db, state, tokens, mode.Rounds, now);
+                return;
+            }
             // On a transient failure (Apple's sandbox environment is occasionally slow/
             // unreliable) save NOTHING - IsRunning/PhaseEndsAt stay at the old (already
             // expired) state, so the next tick (5s later) retries the same transition instead
             // of silently swallowing it.
-            if (!adopt) return;
+            if (ended != DevicePush.Adopt) return;
             state.IsRunning = false;
             await TrySaveTimerStateAsync(db, state);
             return;
@@ -127,14 +132,19 @@ public partial class BackgroundTaskService
         var endsAtOffset = new DateTimeOffset(endsAt);
         var updateState = new LiveActivityState(endsAtOffset, isBreak, secondsLeft, phaseTotalSeconds, round, mode.Rounds);
         var update = new LiveActivityUpdate(updateState, LiveActivityTiming.StaleAt(endsAtOffset), announcement, alert);
-        var adoptUpdate = await PushToDevicesAsync(db, tokens, device => LiveActivities.UpdateAsync(device, update));
+        var updated = await PushToDevicesAsync(db, tokens, device => LiveActivities.UpdateAsync(device, update));
+        if (updated == DevicePush.StateRefused)
+        {
+            await EndRefusedTimerAsync(db, state, tokens, mode.Rounds, now);
+            return;
+        }
 
         // Same principle as above: only adopt the new phase state on a definitive outcome
         // (delivered OR token permanently invalid). A plain "Failed" leaves PhaseEndsAt in the
         // past - the next tick sends the same transition again instead of skipping it (observed
         // live: the card stayed frozen at 0:00 until the FOLLOWING phase expired, because the
         // failure caused the actual transition to be skipped).
-        if (!adoptUpdate) return;
+        if (updated != DevicePush.Adopt) return;
 
         state.IsBreak = isBreak;
         state.CurrentRound = round;
@@ -156,13 +166,16 @@ public partial class BackgroundTaskService
     /// timer row's save, so a concurrency conflict on that row cannot swallow them. Any outcome
     /// but Delivered and TargetGone - a transient failure, an unknown fate, a push the relay
     /// provably did not deliver and no direct way took over - counts as failed: the push is
-    /// idempotent and the next tick sends it again (the only retry there is).
+    /// idempotent and the next tick sends it again (the only retry there is). A state the push
+    /// layer refuses as content (DeliveryOutcome.ContentRefused) can never be sent, however often
+    /// it is tried: that is reported apart, so the caller replaces the push instead of retrying it.
     /// </summary>
-    private static async Task<bool> PushToDevicesAsync(
+    private static async Task<DevicePush> PushToDevicesAsync(
         StudyLifeDb db, IReadOnlyList<LiveActivityTokenEntity> tokens, Func<LiveActivityTokenEntity, Task<DeliveryOutcome>> send)
     {
         var delivered = false;
         var failed = false;
+        var refused = false;
         foreach (var device in tokens)
         {
             switch (await send(device))
@@ -171,15 +184,68 @@ public partial class BackgroundTaskService
                     delivered = true;
                     break;
                 case DeliveryOutcome.TargetGone:
-                    var id = device.Id;
-                    await db.LiveActivityTokens.Where(t => t.Id == id).ExecuteDeleteAsync();
+                    await DeleteTokenAsync(db, device);
+                    break;
+                case DeliveryOutcome.ContentRefused:
+                    refused = true;
                     break;
                 default:
                     failed = true;
                     break;
             }
         }
-        return delivered || !failed;
+        if (refused) return DevicePush.StateRefused;
+        return delivered || !failed ? DevicePush.Adopt : DevicePush.Retry;
+    }
+
+    /// <summary>What one phase change did on a device's token(s), for its timer.</summary>
+    private enum DevicePush
+    {
+        /// <summary>Definitive: adopt the transition on the timer.</summary>
+        Adopt,
+
+        /// <summary>Not delivered or unknown: keep the timer as it is, the next tick sends it again.</summary>
+        Retry,
+
+        /// <summary>The push layer refused the state itself: it can never be sent, see
+        /// <see cref="EndRefusedTimerAsync"/>.</summary>
+        StateRefused,
+    }
+
+    /// <summary>
+    /// A timer whose Live Activity state lies outside what the app's relay profile accepts (owner
+    /// decision 2026-12-01). In practice only a timer row from before the input clamp produces one:
+    /// a phase end before 1970, which every phase change of it repeats. Retrying would loop every
+    /// 5 s forever, so the timer is ended instead, exactly like a completed one: the device's
+    /// activity gets an end with a state that is valid by construction (phase end = now, nothing
+    /// left, the last round) and the row stops running. Should even that end be refused (not
+    /// possible with today's clamps, the rounds being at most 10), the activity token row is
+    /// deleted so nothing is pushed for it again; the app registers a new token with its next
+    /// activity. A transient failure of the end is retried on the next tick like any other.
+    /// One Warning per timer, naming the row id and nothing else.
+    /// </summary>
+    private async Task EndRefusedTimerAsync(StudyLifeDb db, TimerStateEntity state,
+        IReadOnlyList<LiveActivityTokenEntity> tokens, int rounds, DateTime now)
+    {
+        var endState = new LiveActivityState(new DateTimeOffset(now), IsBreak: false, SecondsLeft: 0,
+            PhaseTotalSeconds: 0, Round: rounds, TotalRounds: rounds);
+        var ended = await PushToDevicesAsync(db, tokens, device => LiveActivities.EndAsync(device, endState));
+        if (ended == DevicePush.Retry) return;
+        if (ended == DevicePush.StateRefused)
+            foreach (var device in tokens)
+                await DeleteTokenAsync(db, device);
+
+        _logger.LogWarning(
+            "Live Activity: timer {TimerStateId} holds a state the Live Activity cannot show (a phase end before 1970 or a value out of range); its activity was ended and the timer stopped.",
+            state.Id);
+        state.IsRunning = false;
+        await TrySaveTimerStateAsync(db, state);
+    }
+
+    private static Task<int> DeleteTokenAsync(StudyLifeDb db, LiveActivityTokenEntity device)
+    {
+        var id = device.Id;
+        return db.LiveActivityTokens.Where(t => t.Id == id).ExecuteDeleteAsync();
     }
 
     /// <summary>How long after a phase end the worker leaves the transition to a running app

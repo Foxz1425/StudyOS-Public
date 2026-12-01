@@ -34,6 +34,18 @@ internal sealed class FakeRelayTransport(string host = "push.example.test") : IR
         return this;
     }
 
+    /// <summary>A typed result that comes back only once <paramref name="gate"/> completes: lets
+    /// several requests be under way at the same time.</summary>
+    public FakeRelayTransport AnswerAfter(Task gate, string body, int status = 200)
+    {
+        _answers.Enqueue(async _ =>
+        {
+            await gate;
+            return new TransportResponse(status, Encoding.UTF8.GetBytes(body));
+        });
+        return this;
+    }
+
     /// <summary>Connection failure, TLS failure or the transport's own timeout.</summary>
     public FakeRelayTransport Fail()
     {
@@ -89,10 +101,14 @@ internal sealed class RelayPushHarness : IDisposable
     public byte[] Key { get; } = RandomNumberGenerator.GetBytes(32);
     public RelayDevicePush Push { get; }
 
+    /// <summary>The adapter's retry_after pause, on the harness clock; it logs into <see cref="Log"/>.</summary>
+    public RelayPause Pause { get; }
+
     public RelayPushHarness(TimeSpan? sendTimeout = null, bool integrationOn = true)
     {
+        Pause = new RelayPause(Log, Time);
         Push = new RelayDevicePush(() => integrationOn ? Identity : null, AppId, Transport,
-            new SystemRandomSource(), Log, Time, sendTimeout);
+            new SystemRandomSource(), Pause, Log, Time, sendTimeout);
     }
 
     public RelayDeviceTarget Target => new(Ticket, Key, KeyId);
@@ -378,32 +394,6 @@ public class RelayDevicePushTests
             reason => Assert.Matches("^[a-z]+(_[a-z]+)*$", RelayDevicePush.WireName(reason)));
     }
 
-    [Fact]
-    public async Task RateLimitedAnswers_AreCountedInOneWarningPerMinuteAtMost()
-    {
-        using var harness = new RelayPushHarness();
-        IEnumerable<CapturingLogger<RelayDevicePush>.Entry> Notices() =>
-            harness.Log.Entries.Where(e => e.Level == LogLevel.Warning && e.Message.Contains("rate_limited"));
-
-        for (var i = 0; i < 5; i++)
-        {
-            harness.Transport.Answer("{\"result\":\"rate_limited\",\"retry_after\":20}");
-            Assert.Equal(DeliveryOutcome.NotDelivered, await harness.SendAsync());
-        }
-        // The first one is reported at once, the next four are only counted.
-        Assert.Contains("1 alert(s)", Assert.Single(Notices()).Message);
-
-        harness.Time.Advance(TimeSpan.FromSeconds(61));
-        // The edge's own limit arrives as HTTP 429 and counts the same.
-        harness.Transport.Answer("{\"result\":\"rate_limited\",\"retry_after\":20}", status: 429);
-        await harness.SendAsync();
-
-        Assert.Equal(2, Notices().Count());
-        Assert.Contains("5 alert(s)", Notices().Last().Message);
-        Assert.Equal(6, harness.Transport.Sent.Count); // none of them was sent again
-        Assert.DoesNotContain(harness.Log.Entries, e => e.Level > LogLevel.Warning);
-    }
-
     [Theory]
     [InlineData("not-a-ticket", 32, "key-1")]
     [InlineData(null, 31, "key-1")]
@@ -504,7 +494,11 @@ public class RelayDevicePushTests
             .Hang();
         const int sends = 16;
 
-        for (var i = 0; i < sends; i++) await harness.SendAsync(title, body);
+        for (var i = 0; i < sends; i++)
+        {
+            await harness.SendAsync(title, body);
+            harness.Time.Advance(TimeSpan.FromMinutes(1)); // past any retry_after pause, so every answer is heard
+        }
         // And the paths that never reach the relay: a damaged row, and text only the adapter sees.
         await harness.Push.SendAlertAsync(new RelayDeviceTarget("damaged-" + harness.Ticket, harness.Key, RelayPushHarness.KeyId),
             new PushAlert(title, body), CancellationToken.None);
@@ -551,7 +545,8 @@ public class RelayDevicePushTests
     {
         var options = Options.Create(new PushRelayOptions());
         using var identity = new PushRelayIdentityProvider(options, new CapturingLogger<PushRelayIdentityProvider>());
-        using var push = new RelayDevicePush(identity, options, new CapturingLogger<RelayDevicePush>());
+        using var push = new RelayDevicePush(identity, options, new RelayPause(new CapturingLogger<RelayPause>()),
+            new CapturingLogger<RelayDevicePush>());
 
         Assert.False(push.IsAvailable);
         Assert.Equal(DeliveryOutcome.Failed,

@@ -11,8 +11,9 @@ namespace StudyLife.Server.Services.Push;
 /// </summary>
 /// <param name="Activity">What the caller does with the activity token and its timer:
 /// <see cref="DeliveryOutcome.Delivered"/> (the device has it), <see cref="DeliveryOutcome.TargetGone"/>
-/// (the activity token is gone: delete it), anything else (not delivered or unknown: keep the token,
-/// send the same push again later).</param>
+/// (the activity token is gone: delete it), <see cref="DeliveryOutcome.ContentRefused"/> (the state
+/// can never be sent: send a valid end instead), anything else (not delivered or unknown: keep the
+/// token, send the same push again later).</param>
 /// <param name="Relay">The relay's verdict about the device's relay registration when the push went
 /// that way; null when it went directly only.</param>
 public readonly record struct LiveActivityDelivery(DeliveryOutcome Activity, RelayDelivery? Relay = null)
@@ -40,7 +41,10 @@ public readonly record struct LiveActivityDelivery(DeliveryOutcome Activity, Rel
 /// the push is sent once directly with the same activity token, and the direct answer decides.
 /// When nobody knows whether it is on its way (<see cref="DeliveryOutcome.Failed"/>) or the
 /// activity token is gone (<see cref="DeliveryOutcome.TargetGone"/>: the same token on both ways),
-/// nothing more is sent. So one push reaches a device on one way only.
+/// nothing more is sent. So one push reaches a device on one way only. A state the relay's profile
+/// does not accept (<see cref="DeliveryOutcome.ContentRefused"/>) is not handed to the direct way
+/// either: it goes back to the caller, which replaces the push (owner decision 2026-12-01: the
+/// worker ends the activity with a valid state and stops the timer).
 /// </para>
 /// </summary>
 public sealed class LiveActivityDispatcher(IAppleDevicePush apple, IRelayDevicePush? relay = null, ILogger<LiveActivityDispatcher>? logger = null)

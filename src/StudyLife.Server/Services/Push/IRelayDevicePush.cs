@@ -39,7 +39,9 @@ public interface IRelayDevicePush
     /// send the same update again later (the worker does, on its next tick, after any outcome but
     /// <see cref="DeliveryOutcome.Delivered"/> and <see cref="DeliveryOutcome.TargetGone"/>).
     /// <see cref="DeliveryOutcome.TargetGone"/> means the ACTIVITY token is gone, not the device's
-    /// relay registration. Never throws for a delivery problem.
+    /// relay registration. <see cref="DeliveryOutcome.ContentRefused"/> means
+    /// <paramref name="state"/> lies outside the app profile's bounds and nothing was sent: the
+    /// same push will never work. Never throws for a delivery problem.
     /// </para>
     /// </summary>
     Task<DeliveryOutcome> UpdateLiveActivityAsync(RelayActivityTarget target, LiveActivityState state,

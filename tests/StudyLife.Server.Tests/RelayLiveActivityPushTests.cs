@@ -285,11 +285,13 @@ public class RelayLiveActivityPushTests
         };
     }
 
-    /// <summary>A state the relay would refuse with bad_state is never built: provably not
-    /// delivered (so the direct way may take it), reported once a minute at most.</summary>
+    /// <summary>A state the relay would refuse with bad_state is never built, and the caller is told
+    /// so with its own outcome: the content can never be sent, on no way (the worker then ends the
+    /// timer, owner decision 2026-12-01, and logs which one). Not another way's business, so it
+    /// does not allow the fallback; nothing is logged here.</summary>
     [Theory]
     [MemberData(nameof(StatesOutsideTheProfile))]
-    public async Task AStateOutsideTheProfile_IsNotSent_AndReportedAsNotDelivered(string which)
+    public async Task AStateOutsideTheProfile_IsNotSent_AndReportedAsRefusedContent(string which)
     {
         using var harness = new RelayPushHarness();
         var state = OutOfBounds(which);
@@ -297,12 +299,12 @@ public class RelayLiveActivityPushTests
         var first = await harness.Push.EndLiveActivityAsync(Target(harness), state, CancellationToken.None);
         var second = await harness.Push.UpdateLiveActivityAsync(Target(harness), state, DateTimeOffset.UtcNow.AddMinutes(5), null, CancellationToken.None);
 
-        Assert.Equal(DeliveryOutcome.NotDelivered, first);
-        Assert.Equal(DeliveryOutcome.NotDelivered, second);
+        Assert.Equal(DeliveryOutcome.ContentRefused, first);
+        Assert.Equal(DeliveryOutcome.ContentRefused, second);
+        Assert.False(first.AllowsAnotherWay());
+        Assert.False(first.RemovesRegistration());
         Assert.Empty(harness.Transport.Sent);
-        var error = Assert.Single(harness.Log.Entries);
-        Assert.Equal(LogLevel.Error, error.Level);
-        Assert.Contains("outside the bounds", error.Message);
+        Assert.Empty(harness.Log.Entries);
     }
 
     [Fact]
@@ -372,23 +374,27 @@ public class RelayLiveActivityPushTests
         Assert.Empty(harness.Transport.Sent);
     }
 
+    /// <summary>One pause for the whole relay way: a rate_limited Live Activity push holds back
+    /// alerts as well, and the other way round (owner decision 2026-12-01).</summary>
     [Fact]
-    public async Task RateLimitedLiveActivityPushes_AreCountedApartFromAlerts()
+    public async Task ARateLimitedLiveActivityPush_PausesAlertsToo_AndViceVersa()
     {
         using var harness = new RelayPushHarness();
         var (state, staleAt) = FocusPhase(harness);
-        for (var i = 0; i < 3; i++)
-        {
-            harness.Transport.Answer("{\"result\":\"rate_limited\",\"retry_after\":20}");
-            await harness.Push.UpdateLiveActivityAsync(Target(harness), state, staleAt, null, CancellationToken.None);
-        }
         harness.Transport.Answer("{\"result\":\"rate_limited\",\"retry_after\":20}");
-        await harness.SendAsync();
 
-        var notices = harness.Log.Entries.Where(e => e.Message.Contains("rate_limited")).Select(e => e.Message).ToList();
-        Assert.Equal(2, notices.Count);
-        Assert.Contains("1 Live Activity push(es)", notices[0]);
-        Assert.Contains("1 alert(s)", notices[1]);
+        Assert.Equal(DeliveryOutcome.NotDelivered,
+            await harness.Push.UpdateLiveActivityAsync(Target(harness), state, staleAt, null, CancellationToken.None));
+        Assert.Equal(DeliveryOutcome.NotDelivered, await harness.SendAsync());
+        Assert.Single(harness.Transport.Sent);
+
+        harness.Time.Advance(TimeSpan.FromSeconds(20));
+        harness.Transport.Answer("{\"result\":\"rate_limited\",\"retry_after\":20}", status: 429);
+        Assert.Equal(DeliveryOutcome.NotDelivered, await harness.SendAsync());
+        Assert.Equal(DeliveryOutcome.NotDelivered,
+            await harness.Push.EndLiveActivityAsync(Target(harness), state, CancellationToken.None));
+        Assert.Equal(2, harness.Transport.Sent.Count);
+        Assert.Equal(2, harness.Log.Entries.Count(e => e.Level == LogLevel.Warning && e.Message.Contains("rate_limited")));
     }
 
     [Fact]
@@ -416,8 +422,11 @@ public class RelayLiveActivityPushTests
         var state = new LiveActivityState(endsAt, IsBreak: false, SecondsLeft: 4321, PhaseTotalSeconds: 7777, Round: 7, TotalRounds: 9);
 
         for (var i = 0; i < sends; i++)
+        {
             await harness.Push.UpdateLiveActivityAsync(new RelayActivityTarget(harness.Ticket, token), state,
                 LiveActivityTiming.StaleAt(endsAt), new PhaseAnnouncement(TimerPhase.Focus, 7, 9, 129), CancellationToken.None);
+            harness.Time.Advance(TimeSpan.FromMinutes(1)); // past any retry_after pause, so every answer is heard
+        }
         // And the paths that never reach the relay.
         await harness.Push.EndLiveActivityAsync(new RelayActivityTarget("damaged-" + harness.Ticket, token), state, CancellationToken.None);
         await harness.Push.EndLiveActivityAsync(new RelayActivityTarget(harness.Ticket, token), state with { Round = 5000 }, CancellationToken.None);

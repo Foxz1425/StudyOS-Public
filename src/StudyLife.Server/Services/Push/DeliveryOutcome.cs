@@ -41,6 +41,13 @@ public enum DeliveryOutcome
     /// could not take it): keep the row and do not retry this push on this way. The device may be
     /// reachable another way.</summary>
     NotDelivered,
+
+    /// <summary>Nothing was sent because what the caller asked to send can never be carried: a
+    /// Live Activity state outside the bounds of the app's relay profile (in practice a timer row
+    /// from before the input clamp, with a phase end before 1970). Keep the row; sending the same
+    /// push again, on this way or another, is pointless - the caller has to send something else
+    /// (the worker ends the activity with a valid state and stops the timer).</summary>
+    ContentRefused,
 }
 
 /// <summary>What an outcome says about the push itself, for the one decision that needs it.</summary>
@@ -48,8 +55,9 @@ public static class DeliveryOutcomeExtensions
 {
     /// <summary>True when the push certainly did not reach the device on this way AND the device
     /// may still exist: only then may the same alert be sent once on another way without any
-    /// risk of showing twice. False for <see cref="DeliveryOutcome.Failed"/> (unknown) and for
-    /// <see cref="DeliveryOutcome.TargetGone"/> (the device is gone).</summary>
+    /// risk of showing twice. False for <see cref="DeliveryOutcome.Failed"/> (unknown), for
+    /// <see cref="DeliveryOutcome.TargetGone"/> (the device is gone) and for
+    /// <see cref="DeliveryOutcome.ContentRefused"/> (the push itself is unusable).</summary>
     public static bool AllowsAnotherWay(this DeliveryOutcome outcome) => outcome
         is DeliveryOutcome.TargetExpired or DeliveryOutcome.RegistrationInvalid or DeliveryOutcome.NotDelivered;
 

@@ -417,12 +417,13 @@ public class PushDispatcherCoexistenceTests
     [InlineData(DeliveryOutcome.TargetExpired, true, false)]
     [InlineData(DeliveryOutcome.RegistrationInvalid, true, true)]
     [InlineData(DeliveryOutcome.NotDelivered, true, false)]
+    [InlineData(DeliveryOutcome.ContentRefused, false, false)]
     public void TheOutcomeVocabulary_SaysWhetherAnotherWayIsSafe_AndWhetherTheRowIsDeleted(
         DeliveryOutcome outcome, bool allowsAnotherWay, bool removesRegistration)
     {
         Assert.Equal(allowsAnotherWay, outcome.AllowsAnotherWay());
         Assert.Equal(removesRegistration, outcome.RemovesRegistration());
-        Assert.Equal(6, Enum.GetValues<DeliveryOutcome>().Length); // a new member needs a line here
+        Assert.Equal(7, Enum.GetValues<DeliveryOutcome>().Length); // a new member needs a line here
     }
 }
 

@@ -607,6 +607,9 @@ builder.Services.AddSingleton<IAppleDevicePush, ApnsAppleDevicePush>();
 // inert without PushRelay:* configuration (see RelayDevicePush). PushDispatcher (alerts) and
 // LiveActivityDispatcher (the worker's Live Activity pushes) decide per device which way it takes;
 // UserAlertFanOut is what callers hand "this alert for this user" to.
+// RelayPause: the relay's rate_limited/retry_after pause, one per process (never shared between
+// pods), consulted and extended by RelayDevicePush only.
+builder.Services.AddSingleton<RelayPause>();
 builder.Services.AddSingleton<IRelayDevicePush, RelayDevicePush>();
 builder.Services.AddSingleton<PushDispatcher>();
 builder.Services.AddSingleton<LiveActivityDispatcher>();

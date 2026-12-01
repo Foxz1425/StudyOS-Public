@@ -77,6 +77,8 @@ public class LiveActivityDispatcherTests
     [InlineData(DeliveryOutcome.NotDelivered, true, DeliveryOutcome.Delivered, false, false)]
     [InlineData(DeliveryOutcome.TargetExpired, true, DeliveryOutcome.Delivered, false, true)]
     [InlineData(DeliveryOutcome.RegistrationInvalid, true, DeliveryOutcome.Delivered, true, false)]
+    // A state the profile refuses goes back to the caller, never to the direct way.
+    [InlineData(DeliveryOutcome.ContentRefused, false, DeliveryOutcome.ContentRefused, false, false)]
     public async Task EveryRelayOutcome_DecidesTheFallback_AndWhatHappensToTheRegistration(
         DeliveryOutcome relayOutcome, bool directSend, DeliveryOutcome activity, bool removesRegistration, bool expiresTicket)
     {
@@ -219,13 +221,13 @@ public class LiveActivityRelayWorkerTests : IClassFixture<CustomWebApplicationFa
         });
     }
 
-    private BackgroundTaskService Worker(IAppleDevicePush apple, IRelayDevicePush? relay = null)
+    private BackgroundTaskService Worker(IAppleDevicePush apple, IRelayDevicePush? relay = null, ILogger<BackgroundTaskService>? log = null)
     {
         relay ??= _relay.Push;
         return new BackgroundTaskService(
             _factory.Services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
-            _factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
+            log ?? _factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
             apple,
             webPush: _factory.Services.GetRequiredService<WebPushDelivery>(),
             pushDispatcher: new PushDispatcher(apple, relay),
@@ -378,7 +380,7 @@ public class LiveActivityRelayWorkerTests : IClassFixture<CustomWebApplicationFa
     public async Task WithoutADirectWay_ARelayRefusalIsRetriedOnTheNextTick()
     {
         var session = await NewDeviceAsync(RelayLiveActivityTestValues.NewActivityToken(), relay: true);
-        _relay.Transport.Answer("{\"result\":\"rate_limited\",\"retry_after\":5}").Answer("{\"result\":\"accepted\"}");
+        _relay.Transport.Answer("{\"result\":\"unavailable\",\"handed_off\":false}").Answer("{\"result\":\"accepted\"}");
         var apple = new RecordingApplePush(available: false);
         var service = Worker(apple);
 
@@ -389,6 +391,126 @@ public class LiveActivityRelayWorkerTests : IClassFixture<CustomWebApplicationFa
         Assert.True((await TimerOfAsync(session)).IsBreak);
         Assert.Equal(2, _relay.Transport.Sent.Count);
         Assert.Empty(apple.LiveActivities);
+    }
+
+    /// <summary>rate_limited with retry_after (owner decision 2026-12-01): without a direct way the
+    /// phase change waits; the ticks during the pause send nothing to the relay, the first tick
+    /// after it sends the same phase change again and adopts it.</summary>
+    [Fact]
+    public async Task WithoutADirectWay_ARateLimitedPhaseChangeWaitsOutThePause()
+    {
+        var session = await NewDeviceAsync(RelayLiveActivityTestValues.NewActivityToken(), relay: true);
+        _relay.Transport.Answer("{\"result\":\"rate_limited\",\"retry_after\":20}").Answer("{\"result\":\"accepted\"}");
+        var apple = new RecordingApplePush(available: false);
+        var service = Worker(apple);
+
+        await TickAsync(service);
+        _relay.Time.Advance(TimeSpan.FromSeconds(10));
+        await TickAsync(service);
+        Assert.Single(_relay.Transport.Sent);
+        Assert.False((await TimerOfAsync(session)).IsBreak);
+
+        _relay.Time.Advance(TimeSpan.FromSeconds(10));
+        await TickAsync(service);
+        Assert.Equal(2, _relay.Transport.Sent.Count);
+        Assert.True((await TimerOfAsync(session)).IsBreak);
+        Assert.Empty(apple.LiveActivities);
+    }
+
+    /// <summary>During the pause the direct way takes the phase change, as after any answer that
+    /// proves the relay did not deliver.</summary>
+    [Fact]
+    public async Task DuringThePause_TheDirectWayTakesThePhaseChange()
+    {
+        var token = RelayLiveActivityTestValues.NewActivityToken();
+        var session = await NewDeviceAsync(token, relay: true);
+        _relay.Pause.Start(60);
+        var apple = new RecordingApplePush();
+
+        await TickAsync(Worker(apple));
+
+        Assert.Empty(_relay.Transport.Sent);
+        Assert.Equal(token, Assert.Single(apple.LiveActivities).Token);
+        Assert.True((await TimerOfAsync(session)).IsBreak);
+    }
+
+    /// <summary>A timer row from before the input clamp (phase end in year 2): every state it
+    /// produces lies outside the profile (endsAt before 1970). Owner decision 2026-12-01: instead
+    /// of retrying every 5 s forever, the worker ends the activity with a valid state through the
+    /// relay and stops the timer, with one Warning that names the row id.</summary>
+    [Fact]
+    public async Task AnAncientTimerOnTheRelayWay_IsEndedWithAValidState_AndTheLoopStops()
+    {
+        var token = RelayLiveActivityTestValues.NewActivityToken();
+        var session = await NewDeviceAsync(token, relay: true, timer: t => t.PhaseEndsAt = new DateTime(2, 1, 1));
+        var timerId = (await TimerOfAsync(session)).Id;
+        var apple = new RecordingApplePush();
+        var log = new CapturingLogger<BackgroundTaskService>();
+        var service = Worker(apple, log: log);
+
+        await TickAsync(service);
+
+        var body = RelayPushHarness.Body(Assert.Single(_relay.Transport.Sent)).GetProperty("body");
+        Assert.Equal("end", body.GetProperty("event").GetString());
+        var state = body.GetProperty("state");
+        RelayLiveActivityTestValues.AssertStateFitsTheProfile(state);
+        Assert.InRange(state.GetProperty("endsAt").GetInt64(),
+            DateTimeOffset.UtcNow.AddMinutes(-1).ToUnixTimeSeconds(), DateTimeOffset.UtcNow.AddMinutes(1).ToUnixTimeSeconds());
+        Assert.Equal(0, state.GetProperty("secondsLeft").GetInt32());
+        Assert.Equal(state.GetProperty("totalRounds").GetInt32(), state.GetProperty("round").GetInt32());
+        Assert.Empty(apple.LiveActivities); // refused content is not handed to the direct way
+        Assert.False((await TimerOfAsync(session)).IsRunning);
+        Assert.Equal([token], await TokensAsync());
+        var warning = Assert.Single(log.Entries, e => e.Level == LogLevel.Warning);
+        Assert.Contains($"timer {timerId} ", warning.Message);
+        Assert.Equal([new KeyValuePair<string, object?>("TimerStateId", timerId)],
+            warning.Properties.Where(p => p.Key != "{OriginalFormat}"));
+
+        await TickAsync(service);
+        Assert.Single(_relay.Transport.Sent);
+        Assert.Empty(apple.LiveActivities);
+    }
+
+    /// <summary>The same row on the direct way: the direct way has no profile bounds and ends the
+    /// activity as it always did (the catch-up cap ends the timer); the loop stops there too.</summary>
+    [Fact]
+    public async Task AnAncientTimerOnTheDirectWay_IsEndedOnce_AndTheLoopStops()
+    {
+        var session = await NewDeviceAsync("tok-ancient-direct", relay: false, timer: t => t.PhaseEndsAt = new DateTime(2, 1, 1));
+        var apple = new RecordingApplePush();
+        var service = Worker(apple);
+
+        await TickAsync(service);
+        await TickAsync(service);
+
+        Assert.Empty(_relay.Transport.Sent);
+        var end = Assert.Single(apple.LiveActivities);
+        Assert.Equal(("tok-ancient-direct", "end"), (end.Token, end.Event));
+        Assert.False((await TimerOfAsync(session)).IsRunning);
+    }
+
+    /// <summary>Should even the valid end be refused (not possible with today's clamps), the
+    /// activity token row is deleted and the timer stopped: nothing is pushed for it again.</summary>
+    [Fact]
+    public async Task WhenEvenTheValidEndIsRefused_TheTokenIsDeleted_AndTheLoopStops()
+    {
+        var session = await NewDeviceAsync(RelayLiveActivityTestValues.NewActivityToken(), relay: true);
+        var relay = new RecordingRelayPush(DeliveryOutcome.ContentRefused);
+        var apple = new RecordingApplePush();
+        var service = Worker(apple, relay);
+
+        await TickAsync(service);
+
+        Assert.Equal(["update", "end"], relay.LiveActivities.Select(p => p.Event));
+        var end = relay.LiveActivities[1].State;
+        Assert.Equal((0, 0, false), (end.SecondsLeft, end.PhaseTotalSeconds, end.IsBreak));
+        Assert.Equal(end.TotalRounds, end.Round);
+        Assert.Empty(await TokensAsync());
+        Assert.False((await TimerOfAsync(session)).IsRunning);
+        Assert.Empty(apple.LiveActivities);
+
+        await TickAsync(service);
+        Assert.Equal(2, relay.LiveActivities.Count);
     }
 
     [Fact]

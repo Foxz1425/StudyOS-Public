@@ -36,8 +36,9 @@ internal static class RelayLiveActivityContent
     /// sends (<c>ApnsSender.BuildContentState</c>) and the profile demands: <c>endsAt</c> in Unix
     /// seconds, integers written as integers, <c>isPaused</c> always false (only a running timer is
     /// pushed). False, and no JSON, when a value lies outside the profile's bounds: the relay would
-    /// refuse it with <c>bad_state</c>, so it is never built (whether such a state should be clamped
-    /// or skipped is a product decision, see docs/ARCHITECTURE.md).
+    /// refuse it with <c>bad_state</c>, so it is never built; the adapter reports it as
+    /// <see cref="DeliveryOutcome.ContentRefused"/> and the worker ends the timer (owner decision
+    /// 2026-12-01, see docs/ARCHITECTURE.md).
     /// </summary>
     public static bool TryWriteState(LiveActivityState state, out string json)
     {

@@ -60,10 +60,10 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
     private static readonly TimeSpan NoticeInterval = TimeSpan.FromMinutes(1);
 
     /// <summary>The words a log line uses for one kind of push: fixed text, never a value.</summary>
-    private sealed record PushKind(string One, string Counted)
+    private sealed record PushKind(string One)
     {
-        public static readonly PushKind Alert = new("an alert", "alert(s)");
-        public static readonly PushKind LiveActivity = new("a Live Activity push", "Live Activity push(es)");
+        public static readonly PushKind Alert = new("an alert");
+        public static readonly PushKind LiveActivity = new("a Live Activity push");
     }
 
     private readonly Func<ServerIdentity?> _identity;
@@ -71,10 +71,8 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
     private readonly ILogger _logger;
     private readonly TimeProvider _time;
     private readonly TimeSpan _sendTimeout;
-    private readonly ThrottledNotice _rateLimited;
-    private readonly ThrottledNotice _rateLimitedLiveActivity;
+    private readonly RelayPause _pause;
     private readonly ThrottledNotice _clockSkew;
-    private readonly ThrottledNotice _stateOutOfBounds;
     private readonly Lock _clientGate = new();
     private RelayClient? _client;
     private HttpClient? _http;
@@ -83,16 +81,18 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
     /// Nothing is built - no HttpClient, no client - until the first push is sent, and nothing
     /// ever while the integration is off.</summary>
     public RelayDevicePush(PushRelayIdentityProvider identity, IOptions<PushRelayOptions> options,
-        ILogger<RelayDevicePush> logger, TimeProvider? timeProvider = null)
+        RelayPause pause, ILogger<RelayDevicePush> logger, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(identity);
+        ArgumentNullException.ThrowIfNull(pause);
         // Read once, like the identity: the integration is settled at startup.
         var relay = options.Value;
         _identity = () => identity.Identity;
         _logger = logger;
         _time = timeProvider ?? TimeProvider.System;
         _sendTimeout = SendTimeout;
-        (_rateLimited, _rateLimitedLiveActivity, _clockSkew, _stateOutOfBounds) = Notices(_time);
+        _pause = pause;
+        _clockSkew = new ThrottledNotice(_time, NoticeInterval);
         _createClient = serverIdentity =>
         {
             // PushRelay:BaseUrl is operator configuration (validated at startup: https, a host and
@@ -108,20 +108,18 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
         };
     }
 
-    /// <summary>For tests: any identity source, transport, clock and random source.</summary>
+    /// <summary>For tests: any identity source, transport, pause, clock and random source.</summary>
     internal RelayDevicePush(Func<ServerIdentity?> identity, string appId, IRelayTransport transport,
-        IRandomSource random, ILogger logger, TimeProvider timeProvider, TimeSpan? sendTimeout = null)
+        IRandomSource random, RelayPause pause, ILogger logger, TimeProvider timeProvider, TimeSpan? sendTimeout = null)
     {
         _identity = identity;
         _logger = logger;
         _time = timeProvider;
         _sendTimeout = sendTimeout ?? SendTimeout;
-        (_rateLimited, _rateLimitedLiveActivity, _clockSkew, _stateOutOfBounds) = Notices(_time);
+        _pause = pause;
+        _clockSkew = new ThrottledNotice(_time, NoticeInterval);
         _createClient = serverIdentity => new RelayClient(serverIdentity, appId, transport, new Clock(_time), random);
     }
-
-    private static (ThrottledNotice, ThrottledNotice, ThrottledNotice, ThrottledNotice) Notices(TimeProvider time) =>
-        (new(time, NoticeInterval), new(time, NoticeInterval), new(time, NoticeInterval), new(time, NoticeInterval));
 
     public bool IsAvailable => _identity() is not null;
 
@@ -188,8 +186,9 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
     public Task<DeliveryOutcome> EndLiveActivityAsync(RelayActivityTarget target, LiveActivityState state,
         CancellationToken cancellationToken)
     {
-        // Dismissed at once, as on the direct way. Sent with the update's urgency: the end is the
-        // timer's last phase change, and the direct way sends it with immediate priority too.
+        // Dismissed at once, as on the direct way. Sent with the update's urgency (owner decision
+        // 2026-12-01: the end stays time_sensitive): the end is the timer's last phase change, and
+        // the direct way sends it with immediate priority too.
         var dismissAt = _time.GetUtcNow().ToUnixTimeSeconds();
         return SendLiveActivityAsync(target, state, null, new Delivery(Urgency.TimeSensitive, LiveActivityEndTtlSeconds),
             (token, stateJson, _) => LiveActivityPush.End(token, stateJson, dismissAt: dismissAt),
@@ -221,14 +220,11 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
                 return DeliveryOutcome.NotDelivered;
             }
 
+            // A state the profile does not accept could never be sent, here or another way: the
+            // caller is told so explicitly and replaces it (the worker ends the activity with a
+            // valid state and stops the timer, logging which timer it was).
             if (!RelayLiveActivityContent.TryWriteState(state, out var stateJson))
-            {
-                if (_stateOutOfBounds.Record(out var count))
-                    _logger.LogError(
-                        "A Live Activity state lies outside the bounds the push relay's profile accepts ({Count} push(es) since the last notice); it was not sent through the relay.",
-                        count);
-                return DeliveryOutcome.NotDelivered;
-            }
+                return DeliveryOutcome.ContentRefused;
 
             PushRequest request;
             try
@@ -257,10 +253,14 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
     }
 
     /// <summary>Signs and sends one request within <see cref="_sendTimeout"/>, with the one
-    /// correction the contract allows after <c>clock_skew</c>, and maps the answer.</summary>
+    /// correction the contract allows after <c>clock_skew</c>, and maps the answer. While the relay's
+    /// <c>retry_after</c> pause runs (<see cref="RelayPause"/>) nothing is sent: the push is reported
+    /// as provably not delivered, so the caller's fallback rules apply.</summary>
     private async Task<DeliveryOutcome> SendOnceAsync(RelayClient client, PushRequest request, PushKind kind,
         CancellationToken cancellationToken)
     {
+        if (_pause.IsActive) return DeliveryOutcome.NotDelivered; // logged once when the pause started
+
         try
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -350,13 +350,10 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
 
             // From the relay with HTTP 200, or from its edge with HTTP 429 and a typed body
             // (section 7.3, rule 2): the library reads both as this result. An edge limit
-            // provably did not reach the provider.
-            case PushOutcome.RateLimited:
-                var notice = kind == PushKind.Alert ? _rateLimited : _rateLimitedLiveActivity;
-                if (notice.Record(out var count))
-                    _logger.LogWarning(
-                        "The push relay answered rate_limited: {Count} {Pushes} since the last notice were not delivered through the relay.",
-                        count, kind.Counted);
+            // provably did not reach the provider. Section 7.2: nothing more goes through the
+            // relay before retry_after has passed (owner decision 2026-12-01); the pause logs it.
+            case PushOutcome.RateLimited rateLimited:
+                _pause.Start(rateLimited.RetryAfterSeconds);
                 return DeliveryOutcome.NotDelivered;
 
             // handed_off: false is the relay's word that the push did not reach the provider;
