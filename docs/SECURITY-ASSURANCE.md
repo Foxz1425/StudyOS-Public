@@ -64,7 +64,7 @@ flowchart LR
     WH[studylife-webhooks]
     DEV[studylife-developers]
   end
-  EXT[Web Push services / APNs / user webhook targets]
+  EXT[Web Push services / push relay to APNs / user webhook targets]
 
   B -- "HTTPS, passkey session" --> GW
   HA -- "HTTPS, scoped API key" --> GW

@@ -275,7 +275,7 @@ https://github.com/user-attachments/assets/0498d54b-f7e3-4854-b7cf-8eea538dd112
 - Achievement push when a new milestone badge is unlocked
 - Opt-in nudges: streak at risk, weekly goal falling behind, a course that is almost done, your historically best study time, a gentle comeback nudge after one idle day, and a daily motivational quote
 - All reminder thresholds and every nudge individually configurable in Setup
-- Native app: local notifications, home screen widgets, and an iOS Live Activity kept up to date by the server via APNs
+- Native app: local notifications, home screen widgets, and an iOS Live Activity kept up to date by the server; server notifications reach iOS through the StudyAtrium push relay, with their text end-to-end encrypted (see [Push notifications on iOS: who sees what](#push-notifications-on-ios-who-sees-what))
 - Notifications come in your language: the app tells the server which of the 26 languages it shows (on start and when you switch), and every push text - reminders, reports, nudges, achievements, Live Activity alerts - is sent in it, with dates, times and numbers in that language's format. Until the app has reported a language the server keeps sending German, as before
 
 ### Setup
@@ -317,7 +317,7 @@ https://github.com/user-attachments/assets/0498d54b-f7e3-4854-b7cf-8eea538dd112
 | Database | SQLite via Entity Framework Core (default) - optionally PostgreSQL (Npgsql) for horizontally scalable operation, with twin migrations for both providers |
 | Cache / coordination | In-memory (default) or Redis (`Cache:Provider=Redis`): response caching, session-token cache, rate-limit buckets, worker shard claims, Data Protection key ring |
 | Speech | Piper voices via ONNX Runtime + espeak-ng (`StudyLife.Tts`), Whisper via Whisper.net (`StudyLife.Stt`) - both run inside the server, no external service |
-| Push | Web Push (VAPID) and APNs (Live Activities) |
+| Push | Web Push (VAPID) for browsers; for iOS, alerts and Live Activities through the StudyAtrium push relay (contract `relay.v1`) to APNs |
 | Telemetry | OpenTelemetry: Prometheus exposition on a dedicated port, OTLP trace export, client beacon - all opt-in |
 | Deployment | Kubernetes/K3s via GitOps (Flux), see below - `docker-compose.scale.yml` for local testing of that same setup |
 | CI/CD | GitHub Actions with Semantic Release, Sigstore keyless signing, Trivy, CodeQL, OpenSSF Scorecard |
@@ -380,6 +380,17 @@ The app links the publisher's privacy policy (legal.lktec.org) and imprint (lkte
 | `Legal__ImprintUrl` | Your imprint (legal notice). When set, it replaces the publisher's imprint link. |
 
 Both are optional; unset keeps the publisher's pages, which is right for a private instance only you use. The publisher's imprint is then labelled "Imprint of the app publisher", so nobody takes it for yours. Once more than one account exists and neither is set, the server logs one warning at startup. A value must be an absolute `https://` URL without credentials (`http://` only for `localhost`); anything else stops the server at startup with a message naming the key. The addresses are public: the client reads them before sign-in from the anonymous `GET /api/instance` (`legal.privacyUrl`, `legal.imprintUrl`). A short template to adapt for your own policy is in [docs/operator-privacy-template.md](docs/operator-privacy-template.md); it is not legal advice.
+
+### Push notifications on iOS: who sees what
+
+Notifications from your server to the iOS app go through the StudyAtrium push relay ([`lukislp/push-relay`](https://github.com/lukislp/push-relay)), the standard way for every StudyAtrium server. A server cannot talk to Apple's push service for the App Store app itself, because only the app's publisher holds Apple's key for it. The relay is run by the publisher of StudyAtrium on Cloudflare (edge) and AWS Lambda (EU regions `eu-central-1` and `eu-west-1`), and it hands each push to the Apple Push Notification service (APNs).
+
+- **Alerts** (reminders, reports, nudges, achievements): the server encrypts the title and text for the device before they leave it. Only the device can read them. The relay operator, Cloudflare, AWS and Apple see metadata only: the device's push token (inside the relay as an encrypted ticket), an identifier of your server, the time, the urgency, the lifetime, a random message id and the size of the encrypted text in steps of 256 bytes. Cloudflare also sees your server's IP address, as for any web request.
+- **The focus timer on the lock screen (Live Activity)** is not encrypted, because iOS draws it from the update without running app code that could decrypt it. It carries the phase end, focus or break, remaining and total seconds, the round numbers and a fixed announcement key. It carries no course names and no other free text, and it travels through the same parties.
+- **What the relay keeps:** the relay's privacy claims ([`docs/privacy-claims.md`](https://github.com/lukislp/push-relay/blob/main/docs/privacy-claims.md)) are each backed by a test. Its code writes no request log, writes nothing to disk for a request and keeps no state of a request after answering it. The claims cover the relay's code only; what Cloudflare, AWS and Apple keep on their side is governed by their terms.
+- **Switching it off:** an operator can switch the relay off. iOS devices then receive no notifications from that server; browsers keep Web Push. A server version that still has the older direct way to Apple, which is being removed, sends to Apple directly instead, and Apple then receives the notification text readable. Such a version also falls back to that direct way for a push the relay provably did not deliver.
+
+Name the relay and these recipients in your own privacy policy; the [template](docs/operator-privacy-template.md) has the wording.
 
 ### Your own certificate authority and internal addresses
 

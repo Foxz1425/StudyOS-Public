@@ -142,8 +142,17 @@ internal static class ExportAboutText
 
     public const string WebPushName = "Push service of your browser's vendor (Web Push)";
     public const string WebPushReceives = "Each notification for the browsers listed in account.pushDevices, encrypted so that only the browser can read it.";
-    public const string ApnsName = "Apple Push Notification service";
-    public const string ApnsReceives = "The text of each notification for the Apple devices listed in account.pushDevices.";
+    public const string ApnsName = "StudyAtrium push relay and Apple Push Notification service";
+    public const string ApnsReceives =
+        "Each notification for the Apple devices listed in account.pushDevices. It goes through the StudyAtrium push relay, " +
+        "the standard way: its title and text are end-to-end encrypted, so only your device can read them. The relay's " +
+        "operator (the publisher of StudyAtrium), its providers Cloudflare and Amazon Web Services (EU regions), and Apple " +
+        "see only metadata: your device's push token, an identifier of this server, the time and the urgency. The relay's " +
+        "code keeps no log of the notifications; what those providers keep is governed by their own terms. The focus timer " +
+        "on your lock screen (Live Activity) is not encrypted, because iOS shows it without the app: its phase end, " +
+        "remaining seconds and round numbers reach the same parties, but no course names or other text. If the operator " +
+        "switches the relay off, your Apple devices receive no notifications from this server; a server version that still " +
+        "has the older direct way to Apple sends them there directly instead, and Apple then receives their text.";
     public const string AiAddonName = "AI add-on of this installation (studylife-ai)";
     public const string AiAddonReceives = "Your notes, courses, sessions and goals, only while your AI consent is in place.";
     public const string AiProviderReceives = "Parts of that content needed for the \"{0}\" task, passed on by the AI add-on.";
