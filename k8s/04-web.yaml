@@ -247,6 +247,16 @@ spec:
             # installed directly with a development profile (aps-environment: development).
             - name: Apns__UseSandbox
               value: "false"
+            # Push relay (lukislp/push-relay, contract relay.v1): with both values set the server
+            # announces the relay in its capabilities, an app with relay support registers through
+            # it, and alerts and Live Activities to such devices go through the relay (the direct
+            # APNs way above stays as the fallback during the transition). The server's Ed25519
+            # identity is generated on the first start and kept in SystemSecrets; web and worker
+            # share it. Must be set on the worker as well (k8s/05-worker.yaml).
+            - name: PushRelay__AppId
+              value: studyatrium
+            - name: PushRelay__BaseUrl
+              value: https://push.studyatrium.app
             # For the AASA endpoint (GET /.well-known/apple-app-site-association, Program.cs) -
             # enables the app's native in-app passkey dialog once it carries the Associated
             # Domains entitlement.

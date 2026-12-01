@@ -128,6 +128,12 @@ spec:
             # Same as studylife-web (k8s/04-web.yaml): production APNs for TestFlight/App Store.
             - name: Apns__UseSandbox
               value: "false"
+            # Push relay: same values as studylife-web (k8s/04-web.yaml, see the comment there).
+            # The worker sends most alerts and every Live Activity push.
+            - name: PushRelay__AppId
+              value: studyatrium
+            - name: PushRelay__BaseUrl
+              value: https://push.studyatrium.app
             # Redis AUTH password, read from the SAME Secret the Redis StatefulSet uses
             # (k8s/03-redis.yaml, secret "redis-auth", key "password") and merged into the
             # connection options by Program.cs (Cache:Password). optional: the Secret may not
