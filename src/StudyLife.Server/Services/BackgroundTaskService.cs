@@ -109,7 +109,6 @@ public partial class BackgroundTaskService : BackgroundService
     // transition during a replica count change, when partition boundaries briefly overlap.
     private readonly IWorkerShardClaim _shardClaim;
 
-    private readonly IAppleDevicePush _applePush;
     private readonly PushDispatcher _pushDispatcher;
 
     // The running user's alert fan-out, set per user by RunPerUserSubtasksAsync next to the push
@@ -119,6 +118,14 @@ public partial class BackgroundTaskService : BackgroundService
     private UserAlertFanOut? _userAlerts;
     private readonly UserAlertFanOut _subscriptionsOnlyAlerts;
     private UserAlertFanOut UserAlerts => _userAlerts ?? _subscriptionsOnlyAlerts;
+
+    // The same for Live Activity pushes: set per user by RunPerUserSubtasksAsync; without a user
+    // scope (tests calling RunLiveActivityPushAsync on its own) every push goes directly, which is
+    // also all there is while the push relay integration is off.
+    private readonly LiveActivityDispatcher _liveActivityDispatcher;
+    private UserLiveActivityPush? _userLiveActivities;
+    private readonly UserLiveActivityPush _directOnlyLiveActivities;
+    private UserLiveActivityPush LiveActivities => _userLiveActivities ?? _directOnlyLiveActivities;
     // Optional constructor param (like _backupService) purely so the 4 existing direct-
     // construction unit tests (none of which exercise capture enrichment) don't all need
     // updating for an unrelated new dependency - always resolved for real via DI in production
@@ -157,7 +164,8 @@ public partial class BackgroundTaskService : BackgroundService
         AiProxyClient? aiProxyClient = null,
         IConfiguration? configuration = null,
         WebPushDelivery? webPush = null,
-        PushDispatcher? pushDispatcher = null)
+        PushDispatcher? pushDispatcher = null,
+        LiveActivityDispatcher? liveActivityDispatcher = null)
     {
         _services = services;
         _vapidKeys = vapidKeysHolder.Keys!; // always set - see VapidKeysHolder comment
@@ -165,10 +173,11 @@ public partial class BackgroundTaskService : BackgroundService
         // Not passed (direct-construction tests): a production-vetted transport, never an unvetted one.
         _webPush = webPush ?? new WebPushDelivery(vapidKeysHolder, new UserSuppliedUrlHttpClient());
         _logger = logger;
-        _applePush = applePush;
         // The DI singleton in the app; tests that build the service by hand get one over their port.
         _pushDispatcher = pushDispatcher ?? new PushDispatcher(applePush);
         _subscriptionsOnlyAlerts = new UserAlertFanOut(_pushDispatcher);
+        _liveActivityDispatcher = liveActivityDispatcher ?? new LiveActivityDispatcher(applePush);
+        _directOnlyLiveActivities = new UserLiveActivityPush(_liveActivityDispatcher);
         _backupService = backupService;
         _shardClaim = shardClaim ?? new StaticWorkerShardClaim();
         _time = timeProvider ?? TimeProvider.System;

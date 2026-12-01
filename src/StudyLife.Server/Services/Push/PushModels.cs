@@ -43,6 +43,33 @@ public sealed record PushAlert(string Title, string Body)
 public sealed record LiveActivityState(
     DateTimeOffset EndsAt, bool IsBreak, int SecondsLeft, int PhaseTotalSeconds, int Round, int TotalRounds);
 
+/// <summary>The phase a Live Activity update announces.</summary>
+public enum TimerPhase
+{
+    Focus,
+    Break,
+}
+
+/// <summary>
+/// The phase change a Live Activity update announces, as numbers only: no timer mode name and no
+/// text. The relay way sends it as a fixed alert key with these numbers as arguments, and the app
+/// holds the strings (owner decision 2026-11-30); the direct way sends the text the caller built
+/// from the same numbers.
+/// </summary>
+/// <param name="Phase">The phase that begins.</param>
+/// <param name="Round">For a focus phase the round that begins; for a break the round just finished
+/// (the round a break belongs to).</param>
+/// <param name="TotalRounds">The rounds of the timer mode.</param>
+/// <param name="Minutes">The length of the phase that begins.</param>
+public sealed record PhaseAnnouncement(TimerPhase Phase, int Round, int TotalRounds, int Minutes);
+
+/// <summary>One Live Activity update as the caller hands it to the push layer.</summary>
+/// <param name="State">The state the card shows.</param>
+/// <param name="StaleAt">The instant after which the update is worthless (see <see cref="LiveActivityTiming"/>).</param>
+/// <param name="Announcement">The phase change, for the relay way (by key and numbers); null for a silent update.</param>
+/// <param name="Text">The same announcement as text in the user's language, for the direct way; null for a silent update.</param>
+public sealed record LiveActivityUpdate(LiveActivityState State, DateTimeOffset StaleAt, PhaseAnnouncement? Announcement, PushAlert? Text);
+
 /// <summary>Timing rules of the Live Activity card.</summary>
 public static class LiveActivityTiming
 {

@@ -17,8 +17,10 @@ public partial class BackgroundTaskService
     /// transitions need to arrive promptly, otherwise the lock-screen card shows "stale" longer
     /// than necessary
     /// (staleDate grace period in LiveActivityBridge.swift, see there). The "power switch" gate
-    /// is IAppleDevicePush.IsAvailable - without Apns config (free tier or config missing) this is a
-    /// silent no-op, TimerState/LiveActivityTokens remain untouched.
+    /// is UserLiveActivityPush.CanSend - without Apns config (free tier or config missing) and
+    /// without the push relay integration this is a silent no-op, TimerState/LiveActivityTokens
+    /// remain untouched. Which way a push takes (relay or Apple directly) is the push layer's
+    /// decision (LiveActivityDispatcher); this method only sees the outcome per device.
     ///
     /// Independently recomputes the phase-transition state machine from TimerService.Tick()
     /// (client): the device is locked/suspended in the meantime, so the client itself can no
@@ -32,7 +34,7 @@ public partial class BackgroundTaskService
     /// </summary>
     internal async Task RunLiveActivityPushAsync(StudyLifeDb db)
     {
-        if (!_applePush.IsAvailable) return;
+        if (!LiveActivities.CanSend) return;
 
         // One token per device that currently has the activity (LiveActivityTokenEntity); each
         // device is pushed to and cleaned up on its own, see PushToDevicesAsync.
@@ -102,7 +104,7 @@ public partial class BackgroundTaskService
         {
             var endState = new LiveActivityState(new DateTimeOffset(endsAt), isBreak, SecondsLeft: 0,
                 PhaseTotalSeconds: 0, Round: mode.Rounds, TotalRounds: mode.Rounds);
-            var adopt = await PushToDevicesAsync(db, tokens, target => _applePush.EndLiveActivityAsync(target, endState));
+            var adopt = await PushToDevicesAsync(db, tokens, device => LiveActivities.EndAsync(device, endState));
             // On a transient failure (Apple's sandbox environment is occasionally slow/
             // unreliable) save NOTHING - IsRunning/PhaseEndsAt stay at the old (already
             // expired) state, so the next tick (5s later) retries the same transition instead
@@ -117,11 +119,15 @@ public partial class BackgroundTaskService
         var phaseTotalSeconds = (isBreak ? mode.BreakMinutes : mode.FocusMinutes) * 60;
         // Every push from here is a phase change the user did not see happen in the app (it is
         // closed or suspended, see the head start above), so make it audible.
-        var alert = BuildPhaseChangeAlert(mode.Name, isBreak, round, mode.Rounds, isBreak ? mode.BreakMinutes : mode.FocusMinutes, settings?.Language);
+        // The same numbers twice: as text for the direct way, as key and arguments for the relay
+        // way (for a break, round is the one just finished - a break keeps its round).
+        var phaseMinutes = isBreak ? mode.BreakMinutes : mode.FocusMinutes;
+        var alert = BuildPhaseChangeAlert(mode.Name, isBreak, round, mode.Rounds, phaseMinutes, settings?.Language);
+        var announcement = BuildPhaseAnnouncement(isBreak, round, mode.Rounds, phaseMinutes);
         var endsAtOffset = new DateTimeOffset(endsAt);
         var updateState = new LiveActivityState(endsAtOffset, isBreak, secondsLeft, phaseTotalSeconds, round, mode.Rounds);
-        var adoptUpdate = await PushToDevicesAsync(db, tokens, target => _applePush.UpdateLiveActivityAsync(
-            target, updateState, LiveActivityTiming.StaleAt(endsAtOffset), alert));
+        var update = new LiveActivityUpdate(updateState, LiveActivityTiming.StaleAt(endsAtOffset), announcement, alert);
+        var adoptUpdate = await PushToDevicesAsync(db, tokens, device => LiveActivities.UpdateAsync(device, update));
 
         // Same principle as above: only adopt the new phase state on a definitive outcome
         // (delivered OR token permanently invalid). A plain "Failed" leaves PhaseEndsAt in the
@@ -140,22 +146,26 @@ public partial class BackgroundTaskService
     /// Sends one phase change of a device's timer to that device's Live Activity token(s) - one
     /// in practice, as the token is stored per device, but a legacy session-less token can sit
     /// next to the session-less timer - and deletes each token APNs reports as permanently
-    /// invalid (410/BadDeviceToken), so one dead token never takes the others with it. Returns
+    /// invalid (410/BadDeviceToken directly, token_invalid through the relay - both name the
+    /// activity token), so one dead token never takes the others with it. Returns
     /// whether the caller may adopt the transition on this device's timer: yes unless a send
     /// failed transiently and no token got it. The decision is per device: another device's
     /// transient failure has no say over this one, and if a transient failure hits only some
     /// tokens of the device, the others have the update, so the transition is adopted (retrying
     /// would push the same alert again). The deletes go straight to the table, not through the
-    /// timer row's save, so a concurrency conflict on that row cannot swallow them.
+    /// timer row's save, so a concurrency conflict on that row cannot swallow them. Any outcome
+    /// but Delivered and TargetGone - a transient failure, an unknown fate, a push the relay
+    /// provably did not deliver and no direct way took over - counts as failed: the push is
+    /// idempotent and the next tick sends it again (the only retry there is).
     /// </summary>
     private static async Task<bool> PushToDevicesAsync(
-        StudyLifeDb db, IReadOnlyList<LiveActivityTokenEntity> tokens, Func<LiveActivityTarget, Task<DeliveryOutcome>> send)
+        StudyLifeDb db, IReadOnlyList<LiveActivityTokenEntity> tokens, Func<LiveActivityTokenEntity, Task<DeliveryOutcome>> send)
     {
         var delivered = false;
         var failed = false;
         foreach (var device in tokens)
         {
-            switch (await send(new LiveActivityTarget(device.Token)))
+            switch (await send(device))
             {
                 case DeliveryOutcome.Delivered:
                     delivered = true;
@@ -186,6 +196,12 @@ public partial class BackgroundTaskService
             : new PushAlert(t.T("liveActivity.focus.title"),
                 t.T("liveActivity.focus.body", modeName, round, totalRounds, phaseMinutes));
     }
+
+    /// <summary>The phase change as key and numbers, for the relay way (owner decision
+    /// 2026-11-30): exactly the numbers <see cref="BuildPhaseChangeAlert"/> puts into its text,
+    /// without the timer mode's name.</summary>
+    internal static PhaseAnnouncement BuildPhaseAnnouncement(bool isBreak, int round, int totalRounds, int phaseMinutes)
+        => new(isBreak ? TimerPhase.Break : TimerPhase.Focus, round, totalRounds, phaseMinutes);
 
     /// <summary>
     /// Persists this tick's phase transition, treating an optimistic-concurrency conflict as

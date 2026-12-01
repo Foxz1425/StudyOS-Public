@@ -149,10 +149,17 @@ public class RelayDevicePushTests
     [InlineData("{\"result\":\"rate_limited\",\"retry_after\":30}", 200, DeliveryOutcome.NotDelivered)]
     [InlineData("{\"result\":\"unavailable\",\"handed_off\":false}", 200, DeliveryOutcome.NotDelivered)]
     [InlineData("{\"result\":\"unavailable\",\"handed_off\":true}", 200, DeliveryOutcome.Failed)]
-    // Section 7.3: everything that is not a 200 with a typed result is "no answer".
+    // Section 7.3, rule 2: the edge's 429 and 503 with the typed body of their kind are that result.
     [InlineData("{\"result\":\"rate_limited\",\"retry_after\":30}", 429, DeliveryOutcome.NotDelivered)]
-    [InlineData("{\"result\":\"unavailable\",\"handed_off\":false}", 503, DeliveryOutcome.Failed)]
+    [InlineData("{\"result\":\"unavailable\",\"handed_off\":false}", 503, DeliveryOutcome.NotDelivered)]
+    [InlineData("{\"result\":\"unavailable\",\"handed_off\":true}", 503, DeliveryOutcome.Failed)]
+    // Section 7.3, rules 2 and 3: a 429 or 503 without its typed body, and every other status, is "no answer".
+    [InlineData("", 429, DeliveryOutcome.Failed)]
+    [InlineData("{\"result\":\"unavailable\",\"handed_off\":false}", 429, DeliveryOutcome.Failed)]
+    [InlineData("{\"result\":\"rate_limited\",\"retry_after\":30}", 503, DeliveryOutcome.Failed)]
+    [InlineData("", 503, DeliveryOutcome.Failed)]
     [InlineData("{\"result\":\"unavailable\",\"handed_off\":true}", 500, DeliveryOutcome.Failed)]
+    [InlineData("{\"result\":\"accepted\"}", 202, DeliveryOutcome.Failed)]
     [InlineData("", 404, DeliveryOutcome.Failed)]
     [InlineData("<html>gateway</html>", 200, DeliveryOutcome.Failed)]
     [InlineData("{\"result\":\"accepted\",\"extra\":1}", 200, DeliveryOutcome.Failed)]
@@ -602,11 +609,13 @@ public class RelayFallbackEndToEndTests
     [InlineData("{\"result\":\"rejected\",\"reason\":\"bad_signature\"}", 200, true)]
     [InlineData("{\"result\":\"rate_limited\",\"retry_after\":30}", 200, true)]
     [InlineData("{\"result\":\"rate_limited\",\"retry_after\":30}", 429, true)]
-    [InlineData("", 429, true)]
     [InlineData("{\"result\":\"unavailable\",\"handed_off\":false}", 200, true)]
+    [InlineData("{\"result\":\"unavailable\",\"handed_off\":false}", 503, true)]
     // Unknown: relay only, never a second way.
     [InlineData("{\"result\":\"unavailable\",\"handed_off\":true}", 200, false)]
-    [InlineData("{\"result\":\"unavailable\",\"handed_off\":false}", 503, false)] // the pinned library cannot read it
+    [InlineData("{\"result\":\"unavailable\",\"handed_off\":true}", 503, false)]
+    [InlineData("", 429, false)] // a 429 without its typed body is no answer (relay.v1 section 7.3)
+    [InlineData("", 503, false)]
     [InlineData("{\"result\":\"unavailable\",\"handed_off\":true}", 500, false)]
     [InlineData("", 404, false)]
     [InlineData("", 502, false)]

@@ -31,18 +31,51 @@ internal sealed class RecordingApplePush(DeliveryOutcome outcome = DeliveryOutco
         return outcome;
     }
 
+    /// <summary>Every Live Activity push: the activity token, "update" or "end", the state and
+    /// the alert text of an update.</summary>
+    public List<(string Token, string Event, LiveActivityState State, PushAlert? Alert)> LiveActivities { get; } = [];
+
+    /// <summary>The answer per activity token; the constructor's outcome when not set.</summary>
+    public Func<string, DeliveryOutcome>? LiveActivityOutcome { get; set; }
+
     public Task<DeliveryOutcome> UpdateLiveActivityAsync(LiveActivityTarget target, LiveActivityState state,
-        DateTimeOffset staleAt, PushAlert? alert = null) => throw new NotSupportedException();
+        DateTimeOffset staleAt, PushAlert? alert = null) => RecordLiveActivity(target.Token, "update", state, alert);
 
     public Task<DeliveryOutcome> EndLiveActivityAsync(LiveActivityTarget target, LiveActivityState state)
-        => throw new NotSupportedException();
+        => RecordLiveActivity(target.Token, "end", state, null);
+
+    private Task<DeliveryOutcome> RecordLiveActivity(string token, string kind, LiveActivityState state, PushAlert? alert)
+    {
+        lock (LiveActivities) LiveActivities.Add((token, kind, state, alert));
+        return Task.FromResult(LiveActivityOutcome?.Invoke(token) ?? outcome);
+    }
 }
 
-/// <summary>The relay way as a fake port: records every alert and answers what the test says.</summary>
+/// <summary>The relay way as a fake port: records every alert and Live Activity push and answers
+/// what the test says.</summary>
 internal sealed class RecordingRelayPush(DeliveryOutcome outcome = DeliveryOutcome.Delivered, bool available = true) : IRelayDevicePush
 {
     public List<(RelayDeviceTarget Target, PushAlert Alert)> Alerts { get; } = [];
     public bool IsAvailable => available;
+
+    /// <summary>Every Live Activity push: ticket, activity token, "update" or "end", state and announcement.</summary>
+    public List<(string Ticket, string Token, string Event, LiveActivityState State, PhaseAnnouncement? Announcement)> LiveActivities { get; } = [];
+
+    /// <summary>The answer per activity token; the constructor's outcome when not set.</summary>
+    public Func<string, DeliveryOutcome>? LiveActivityOutcome { get; set; }
+
+    public Task<DeliveryOutcome> UpdateLiveActivityAsync(RelayActivityTarget target, LiveActivityState state,
+        DateTimeOffset staleAt, PhaseAnnouncement? announcement, CancellationToken cancellationToken)
+        => RecordLiveActivity(target, "update", state, announcement);
+
+    public Task<DeliveryOutcome> EndLiveActivityAsync(RelayActivityTarget target, LiveActivityState state,
+        CancellationToken cancellationToken) => RecordLiveActivity(target, "end", state, null);
+
+    private Task<DeliveryOutcome> RecordLiveActivity(RelayActivityTarget target, string kind, LiveActivityState state, PhaseAnnouncement? announcement)
+    {
+        lock (LiveActivities) LiveActivities.Add((target.Ticket, target.ActivityToken, kind, state, announcement));
+        return Task.FromResult(LiveActivityOutcome?.Invoke(target.ActivityToken) ?? outcome);
+    }
 
     /// <summary>Runs while the alert is "at the relay", before the answer comes back.</summary>
     public Func<RelayDeviceTarget, CancellationToken, Task>? WhileSending { get; set; }

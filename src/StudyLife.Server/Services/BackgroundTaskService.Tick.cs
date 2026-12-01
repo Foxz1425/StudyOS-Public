@@ -219,6 +219,7 @@ public partial class BackgroundTaskService
         // Over the worker's own dispatcher and this user's scope: the relay registrations are
         // read through the same DbContext and the same ambient user as everything else here.
         _userAlerts = new UserAlertFanOut(_pushDispatcher, scope.ServiceProvider.GetService<IRelayRegistrationService>());
+        _userLiveActivities = new UserLiveActivityPush(_liveActivityDispatcher, scope.ServiceProvider.GetService<IRelayRegistrationService>());
 
         // Subscriptions are identical for all push sub-tasks of this tick -
         // load once and share via the same DbContext instead of fetching repeatedly.

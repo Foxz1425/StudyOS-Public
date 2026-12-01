@@ -603,11 +603,13 @@ builder.Services.AddScoped<IRegistrationGateService, RegistrationGateService>();
 // (see the ApnsSender comment), web push/VAPID is unaffected by this.
 builder.Services.AddSingleton<ApnsSender>();
 builder.Services.AddSingleton<IAppleDevicePush, ApnsAppleDevicePush>();
-// The second way to a native device: alerts through the push relay - inert without PushRelay:*
-// configuration (see RelayDevicePush). PushDispatcher decides per device which way it takes;
+// The second way to a native device: alerts and Live Activity pushes through the push relay -
+// inert without PushRelay:* configuration (see RelayDevicePush). PushDispatcher (alerts) and
+// LiveActivityDispatcher (the worker's Live Activity pushes) decide per device which way it takes;
 // UserAlertFanOut is what callers hand "this alert for this user" to.
 builder.Services.AddSingleton<IRelayDevicePush, RelayDevicePush>();
 builder.Services.AddSingleton<PushDispatcher>();
+builder.Services.AddSingleton<LiveActivityDispatcher>();
 builder.Services.AddScoped<UserAlertFanOut>();
 // studylife-ai integration - permanently inactive without StudyLifeAi:* configuration
 // (see the AiProxyClient comment).

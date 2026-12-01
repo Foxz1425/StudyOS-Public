@@ -165,9 +165,9 @@ public class SystemCapabilitiesTests : IClassFixture<CustomWebApplicationFactory
         // Exactly these five members: in particular no relay host or URL (the app has its own).
         Assert.Equal(["appId", "contract", "enabled", "serverId", "types"],
             block.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
-        // What this server really sends through the relay: alerts, and no Live Activity pushes
-        // yet - for those the app must keep its direct registration.
-        Assert.Equal(["alert"], block.GetProperty("types").EnumerateArray().Select(t => t.GetString()));
+        // What this server really sends through the relay: alerts and Live Activity pushes (update
+        // and end); no background pushes.
+        Assert.Equal(["alert", "liveactivity"], block.GetProperty("types").EnumerateArray().Select(t => t.GetString()));
         Assert.True(block.GetProperty("enabled").GetBoolean());
         Assert.Equal(PushRelayTestValues.AppId, block.GetProperty("appId").GetString());
         Assert.Equal("relay.v1", block.GetProperty("contract").GetString());
@@ -195,7 +195,7 @@ public class SystemCapabilitiesTests : IClassFixture<CustomWebApplicationFactory
         Assert.Equal(PushRelayTestValues.AppId, block.AppId);
         Assert.Equal("relay.v1", block.Contract);
         Assert.Equal(capabilities!.PushRelay!.ServerId, block.ServerId);
-        Assert.Equal(["alert"], block.Types);
+        Assert.Equal(["alert", "liveactivity"], block.Types);
         Assert.Equal(StudyLife.Server.Services.Push.RelayPushTypes.SentThroughRelay, capabilities.PushRelay.Types);
         Assert.DoesNotContain("push.example.test", body, StringComparison.OrdinalIgnoreCase);
         PushRelayTestValues.AssertNoKeyIn(body, stored!);
