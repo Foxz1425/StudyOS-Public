@@ -1,5 +1,4 @@
 {
-  "ServerHeading": "Server",
   "ServerConnectedTo": "Připojeno k {0}",
   "ServerAddressLabel": "Server: {0}",
   "ChangeServerButton": "Změnit server",

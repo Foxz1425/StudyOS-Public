@@ -333,6 +333,11 @@
         }
         }
 
+        <!-- Connected services: what this server and this device are connected to (push channel,
+             AI add-on, in the app the server with "Change server") and the push relay's own card.
+             Self-contained, reads the cascaded bundle's capabilities - see SetupConnectedServices. -->
+        <SetupConnectedServices />
+
         <!-- Read-only progress link (parents/mentor/academic advisor): self-contained
              component modeled after SetupRestoreCard (own SetupText instance + own
              HttpClient), see SetupProgressShareCard. -->

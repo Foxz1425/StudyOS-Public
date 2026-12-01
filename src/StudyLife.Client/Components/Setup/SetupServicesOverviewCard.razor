@@ -1,0 +1,64 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Client.Services
+@using StudyLife.Client.I18nText
+@inject INativeAppAuth NativeAuth
+
+@* "Connected services": what this server and this device are connected to, one row each, with its
+   state in words. Renders only; ConnectedServicesView decides. The server row (native shells only)
+   holds the "Change server" switch, so the way to another server lives with the connections. The push
+   relay has its own card right below (SetupPushRelayCard). *@
+
+<section class="setup-section" id="connected-services" aria-labelledby="connected-services-title">
+    <h2 class="ss-label" id="connected-services-title">@T.Heading</h2>
+    <p class="ss-desc">@T.Desc</p>
+
+    @if (View is null)
+    {
+        <p class="ss-desc" role="status">@T.LoadFailed</p>
+    }
+    else
+    {
+        <dl class="about-list">
+            @if (NativeAuth.ServerHost is not null)
+            {
+                <div class="about-row" id="native-server">
+                    <dt>@T.RowServer</dt>
+                    <dd><NativeServerSwitch /></dd>
+                </div>
+            }
+            <div class="about-row">
+                <dt>@T.RowPush</dt>
+                <dd>@PushText</dd>
+            </div>
+            <div class="about-row">
+                <dt>@T.RowAi</dt>
+                <dd>@AiText</dd>
+            </div>
+        </dl>
+    }
+</section>
+
+@code {
+    /// <summary>Null when the capabilities could not be loaded.</summary>
+    [Parameter] public ConnectedServicesView? View { get; set; }
+    [Parameter, EditorRequired] public ConnectedServicesText T { get; set; } = default!;
+
+    private string PushText => View!.Push switch
+    {
+        PushChannel.WebPush => T.PushWeb,
+        PushChannel.AppleViaRelay => T.PushAppleRelay,
+        PushChannel.AppleDirect => T.PushAppleDirect,
+        _ => T.PushUnavailable,
+    };
+
+    private string AiText => View!.Ai switch
+    {
+        AiAddonState.LocalOnly => T.AiLocal,
+        AiAddonState.ExternalProviders => T.AiExternal,
+        AiAddonState.ProviderUnknown => T.AiUnknown,
+        _ => T.AiNotConfigured,
+    };
+}

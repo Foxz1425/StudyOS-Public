@@ -4,44 +4,33 @@
 *@
 @using StudyLife.Client.Services
 @using StudyLife.Client.I18nText
-@inject INativeAppAuth NativeAuth
 @inject INativeHealthData Health
 @inject Toolbelt.Blazor.I18nText.I18nText I18nText
 
-@* Settings that exist only in the native apps: which server the app talks to (with the way to change
-   it) and the Apple Health connection. Renders nothing in the browser. Health access is asked for
-   here, in context, when the user taps the button - never at start-up; a declined state explains
-   where to turn it on in the system, instead of asking again. Setup.razor merely places it. *@
+@* Settings that exist only in the native apps: the Apple Health connection. Renders nothing in the
+   browser. Health access is asked for here, in context, when the user taps the button - never at
+   start-up; a declined state explains where to turn it on in the system, instead of asking again.
+   Setup.razor merely places it. Which server the app talks to (with "Change server") is a row of
+   the "Connected services" card (SetupServicesOverviewCard). *@
 
-@if (T is not null && (NativeAuth.ServerHost is not null || _access != NativeHealthAccess.Unavailable))
+@if (T is not null && _access != NativeHealthAccess.Unavailable)
 {
-    @if (NativeAuth.ServerHost is not null)
-    {
-        <div class="setup-section" id="native-server">
-            <div class="ss-label">@T.ServerHeading</div>
-            <NativeServerSwitch />
-        </div>
-    }
-
-    @if (_access != NativeHealthAccess.Unavailable)
-    {
-        <div class="setup-section" id="native-health">
-            <div class="ss-label">@T.HealthHeading</div>
-            @switch (_access)
-            {
-                case NativeHealthAccess.Granted:
-                    <p class="ss-desc" role="status">@T.HealthConnected</p>
-                    break;
-                case NativeHealthAccess.Declined:
-                    <p class="ss-desc" role="status">@T.HealthDeclined</p>
-                    break;
-                default:
-                    <p class="ss-desc">@T.HealthDesc</p>
-                    <button type="button" class="btn-secondary" @onclick="ConnectAsync" disabled="@_busy">@T.HealthConnectButton</button>
-                    break;
-            }
-        </div>
-    }
+    <div class="setup-section" id="native-health">
+        <div class="ss-label">@T.HealthHeading</div>
+        @switch (_access)
+        {
+            case NativeHealthAccess.Granted:
+                <p class="ss-desc" role="status">@T.HealthConnected</p>
+                break;
+            case NativeHealthAccess.Declined:
+                <p class="ss-desc" role="status">@T.HealthDeclined</p>
+                break;
+            default:
+                <p class="ss-desc">@T.HealthDesc</p>
+                <button type="button" class="btn-secondary" @onclick="ConnectAsync" disabled="@_busy">@T.HealthConnectButton</button>
+                break;
+        }
+    </div>
 }
 
 @code {
@@ -51,7 +40,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (NativeAuth.ServerHost is null && !Health.IsAvailable) return;
+        if (!Health.IsAvailable) return;
         T = await I18nText.GetTextTableAsync<NativeAppSettingsText>(this);
         if (Health.IsAvailable) _access = await Health.GetAccessAsync();
     }

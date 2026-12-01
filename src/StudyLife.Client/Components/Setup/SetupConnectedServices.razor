@@ -1,0 +1,78 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Shared
+@using StudyLife.Client.Services
+@using StudyLife.Client.I18nText
+@inject HttpClient Http
+@inject INativeAppAuth NativeAuth
+@inject INativePush NativePush
+@inject Toolbelt.Blazor.I18nText.I18nText I18nText
+
+@* "Connected services" area of Setup: the overview card and the push relay's own card. This file
+   only gathers the inputs - the capabilities (from the cascaded setup overview bundle, else its own
+   GET api/system/capabilities) and the native shell's relay state - and hands the result of
+   ConnectedServicesView.From to the two rendering cards. Setup.razor merely places it. *@
+
+@if (_text is { } t)
+{
+    <SetupServicesOverviewCard View="_view" T="t" />
+    @if (_view is { } view)
+    {
+        <SetupPushRelayCard View="view.Relay" T="t" />
+    }
+}
+
+@code {
+    [CascadingParameter] public SetupOverviewDto? Overview { get; set; }
+
+    /// <summary>The in-flight bundle request (see SetupAiIntegrationCard): waited for instead of
+    /// firing a request the bundle is about to answer.</summary>
+    [CascadingParameter(Name = "OverviewTask")] public Task<SetupOverviewDto?>? OverviewTask { get; set; }
+
+    private ConnectedServicesText? _text;
+    private ConnectedServicesView? _view;
+    private NativeRelayStatus _device = NativeRelayStatus.NotApplicable;
+    private SetupOverviewDto? _appliedOverview;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (OverviewTask is not null) Overview = await OverviewTask;
+        _appliedOverview = Overview;
+        _text = await I18nText.GetTextTableAsync<ConnectedServicesText>(this);
+        _device = await ReadDeviceStatusAsync();
+        Apply(Overview?.Capabilities ?? await FetchCapabilitiesAsync());
+    }
+
+    /// <summary>Live refresh: a newly cascaded bundle (another device or the operator changed
+    /// something) re-derives the view; the device state stays what the shell reported.</summary>
+    protected override void OnParametersSet()
+    {
+        if (_text is null || Overview is null || ReferenceEquals(Overview, _appliedOverview)) return;
+        _appliedOverview = Overview;
+        if (Overview.Capabilities is { } capabilities) Apply(capabilities);
+    }
+
+    private void Apply(SystemCapabilitiesResponseDto? capabilities) =>
+        _view = capabilities is null
+            ? null
+            : ConnectedServicesView.From(capabilities, NativeAuth.IsAvailable, NativePush.IsAvailable, _device);
+
+    private async Task<NativeRelayStatus> ReadDeviceStatusAsync()
+    {
+        try { return await NativePush.GetRelayStatusAsync() ?? NativeRelayStatus.NotApplicable; }
+        catch { return NativeRelayStatus.NotApplicable; } // a shell that fails here must not break Setup
+    }
+
+    private async Task<SystemCapabilitiesResponseDto?> FetchCapabilitiesAsync()
+    {
+        try
+        {
+            // Cache buster for the same reason as Setup.razor's own capabilities fallback.
+            return await Http.GetFromJsonAsync<SystemCapabilitiesResponseDto>(
+                $"api/system/capabilities?nocache={DateTime.UtcNow.Ticks}", StudyLifeJson.Options);
+        }
+        catch { return null; } // offline / older server: the overview card says it could not load
+    }
+}

@@ -1,5 +1,4 @@
 {
-  "ServerHeading": "Servidor",
   "ServerConnectedTo": "Ligado a {0}",
   "ServerAddressLabel": "Server: {0}",
   "ChangeServerButton": "Mudar de servidor",

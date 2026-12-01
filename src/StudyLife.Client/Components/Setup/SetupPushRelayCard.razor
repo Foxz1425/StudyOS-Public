@@ -1,0 +1,103 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Client.Services
+@using StudyLife.Client.I18nText
+
+@* The push relay's own card (owner request 2026-12-01: "the relay gets its own card so it is easy to
+   see"). Renders only: every state is decided by ConnectedServicesView. Server side from the
+   capabilities (does this server send through the relay, and which types), device side from the
+   native shell (INativePush.GetRelayStatusAsync). No toggle: the operator configures the relay and
+   the device follows the server. "Who sees what" sits behind a real button (aria-expanded), like the
+   notices in the About card; the server id is only there, for support. *@
+
+<section class="setup-section relay-card" id="push-relay" aria-labelledby="push-relay-title">
+    <h2 class="ss-label" id="push-relay-title">@T.RelayHeading</h2>
+
+    <div class="relay-head">
+        <span class="relay-state @(View.ServerUsesRelay ? "relay-state-on" : "relay-state-off")">
+            @(View.ServerUsesRelay ? T.RelayStateOn : T.RelayStateOff)
+        </span>
+        <p class="relay-lead">@(View.ServerUsesRelay ? T.RelayOn : T.RelayOff)</p>
+    </div>
+
+    @if (View.ServerUsesRelay)
+    {
+        <p class="relay-types-label" id="push-relay-types">@T.RelayTypesLabel</p>
+        <ul class="relay-types" aria-labelledby="push-relay-types">
+            @if (View.Alerts)
+            {
+                <li>@T.RelayTypeAlert</li>
+            }
+            @if (View.LiveActivities)
+            {
+                <li>@T.RelayTypeLiveActivity</li>
+            }
+            @if (View.Background)
+            {
+                <li>@T.RelayTypeBackground</li>
+            }
+        </ul>
+    }
+
+    @if (View.Device != RelayDeviceLine.Hidden)
+    {
+        <dl class="about-list relay-device">
+            <div class="about-row">
+                <dt>@T.RelayDeviceLabel</dt>
+                <dd>
+                    <span class="relay-dot @DeviceTone" aria-hidden="true"></span>
+                    <span>@DeviceText</span>
+                </dd>
+            </div>
+        </dl>
+    }
+
+    <p class="ss-desc relay-operator">@T.RelayOperator</p>
+
+    <button type="button" class="btn-secondary" aria-expanded="@(_privacyOpen ? "true" : "false")"
+            aria-controls="push-relay-privacy" @onclick="() => _privacyOpen = !_privacyOpen">
+        @T.RelayPrivacyHeading
+    </button>
+    <div id="push-relay-privacy" class="relay-privacy" hidden="@(!_privacyOpen)">
+        <ul>
+            <li>@T.RelayPrivacyContent</li>
+            <li>@T.RelayPrivacyMetadata</li>
+            <li>@T.RelayPrivacyRelay</li>
+            <li>@T.RelayPrivacyLiveActivity</li>
+        </ul>
+        @if (View.ServerId is { } serverId)
+        {
+            <p class="relay-server-id">@T.RelayServerIdLabel <code>@serverId</code></p>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public PushRelayView View { get; set; } = default!;
+    [Parameter, EditorRequired] public ConnectedServicesText T { get; set; } = default!;
+
+    private bool _privacyOpen;
+
+    private string DeviceText => View.Device switch
+    {
+        RelayDeviceLine.Browser => T.RelayDeviceBrowser,
+        RelayDeviceLine.Registered when View.DeviceSince is { } since =>
+            string.Format(T.RelayDeviceRegisteredSince ?? "{0}", LocalDate.DateAndTime(since.LocalDateTime)),
+        RelayDeviceLine.Registered => T.RelayDeviceRegistered,
+        RelayDeviceLine.Pending => T.RelayDevicePending,
+        RelayDeviceLine.Failed => T.RelayDeviceFailed,
+        RelayDeviceLine.DeviceNotSupported => T.RelayDeviceNotSupported,
+        RelayDeviceLine.NotOffered => T.RelayDeviceNotOffered,
+        _ => T.RelayDeviceUnknown,
+    };
+
+    private string DeviceTone => View.Device switch
+    {
+        RelayDeviceLine.Registered => "relay-dot-ok",
+        RelayDeviceLine.Pending => "relay-dot-wait",
+        RelayDeviceLine.Failed => "relay-dot-fail",
+        _ => "relay-dot-neutral",
+    };
+}

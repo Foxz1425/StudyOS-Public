@@ -979,6 +979,22 @@ Without a direct way (`Apns` not configured) a provably undelivered push is not 
 
 Tests: `RelayLiveActivityPushTests` (the envelope for update, end, focus and break through the library's verifier and against the profile file of the submodule, every answer, the state bounds, logs), `LiveActivityDispatcherTests` (which way, the fallback per outcome class, what happens to the registration), `LiveActivityRelayWorkerTests` (the worker against the real tables: every answer → timer, token row, registration; two devices on two ways; retry on the next tick; the integration off), and the unchanged `LiveActivityPushWorkerTests` and `LiveActivityTokenPerDeviceTests` for the direct way.
 
+### Connected services and the relay card (`Client/Components/Setup/SetupConnectedServices.razor`, `SetupServicesOverviewCard.razor`, `SetupPushRelayCard.razor`, `Client/Services/ConnectedServicesView.cs`, `Client/Services/NativeRelayStatus.cs`)
+
+Setup shows what this server and this device are connected to: the overview card (in the app the server with "Change server", how pushes reach this device, the AI add-on) and the push relay's own card. `SetupConnectedServices` only gathers the inputs: the capabilities (from the setup overview bundle, else `GET api/system/capabilities`) and the shell's `INativePush.GetRelayStatusAsync()`. `ConnectedServicesView.From` decides every state; the two cards only render. The server uses the relay when its `pushRelay` block is enabled and lists at least one type. There is no toggle: the operator configures the relay, the device follows the server. The server id is shown only behind "Who sees what?", for support. The privacy lines promise only what `external/push-relay/docs/privacy-claims.md` backs (no request log, nothing stored from a request) and name the relay, Cloudflare, AWS and Apple as recipients of metadata; Live Activity state is not encrypted.
+
+**Device state.** `GetRelayStatusAsync()` is a default interface member returning `NotApplicable`, so the browser and an app shell from before it keep compiling. `NativeRelayState` values are append-only (the app pins the client by tag). The app maps its `RelayEnrollmentResult` (studylife-app, `RelayEnrollment.cs`) onto them, with the time of the confirmed hand-over as `Since`:
+
+| `RelayEnrollmentResult` | `NativeRelayState` |
+| --- | --- |
+| `HandedOver`, `AlreadyHandedOver` | `Registered` |
+| `HandOverFailed`, `NoToken`, `Busy`, `Stopped`, no run yet | `Pending` |
+| `NotRegistered`, `Paused` | `Failed` |
+| `NotOffered` | `NotOffered` |
+| `DeviceNotSupported`, no push entitlement | `DeviceNotSupported` |
+
+Inside the app, a shell that still answers `NotApplicable` is shown as "this app version cannot show it yet". Tests: `ConnectedServicesTests`.
+
 ## Planner (`Pages/Planner.razor`, `Shared/StudyPlanner.cs`, `Controllers/PlannerController.cs`)
 
 - **Shared logic:** slot search (`FindFreeSlots`: daily window, study days, conflict avoidance,

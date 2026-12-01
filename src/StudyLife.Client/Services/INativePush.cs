@@ -24,6 +24,15 @@ public interface INativePush
     /// server-side hash computation for the device list, so the UI can mark "this device".
     /// Null if no token exists (yet).</summary>
     Task<string?> GetEndpointHashAsync();
+
+    /// <summary>
+    /// Whether THIS device is registered with the push relay for the current server, for the
+    /// "Connected services" card. Read-only: it reports what the shell last saw and never starts a
+    /// registration. Only a native shell can know it; the default says
+    /// <see cref="NativeRelayState.NotApplicable"/>, so the browser and an app shell from before
+    /// this member keep compiling and working unchanged (same reason as IClientPlatform's defaults).
+    /// </summary>
+    Task<NativeRelayStatus> GetRelayStatusAsync() => Task.FromResult(NativeRelayStatus.NotApplicable);
 }
 
 /// <summary>Default registration in the browser client: no native channel exists there.</summary>
@@ -32,4 +41,5 @@ public sealed class NoNativePush : INativePush
     public bool IsAvailable => false;
     public Task<bool> RegisterAsync() => Task.FromResult(false);
     public Task<string?> GetEndpointHashAsync() => Task.FromResult<string?>(null);
+    public Task<NativeRelayStatus> GetRelayStatusAsync() => Task.FromResult(NativeRelayStatus.NotApplicable);
 }
