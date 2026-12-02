@@ -303,7 +303,7 @@
     /* Surface and text come from .on-tint (shared.css); the block is opaque so grid lines and
        overlapping blocks do not show through. */
     --tint-base: var(--bg2);
-    border-left: 3px solid var(--c);
+    border-left: var(--course-stripe) solid var(--c);
     border-radius: 6px;
     padding: 3px 6px;
     cursor: pointer;
@@ -317,8 +317,9 @@
 /* The text lines are spans (a button holds phrasing content only) that stack like the divs they replaced. */
 .cs-name, .cs-topic, .cs-time { display: block; }
 .cs-name { font-size: 0.7rem; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cs-topic { font-size: 0.65rem; color: var(--text2); }
-.cs-time { font-size: 0.6rem; font-family: var(--font-mono); color: var(--text2); }
+/* Topic and time take the colour of .on-tint (--text, shared.css); size, weight and the mono face keep the hierarchy. */
+.cs-topic { font-size: 0.65rem; }
+.cs-time { font-size: 0.6rem; font-family: var(--font-mono); }
 
 
 .warning-banner {

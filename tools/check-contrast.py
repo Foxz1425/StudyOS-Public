@@ -15,7 +15,9 @@
 #   focus-ring                     >= 3:1 on every surface (WCAG 1.4.11 / 2.4.11)
 #   muted-text, disabled-text      >= 4.5:1 on every surface (muted states are a colour, not an opacity)
 #   --text, --text2 on a course tint  >= 4.5:1 for black, white, a few saturated extremes and the whole course
-#                                  palette, as the tint (--tint, and --tint-muted with --muted-text) sits on every surface
+#                                  palette, as the tint (--tint, and --tint-muted with --muted-text) sits on every surface;
+#                                  --tint must be the highest whole percent that keeps --text there (and
+#                                  --tint-muted half of it, capped so --muted-text passes), per theme and contrast mode
 #   on-wrapped                     >= 4.5:1 on every Wrapped gradient stop (and a black/white/palette course
 #                                  colour) under --wrapped-scrim
 # Under prefers-contrast: more every text token must reach 7:1.
@@ -309,8 +311,9 @@ def evaluate(rules):
                 course = course_colours()
                 strong = [over((*c[:3], tok["--tint"]), s) for c in course for s in surfaces]
                 faint = [over((*c[:3], tok["--tint-muted"]), s) for c in course for s in surfaces]
-                add("tint-text", tok["--text2"], strong, text_target)  # --text2 is the weaker of the two
-                add("tint-muted-text", tok["--muted-text"], faint, text_target)
+                add("tint-text", tok["--text"], strong, text_target)  # every line of a tinted item is --text
+                add("tint-muted-text", tok["--muted-text"], faint, text_target)  # the done/past name
+                res["tint-muted-text"] = (min(res["tint-muted-text"][0], min(ratio(tok["--text"], b) for b in faint)), text_target)
                 scrim = tok["--wrapped-scrim"]
                 add("on-wrapped", tok["--on-wrapped"], [over(scrim, b) for b in wrapped_backgrounds()], 4.5)
                 for s in STATUS:
@@ -320,6 +323,42 @@ def evaluate(rules):
                 add("focus-ring", tok["--focus-ring"], surfaces, 3.0)
                 yield preset, theme, ("more" if more else "normal"), res
 
+
+def max_share(tok, fg_tokens, target):
+    """The highest whole percent of the course colour at which every token in fg_tokens reaches target on
+    every course colour and surface (0 when none does)."""
+    course = course_colours()
+    surfaces = [tok[s] for s in SURFACES]
+    best = 0
+    for pct in range(1, 101):
+        if all(ratio(tok[t], over((*c[:3], pct / 100.0), s)) >= target
+               for t in fg_tokens for c in course for s in surfaces):
+            best = pct
+    return best
+
+
+def check_tint_values(rules):
+    """--tint must be the highest passing share for --text (every line of a tinted item is --text).
+    --tint-muted is half of it, but never more than the share at which the muted name (--muted-text)
+    and --text still pass on it, so a done or past block stays lighter and readable. Returns
+    (errors, rows for the report)."""
+    errors, rows = [], []
+    for more in (False, True):
+        for theme in THEMES:
+            tok = tokens_for(rules, PRESETS[0], theme, more)
+            mode = "more" if more else "normal"
+            target = 7.0 if more else 4.5
+            top = max_share(tok, ("--text",), target)
+            want_muted = min(top // 2, max_share(tok, ("--text", "--muted-text"), target))
+            got, got_muted = round(tok["--tint"] * 100), round(tok["--tint-muted"] * 100)
+            rows.append((theme, mode, got, got_muted, top, want_muted))
+            if got != top:
+                errors.append(f"{theme}/{mode}: --tint is {got}%, the highest share that keeps --text at {target}:1 is {top}%")
+            if got_muted != want_muted:
+                errors.append(f"{theme}/{mode}: --tint-muted is {got_muted}%, must be {want_muted}% (half of the maximum, capped by the muted name)")
+            if not got_muted < got:
+                errors.append(f"{theme}/{mode}: --tint-muted ({got_muted}%) must be lighter than --tint ({got}%)")
+    return errors, rows
 
 def scan_components():
     errors = []
@@ -376,11 +415,16 @@ def main():
                 errors.append(f"{preset}/{theme}/{mode}: {label} is {got:.2f}:1, needs {target}:1")
         if mode == "normal":
             table.append(f"| {preset} | {theme} | " + " | ".join(f"{res[k][0]:.2f}" for k in keys) + " |")
+    tint_errors, tint_rows = check_tint_values(rules)
+    errors += tint_errors
     errors += scan_components()
     errors += scan_on_accent()
     errors += scan_muted_opacity()
     if "--table" in sys.argv:
         print("\n".join(table))
+        print("\n| Theme | Mode | --tint | --tint-muted | maximum | muted maximum |\n|---|---|---|---|---|---|")
+        for theme, mode, got, got_muted, top, top_muted in tint_rows:
+            print(f"| {theme} | {mode} | {got}% | {got_muted}% | {top}% | {top_muted}% |")
     if errors:
         print("Contrast check failed:", file=sys.stderr)
         for e in errors:

@@ -142,8 +142,10 @@
        Course colours are user data. They are never used as text colour; they tint a surface and the
        text on it stays --text (see .on-tint in shared.css):
          --tint, --tint-muted      share of the course colour in that tint (normal, past or done);
-                                   tools/check-contrast.py proves --text and --text2 stay >= 4.5:1
-                                   on it for black, white and the course palette on every surface
+                                   tools/check-contrast.py proves --text stays >= 4.5:1
+                                   on it for black, white and the course palette on every surface,
+                                   and that the share is the highest one that does (per theme
+                                   and contrast mode, see the --tint-* values above)
        Wrapped (year in review) slides sit on decorative gradients in both themes:
          --wrapped-scrim           the dark layer between gradient and text
          --on-wrapped              the text colour on it, >= 4.5:1 on every gradient stop */
@@ -165,8 +167,23 @@
     --focus-ring: var(--text);
     --muted-text: var(--text2);
     --disabled-text: var(--text3);
-    --tint: 8%;
-    --tint-muted: 4%;
+    /* Course tint per theme and contrast mode: the highest whole percent at which --text (every line on a
+       tinted item is --text) stays >= 4.5:1 (7:1 under Increase Contrast) on every course colour and
+       surface. --tint-muted is half of it, capped so the muted name (--muted-text = --text2) still passes
+       on it. check-contrast.py computes both and fails when a value here is not it. */
+    --tint-dark: 32%;
+    --tint-muted-dark: 9%;
+    --tint-light: 44%;
+    --tint-muted-light: 11%;
+    --tint-more-dark: 19%;
+    --tint-muted-more-dark: 9%;
+    --tint-more-light: 29%;
+    --tint-muted-more-light: 14%;
+    --tint: var(--tint-dark);
+    --tint-muted: var(--tint-muted-dark);
+    --tint-more: var(--tint-more-dark);
+    --tint-muted-more: var(--tint-muted-more-dark);
+    --course-stripe: 5px; /* the course-colour edge of a calendar session block */
     --wrapped-scrim: rgba(0,0,0,0.6);
     --on-wrapped: #ffffff;
 
@@ -220,6 +237,10 @@
         --control-border: #7d7b76;
         --accent2: var(--accent2-l);
         --accent-text: var(--accent-text-l);
+        --tint: var(--tint-light);
+        --tint-muted: var(--tint-muted-light);
+        --tint-more: var(--tint-more-light);
+        --tint-muted-more: var(--tint-muted-more-light);
     }
 }
 
@@ -242,6 +263,10 @@
     --control-border: #7d7b76;
     --accent2: var(--accent2-l);
     --accent-text: var(--accent-text-l);
+    --tint: var(--tint-light);
+    --tint-muted: var(--tint-muted-light);
+    --tint-more: var(--tint-more-light);
+    --tint-muted-more: var(--tint-muted-more-light);
 }
 
 /* Manual dark override: the values are the :root defaults, only the colour-scheme hint differs
@@ -274,6 +299,8 @@
         --text3: var(--text);
         --accent-text: var(--text);
         --accent-tint-text: var(--text);
+        --tint: var(--tint-more);
+        --tint-muted: var(--tint-muted-more);
         --border: color-mix(in srgb, var(--text) 45%, transparent);
         --border2: color-mix(in srgb, var(--text) 65%, transparent);
         --control-border: var(--text);
