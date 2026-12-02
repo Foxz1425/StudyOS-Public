@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   lockfiles:
-    uses: lukislp/lktec-bot/.github/workflows/lockfiles.yml@78971fd46488d5ecc60e9d1b4757243b3277056f # v0.15.1
+    uses: lukislp/lktec-bot/.github/workflows/lockfiles.yml@c2755ad6fd447fbc85f6706b3a05bb6a4d9b5b27 # v0.15.2
     with:
       dotnet-version: "10.0.x"
       # The server references the push relay client library in the submodule external/push-relay.
