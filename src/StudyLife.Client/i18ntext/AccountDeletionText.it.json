@@ -41,7 +41,6 @@
   "BrowserSignInText": "Accedi di nuovo per confermare. L'eliminazione inizia subito dopo.",
   "BrowserSignInButton": "Accedi di nuovo ed elimina",
   "Working": "In corso…",
-  "CloseDialog": "Chiudi la finestra di dialogo",
   "ErrorProofRejected": "Questa conferma non è stata accettata. Non è stato eliminato nulla.",
   "ErrorPasskeyUnavailable": "La richiesta della passkey non è stata completata. Riprova o usa un codice di recupero.",
   "ErrorTooMany": "Troppi tentativi. Attendi qualche minuto.",

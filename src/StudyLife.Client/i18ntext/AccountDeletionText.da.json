@@ -41,7 +41,6 @@
   "BrowserSignInText": "Log ind igen for at bekræfte. Sletningen starter lige derefter.",
   "BrowserSignInButton": "Log ind igen og slet",
   "Working": "Arbejder…",
-  "CloseDialog": "Luk dialogen",
   "ErrorProofRejected": "Bekræftelsen blev ikke accepteret. Der blev ikke slettet noget.",
   "ErrorPasskeyUnavailable": "Forespørgslen om adgangsnøgle blev ikke fuldført. Prøv igen, eller brug en gendannelseskode.",
   "ErrorTooMany": "For mange forsøg. Vent et par minutter.",

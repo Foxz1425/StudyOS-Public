@@ -74,48 +74,36 @@
 
 @if (_confirmingWithdraw)
 {
-    <div class="modal-overlay" @onclick="() => _confirmingWithdraw = false">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ai-consent-withdraw-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="ai-consent-withdraw-title">@TC.WithdrawButton</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => _confirmingWithdraw = false">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @TC.WithdrawConfirmWarning</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="() => _confirmingWithdraw = false" disabled="@_busy">
-                    @T.AiKeyConfirmCancel
-                </button>
-                <button type="button" class="btn-danger" @onclick="ConfirmWithdraw" disabled="@_busy">
-                    @(_busy ? "…" : TC.WithdrawButton)
-                </button>
-            </div>
+    <ModalDialog Open="true" Title="@TC.WithdrawButton" OnClose="() => _confirmingWithdraw = false" CloseOnBackdrop="true">
+        <div class="modal-body">
+            <p>⚠️ @TC.WithdrawConfirmWarning</p>
         </div>
-    </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="() => _confirmingWithdraw = false" disabled="@_busy">
+                @T.AiKeyConfirmCancel
+            </button>
+            <button type="button" class="btn-danger" @onclick="ConfirmWithdraw" disabled="@_busy">
+                @(_busy ? "…" : TC.WithdrawButton)
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 @if (_confirmingDisable)
 {
-    <div class="modal-overlay" @onclick="() => _confirmingDisable = false">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ai-key-disable-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="ai-key-disable-title">@T.AiKeyDisableConfirmTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => _confirmingDisable = false">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @T.AiKeyDisableConfirmWarning</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="() => _confirmingDisable = false" disabled="@_busy">
-                    @T.AiKeyConfirmCancel
-                </button>
-                <button type="button" class="btn-danger" @onclick="ConfirmDisable" disabled="@_busy">
-                    @(_busy ? "…" : T.AiKeyDisableConfirmYes)
-                </button>
-            </div>
+    <ModalDialog Open="true" Title="@T.AiKeyDisableConfirmTitle" OnClose="() => _confirmingDisable = false" CloseOnBackdrop="true">
+        <div class="modal-body">
+            <p>⚠️ @T.AiKeyDisableConfirmWarning</p>
         </div>
-    </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="() => _confirmingDisable = false" disabled="@_busy">
+                @T.AiKeyConfirmCancel
+            </button>
+            <button type="button" class="btn-danger" @onclick="ConfirmDisable" disabled="@_busy">
+                @(_busy ? "…" : T.AiKeyDisableConfirmYes)
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 @code {

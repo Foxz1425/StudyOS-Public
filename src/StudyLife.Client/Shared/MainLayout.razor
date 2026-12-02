@@ -141,7 +141,7 @@
         else if (_fabOpen)
         {
             <div class="fab-actions" @onclick:stopPropagation="true">
-                <button class="fab-action" aria-label="@T.SearchLabel" title="@T.SearchLabel" @onclick="OpenSearchFromFab">
+                <button class="fab-action" aria-label="@T.SearchLabel" title="@T.SearchLabel" @onclick="OpenSearchFromFabAsync">
                     <span>⌕</span>
                 </button>
                 <button class="fab-action" aria-label="@CurrentLanguage.Name" title="@CurrentLanguage.Name" lang="@CurrentLanguage.Code" @onclick="OpenLangFromFab">
@@ -152,24 +152,24 @@
                    dialogs would only ever show errors there. Search + language stay. *@
                 @if (!_demoMode)
                 {
-                    <button class="fab-action" aria-label="@T.PushDevicesLabel" title="@T.PushDevicesLabel" @onclick="OpenDeviceManagerFromFab">
+                    <button class="fab-action" aria-label="@T.PushDevicesLabel" title="@T.PushDevicesLabel" @onclick="OpenDeviceManagerFromFabAsync">
                         <span>🔔</span>
                     </button>
-                    <button class="fab-action" aria-label="@T.PasskeysLabel" title="@T.PasskeysLabel" @onclick="OpenPasskeyManagerFromFab">
+                    <button class="fab-action" aria-label="@T.PasskeysLabel" title="@T.PasskeysLabel" @onclick="OpenPasskeyManagerFromFabAsync">
                         <span>🔑</span>
                     </button>
                     @* Only where the installation has the AI add-on at all (the server says so, and
                        reports false on demo instances). *@
                     @if (_aiAvailable)
                     {
-                        <button class="fab-action" aria-label="@T.AgentChatLabel" title="@T.AgentChatLabel" @onclick="OpenAgentChatFromFab">
+                        <button class="fab-action" aria-label="@T.AgentChatLabel" title="@T.AgentChatLabel" @onclick="OpenAgentChatFromFabAsync">
                             <span>💬</span>
                         </button>
                     }
                 }
             </div>
         }
-        <button class="fab-main @(_fabOpen || _langPopupOpen ? "open" : "")" aria-label="@(_fabOpen || _langPopupOpen ? T.AriaCloseMenu : T.AriaOpenMenu)" @onclick="ToggleFab" @onclick:stopPropagation="true">
+        <button class="fab-main @(_fabOpen || _langPopupOpen ? "open" : "")" aria-label="@(_fabOpen || _langPopupOpen ? T.AriaCloseMenu : T.AriaOpenMenu)" @ref="_fabMain" @onclick="ToggleFab" @onclick:stopPropagation="true">
             <span>@((_fabOpen || _langPopupOpen) ? "✕" : "⋯")</span>
         </button>
     </div>
@@ -222,6 +222,7 @@
     private string _lang = "en";
     private bool _langPopupOpen;
     private bool _fabOpen;
+    private ElementReference _fabMain;
     private bool _searchOpen;
     private bool _deviceManagerOpen;
     private bool _passkeyManagerOpen;
@@ -633,11 +634,20 @@
 
     private void ToggleFab() => _fabOpen = !_fabOpen;
 
-    private void OpenSearchFromFab()
+    // A dialog opened from the speed dial hands focus back to the dial's main button when it closes:
+    // the menu item that opened it leaves the page together with the menu, so it cannot be returned
+    // to. A ModalDialog returns focus to whatever had it when it opened, so the main button takes
+    // focus first (programmatically, which also works where a click does not focus a button, as in
+    // Safari); the menu closes in the same render that opens the dialog.
+    private async Task OpenDialogFromFabAsync(Action open)
     {
+        try { await _fabMain.FocusAsync(preventScroll: true); }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException) { /* best effort: the dialog then falls back to the page's main region */ }
         _fabOpen = false;
-        _searchOpen = true;
+        open();
     }
+
+    private Task OpenSearchFromFabAsync() => OpenDialogFromFabAsync(() => _searchOpen = true);
 
     private void OpenLangFromFab()
     {
@@ -645,27 +655,15 @@
         _langPopupOpen = true;
     }
 
-    private void OpenDeviceManagerFromFab()
-    {
-        _fabOpen = false;
-        _deviceManagerOpen = true;
-    }
+    private Task OpenDeviceManagerFromFabAsync() => OpenDialogFromFabAsync(() => _deviceManagerOpen = true);
 
     private void CloseDeviceManager() => _deviceManagerOpen = false;
 
-    private void OpenPasskeyManagerFromFab()
-    {
-        _fabOpen = false;
-        _passkeyManagerOpen = true;
-    }
+    private Task OpenPasskeyManagerFromFabAsync() => OpenDialogFromFabAsync(() => _passkeyManagerOpen = true);
 
     private void ClosePasskeyManager() => _passkeyManagerOpen = false;
 
-    private void OpenAgentChatFromFab()
-    {
-        _fabOpen = false;
-        _agentChatOpen = true;
-    }
+    private Task OpenAgentChatFromFabAsync() => OpenDialogFromFabAsync(() => _agentChatOpen = true);
 
     private void CloseAgentChat() => _agentChatOpen = false;
 

@@ -194,6 +194,7 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
         var http = new HttpClient(server) { BaseAddress = new Uri("https://studylife.test/") };
         native ??= new FakeNativeAuth();
         Ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddI18nText(); // ModalDialog's close button and the step-up dialog load their own texts
         Services.AddSingleton(http);
         Services.AddSingleton(tokens);
         Services.AddSingleton(new AppStateService(http, js, NullLogger<AppStateService>.Instance, tokens));
@@ -212,13 +213,26 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
         IsOwner = owner,
     };
 
+    /// <summary>The dialog's close button fetches its label after the dialog opens; a test that
+    /// interacts before that has finished races the button's re-render.</summary>
+    private static void SettleDialog(IRenderedComponent<SetupDeleteAccountCard> cut) =>
+        cut.WaitForAssertion(
+            () => Assert.False(string.IsNullOrEmpty(cut.Find("dialog .modal-close").GetAttribute("aria-label"))),
+            ChainTimeout);
+
+    private static void OpenDialog(IRenderedComponent<SetupDeleteAccountCard> cut)
+    {
+        cut.Find("button.btn-danger").Click();
+        SettleDialog(cut);
+    }
+
     [Fact]
     public void AnAvailableAccount_ShowsTheDangerButton_AndNothingElse()
     {
         var (cut, _, _, _) = Render(Available());
 
         Assert.Equal("OpenButton", cut.Find("button.btn-danger").TextContent.Trim());
-        Assert.Empty(cut.FindAll("[role=dialog]"));
+        Assert.Empty(cut.FindAll("dialog"));
         Assert.DoesNotContain("OwnerBlocked", cut.Markup);
     }
 
@@ -251,12 +265,11 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
     {
         var (cut, _, _, _) = Render(Available(owned: 2, last: true));
 
-        cut.Find("button.btn-danger").Click();
+        OpenDialog(cut);
 
-        var dialog = cut.Find("[role=dialog]");
-        Assert.Equal("true", dialog.GetAttribute("aria-modal"));
+        var dialog = cut.Find("dialog");
         Assert.Equal("DialogTitle", cut.Find("#" + dialog.GetAttribute("aria-labelledby")).TextContent);
-        Assert.Contains("aria-label=\"CloseDialog\"", cut.Markup);
+        Assert.Equal("Close", cut.Find("dialog .modal-close").GetAttribute("aria-label")); // ModalDialog's own button
         // What goes, what stays, the apps the user owns and the first-run reset are all stated.
         Assert.Contains("ItemData", cut.Markup);
         Assert.Contains("NotDeletedBackups", cut.Markup);
@@ -277,7 +290,7 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
     {
         var (cut, server, _, _) = Render(Available());
         server.On("GET api/backup/export", _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"formatVersion\":2}") });
-        cut.Find("button.btn-danger").Click();
+        OpenDialog(cut);
 
         cut.FindAll("button").Single(b => b.TextContent == "ExportButton").Click();
 
@@ -291,10 +304,9 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
     [Fact]
     public void AnExportThatNeedsAFreshConfirmation_AsksForItInsteadOfFailing()
     {
-        Services.AddI18nText(); // the step-up dialog loads its own texts
         var (cut, server, _, _) = Render(Available());
         server.On("GET api/backup/export", _ => Problem403("step-up-required"));
-        cut.Find("button.btn-danger").Click();
+        OpenDialog(cut);
 
         cut.FindAll("button").Single(b => b.TextContent == "ExportButton").Click();
 
@@ -313,7 +325,7 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
         Downloads.Failure = new InvalidOperationException("no sheet");
         var (cut, server, _, _) = Render(Available());
         server.On("GET api/backup/export", _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
-        cut.Find("button.btn-danger").Click();
+        OpenDialog(cut);
 
         cut.FindAll("button").Single(b => b.TextContent == "ExportButton").Click();
 
@@ -321,20 +333,20 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
     }
 
     [Fact]
-    public void Escape_ClosesTheDialog_WithoutDeletingAnything()
+    public async Task Escape_ClosesTheDialog_WithoutDeletingAnything()
     {
         var (cut, server, _, _) = Render(Available());
-        cut.Find("button.btn-danger").Click();
+        OpenDialog(cut);
 
-        cut.Find("[role=dialog]").KeyDown(new Microsoft.AspNetCore.Components.Web.KeyboardEventArgs { Key = "Escape" });
+        await cut.Find("dialog").TriggerEventAsync("oncancel", EventArgs.Empty);
 
-        Assert.Empty(cut.FindAll("[role=dialog]"));
+        Assert.Empty(cut.FindAll("dialog"));
         Assert.Equal(0, server.Count("DELETE api/auth/account"));
     }
 
     private static void ToReauth(IRenderedComponent<SetupDeleteAccountCard> cut)
     {
-        cut.Find("button.btn-danger").Click();
+        OpenDialog(cut);
         cut.Find("input[type=checkbox]").Change(true);
         cut.Find(".modal-footer button.btn-danger").Click();
     }
@@ -346,7 +358,7 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
 
         ToReauth(cut);
 
-        Assert.Equal("ReauthTitle", cut.Find("#delete-account-title").TextContent);
+        cut.WaitForAssertion(() => Assert.Equal("ReauthTitle", cut.Find("dialog h3").TextContent));
         Assert.Contains("PasskeyButton", cut.Markup);
         Assert.Contains("RecoveryToggle", cut.Markup);
         Assert.Equal(0, server.Count("DELETE api/auth/account"));
@@ -429,7 +441,7 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
         cut.WaitForAssertion(() => Assert.Equal("ErrorProofRejected", cut.Find("[role=alert]").TextContent.Trim()));
         Assert.Equal("session-token", tokens.Token);
         Assert.Equal(0, native.AccountDeletedCalls);
-        Assert.NotEmpty(cut.FindAll("[role=dialog]")); // still open, the user can retry or cancel
+        Assert.NotEmpty(cut.FindAll("dialog")); // still open, the user can retry or cancel
     }
 
     [Fact]
@@ -460,7 +472,8 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
         await tokens.SetTokenAsync("owner-session");
 
         cut.Find("[role=listitem] button").Click();
-        Assert.Equal("RemoveUserTitle:Guest One", cut.Find("#delete-account-title").TextContent);
+        SettleDialog(cut);
+        Assert.Equal("RemoveUserTitle:Guest One", cut.Find("dialog h3").TextContent);
         Assert.Contains("RemoveUserWarning:Guest One", cut.Markup);
         Assert.DoesNotContain("ItemData", cut.Markup); // the removal dialog is about that user, not about the owner
         cut.Find("input[type=checkbox]").Change(true);
@@ -470,7 +483,7 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
         cut.FindAll(".modal-footer button").Last().Click();
 
         cut.WaitForAssertion(() => Assert.Contains("UserRemoved:Guest One AddonPending", cut.Markup));
-        Assert.Empty(cut.FindAll("[role=dialog]"));
+        Assert.Empty(cut.FindAll("dialog"));
         Assert.Equal("owner-session", tokens.Token);
         Assert.Equal(0, native.AccountDeletedCalls);
     }

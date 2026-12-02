@@ -41,7 +41,6 @@
   "BrowserSignInText": "Logga in igen för att bekräfta. Raderingen börjar direkt efteråt.",
   "BrowserSignInButton": "Logga in igen och radera",
   "Working": "Arbetar…",
-  "CloseDialog": "Stäng dialogrutan",
   "ErrorProofRejected": "Bekräftelsen godkändes inte. Inget har raderats.",
   "ErrorPasskeyUnavailable": "Begäran om åtkomstnyckel slutfördes inte. Försök igen eller använd en återställningskod.",
   "ErrorTooMany": "För många försök. Vänta några minuter.",

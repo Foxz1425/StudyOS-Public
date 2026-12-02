@@ -4,7 +4,9 @@
 using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Toolbelt.Blazor.Extensions.DependencyInjection;
 using StudyLife.Client.Components.Setup;
 using StudyLife.Client.Services;
 using StudyLife.Shared;
@@ -14,20 +16,24 @@ namespace StudyLife.Client.Tests;
 /// <summary>
 /// Accessibility contract of the modal markup, checked against two representative components:
 /// SetupCompletionModal (always-open modal) and SetupCalendarSubscriptionCard (modal behind a
-/// confirmation step). They stand in for the ~27 dialogs that share this markup shape. The calendar
-/// card loads its own texts (rendered as their i18n keys here, see AiConsentFixtures.Register).
+/// confirmation step). They stand in for the Setup dialogs that all build on ModalDialog (native
+/// &lt;dialog&gt;, named by its title). The texts render as their i18n keys here, see
+/// AiConsentFixtures.Register.
 /// </summary>
 public class DialogSemanticsTests : ConsentBunitTest
 {
-    private const string CloseLabel = "Close dialog";
+    public DialogSemanticsTests()
+    {
+        Ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddI18nText();
+    }
 
-    private IElement RenderCompletionModal() =>
+    private IRenderedComponent<SetupCompletionModal> RenderCompletionModal() =>
         Render<SetupCompletionModal>(p => p
             .Add(c => c.CourseName, "Algorithms")
-            .Add(c => c.TitleFormat, "{0} completed")
-            .Add(c => c.CloseLabel, CloseLabel)).Find("[role=dialog]");
+            .Add(c => c.TitleFormat, "{0} completed"));
 
-    private IElement RenderCalendarSubscriptionModal()
+    private IRenderedComponent<SetupCalendarSubscriptionCard> RenderCalendarSubscriptionModal()
     {
         var server = new ScriptedServer();
         AiConsentFixtures.Register(Ctx, server);
@@ -35,23 +41,35 @@ public class DialogSemanticsTests : ConsentBunitTest
         server.OnJson("GET api/system/calendar-token", new CalendarTokenResponseDto { Exists = true });
         var cut = Render<SetupCalendarSubscriptionCard>();
         cut.WaitForElement("button.btn-danger").Click(); // opens the confirmation dialog
-        return cut.WaitForElement("[role=dialog]");
+        cut.WaitForElement("dialog");
+        return cut;
     }
 
     public static TheoryData<string> Components => new() { "completion", "calendar-subscription" };
 
-    private IElement Dialog(string which) =>
-        which == "completion" ? RenderCompletionModal() : RenderCalendarSubscriptionModal();
+    /// <summary>The rendered component with its dialog open and the close button's label loaded
+    /// (ModalCloseButton fetches its text after its first render).</summary>
+    private IRenderedComponent<IComponent> Open(string which)
+    {
+        IRenderedComponent<IComponent> cut = which == "completion" ? RenderCompletionModal() : RenderCalendarSubscriptionModal();
+        cut.WaitForAssertion(() =>
+            Assert.False(string.IsNullOrWhiteSpace(cut.Find("dialog button.modal-close").GetAttribute("aria-label"))));
+        return cut;
+    }
+
+    private IElement Dialog(string which) => Open(which).Find("dialog");
 
     [Theory]
     [MemberData(nameof(Components))]
-    public void ModalContainer_IsAModalDialog(string which)
+    public void ModalContainer_IsANativeModalDialog(string which)
     {
         var dialog = Dialog(which);
 
-        Assert.Equal("dialog", dialog.GetAttribute("role"));
-        Assert.Equal("true", dialog.GetAttribute("aria-modal"));
-        Assert.Contains("modal", dialog.ClassList);
+        // The native element is the dialog and showModal() makes it modal: no hand-made role or
+        // aria-modal, and the .modal panel sits inside it.
+        Assert.Equal("DIALOG", dialog.TagName);
+        Assert.False(dialog.HasAttribute("role"));
+        Assert.NotNull(dialog.QuerySelector(".modal"));
     }
 
     [Theory]

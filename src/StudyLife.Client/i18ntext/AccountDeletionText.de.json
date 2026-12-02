@@ -41,7 +41,6 @@
   "BrowserSignInText": "Melde dich zur Bestätigung erneut an. Die Löschung beginnt direkt danach.",
   "BrowserSignInButton": "Erneut anmelden und löschen",
   "Working": "Wird ausgeführt …",
-  "CloseDialog": "Dialog schließen",
   "ErrorProofRejected": "Diese Bestätigung wurde nicht akzeptiert. Es wurde nichts gelöscht.",
   "ErrorPasskeyUnavailable": "Die Passkey-Abfrage wurde nicht abgeschlossen. Versuche es noch einmal oder verwende einen Wiederherstellungscode.",
   "ErrorTooMany": "Zu viele Versuche. Bitte warte ein paar Minuten.",

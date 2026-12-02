@@ -41,7 +41,6 @@
   "BrowserSignInText": "A megerősítéshez jelentkezz be újra. A törlés közvetlenül ezután kezdődik.",
   "BrowserSignInButton": "Újra bejelentkezés és törlés",
   "Working": "Folyamatban…",
-  "CloseDialog": "Párbeszédablak bezárása",
   "ErrorProofRejected": "Ezt a megerősítést nem fogadtuk el. Semmi sem törlődött.",
   "ErrorPasskeyUnavailable": "A hozzáférési kulcs kérése nem fejeződött be. Próbáld újra, vagy használj helyreállítási kódot.",
   "ErrorTooMany": "Túl sok próbálkozás. Várj néhány percet.",

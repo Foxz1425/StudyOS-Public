@@ -41,7 +41,6 @@
   "BrowserSignInText": "Sign in again to confirm. The deletion starts right after.",
   "BrowserSignInButton": "Sign in again and delete",
   "Working": "Working…",
-  "CloseDialog": "Close dialog",
   "ErrorProofRejected": "That confirmation was not accepted. Nothing was deleted.",
   "ErrorPasskeyUnavailable": "The passkey prompt did not complete. Try again, or use a recovery code.",
   "ErrorTooMany": "Too many attempts. Please wait a few minutes.",

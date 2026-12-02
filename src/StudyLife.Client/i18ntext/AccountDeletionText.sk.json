@@ -41,7 +41,6 @@
   "BrowserSignInText": "Na potvrdenie sa prihláste znova. Odstraňovanie sa začne hneď potom.",
   "BrowserSignInButton": "Prihlásiť sa znova a odstrániť",
   "Working": "Prebieha…",
-  "CloseDialog": "Zavrieť dialóg",
   "ErrorProofRejected": "Toto potvrdenie nebolo prijaté. Nič nebolo odstránené.",
   "ErrorPasskeyUnavailable": "Výzva na použitie prístupového kľúča nebola dokončená. Skúste to znova alebo použite záložný kód.",
   "ErrorTooMany": "Príliš veľa pokusov. Počkajte prosím niekoľko minút.",

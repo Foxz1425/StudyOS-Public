@@ -41,7 +41,6 @@
   "BrowserSignInText": "Lai apstiprinātu, pierakstieties vēlreiz. Dzēšana sākas uzreiz pēc tam.",
   "BrowserSignInButton": "Pierakstīties vēlreiz un dzēst",
   "Working": "Notiek apstrāde…",
-  "CloseDialog": "Aizvērt dialogu",
   "ErrorProofRejected": "Šis apstiprinājums netika pieņemts. Nekas netika dzēsts.",
   "ErrorPasskeyUnavailable": "Piekļuves atslēgas pieprasījums netika pabeigts. Mēģiniet vēlreiz vai izmantojiet atkopšanas kodu.",
   "ErrorTooMany": "Pārāk daudz mēģinājumu. Lūdzu, uzgaidiet dažas minūtes.",

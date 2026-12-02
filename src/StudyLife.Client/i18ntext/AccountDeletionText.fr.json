@@ -41,7 +41,6 @@
   "BrowserSignInText": "Reconnectez-vous pour confirmer. La suppression commence juste après.",
   "BrowserSignInButton": "Se reconnecter et supprimer",
   "Working": "En cours…",
-  "CloseDialog": "Fermer la boîte de dialogue",
   "ErrorProofRejected": "Cette confirmation n'a pas été acceptée. Rien n'a été supprimé.",
   "ErrorPasskeyUnavailable": "La demande de clé d'accès n'a pas abouti. Réessayez ou utilisez un code de récupération.",
   "ErrorTooMany": "Trop de tentatives. Veuillez patienter quelques minutes.",

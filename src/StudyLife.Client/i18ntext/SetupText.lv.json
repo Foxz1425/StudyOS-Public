@@ -311,7 +311,6 @@
   "ClientKeysHeading": "Pievienotie papildinājumi",
   "TelemetryHeading": "Lietošanas un kļūdu pārskati",
   "TelemetryDesc": "Sūta anonīmus veiktspējas un kļūdu datus tava StudyAtrium servera operatoram (ja to hostē pats, tas esi tu), lai atrastu kļūdas un lēnās vietas — nekad tavas piezīmes, sesijas vai veselības datus. To vari izslēgt jebkurā laikā.",
-  "AriaCloseDialog": "Aizvērt dialoglodziņu",
   "AriaRemoveGroup": "Noņemt grupu",
   "AriaRemoveCourse": "Noņemt kursu",
   "AriaDeleteTimerMode": "Dzēst taimera režīmu",

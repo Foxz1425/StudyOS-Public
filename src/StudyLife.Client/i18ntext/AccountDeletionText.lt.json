@@ -41,7 +41,6 @@
   "BrowserSignInText": "Norėdami patvirtinti, prisijunkite dar kartą. Ištrynimas prasideda iškart po to.",
   "BrowserSignInButton": "Prisijungti dar kartą ir ištrinti",
   "Working": "Vykdoma…",
-  "CloseDialog": "Uždaryti dialogą",
   "ErrorProofRejected": "Šis patvirtinimas nepriimtas. Niekas neištrinta.",
   "ErrorPasskeyUnavailable": "Prieigos rakto užklausa nebuvo baigta. Bandykite dar kartą arba naudokite atkūrimo kodą.",
   "ErrorTooMany": "Per daug bandymų. Palaukite kelias minutes.",

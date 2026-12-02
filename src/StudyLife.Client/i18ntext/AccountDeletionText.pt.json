@@ -41,7 +41,6 @@
   "BrowserSignInText": "Inicie sessão novamente para confirmar. A eliminação começa logo a seguir.",
   "BrowserSignInButton": "Iniciar sessão novamente e eliminar",
   "Working": "A processar…",
-  "CloseDialog": "Fechar a caixa de diálogo",
   "ErrorProofRejected": "Essa confirmação não foi aceite. Nada foi eliminado.",
   "ErrorPasskeyUnavailable": "O pedido da chave de acesso não foi concluído. Tente novamente ou use um código de recuperação.",
   "ErrorTooMany": "Demasiadas tentativas. Aguarde alguns minutos.",

@@ -311,7 +311,6 @@
   "ClientKeysHeading": "Add-ons ligados",
   "TelemetryHeading": "Relatórios de utilização e erros",
   "TelemetryDesc": "Envia dados anónimos de desempenho e erros ao operador do teu servidor StudyAtrium (se o alojares tu próprio, és tu) para detetar falhas e pontos lentos — nunca as tuas notas, sessões ou dados de saúde. Podes desativar isto a qualquer momento.",
-  "AriaCloseDialog": "Fechar caixa de diálogo",
   "AriaRemoveGroup": "Remover grupo",
   "AriaRemoveCourse": "Remover disciplina",
   "AriaDeleteTimerMode": "Eliminar modo de temporizador",

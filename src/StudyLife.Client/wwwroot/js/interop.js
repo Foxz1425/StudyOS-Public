@@ -926,8 +926,9 @@ window.studylifeModal = (function () {
                 opener.focus({ preventScroll: true });
                 return;
             }
-            // The opener is gone (a list row that was removed, the speed-dial action that closed with
-            // its menu): into the dialog below, else to the page's main region.
+            // The opener is gone (a list row that was removed): into the dialog below, else to the
+            // page's main region. A caller whose natural opener will be gone puts focus on a stable
+            // element before it opens the dialog (MainLayout does that for the speed dial).
             var below = stack.length > 0 ? document.getElementById(stack[stack.length - 1].id) : null;
             if (below) focusInside(below, null);
             else {

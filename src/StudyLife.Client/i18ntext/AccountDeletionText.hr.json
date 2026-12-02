@@ -41,7 +41,6 @@
   "BrowserSignInText": "Za potvrdu se ponovno prijavite. Brisanje počinje odmah nakon toga.",
   "BrowserSignInButton": "Ponovno se prijavi i izbriši",
   "Working": "U tijeku…",
-  "CloseDialog": "Zatvori dijalog",
   "ErrorProofRejected": "Ta potvrda nije prihvaćena. Ništa nije izbrisano.",
   "ErrorPasskeyUnavailable": "Zahtjev za pristupni ključ nije dovršen. Pokušajte ponovno ili upotrijebite kod za oporavak.",
   "ErrorTooMany": "Previše pokušaja. Pričekajte nekoliko minuta.",

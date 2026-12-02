@@ -252,4 +252,30 @@ public class ModalDialogTests : ConsentBunitTest
         Assert.NotEqual(DialogId(first), DialogId(second));
         Assert.Equal(2, Ctx.JSInterop.Invocations.Count(i => i.Identifier == OpenCall));
     }
+
+    [Fact]
+    public void ChangingTheFocusKey_MovesFocusIntoTheOpenDialogAgain()
+    {
+        var cut = RenderDialog(p => p.Add(c => c.FocusKey, "step 1"));
+        var id = DialogId(cut);
+
+        cut.Render(p => p.Add(c => c.FocusKey, "step 2"));
+
+        // The interop's open() is idempotent for a dialog that is already shown: it only places focus.
+        var opens = Ctx.JSInterop.Invocations.Where(i => i.Identifier == OpenCall).ToList();
+        Assert.Equal(2, opens.Count);
+        Assert.All(opens, o => Assert.Equal(id, o.Arguments[0]));
+        Assert.DoesNotContain(Ctx.JSInterop.Invocations, i => i.Identifier == CloseCall);
+    }
+
+    [Fact]
+    public void AnUnchangedFocusKey_DoesNotMoveFocus()
+    {
+        var cut = RenderDialog(p => p.Add(c => c.FocusKey, "step 1"));
+
+        cut.Render(p => p.Add(c => c.FocusKey, "step 1"));
+        cut.Render();
+
+        Assert.Single(Ctx.JSInterop.Invocations, i => i.Identifier == OpenCall);
+    }
 }

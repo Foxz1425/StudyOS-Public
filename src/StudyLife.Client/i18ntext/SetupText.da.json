@@ -311,7 +311,6 @@
   "ClientKeysHeading": "Tilsluttede tilføjelser",
   "TelemetryHeading": "Brugs- og fejlrapporter",
   "TelemetryDesc": "Sender anonyme data om ydeevne og fejl til den, der driver din StudyAtrium-server (hvis du selv hoster den, er det dig), så fejl og langsomme steder kan findes — aldrig dine noter, sessioner eller sundhedsdata. Du kan altid slå det fra.",
-  "AriaCloseDialog": "Luk dialog",
   "AriaRemoveGroup": "Fjern gruppe",
   "AriaRemoveCourse": "Fjern fag",
   "AriaDeleteTimerMode": "Slet timertilstand",

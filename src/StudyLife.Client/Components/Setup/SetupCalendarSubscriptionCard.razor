@@ -16,7 +16,7 @@
    Afterwards the card can only say that a link is active (OneTimeLink decides the state).
    Self-contained like SetupProgressShareCard: own SetupText instance and own HTTP calls.
    Regenerating replaces the link and breaks every existing subscription, hence the two-step
-   confirmation modal (same .modal-overlay/.modal/.modal-footer pattern as SetupRestoreCard). *@
+   confirmation modal (a ModalDialog, same as SetupRestoreCard). *@
 
 <div class="setup-section">
     <div class="ss-label">@T.CalendarSubscriptionHeading</div>
@@ -52,25 +52,19 @@
 
 @if (_confirming)
 {
-    <div class="modal-overlay" @onclick="() => _confirming = false">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="calendar-subscription-regenerate-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="calendar-subscription-regenerate-title">@T.CalendarRegenerateConfirmTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => _confirming = false">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @T.CalendarRegenerateConfirmWarning</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="() => _confirming = false" disabled="@_busy">
-                    @T.CalendarRegenerateConfirmCancel
-                </button>
-                <button type="button" class="btn-danger" @onclick="ConfirmRegenerate" disabled="@_busy">
-                    @(_busy ? "…" : T.CalendarRegenerateConfirmYes)
-                </button>
-            </div>
+    <ModalDialog Open="true" Title="@T.CalendarRegenerateConfirmTitle" OnClose="() => _confirming = false" CloseOnBackdrop="true">
+        <div class="modal-body">
+            <p>⚠️ @T.CalendarRegenerateConfirmWarning</p>
         </div>
-    </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="() => _confirming = false" disabled="@_busy">
+                @T.CalendarRegenerateConfirmCancel
+            </button>
+            <button type="button" class="btn-danger" @onclick="ConfirmRegenerate" disabled="@_busy">
+                @(_busy ? "…" : T.CalendarRegenerateConfirmYes)
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 @code {

@@ -11,8 +11,7 @@
 @* Restore counterpart to SetupBackupCard: uploads a previously downloaded .db backup
    (POST /api/backup/restore). A destructive action from the user's perspective (replaces
    ALL data on the next server restart), hence the two-step confirmation via the established
-   modal pattern (.modal-overlay/.modal/.modal-footer, same as the program deletion confirmation
-   in Setup.razor) instead of a native confirm(). Self-contained component modeled after
+   ModalDialog (same as the program deletion confirmation in Setup.razor) instead of a native confirm(). Self-contained component modeled after
    AddStudyProgramModal: its own SetupText table + its own HttpClient, Setup.razor just wires
    it in. The server only applies the restore on the next restart - so the card also shows the
    pending state (GET /api/backup/restore/status) after a page reload. *@
@@ -61,34 +60,28 @@
 
 @if (_confirming && _selectedFile != null)
 {
-    <div class="modal-overlay" @onclick="CloseConfirmModal">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="restore-confirm-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="restore-confirm-title">@T.RestoreConfirmTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="CloseConfirmModal">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @string.Format(T.RestoreConfirmWarning ?? "", _selectedFile.Name)</p>
-                @* Reactive second step: the password field only appears after the server has
-                   reported this upload as encrypted via encrypted:true - most restores are
-                   unencrypted and never need to see it. *@
-                @if (_needsPassword)
-                {
-                    <p class="ss-desc" style="color:var(--warning)">@T.RestoreEncryptedPrompt</p>
-                    <input class="input" type="password" placeholder="@T.RestorePasswordPlaceholder"
-                           @bind="_password" @bind:event="oninput" disabled="@_uploading" />
-                }
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="CloseConfirmModal" disabled="@_uploading">
-                    @T.RestoreConfirmCancel
-                </button>
-                <button type="button" class="btn-danger" @onclick="ConfirmRestore" disabled="@_uploading">
-                    @(_uploading ? "…" : (_needsPassword ? T.RestoreUnlockButton : T.RestoreConfirmYes))
-                </button>
-            </div>
+    <ModalDialog Open="true" Title="@T.RestoreConfirmTitle" OnClose="CloseConfirmModal" CloseOnBackdrop="true">
+        <div class="modal-body">
+            <p>⚠️ @string.Format(T.RestoreConfirmWarning ?? "", _selectedFile.Name)</p>
+            @* Reactive second step: the password field only appears after the server has
+               reported this upload as encrypted via encrypted:true - most restores are
+               unencrypted and never need to see it. *@
+            @if (_needsPassword)
+            {
+                <p class="ss-desc" style="color:var(--warning)">@T.RestoreEncryptedPrompt</p>
+                <input class="input" type="password" placeholder="@T.RestorePasswordPlaceholder"
+                       @bind="_password" @bind:event="oninput" disabled="@_uploading" />
+            }
         </div>
-    </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="CloseConfirmModal" disabled="@_uploading">
+                @T.RestoreConfirmCancel
+            </button>
+            <button type="button" class="btn-danger" @onclick="ConfirmRestore" disabled="@_uploading">
+                @(_uploading ? "…" : (_needsPassword ? T.RestoreUnlockButton : T.RestoreConfirmYes))
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 <StepUpDialog Open="_stepUpOpen" OnConfirmed="OnStepUpConfirmedAsync" OnCancel="() => _stepUpOpen = false" />

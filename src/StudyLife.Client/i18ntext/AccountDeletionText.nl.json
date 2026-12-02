@@ -41,7 +41,6 @@
   "BrowserSignInText": "Meld je opnieuw aan om te bevestigen. De verwijdering begint direct daarna.",
   "BrowserSignInButton": "Opnieuw aanmelden en verwijderen",
   "Working": "Bezig…",
-  "CloseDialog": "Dialoogvenster sluiten",
   "ErrorProofRejected": "Die bevestiging is niet geaccepteerd. Er is niets verwijderd.",
   "ErrorPasskeyUnavailable": "De passkey-vraag is niet voltooid. Probeer het opnieuw of gebruik een herstelcode.",
   "ErrorTooMany": "Te veel pogingen. Wacht een paar minuten.",

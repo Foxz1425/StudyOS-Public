@@ -41,7 +41,6 @@
   "BrowserSignInText": "Autentifică-te din nou pentru a confirma. Ștergerea începe imediat după aceea.",
   "BrowserSignInButton": "Autentifică-te din nou și șterge",
   "Working": "Se procesează…",
-  "CloseDialog": "Închide dialogul",
   "ErrorProofRejected": "Confirmarea nu a fost acceptată. Nu s-a șters nimic.",
   "ErrorPasskeyUnavailable": "Solicitarea cheii de acces nu a fost finalizată. Încearcă din nou sau folosește un cod de recuperare.",
   "ErrorTooMany": "Prea multe încercări. Așteaptă câteva minute.",

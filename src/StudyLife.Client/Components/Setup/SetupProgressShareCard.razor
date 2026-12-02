@@ -62,25 +62,19 @@
 
 @if (_confirming)
 {
-    <div class="modal-overlay" @onclick="() => _confirming = false">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="progress-share-regenerate-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="progress-share-regenerate-title">@T.ProgressShareRegenerateConfirmTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => _confirming = false">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @T.ProgressShareRegenerateConfirmWarning</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="() => _confirming = false" disabled="@_regenerating">
-                    @T.ProgressShareRegenerateConfirmCancel
-                </button>
-                <button type="button" class="btn-danger" @onclick="ConfirmRegenerate" disabled="@_regenerating">
-                    @(_regenerating ? "…" : T.ProgressShareRegenerateConfirmYes)
-                </button>
-            </div>
+    <ModalDialog Open="true" Title="@T.ProgressShareRegenerateConfirmTitle" OnClose="() => _confirming = false" CloseOnBackdrop="true">
+        <div class="modal-body">
+            <p>⚠️ @T.ProgressShareRegenerateConfirmWarning</p>
         </div>
-    </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="() => _confirming = false" disabled="@_regenerating">
+                @T.ProgressShareRegenerateConfirmCancel
+            </button>
+            <button type="button" class="btn-danger" @onclick="ConfirmRegenerate" disabled="@_regenerating">
+                @(_regenerating ? "…" : T.ProgressShareRegenerateConfirmYes)
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 @code {

@@ -669,6 +669,7 @@ public class DeleteAccountPasswordProofTests : ConsentBunitTest
         var tokens = new SessionTokenStore(js);
         var http = new HttpClient(server) { BaseAddress = new Uri("https://studylife.test/") };
         Ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddI18nText(); // ModalDialog's close button
         Services.AddSingleton(http);
         Services.AddSingleton(tokens);
         Services.AddSingleton(new AppStateService(http, js, NullLogger<AppStateService>.Instance, tokens));
@@ -682,6 +683,10 @@ public class DeleteAccountPasswordProofTests : ConsentBunitTest
     private static void ToReauth(IRenderedComponent<SetupDeleteAccountCard> cut)
     {
         cut.Find("button.btn-danger").Click();
+        // The dialog's close button fetches its label after the dialog opens; wait for it before interacting.
+        cut.WaitForAssertion(
+            () => Assert.False(string.IsNullOrEmpty(cut.Find("dialog .modal-close").GetAttribute("aria-label"))),
+            ChainTimeout);
         cut.Find("input[type=checkbox]").Change(true);
         cut.Find(".modal-footer button.btn-danger").Click();
     }

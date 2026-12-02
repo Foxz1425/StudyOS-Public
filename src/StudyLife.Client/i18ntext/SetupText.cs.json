@@ -311,7 +311,6 @@
   "ClientKeysHeading": "Připojené doplňky",
   "TelemetryHeading": "Hlášení o používání a chybách",
   "TelemetryDesc": "Odesílá anonymní data o výkonu a chybách provozovateli tvého serveru StudyAtrium (pokud ho hostuješ sám, jsi to ty), aby bylo možné odhalit chyby a zpomalení — nikdy tvé poznámky, session ani zdravotní údaje. Kdykoli to můžeš vypnout.",
-  "AriaCloseDialog": "Zavřít dialog",
   "AriaRemoveGroup": "Odebrat skupinu",
   "AriaRemoveCourse": "Odebrat předmět",
   "AriaDeleteTimerMode": "Smazat režim časovače",

@@ -41,7 +41,6 @@
   "BrowserSignInText": "Zaloguj się ponownie, aby potwierdzić. Usuwanie rozpocznie się zaraz potem.",
   "BrowserSignInButton": "Zaloguj się ponownie i usuń",
   "Working": "Trwa przetwarzanie…",
-  "CloseDialog": "Zamknij okno dialogowe",
   "ErrorProofRejected": "To potwierdzenie nie zostało zaakceptowane. Nic nie zostało usunięte.",
   "ErrorPasskeyUnavailable": "Prośba o klucz dostępu nie została ukończona. Spróbuj ponownie lub użyj kodu odzyskiwania.",
   "ErrorTooMany": "Zbyt wiele prób. Odczekaj kilka minut.",

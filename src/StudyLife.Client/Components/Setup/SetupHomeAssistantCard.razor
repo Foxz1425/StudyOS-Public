@@ -17,7 +17,7 @@
    modeled after SetupProgressShareCard (its own SetupText instance + its own HTTP calls),
    Setup.razor just wires it in. Regenerating and revoking immediately invalidate the
    existing key and thus break the HA coupling - hence a two-step confirmation modal for each
-   (.modal-overlay/.modal/.modal-footer pattern, no native confirm()). *@
+   (ModalDialog with .modal-footer buttons, no native confirm()). *@
 
 <div class="setup-section">
     <div class="ss-label">@T.HomeAssistantHeading</div>
@@ -56,48 +56,36 @@
 
 @if (_confirmingRegenerate)
 {
-    <div class="modal-overlay" @onclick="() => _confirmingRegenerate = false">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ha-key-regenerate-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="ha-key-regenerate-title">@T.HaKeyRegenerateConfirmTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => _confirmingRegenerate = false">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @T.HaKeyRegenerateConfirmWarning</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="() => _confirmingRegenerate = false" disabled="@_busy">
-                    @T.HaKeyConfirmCancel
-                </button>
-                <button type="button" class="btn-danger" @onclick="ConfirmRegenerate" disabled="@_busy">
-                    @(_busy ? "…" : T.HaKeyRegenerateConfirmYes)
-                </button>
-            </div>
+    <ModalDialog Open="true" Title="@T.HaKeyRegenerateConfirmTitle" OnClose="() => _confirmingRegenerate = false" CloseOnBackdrop="true">
+        <div class="modal-body">
+            <p>⚠️ @T.HaKeyRegenerateConfirmWarning</p>
         </div>
-    </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="() => _confirmingRegenerate = false" disabled="@_busy">
+                @T.HaKeyConfirmCancel
+            </button>
+            <button type="button" class="btn-danger" @onclick="ConfirmRegenerate" disabled="@_busy">
+                @(_busy ? "…" : T.HaKeyRegenerateConfirmYes)
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 @if (_confirmingRevoke)
 {
-    <div class="modal-overlay" @onclick="() => _confirmingRevoke = false">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ha-key-revoke-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="ha-key-revoke-title">@T.HaKeyRevokeConfirmTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => _confirmingRevoke = false">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @T.HaKeyRevokeConfirmWarning</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="() => _confirmingRevoke = false" disabled="@_busy">
-                    @T.HaKeyConfirmCancel
-                </button>
-                <button type="button" class="btn-danger" @onclick="ConfirmRevoke" disabled="@_busy">
-                    @(_busy ? "…" : T.HaKeyRevokeConfirmYes)
-                </button>
-            </div>
+    <ModalDialog Open="true" Title="@T.HaKeyRevokeConfirmTitle" OnClose="() => _confirmingRevoke = false" CloseOnBackdrop="true">
+        <div class="modal-body">
+            <p>⚠️ @T.HaKeyRevokeConfirmWarning</p>
         </div>
-    </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="() => _confirmingRevoke = false" disabled="@_busy">
+                @T.HaKeyConfirmCancel
+            </button>
+            <button type="button" class="btn-danger" @onclick="ConfirmRevoke" disabled="@_busy">
+                @(_busy ? "…" : T.HaKeyRevokeConfirmYes)
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 @code {

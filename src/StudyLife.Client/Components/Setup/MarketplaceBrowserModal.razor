@@ -23,80 +23,74 @@
    mutating /api call except /api/auth/demo-login, which already covers
    POST api/developer/clients and api/auth/connect with zero changes needed there. *@
 
-<div class="modal-overlay" @onclick="() => OnClose.InvokeAsync()">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="marketplace-browser-title" @onclick:stopPropagation="true" style="max-width:560px;max-height:85vh;display:flex;flex-direction:column">
-        <div class="modal-header">
-            <h3 id="marketplace-browser-title">@T.MarketplaceHeading</h3>
-            <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => OnClose.InvokeAsync()">✕</button>
-        </div>
-        <div class="modal-body" style="overflow-y:auto;flex:1 1 auto;min-height:0">
-            @if (_loading)
+<ModalDialog Open="true" Title="@T.MarketplaceHeading" OnClose="() => OnClose.InvokeAsync()" CloseOnBackdrop="true">
+    <div class="modal-body">
+        @if (_loading)
+        {
+            <p class="ss-desc">@T.MarketplaceLoading</p>
+        }
+        else if (_fetchError)
+        {
+            <p class="ss-desc" style="color:var(--danger)">@T.MarketplaceFetchFailed</p>
+        }
+        else if (_listings.Count == 0)
+        {
+            <p class="ss-desc">@T.MarketplaceEmpty</p>
+        }
+        else
+        {
+            @if (_isDemo)
             {
-                <p class="ss-desc">@T.MarketplaceLoading</p>
+                <p class="ss-desc">@T.MarketplaceDemoNotice</p>
             }
-            else if (_fetchError)
+            @foreach (var listing in _listings)
             {
-                <p class="ss-desc" style="color:var(--danger)">@T.MarketplaceFetchFailed</p>
-            }
-            else if (_listings.Count == 0)
-            {
-                <p class="ss-desc">@T.MarketplaceEmpty</p>
-            }
-            else
-            {
-                @if (_isDemo)
-                {
-                    <p class="ss-desc">@T.MarketplaceDemoNotice</p>
-                }
-                @foreach (var listing in _listings)
-                {
-                    <div class="field-row" style="flex-wrap:wrap;align-items:flex-start;border-bottom:1px solid var(--border);padding-bottom:0.75rem;margin-bottom:0.75rem">
-                        <div style="flex:1;min-width:240px">
-                            <strong>@listing.Name</strong>
-                            <span class="ss-desc" style="margin-left:6px">@string.Format(T.MarketplaceByDeveloper ?? "{0}", listing.Developer)</span>
-                            <div class="ss-desc" style="margin:2px 0 0">@listing.Description</div>
-                            <div class="ss-desc" style="margin:4px 0 0">
-                                @T.MarketplaceScopesLabel
-                                @string.Join(", ", listing.RequestedScopes.Select(MarketplaceScopeLabels.Describe))
-                            </div>
-                            @if (WebLinkPolicy.IsWebLink(listing.Repository))
-                            {
-                                <a href="@listing.Repository" target="_blank" rel="noopener noreferrer" class="ss-desc">@T.MarketplaceViewSource</a>
-                            }
+                <div class="field-row" style="flex-wrap:wrap;align-items:flex-start;border-bottom:1px solid var(--border);padding-bottom:0.75rem;margin-bottom:0.75rem">
+                    <div style="flex:1;min-width:240px">
+                        <strong>@listing.Name</strong>
+                        <span class="ss-desc" style="margin-left:6px">@string.Format(T.MarketplaceByDeveloper ?? "{0}", listing.Developer)</span>
+                        <div class="ss-desc" style="margin:2px 0 0">@listing.Description</div>
+                        <div class="ss-desc" style="margin:4px 0 0">
+                            @T.MarketplaceScopesLabel
+                            @string.Join(", ", listing.RequestedScopes.Select(MarketplaceScopeLabels.Describe))
                         </div>
-                        @if (listing.RequiresManualSetup)
+                        @if (WebLinkPolicy.IsWebLink(listing.Repository))
                         {
-                            <div style="flex-basis:100%">
-                                <p class="ss-desc" style="margin:4px 0 0">@T.MarketplaceManualSetupNotice</p>
-                                @if (listing.SafeSetupUrl is { } setupUrl)
-                                {
-                                    <a href="@setupUrl" target="_blank" rel="noopener noreferrer" class="ss-desc">@T.MarketplaceManualSetupLink</a>
-                                }
-                            </div>
-                        }
-                        else if (listing.CanInstallOneClick)
-                        {
-                            <div class="toggle-row" style="gap:0.5rem;flex-shrink:0">
-                                <button type="button" class="btn-secondary" disabled="@(_busyClientId != null || _isDemo)"
-                                        @onclick="() => InstallAsync(listing)">
-                                    @(_busyClientId == listing.Id ? "…" : T.MarketplaceInstallButton)
-                                </button>
-                            </div>
+                            <a href="@listing.Repository" target="_blank" rel="noopener noreferrer" class="ss-desc">@T.MarketplaceViewSource</a>
                         }
                     </div>
-                    @if (_installError != null && _installErrorClientId == listing.Id)
+                    @if (listing.RequiresManualSetup)
                     {
-                        <p class="ss-desc" style="color:var(--danger);margin-top:-0.5rem">@_installError</p>
+                        <div style="flex-basis:100%">
+                            <p class="ss-desc" style="margin:4px 0 0">@T.MarketplaceManualSetupNotice</p>
+                            @if (listing.SafeSetupUrl is { } setupUrl)
+                            {
+                                <a href="@setupUrl" target="_blank" rel="noopener noreferrer" class="ss-desc">@T.MarketplaceManualSetupLink</a>
+                            }
+                        </div>
                     }
-                    @if (_installNotice != null && _installNoticeClientId == listing.Id)
+                    else if (listing.CanInstallOneClick)
                     {
-                        <p class="ss-desc" style="margin-top:-0.5rem" data-testid="marketplace-install-notice">@_installNotice</p>
+                        <div class="toggle-row" style="gap:0.5rem;flex-shrink:0">
+                            <button type="button" class="btn-secondary" disabled="@(_busyClientId != null || _isDemo)"
+                                    @onclick="() => InstallAsync(listing)">
+                                @(_busyClientId == listing.Id ? "…" : T.MarketplaceInstallButton)
+                            </button>
+                        </div>
                     }
+                </div>
+                @if (_installError != null && _installErrorClientId == listing.Id)
+                {
+                    <p class="ss-desc" style="color:var(--danger);margin-top:-0.5rem">@_installError</p>
+                }
+                @if (_installNotice != null && _installNoticeClientId == listing.Id)
+                {
+                    <p class="ss-desc" style="margin-top:-0.5rem" data-testid="marketplace-install-notice">@_installNotice</p>
                 }
             }
-        </div>
+        }
     </div>
-</div>
+</ModalDialog>
 
 @code {
     [Parameter] public EventCallback OnClose { get; set; }

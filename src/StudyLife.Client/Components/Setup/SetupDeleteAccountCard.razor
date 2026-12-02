@@ -86,74 +86,66 @@
 
 @if (T is not null && _step != Step.Closed)
 {
-    <div class="modal-overlay" @onclick="Close">
-        <div class="modal pdm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title"
-             tabindex="-1" @ref="_dialog" @onclick:stopPropagation="true" @onkeydown="OnKeyDown">
-            <div class="modal-header">
-                <h3 id="delete-account-title">@Title</h3>
-                <button type="button" class="modal-close" aria-label="@T.CloseDialog" @onclick="Close" disabled="@_busy">✕</button>
+    <ModalDialog Open="true" Title="@Title" OnClose="Close" CloseOnBackdrop="true" Class="pdm-modal" FocusKey="_step">
+        @if (_step == Step.Confirm)
+        {
+            <div class="modal-body">
+                @if (_target is null)
+                {
+                    <p class="ss-desc"><strong>@T.DeletedHeading</strong></p>
+                    <ul class="ss-desc">
+                        <li>@T.ItemData</li>
+                        <li>@T.ItemAccess</li>
+                        <li>@T.ItemIntegrations</li>
+                        <li>@T.ItemAddons</li>
+                    </ul>
+                    @if (_preview is { OwnedClientCount: > 0 })
+                    {
+                        <p class="ss-desc">⚠️ @Plural.Format(T.OwnedAppsText, _preview.OwnedClientCount)</p>
+                    }
+                    @if (_preview is { InstallationWillReset: true })
+                    {
+                        <p class="ss-desc">⚠️ @T.LastUserText</p>
+                    }
+                    <p class="ss-desc"><strong>@T.NotDeletedHeading</strong></p>
+                    <ul class="ss-desc">
+                        <li>@T.NotDeletedBackups</li>
+                        <li>@T.NotDeletedPasskeys</li>
+                        <li>@T.NotDeletedCalendar</li>
+                    </ul>
+                    <button type="button" class="btn-secondary" @onclick="ExportAsync" disabled="@_busy">@T.ExportButton</button>
+                }
+                else
+                {
+                    <p class="ss-desc">⚠️ @string.Format(T.RemoveUserWarning ?? "", _target.DisplayName)</p>
+                }
+                <p class="ss-desc"><strong>@T.IrreversibleText</strong></p>
+                <label class="toggle-row" style="gap:0.5rem;align-items:flex-start">
+                    <input type="checkbox" @bind="_understood" disabled="@_busy" />
+                    <span>@T.ConfirmCheckbox</span>
+                </label>
+                @if (_error is not null)
+                {
+                    <p class="ss-desc" role="alert" style="color:var(--danger)">@_error</p>
+                }
             </div>
-
-            @if (_step == Step.Confirm)
-            {
-                <div class="modal-body">
-                    @if (_target is null)
-                    {
-                        <p class="ss-desc"><strong>@T.DeletedHeading</strong></p>
-                        <ul class="ss-desc">
-                            <li>@T.ItemData</li>
-                            <li>@T.ItemAccess</li>
-                            <li>@T.ItemIntegrations</li>
-                            <li>@T.ItemAddons</li>
-                        </ul>
-                        @if (_preview is { OwnedClientCount: > 0 })
-                        {
-                            <p class="ss-desc">⚠️ @Plural.Format(T.OwnedAppsText, _preview.OwnedClientCount)</p>
-                        }
-                        @if (_preview is { InstallationWillReset: true })
-                        {
-                            <p class="ss-desc">⚠️ @T.LastUserText</p>
-                        }
-                        <p class="ss-desc"><strong>@T.NotDeletedHeading</strong></p>
-                        <ul class="ss-desc">
-                            <li>@T.NotDeletedBackups</li>
-                            <li>@T.NotDeletedPasskeys</li>
-                            <li>@T.NotDeletedCalendar</li>
-                        </ul>
-                        <button type="button" class="btn-secondary" @onclick="ExportAsync" disabled="@_busy">@T.ExportButton</button>
-                    }
-                    else
-                    {
-                        <p class="ss-desc">⚠️ @string.Format(T.RemoveUserWarning ?? "", _target.DisplayName)</p>
-                    }
-                    <p class="ss-desc"><strong>@T.IrreversibleText</strong></p>
-                    <label class="toggle-row" style="gap:0.5rem;align-items:flex-start">
-                        <input type="checkbox" @bind="_understood" disabled="@_busy" />
-                        <span>@T.ConfirmCheckbox</span>
-                    </label>
-                    @if (_error is not null)
-                    {
-                        <p class="ss-desc" role="alert" style="color:var(--danger)">@_error</p>
-                    }
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-secondary" @onclick="Close" disabled="@_busy">@T.CancelButton</button>
-                    <button type="button" class="btn-danger" @onclick="GoToReauth" disabled="@(!_understood || _busy)">@T.ContinueButton</button>
-                </div>
-            }
-            else
-            {
-                <FreshProofPicker Dialog="true" PrimaryClass="btn-danger" Labels="_labels" HasPasskey="true"
-                                  HasPassword="_hasPassword" Busy="_busy" Error="@_error"
-                                  PasswordInputId="delete-account-password" RecoveryInputId="delete-account-recovery"
-                                  OnProof="DeleteWithProofAsync" OnCeremonyFailed="OnCeremonyFailed">
-                    <Secondary>
-                        <button type="button" class="btn-secondary" @onclick="BackToConfirm" disabled="@_busy">@T.BackButton</button>
-                    </Secondary>
-                </FreshProofPicker>
-            }
-        </div>
-    </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" @onclick="Close" disabled="@_busy">@T.CancelButton</button>
+                <button type="button" class="btn-danger" @onclick="GoToReauth" disabled="@(!_understood || _busy)">@T.ContinueButton</button>
+            </div>
+        }
+        else
+        {
+            <FreshProofPicker Dialog="true" PrimaryClass="btn-danger" Labels="_labels" HasPasskey="true"
+                              HasPassword="_hasPassword" Busy="_busy" Error="@_error"
+                              PasswordInputId="delete-account-password" RecoveryInputId="delete-account-recovery"
+                              OnProof="DeleteWithProofAsync" OnCeremonyFailed="OnCeremonyFailed">
+                <Secondary>
+                    <button type="button" class="btn-secondary" @onclick="BackToConfirm" disabled="@_busy">@T.BackButton</button>
+                </Secondary>
+            </FreshProofPicker>
+        }
+    </ModalDialog>
 }
 
 @* The export before deleting is guarded like the backup downloads (2026-11-19 audit S2): when the
@@ -185,8 +177,6 @@
     private bool _hasPassword;
     private bool _busy;
     private string? _error;
-    private ElementReference _dialog;
-    private bool _focusPending;
 
     private string Title => _step == Step.Reauth ? T!.ReauthTitle
         : _target is null ? T!.DialogTitle : string.Format(T!.RemoveUserTitle ?? "", _target.DisplayName);
@@ -213,14 +203,6 @@
         _hasPassword = await State.PasswordSignIn.GetStatusAsync() is { Enabled: true, HasPassword: true };
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!_focusPending) return;
-        _focusPending = false;
-        try { await _dialog.FocusAsync(); }
-        catch { /* the dialog may already be gone, best-effort */ }
-    }
-
     private void OpenSelf() => Open(null);
 
     private void OpenUser(UserListItemDto user) => Open(user);
@@ -232,7 +214,6 @@
         _error = null;
         _status = null;
         _step = Step.Confirm;
-        _focusPending = true;
     }
 
     private void Close()
@@ -241,24 +222,17 @@
         _step = Step.Closed;
     }
 
-    private void OnKeyDown(KeyboardEventArgs e)
-    {
-        if (e.Key == "Escape") Close();
-    }
-
     private void GoToReauth()
     {
         if (!_understood) return;
         _error = null;
         _step = Step.Reauth;
-        _focusPending = true;
     }
 
     private void BackToConfirm()
     {
         _error = null;
         _step = Step.Confirm;
-        _focusPending = true;
     }
 
     // ── the existing JSON export, offered before anything is deleted ────────────────────────────

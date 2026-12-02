@@ -311,7 +311,6 @@
   "ClientKeysHeading": "Yhdistetyt lisäosat",
   "TelemetryHeading": "Käyttö- ja virheraportit",
   "TelemetryDesc": "Lähettää anonyymejä suorituskyky- ja virhetietoja StudyAtrium-palvelimesi ylläpitäjälle (jos isännöit sitä itse, se olet sinä), jotta bugit ja hitaat kohdat löytyvät — ei koskaan muistiinpanojasi, istuntojasi tai terveystietojasi. Voit poistaa tämän käytöstä milloin tahansa.",
-  "AriaCloseDialog": "Sulje valintaikkuna",
   "AriaRemoveGroup": "Poista ryhmä",
   "AriaRemoveCourse": "Poista kurssi",
   "AriaDeleteTimerMode": "Poista ajastintila",

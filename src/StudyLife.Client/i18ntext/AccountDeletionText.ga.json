@@ -41,7 +41,6 @@
   "BrowserSignInText": "Logáil isteach arís chun deimhniú. Tosaíonn an scriosadh díreach ina dhiaidh.",
   "BrowserSignInButton": "Logáil isteach arís agus scrios",
   "Working": "Ag próiseáil…",
-  "CloseDialog": "Dún an dialóg",
   "ErrorProofRejected": "Níor glacadh leis an deimhniú sin. Níor scriosadh aon rud.",
   "ErrorPasskeyUnavailable": "Níor críochnaíodh an t-iarratas ar shaicearra rochtana. Bain triail eile as nó úsáid cód athshlánaithe.",
   "ErrorTooMany": "An iomarca iarrachtaí. Fan cúpla nóiméad.",

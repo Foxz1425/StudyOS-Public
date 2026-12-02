@@ -41,7 +41,6 @@
   "BrowserSignInText": "Kinnitamiseks logi uuesti sisse. Kustutamine algab kohe pärast seda.",
   "BrowserSignInButton": "Logi uuesti sisse ja kustuta",
   "Working": "Töötleb…",
-  "CloseDialog": "Sulge dialoog",
   "ErrorProofRejected": "Seda kinnitust ei aktsepteeritud. Midagi ei kustutatud.",
   "ErrorPasskeyUnavailable": "Pääsuvõtme päring ei lõppenud. Proovi uuesti või kasuta taastekoodi.",
   "ErrorTooMany": "Liiga palju katseid. Oota mõni minut.",

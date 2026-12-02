@@ -54,25 +54,19 @@
 
 @if (_confirmingRevokeId is { } revokeId)
 {
-    <div class="modal-overlay" @onclick="() => _confirmingRevokeId = null">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="webhooks-key-revoke-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="webhooks-key-revoke-title">@T.WebhooksKeyRevokeConfirmTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => _confirmingRevokeId = null">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @T.WebhooksKeyRevokeConfirmWarning</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="() => _confirmingRevokeId = null" disabled="@_busy">
-                    @T.WebhooksKeyConfirmCancel
-                </button>
-                <button type="button" class="btn-danger" @onclick="() => ConfirmRevoke(revokeId)" disabled="@_busy">
-                    @(_busy ? "…" : T.WebhooksKeyRevokeConfirmYes)
-                </button>
-            </div>
+    <ModalDialog Open="true" Title="@T.WebhooksKeyRevokeConfirmTitle" OnClose="() => _confirmingRevokeId = null" CloseOnBackdrop="true">
+        <div class="modal-body">
+            <p>⚠️ @T.WebhooksKeyRevokeConfirmWarning</p>
         </div>
-    </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="() => _confirmingRevokeId = null" disabled="@_busy">
+                @T.WebhooksKeyConfirmCancel
+            </button>
+            <button type="button" class="btn-danger" @onclick="() => ConfirmRevoke(revokeId)" disabled="@_busy">
+                @(_busy ? "…" : T.WebhooksKeyRevokeConfirmYes)
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 @code {

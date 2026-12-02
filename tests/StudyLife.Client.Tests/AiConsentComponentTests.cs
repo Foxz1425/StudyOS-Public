@@ -326,7 +326,7 @@ public class SetupAiIntegrationCardTests : ConsentBunitTest
         // First button of that kind is the existing "disable" action, the consent text sits above it.
         cut.FindAll(".setup-section .btn-danger").Single(b => b.TextContent.Contains("WithdrawButton")).Click();
         Assert.Equal(0, server.Count("POST api/ai/consent/withdraw")); // only a confirmation dialog so far
-        cut.Find("[role=dialog] .btn-danger").Click();
+        cut.Find("dialog .btn-danger").Click();
 
         cut.WaitForAssertion(() => Assert.Equal(1, server.Count("POST api/ai/consent/withdraw")));
     }

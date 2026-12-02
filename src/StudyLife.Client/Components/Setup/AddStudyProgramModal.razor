@@ -9,183 +9,177 @@
 @* Modal for creating a complete custom study program:
    name + elective groups (with ECTS quota, same semantics as CourseCatalog.GroupEctsQuotas)
    + courses per semester. Everything lives as local draft state and is only sent as
-   ONE POST /api/studyprograms on submit. Overlay/shell follows the established modal pattern
-   (shared.css: .modal-overlay/.modal), the content gets its own .apm-* styles (setup.css). *@
+   ONE POST /api/studyprograms on submit. The shell is a ModalDialog, the content gets its own
+   .apm-* styles (setup.css). The parent renders the component only while it is open. *@
 
-<div class="modal-overlay" @onclick="() => OnClose.InvokeAsync()">
-    <div class="modal program-modal" role="dialog" aria-modal="true" aria-labelledby="add-study-program-title" @onclick:stopPropagation="true">
-        <div class="modal-header">
-            <h3 id="add-study-program-title">@T.ProgramModalTitle</h3>
-            <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => OnClose.InvokeAsync()">✕</button>
-        </div>
-        <div class="modal-body program-modal-body">
+<ModalDialog Open="true" Title="@T.ProgramModalTitle" OnClose="() => OnClose.InvokeAsync()" CloseOnBackdrop="true" Class="program-modal">
+    <div class="modal-body program-modal-body">
 
-            <!-- Programme name -->
-            <div class="field">
-                <label>@T.ProgramNameLabel</label>
-                <input class="input" maxlength="100" placeholder="@T.ProgramNamePlaceholder"
-                       @bind="_name" @bind:event="oninput" />
-                @if (_nameError)
-                {
-                    <div class="apm-error">@T.ProgramErrorNameRequired</div>
-                }
-            </div>
-
-            <!-- Elective groups -->
-            <div class="apm-section">
-                <div class="apm-section-title">@T.ProgramGroupsLabel</div>
-                <p class="apm-section-desc">@T.ProgramGroupsDesc</p>
-                @if (_groups.Count > 0)
-                {
-                    <div class="apm-group-list">
-                        @foreach (var group in _groups)
-                        {
-                            var g = group;
-                            <div class="apm-group-row">
-                                <span class="apm-group-name">@g.Name</span>
-                                <span class="apm-group-quota">@g.EctsQuota ECTS</span>
-                                <button type="button" class="cm-delete" aria-label="@T.AriaRemoveGroup" @onclick="() => RemoveGroup(g)">✕</button>
-                            </div>
-                        }
-                    </div>
-                }
-                <div class="apm-add-group">
-                    <input class="input" maxlength="100" placeholder="@T.ProgramGroupNamePlaceholder"
-                           @bind="_newGroupName" @bind:event="oninput" />
-                    <div class="field apm-quota-field">
-                        <label>@T.ProgramGroupQuotaLabel</label>
-                        <input class="input" type="number" min="1" max="300" @bind="_newGroupQuota" />
-                    </div>
-                    <button type="button" class="btn-secondary" disabled="@string.IsNullOrWhiteSpace(_newGroupName)"
-                            @onclick="AddGroup">@T.ProgramAddGroupButton</button>
-                </div>
-                @if (_groupError != null)
-                {
-                    <div class="apm-error">@_groupError</div>
-                }
-            </div>
-
-            <!-- Semesters & courses -->
-            <div class="apm-section">
-                <div class="apm-section-title">@T.ProgramSemestersLabel</div>
-                @for (var i = 0; i < _semesters.Count; i++)
-                {
-                    var semIndex = i;
-                    var sem = _semesters[semIndex];
-                    <div class="apm-semester">
-                        <div class="apm-semester-head">
-                            <span class="apm-semester-title">@string.Format(T.SemesterLabel ?? "", semIndex + 1)</span>
-                            @if (_semesters.Count > 1)
-                            {
-                                <button type="button" class="cm-delete" aria-label="@T.ProgramRemoveSemesterTitle" title="@T.ProgramRemoveSemesterTitle"
-                                        @onclick="() => RemoveSemester(semIndex)">✕</button>
-                            }
-                        </div>
-
-                        @if (sem.Courses.Count > 0)
-                        {
-                            <div class="apm-course-list">
-                                @foreach (var course in sem.Courses)
-                                {
-                                    var c = course;
-                                    <div class="apm-course-row" style="--c: @c.Color">
-                                        <span class="apm-course-dot"></span>
-                                        <span class="apm-course-icon">@c.Icon</span>
-                                        <span class="apm-course-name">@c.Name</span>
-                                        <span class="apm-course-meta">
-                                            @(string.IsNullOrWhiteSpace(c.Code) ? "" : $"{c.Code} · ")@c.Ects ECTS
-                                        </span>
-                                        @if (!string.IsNullOrEmpty(c.Group))
-                                        {
-                                            <span class="apm-course-group-pill">@c.Group</span>
-                                        }
-                                        <button type="button" class="cm-delete" aria-label="@T.AriaRemoveCourse" @onclick="() => RemoveCourse(sem, c)">✕</button>
-                                    </div>
-                                }
-                            </div>
-                        }
-
-                        <div class="apm-course-form">
-                            <div class="apm-course-form-row">
-                                <input class="input" maxlength="120" placeholder="@T.ProgramCourseNamePlaceholder"
-                                       @bind="sem.Form.Name" @bind:event="oninput" />
-                                <input class="input apm-input-code" maxlength="20" placeholder="@T.ProgramCourseCodePlaceholder"
-                                       @bind="sem.Form.Code" />
-                            </div>
-                            <div class="apm-course-form-row">
-                                <div class="field apm-input-ects">
-                                    <label>@T.ProgramCourseEctsLabel</label>
-                                    <input class="input" type="number" min="1" max="60" @bind="sem.Form.Ects" />
-                                </div>
-                                <div class="field apm-icon-field">
-                                    <label>@T.ProgramCourseIconLabel</label>
-                                    <div class="apm-icon-picker">
-                                        @foreach (var icon in IconPalette)
-                                        {
-                                            var ic = icon;
-                                            <button type="button"
-                                                    class="apm-icon-btn @(sem.Form.Icon == ic ? "selected" : "")"
-                                                    title="@ic" @onclick="() => sem.Form.Icon = ic">@ic</button>
-                                        }
-                                    </div>
-                                </div>
-                                <div class="field apm-color-field">
-                                    <label>@T.ProgramCourseColorLabel</label>
-                                    <div class="apm-color-swatches">
-                                        @foreach (var color in ColorPalette)
-                                        {
-                                            var col = color;
-                                            <button type="button"
-                                                    class="apm-swatch @(sem.Form.Color == col ? "selected" : "")"
-                                                    style="background:@col" @onclick="() => sem.Form.Color = col"></button>
-                                        }
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="apm-course-form-row">
-                                @if (_groups.Count > 0)
-                                {
-                                    <div class="field apm-input-group">
-                                        <label>@T.ProgramCourseGroupLabel</label>
-                                        <select class="select" @bind="sem.Form.Group">
-                                            <option value="">@T.ProgramCourseNoGroupOption</option>
-                                            @foreach (var group in _groups)
-                                            {
-                                                <option value="@group.Name">@group.Name</option>
-                                            }
-                                        </select>
-                                    </div>
-                                }
-                                <input class="input" maxlength="300" placeholder="@T.ProgramCourseTopicsPlaceholder"
-                                       @bind="sem.Form.Topics" />
-                            </div>
-                            <div class="apm-course-form-actions">
-                                <button type="button" class="btn-secondary" disabled="@string.IsNullOrWhiteSpace(sem.Form.Name)"
-                                        @onclick="() => AddCourse(sem)">+ @T.ProgramAddCourseButton</button>
-                            </div>
-                        </div>
-                    </div>
-                }
-                <button type="button" class="btn-secondary apm-add-semester" @onclick="AddSemester">+ @T.ProgramAddSemesterButton</button>
-                @if (_coursesError)
-                {
-                    <div class="apm-error">@T.ProgramErrorNoCourses</div>
-                }
-            </div>
-
-            <!-- Summary -->
-            <div class="apm-summary">@Plural.Format(T.ProgramSummaryLabel, TotalCourseCount, TotalCreditableEcts)</div>
-            @if (_submitError)
+        <!-- Programme name -->
+        <div class="field">
+            <label>@T.ProgramNameLabel</label>
+            <input class="input" maxlength="100" placeholder="@T.ProgramNamePlaceholder"
+                   @bind="_name" @bind:event="oninput" />
+            @if (_nameError)
             {
-                <div class="apm-error">@T.ProgramErrorCreateFailed</div>
+                <div class="apm-error">@T.ProgramErrorNameRequired</div>
             }
         </div>
-        <div class="modal-footer">
-            <button type="button" class="btn-secondary" @onclick="() => OnClose.InvokeAsync()">@T.ProgramCancelButton</button>
-            <button type="button" class="btn-primary" disabled="@_busy" @onclick="Submit">@T.ProgramCreateButton</button>
+
+        <!-- Elective groups -->
+        <div class="apm-section">
+            <div class="apm-section-title">@T.ProgramGroupsLabel</div>
+            <p class="apm-section-desc">@T.ProgramGroupsDesc</p>
+            @if (_groups.Count > 0)
+            {
+                <div class="apm-group-list">
+                    @foreach (var group in _groups)
+                    {
+                        var g = group;
+                        <div class="apm-group-row">
+                            <span class="apm-group-name">@g.Name</span>
+                            <span class="apm-group-quota">@g.EctsQuota ECTS</span>
+                            <button type="button" class="cm-delete" aria-label="@T.AriaRemoveGroup" @onclick="() => RemoveGroup(g)">✕</button>
+                        </div>
+                    }
+                </div>
+            }
+            <div class="apm-add-group">
+                <input class="input" maxlength="100" placeholder="@T.ProgramGroupNamePlaceholder"
+                       @bind="_newGroupName" @bind:event="oninput" />
+                <div class="field apm-quota-field">
+                    <label>@T.ProgramGroupQuotaLabel</label>
+                    <input class="input" type="number" min="1" max="300" @bind="_newGroupQuota" />
+                </div>
+                <button type="button" class="btn-secondary" disabled="@string.IsNullOrWhiteSpace(_newGroupName)"
+                        @onclick="AddGroup">@T.ProgramAddGroupButton</button>
+            </div>
+            @if (_groupError != null)
+            {
+                <div class="apm-error">@_groupError</div>
+            }
         </div>
+
+        <!-- Semesters & courses -->
+        <div class="apm-section">
+            <div class="apm-section-title">@T.ProgramSemestersLabel</div>
+            @for (var i = 0; i < _semesters.Count; i++)
+            {
+                var semIndex = i;
+                var sem = _semesters[semIndex];
+                <div class="apm-semester">
+                    <div class="apm-semester-head">
+                        <span class="apm-semester-title">@string.Format(T.SemesterLabel ?? "", semIndex + 1)</span>
+                        @if (_semesters.Count > 1)
+                        {
+                            <button type="button" class="cm-delete" aria-label="@T.ProgramRemoveSemesterTitle" title="@T.ProgramRemoveSemesterTitle"
+                                    @onclick="() => RemoveSemester(semIndex)">✕</button>
+                        }
+                    </div>
+
+                    @if (sem.Courses.Count > 0)
+                    {
+                        <div class="apm-course-list">
+                            @foreach (var course in sem.Courses)
+                            {
+                                var c = course;
+                                <div class="apm-course-row" style="--c: @c.Color">
+                                    <span class="apm-course-dot"></span>
+                                    <span class="apm-course-icon">@c.Icon</span>
+                                    <span class="apm-course-name">@c.Name</span>
+                                    <span class="apm-course-meta">
+                                        @(string.IsNullOrWhiteSpace(c.Code) ? "" : $"{c.Code} · ")@c.Ects ECTS
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(c.Group))
+                                    {
+                                        <span class="apm-course-group-pill">@c.Group</span>
+                                    }
+                                    <button type="button" class="cm-delete" aria-label="@T.AriaRemoveCourse" @onclick="() => RemoveCourse(sem, c)">✕</button>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="apm-course-form">
+                        <div class="apm-course-form-row">
+                            <input class="input" maxlength="120" placeholder="@T.ProgramCourseNamePlaceholder"
+                                   @bind="sem.Form.Name" @bind:event="oninput" />
+                            <input class="input apm-input-code" maxlength="20" placeholder="@T.ProgramCourseCodePlaceholder"
+                                   @bind="sem.Form.Code" />
+                        </div>
+                        <div class="apm-course-form-row">
+                            <div class="field apm-input-ects">
+                                <label>@T.ProgramCourseEctsLabel</label>
+                                <input class="input" type="number" min="1" max="60" @bind="sem.Form.Ects" />
+                            </div>
+                            <div class="field apm-icon-field">
+                                <label>@T.ProgramCourseIconLabel</label>
+                                <div class="apm-icon-picker">
+                                    @foreach (var icon in IconPalette)
+                                    {
+                                        var ic = icon;
+                                        <button type="button"
+                                                class="apm-icon-btn @(sem.Form.Icon == ic ? "selected" : "")"
+                                                title="@ic" @onclick="() => sem.Form.Icon = ic">@ic</button>
+                                    }
+                                </div>
+                            </div>
+                            <div class="field apm-color-field">
+                                <label>@T.ProgramCourseColorLabel</label>
+                                <div class="apm-color-swatches">
+                                    @foreach (var color in ColorPalette)
+                                    {
+                                        var col = color;
+                                        <button type="button"
+                                                class="apm-swatch @(sem.Form.Color == col ? "selected" : "")"
+                                                style="background:@col" @onclick="() => sem.Form.Color = col"></button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="apm-course-form-row">
+                            @if (_groups.Count > 0)
+                            {
+                                <div class="field apm-input-group">
+                                    <label>@T.ProgramCourseGroupLabel</label>
+                                    <select class="select" @bind="sem.Form.Group">
+                                        <option value="">@T.ProgramCourseNoGroupOption</option>
+                                        @foreach (var group in _groups)
+                                        {
+                                            <option value="@group.Name">@group.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+                            <input class="input" maxlength="300" placeholder="@T.ProgramCourseTopicsPlaceholder"
+                                   @bind="sem.Form.Topics" />
+                        </div>
+                        <div class="apm-course-form-actions">
+                            <button type="button" class="btn-secondary" disabled="@string.IsNullOrWhiteSpace(sem.Form.Name)"
+                                    @onclick="() => AddCourse(sem)">+ @T.ProgramAddCourseButton</button>
+                        </div>
+                    </div>
+                </div>
+            }
+            <button type="button" class="btn-secondary apm-add-semester" @onclick="AddSemester">+ @T.ProgramAddSemesterButton</button>
+            @if (_coursesError)
+            {
+                <div class="apm-error">@T.ProgramErrorNoCourses</div>
+            }
+        </div>
+
+        <!-- Summary -->
+        <div class="apm-summary">@Plural.Format(T.ProgramSummaryLabel, TotalCourseCount, TotalCreditableEcts)</div>
+        @if (_submitError)
+        {
+            <div class="apm-error">@T.ProgramErrorCreateFailed</div>
+        }
     </div>
-</div>
+    <div class="modal-footer">
+        <button type="button" class="btn-secondary" @onclick="() => OnClose.InvokeAsync()">@T.ProgramCancelButton</button>
+        <button type="button" class="btn-primary" disabled="@_busy" @onclick="Submit">@T.ProgramCreateButton</button>
+    </div>
+</ModalDialog>
 
 @code {
     [Parameter] public EventCallback OnClose { get; set; }

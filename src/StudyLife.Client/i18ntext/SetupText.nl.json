@@ -311,7 +311,6 @@
   "ClientKeysHeading": "Verbonden add-ons",
   "TelemetryHeading": "Gebruiks- en foutrapporten",
   "TelemetryDesc": "Stuurt anonieme prestatie- en foutgegevens naar de beheerder van je StudyAtrium-server (host je hem zelf, dan ben jij dat) om bugs en trage plekken op te sporen — nooit je notities, sessies of gezondheidsgegevens. Je kunt dit altijd uitschakelen.",
-  "AriaCloseDialog": "Dialoogvenster sluiten",
   "AriaRemoveGroup": "Groep verwijderen",
   "AriaRemoveCourse": "Vak verwijderen",
   "AriaDeleteTimerMode": "Timermodus verwijderen",

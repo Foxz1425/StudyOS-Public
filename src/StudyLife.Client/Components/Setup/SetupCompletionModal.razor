@@ -2,37 +2,30 @@
   SPDX-FileCopyrightText: 2026 Lukas Körber
   SPDX-License-Identifier: AGPL-3.0-only
 *@
-<div class="modal-overlay" @onclick="() => OnSkip.InvokeAsync()">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setup-completion-title" @onclick:stopPropagation="true">
-        <div class="modal-header">
-            <h3 id="setup-completion-title">@string.Format(TitleFormat, CourseName)</h3>
-            <button class="modal-close" aria-label="@CloseLabel" @onclick="() => OnSkip.InvokeAsync()">✕</button>
+<ModalDialog Open="true" Title="@string.Format(TitleFormat, CourseName)" OnClose="() => OnSkip.InvokeAsync()" CloseOnBackdrop="true">
+    <div class="modal-body">
+        <div class="field">
+            <label>@GradeOptionalLabel</label>
+            <input type="text" inputmode="decimal" class="input input-sm"
+                   placeholder="@LocalNumber.Localize(GradePlaceholder)" value="@LocalNumber.GradeInput(GradeDraft)"
+                   @onchange="e => GradeDraftChanged.InvokeAsync(LocalNumber.TryParseGrade(e.Value?.ToString(), out var v) ? v : (decimal?)null)" />
         </div>
-        <div class="modal-body">
-            <div class="field">
-                <label>@GradeOptionalLabel</label>
-                <input type="text" inputmode="decimal" class="input input-sm"
-                       placeholder="@LocalNumber.Localize(GradePlaceholder)" value="@LocalNumber.GradeInput(GradeDraft)"
-                       @onchange="e => GradeDraftChanged.InvokeAsync(LocalNumber.TryParseGrade(e.Value?.ToString(), out var v) ? v : (decimal?)null)" />
-            </div>
-            <div class="field">
-                <label>@CompletionNoteLabel</label>
-                <textarea class="input note-textarea"
-                          placeholder="@CompletionNotePlaceholder"
-                          value="@NoteDraft"
-                          @oninput='e => NoteDraftChanged.InvokeAsync(e.Value?.ToString() ?? "")'></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn-secondary" @onclick="() => OnSkip.InvokeAsync()">@SkipButtonText</button>
-            <button class="btn-primary" @onclick="() => OnSave.InvokeAsync()">@SaveButtonText</button>
+        <div class="field">
+            <label>@CompletionNoteLabel</label>
+            <textarea class="input note-textarea"
+                      placeholder="@CompletionNotePlaceholder"
+                      value="@NoteDraft"
+                      @oninput='e => NoteDraftChanged.InvokeAsync(e.Value?.ToString() ?? "")'></textarea>
         </div>
     </div>
-</div>
+    <div class="modal-footer">
+        <button class="btn-secondary" @onclick="() => OnSkip.InvokeAsync()">@SkipButtonText</button>
+        <button class="btn-primary" @onclick="() => OnSave.InvokeAsync()">@SaveButtonText</button>
+    </div>
+</ModalDialog>
 
 @code {
     [Parameter] public string CourseName { get; set; } = "";
-    [Parameter] public string CloseLabel { get; set; } = "";
     [Parameter] public string TitleFormat { get; set; } = "";
     [Parameter] public string GradeOptionalLabel { get; set; } = "";
     [Parameter] public string GradePlaceholder { get; set; } = "";

@@ -80,6 +80,11 @@
     /// captured while this dialog renders its content.</summary>
     [Parameter] public Func<ElementReference>? InitialFocus { get; set; }
 
+    /// <summary>A dialog that swaps its content while it stays open (the steps of a wizard) changes
+    /// this value with each swap: focus then moves into the dialog again, because the control that
+    /// had it is gone. Left alone, it never refocuses.</summary>
+    [Parameter] public object? FocusKey { get; set; }
+
     /// <summary>Extra CSS classes for the panel (.modal), e.g. a width modifier.</summary>
     [Parameter] public string? Class { get; set; }
 
@@ -94,6 +99,9 @@
     // studylifeModal.close has not), so open and close are each called exactly once per opening.
     private bool _shown;
 
+    // The FocusKey the focus was last placed for.
+    private object? _focusedKey;
+
     private string TitleId => _id + "-title";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -101,6 +109,12 @@
         if (Open && !_shown)
         {
             _shown = true;
+            _focusedKey = FocusKey;
+            await ShowAsync();
+        }
+        else if (Open && !Equals(_focusedKey, FocusKey))
+        {
+            _focusedKey = FocusKey;
             await ShowAsync();
         }
         else if (!Open && _shown)

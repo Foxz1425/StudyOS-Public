@@ -69,10 +69,10 @@ public class NativeAppCardTests : ConsentBunitTest
         var (auth, _) = Arrange("studylife.example.com", NativeHealthAccess.Unavailable);
         var cut = Render<NativeServerSwitch>();
 
-        Assert.Empty(cut.FindAll("[role=dialog]"));
+        Assert.Empty(cut.FindAll("dialog"));
         cut.WaitForElement("button").Click();
 
-        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[role=dialog]")));
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("dialog")));
         Assert.Equal(0, auth.ChangeCalls);
     }
 
@@ -107,9 +107,9 @@ public class NativeAppCardTests : ConsentBunitTest
         var cut = Render<NativeServerSwitch>();
         cut.WaitForElement("button").Click();
 
-        cut.WaitForElement("[role=dialog] .btn-secondary").Click();
+        cut.WaitForElement("dialog .btn-secondary").Click();
 
-        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[role=dialog]")));
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("dialog")));
         Assert.Equal(0, auth.ChangeCalls);
     }
 
@@ -120,7 +120,7 @@ public class NativeAppCardTests : ConsentBunitTest
         var cut = Render<NativeServerSwitch>();
         cut.WaitForElement("button").Click();
 
-        cut.WaitForElement("[role=dialog] .btn-danger").Click();
+        cut.WaitForElement("dialog .btn-danger").Click();
 
         cut.WaitForAssertion(() => Assert.Equal(1, auth.ChangeCalls));
     }

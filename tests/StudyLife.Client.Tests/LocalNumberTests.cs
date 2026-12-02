@@ -112,16 +112,24 @@ public class LocalNumberTests : IDisposable
         Assert.Equal("", LocalNumber.GradeInput(null));
     }
 
+    // The dialog's close button fetches its label after the first render; an event sent before that has
+    // finished can hit a handler the re-render has already replaced.
+    private static void WaitForCloseLabel(IRenderedComponent<StudyLife.Client.Components.Setup.SetupCompletionModal> cut) =>
+        cut.WaitForAssertion(() => Assert.False(string.IsNullOrEmpty(cut.Find(".modal-close").GetAttribute("aria-label"))));
+
     [Theory]
     [InlineData("en", "e.g. 1.3")]
     [InlineData("de", "e.g. 1,3")]
-    public void The_completion_modal_shows_the_grade_example_in_the_ui_language(string language, string expectedPlaceholder)
+    public async Task The_completion_modal_shows_the_grade_example_in_the_ui_language(string language, string expectedPlaceholder)
     {
         LocalDate.Language = language;
-        using var ctx = new BunitContext();
+        await using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.Services.AddI18nText();
 
         var cut = ctx.Render<StudyLife.Client.Components.Setup.SetupCompletionModal>(p => p
             .Add(c => c.GradePlaceholder, "e.g. 1,3"));
+        WaitForCloseLabel(cut);
 
         Assert.Equal(expectedPlaceholder, cut.Find("input").GetAttribute("placeholder"));
     }
@@ -131,18 +139,25 @@ public class LocalNumberTests : IDisposable
     [InlineData("en", "1.3")]
     [InlineData("de", "1,3")]
     [InlineData("de", "1.3")]
-    public void The_completion_modal_reports_a_grade_typed_with_either_separator(string language, string typed)
+    public async Task The_completion_modal_reports_a_grade_typed_with_either_separator(string language, string typed)
     {
         LocalDate.Language = language;
-        using var ctx = new BunitContext();
+        await using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.Services.AddI18nText();
         decimal? reported = null;
 
         var cut = ctx.Render<StudyLife.Client.Components.Setup.SetupCompletionModal>(p => p
             .Add(c => c.GradeDraftChanged, Microsoft.AspNetCore.Components.EventCallback.Factory
                 .Create<decimal?>(this, v => reported = v)));
-        cut.Find("input").Change(typed);
-
-        Assert.Equal(1.3m, reported);
+        WaitForCloseLabel(cut);
+        // bUnit drops an event whose handler a re-render has just replaced; the change is idempotent,
+        // so it is sent again until it arrives.
+        cut.WaitForAssertion(() =>
+        {
+            cut.Find("input").Change(typed);
+            Assert.Equal(1.3m, reported);
+        });
     }
 
     [Theory]

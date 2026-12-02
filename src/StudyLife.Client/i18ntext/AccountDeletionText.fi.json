@@ -41,7 +41,6 @@
   "BrowserSignInText": "Kirjaudu vahvistaaksesi uudelleen sisään. Poisto alkaa heti sen jälkeen.",
   "BrowserSignInButton": "Kirjaudu uudelleen ja poista",
   "Working": "Käsitellään…",
-  "CloseDialog": "Sulje valintaikkuna",
   "ErrorProofRejected": "Vahvistusta ei hyväksytty. Mitään ei poistettu.",
   "ErrorPasskeyUnavailable": "Pääsyavainkysely ei valmistunut. Yritä uudelleen tai käytä palautuskoodia.",
   "ErrorTooMany": "Liian monta yritystä. Odota muutama minuutti.",

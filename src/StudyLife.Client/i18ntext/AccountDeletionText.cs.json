@@ -41,7 +41,6 @@
   "BrowserSignInText": "Pro potvrzení se přihlaste znovu. Mazání začne hned poté.",
   "BrowserSignInButton": "Přihlásit se znovu a smazat",
   "Working": "Probíhá…",
-  "CloseDialog": "Zavřít dialog",
   "ErrorProofRejected": "Toto potvrzení nebylo přijato. Nic nebylo smazáno.",
   "ErrorPasskeyUnavailable": "Výzva k použití přístupového klíče nebyla dokončena. Zkuste to znovu nebo použijte záložní kód.",
   "ErrorTooMany": "Příliš mnoho pokusů. Počkejte prosím několik minut.",
