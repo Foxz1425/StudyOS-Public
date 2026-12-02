@@ -15,7 +15,6 @@
   "Working": "Se procesează…",
   "PasskeyFailed": "Solicitarea cheii de acces nu s-a finalizat. Încearcă din nou sau confirmă în alt mod.",
   "CancelButton": "Anulează",
-  "CloseDialog": "Închide dialogul",
   "ErrorRejected": "Această confirmare nu a fost acceptată.",
   "ErrorMissing": "Confirmă cu o cheie de acces, parola ta sau un cod de recuperare.",
   "ErrorTooMany": "Prea multe încercări. Te rugăm să aștepți câteva minute.",

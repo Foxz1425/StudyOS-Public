@@ -15,6 +15,5 @@
   "ErrorGeneric": "Noget gik galt. Prøv igen.",
   "PendingActionTitle": "Denne handling kræver din bekræftelse",
   "Approve": "Godkend",
-  "Reject": "Afvis",
-  "AriaCloseDialog": "Luk dialog"
+  "Reject": "Afvis"
 }

@@ -15,6 +15,5 @@
   "ErrorGeneric": "Jokin meni pieleen. Yritä uudelleen.",
   "PendingActionTitle": "Tämä toiminto tarvitsee vahvistuksesi",
   "Approve": "Hyväksy",
-  "Reject": "Hylkää",
-  "AriaCloseDialog": "Sulje valintaikkuna"
+  "Reject": "Hylkää"
 }

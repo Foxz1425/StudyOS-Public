@@ -15,7 +15,6 @@
   "Working": "Probíhá…",
   "PasskeyFailed": "Výzva k přístupovému klíči nebyla dokončena. Zkuste to znovu nebo potvrďte jinak.",
   "CancelButton": "Zrušit",
-  "CloseDialog": "Zavřít dialog",
   "ErrorRejected": "Toto potvrzení nebylo přijato.",
   "ErrorMissing": "Potvrďte přístupovým klíčem, heslem nebo kódem pro obnovení.",
   "ErrorTooMany": "Příliš mnoho pokusů. Počkejte několik minut.",

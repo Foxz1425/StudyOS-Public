@@ -298,7 +298,8 @@ public class SetupDeleteAccountCardTests : ConsentBunitTest
 
         cut.FindAll("button").Single(b => b.TextContent == "ExportButton").Click();
 
-        cut.WaitForAssertion(() => cut.Find("#step-up-title"), ChainTimeout);
+        // The step-up dialog (a ModalDialog, named by its title key here) stacks on the deletion dialog.
+        cut.WaitForAssertion(() => Assert.Contains(cut.FindAll("dialog h3"), h => h.TextContent == "Title"), ChainTimeout);
         Assert.DoesNotContain("ExportFailed", cut.Markup);
         Assert.Empty(Downloads.Saved);
     }

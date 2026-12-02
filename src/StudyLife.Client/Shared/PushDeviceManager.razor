@@ -19,77 +19,63 @@
    GetCurrentEndpointHashAsync), not via the plaintext endpoint. A native device listed through
    the push relay is marked by the server itself (IsCurrentDevice, the request's sign-in session). *@
 
-@if (Open)
-{
-    <div class="modal-overlay" @onclick="CloseAsync">
-        <div class="modal pdm-modal" role="dialog" aria-modal="true" aria-labelledby="push-devices-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="push-devices-title">@T.PushDevicesTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="CloseAsync">✕</button>
-            </div>
-            <div class="modal-body">
-                @if (_loading)
+<ModalDialog Open="Open" Title="@T.PushDevicesTitle" OnClose="CloseAsync" CloseOnBackdrop="true" Class="pdm-modal">
+    <div class="modal-body">
+        @if (_loading)
+        {
+            <p class="ss-desc">@T.PushDevicesLoading</p>
+        }
+        else if (_error != null)
+        {
+            <p class="ss-desc" style="color:var(--danger)">@_error</p>
+        }
+        else if (_devices.Count == 0)
+        {
+            <p class="ss-desc">@T.PushDevicesEmpty</p>
+        }
+        else
+        {
+            <div class="pdm-list">
+                @foreach (var device in _devices)
                 {
-                    <p class="ss-desc">@T.PushDevicesLoading</p>
-                }
-                else if (_error != null)
-                {
-                    <p class="ss-desc" style="color:var(--danger)">@_error</p>
-                }
-                else if (_devices.Count == 0)
-                {
-                    <p class="ss-desc">@T.PushDevicesEmpty</p>
-                }
-                else
-                {
-                    <div class="pdm-list">
-                        @foreach (var device in _devices)
-                        {
-                            var d = device;
-                            <div class="pdm-row">
-                                <div class="pdm-row-main">
-                                    <div class="pdm-row-label">
-                                        <span>@FriendlyLabel(d.UserAgent)</span>
-                                        @if (IsThisDevice(d))
-                                        {
-                                            <span class="pdm-badge">@T.PushDevicesThisDevice</span>
-                                        }
-                                    </div>
-                                    <div class="pdm-row-meta">@RegisteredLabel(d.CreatedAt)</div>
-                                </div>
-                                <button type="button" class="btn-danger" @onclick="() => _confirmDeleteDevice = d">
-                                    @T.PushDevicesUnsubscribe
-                                </button>
+                    var d = device;
+                    <div class="pdm-row">
+                        <div class="pdm-row-main">
+                            <div class="pdm-row-label">
+                                <span>@FriendlyLabel(d.UserAgent)</span>
+                                @if (IsThisDevice(d))
+                                {
+                                    <span class="pdm-badge">@T.PushDevicesThisDevice</span>
+                                }
                             </div>
-                        }
+                            <div class="pdm-row-meta">@RegisteredLabel(d.CreatedAt)</div>
+                        </div>
+                        <button type="button" class="btn-danger" @onclick="() => _confirmDeleteDevice = d">
+                            @T.PushDevicesUnsubscribe
+                        </button>
                     </div>
                 }
             </div>
-        </div>
+        }
     </div>
-}
+</ModalDialog>
 
-@if (_confirmDeleteDevice != null)
+@* The confirmation stacks on top of the list (both are ModalDialogs). *@
+@if (_confirmDeleteDevice is { } confirmDevice)
 {
-    <div class="modal-overlay" @onclick="() => _confirmDeleteDevice = null">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="push-devices-delete-confirm-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="push-devices-delete-confirm-title">@T.PushDevicesConfirmTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => _confirmDeleteDevice = null">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @string.Format(T.PushDevicesConfirmWarning ?? "", FriendlyLabel(_confirmDeleteDevice.UserAgent))</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="() => _confirmDeleteDevice = null" disabled="@_deleting">
-                    @T.PushDevicesConfirmCancel
-                </button>
-                <button type="button" class="btn-danger" @onclick="ConfirmDeleteAsync" disabled="@_deleting">
-                    @(_deleting ? "…" : T.PushDevicesConfirmYes)
-                </button>
-            </div>
+    <ModalDialog Open="true" Title="@T.PushDevicesConfirmTitle" OnClose="() => _confirmDeleteDevice = null" CloseOnBackdrop="true">
+        <div class="modal-body">
+            <p>⚠️ @string.Format(T.PushDevicesConfirmWarning ?? "", FriendlyLabel(confirmDevice.UserAgent))</p>
         </div>
-    </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="() => _confirmDeleteDevice = null" disabled="@_deleting">
+                @T.PushDevicesConfirmCancel
+            </button>
+            <button type="button" class="btn-danger" @onclick="ConfirmDeleteAsync" disabled="@_deleting">
+                @(_deleting ? "…" : T.PushDevicesConfirmYes)
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 @code {

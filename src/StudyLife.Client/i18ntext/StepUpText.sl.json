@@ -15,7 +15,6 @@
   "Working": "Obdelava…",
   "PasskeyFailed": "Zahteva za ključ za dostop ni bila dokončana. Poskusite znova ali potrdite drugače.",
   "CancelButton": "Prekliči",
-  "CloseDialog": "Zapri pogovorno okno",
   "ErrorRejected": "Ta potrditev ni bila sprejeta.",
   "ErrorMissing": "Potrdite s ključem za dostop, geslom ali obnovitveno kodo.",
   "ErrorTooMany": "Preveč poskusov. Počakajte nekaj minut.",

@@ -15,7 +15,6 @@
   "Working": "Operazione in corso…",
   "PasskeyFailed": "La richiesta della passkey non è stata completata. Riprova o conferma in un altro modo.",
   "CancelButton": "Annulla",
-  "CloseDialog": "Chiudi finestra",
   "ErrorRejected": "Questa conferma non è stata accettata.",
   "ErrorMissing": "Conferma con una passkey, la tua password o un codice di recupero.",
   "ErrorTooMany": "Troppi tentativi. Attendi qualche minuto.",

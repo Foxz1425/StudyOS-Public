@@ -23,123 +23,114 @@
    server's 403 "ai-consent-required" by asking again - the rule and the dialog live in
    AiConsentService / AiConsentModal. *@
 
-@if (Open)
-{
-    <div class="modal-overlay" @onclick="CloseAsync">
-        <div class="modal acm-modal" role="dialog" aria-modal="true" aria-labelledby="agent-chat-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="agent-chat-title">@T.Title</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="CloseAsync">✕</button>
+<ModalDialog Open="Open" Title="@T.Title" OnClose="CloseAsync" CloseOnBackdrop="true" Class="acm-modal">
+    <div class="modal-body acm-body">
+        @if (_checkingKey)
+        {
+            <p class="ss-desc">@T.Loading</p>
+        }
+        else if (_notLoggedIn)
+        {
+            <p class="ss-desc">@T.NotLoggedIn</p>
+        }
+        else if (!_hasKey)
+        {
+            <div class="acm-empty">
+                <p class="ss-desc">@T.NoKeyDescription</p>
+                <button type="button" class="btn-primary" @onclick="ActivateAsync" disabled="@_activating">
+                    @(_activating ? "…" : T.NoKeyActivate)
+                </button>
+                @if (_activateError != null)
+                {
+                    <p class="ss-desc" style="color:var(--danger)">@_activateError</p>
+                }
             </div>
-            <div class="modal-body acm-body">
-                @if (_checkingKey)
-                {
-                    <p class="ss-desc">@T.Loading</p>
-                }
-                else if (_notLoggedIn)
-                {
-                    <p class="ss-desc">@T.NotLoggedIn</p>
-                }
-                else if (!_hasKey)
-                {
-                    <div class="acm-empty">
-                        <p class="ss-desc">@T.NoKeyDescription</p>
-                        <button type="button" class="btn-primary" @onclick="ActivateAsync" disabled="@_activating">
-                            @(_activating ? "…" : T.NoKeyActivate)
-                        </button>
-                        @if (_activateError != null)
-                        {
-                            <p class="ss-desc" style="color:var(--danger)">@_activateError</p>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <div class="acm-tabs">
-                        <button type="button" class="acm-tab @(_mode == Mode.Chat ? "active" : "")" @onclick="() => _mode = Mode.Chat">@T.TabChat</button>
-                        <button type="button" class="acm-tab @(_mode == Mode.Agent ? "active" : "")" @onclick="() => _mode = Mode.Agent">@T.TabAgent</button>
-                    </div>
+        }
+        else
+        {
+            <div class="acm-tabs">
+                <button type="button" class="acm-tab @(_mode == Mode.Chat ? "active" : "")" @onclick="() => _mode = Mode.Chat">@T.TabChat</button>
+                <button type="button" class="acm-tab @(_mode == Mode.Agent ? "active" : "")" @onclick="() => _mode = Mode.Agent">@T.TabAgent</button>
+            </div>
 
-                    @if (_mode == Mode.Chat)
+            @if (_mode == Mode.Chat)
+            {
+                <div class="acm-messages" id="acm-messages">
+                    @if (_chatMessages.Count == 0)
                     {
-                        <div class="acm-messages" id="acm-messages">
-                            @if (_chatMessages.Count == 0)
-                            {
-                                <p class="ss-desc">@T.EmptyChatHint</p>
-                            }
-                            @foreach (var m in _chatMessages)
-                            {
-                                <div class="acm-msg acm-msg-@m.Role">
-                                    <div class="acm-msg-bubble">@m.Content</div>
+                        <p class="ss-desc">@T.EmptyChatHint</p>
+                    }
+                    @foreach (var m in _chatMessages)
+                    {
+                        <div class="acm-msg acm-msg-@m.Role">
+                            <div class="acm-msg-bubble">@m.Content</div>
+                        </div>
+                    }
+                    @if (_chatSources.Count > 0)
+                    {
+                        <div class="acm-sources">@T.SourcesLabel: @string.Join(", ", _chatSources.Select(s => s.Title))</div>
+                    }
+                    @if (_chatError != null)
+                    {
+                        <p class="ss-desc" style="color:var(--danger)">@_chatError</p>
+                    }
+                </div>
+                <div class="acm-input-row">
+                    <input class="input" @bind="_chatInput" @bind:event="oninput" @onkeydown="OnChatKeyDown"
+                           placeholder="@T.InputPlaceholderChat" disabled="@_chatStreaming" />
+                    <button type="button" class="btn-primary" @onclick="SendChatAsync"
+                            disabled="@(_chatStreaming || string.IsNullOrWhiteSpace(_chatInput))">
+                        @(_chatStreaming ? "…" : T.Send)
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="acm-messages" id="acm-messages">
+                    @if (_agentTurns.Count == 0)
+                    {
+                        <p class="ss-desc">@T.EmptyAgentHint</p>
+                    }
+                    @foreach (var turn in _agentTurns)
+                    {
+                        var t = turn;
+                        <div class="acm-msg acm-msg-user"><div class="acm-msg-bubble">@t.Question</div></div>
+                        @if (t.Answer != null)
+                        {
+                            <div class="acm-msg acm-msg-assistant"><div class="acm-msg-bubble">@t.Answer</div></div>
+                        }
+                        else if (t.PendingActions.Count > 0)
+                        {
+                            <div class="acm-pending">
+                                <p class="acm-pending-title">@T.PendingActionTitle</p>
+                                @foreach (var pa in t.PendingActions)
+                                {
+                                    <p class="ss-desc">@pa.Description</p>
+                                }
+                                <div class="acm-pending-actions">
+                                    <button type="button" class="btn-secondary" @onclick='() => ConfirmAsync(t, "reject")' disabled="@_agentWorking">@T.Reject</button>
+                                    <button type="button" class="btn-primary" @onclick='() => ConfirmAsync(t, "approve")' disabled="@_agentWorking">@T.Approve</button>
                                 </div>
-                            }
-                            @if (_chatSources.Count > 0)
-                            {
-                                <div class="acm-sources">@T.SourcesLabel: @string.Join(", ", _chatSources.Select(s => s.Title))</div>
-                            }
-                            @if (_chatError != null)
-                            {
-                                <p class="ss-desc" style="color:var(--danger)">@_chatError</p>
-                            }
-                        </div>
-                        <div class="acm-input-row">
-                            <input class="input" @bind="_chatInput" @bind:event="oninput" @onkeydown="OnChatKeyDown"
-                                   placeholder="@T.InputPlaceholderChat" disabled="@_chatStreaming" />
-                            <button type="button" class="btn-primary" @onclick="SendChatAsync"
-                                    disabled="@(_chatStreaming || string.IsNullOrWhiteSpace(_chatInput))">
-                                @(_chatStreaming ? "…" : T.Send)
-                            </button>
-                        </div>
+                            </div>
+                        }
                     }
-                    else
+                    @if (_agentError != null)
                     {
-                        <div class="acm-messages" id="acm-messages">
-                            @if (_agentTurns.Count == 0)
-                            {
-                                <p class="ss-desc">@T.EmptyAgentHint</p>
-                            }
-                            @foreach (var turn in _agentTurns)
-                            {
-                                var t = turn;
-                                <div class="acm-msg acm-msg-user"><div class="acm-msg-bubble">@t.Question</div></div>
-                                @if (t.Answer != null)
-                                {
-                                    <div class="acm-msg acm-msg-assistant"><div class="acm-msg-bubble">@t.Answer</div></div>
-                                }
-                                else if (t.PendingActions.Count > 0)
-                                {
-                                    <div class="acm-pending">
-                                        <p class="acm-pending-title">@T.PendingActionTitle</p>
-                                        @foreach (var pa in t.PendingActions)
-                                        {
-                                            <p class="ss-desc">@pa.Description</p>
-                                        }
-                                        <div class="acm-pending-actions">
-                                            <button type="button" class="btn-secondary" @onclick='() => ConfirmAsync(t, "reject")' disabled="@_agentWorking">@T.Reject</button>
-                                            <button type="button" class="btn-primary" @onclick='() => ConfirmAsync(t, "approve")' disabled="@_agentWorking">@T.Approve</button>
-                                        </div>
-                                    </div>
-                                }
-                            }
-                            @if (_agentError != null)
-                            {
-                                <p class="ss-desc" style="color:var(--danger)">@_agentError</p>
-                            }
-                        </div>
-                        <div class="acm-input-row">
-                            <input class="input" @bind="_agentInput" @bind:event="oninput" @onkeydown="OnAgentKeyDown"
-                                   placeholder="@T.InputPlaceholderAgent" disabled="@(_agentWorking || HasPendingTurn)" />
-                            <button type="button" class="btn-primary" @onclick="SendAgentAsync"
-                                    disabled="@(_agentWorking || HasPendingTurn || string.IsNullOrWhiteSpace(_agentInput))">
-                                @(_agentWorking ? "…" : T.Send)
-                            </button>
-                        </div>
+                        <p class="ss-desc" style="color:var(--danger)">@_agentError</p>
                     }
-                }
-            </div>
-        </div>
+                </div>
+                <div class="acm-input-row">
+                    <input class="input" @bind="_agentInput" @bind:event="oninput" @onkeydown="OnAgentKeyDown"
+                           placeholder="@T.InputPlaceholderAgent" disabled="@(_agentWorking || HasPendingTurn)" />
+                    <button type="button" class="btn-primary" @onclick="SendAgentAsync"
+                            disabled="@(_agentWorking || HasPendingTurn || string.IsNullOrWhiteSpace(_agentInput))">
+                        @(_agentWorking ? "…" : T.Send)
+                    </button>
+                </div>
+            }
+        }
     </div>
-}
+</ModalDialog>
 
 @code {
     private static readonly JsonSerializerOptions JsonOpts = JsonSerializerOptions.Web;

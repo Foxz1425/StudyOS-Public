@@ -15,7 +15,6 @@
   "Working": "Arbejder…",
   "PasskeyFailed": "Anmodningen om adgangsnøgle blev ikke gennemført. Prøv igen, eller bekræft på en anden måde.",
   "CancelButton": "Annuller",
-  "CloseDialog": "Luk dialog",
   "ErrorRejected": "Bekræftelsen blev ikke godkendt.",
   "ErrorMissing": "Bekræft med en adgangsnøgle, din adgangskode eller en gendannelseskode.",
   "ErrorTooMany": "For mange forsøg. Vent et par minutter.",

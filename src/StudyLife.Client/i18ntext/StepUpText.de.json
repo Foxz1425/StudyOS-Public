@@ -15,7 +15,6 @@
   "Working": "Wird ausgeführt…",
   "PasskeyFailed": "Die Passkey-Abfrage wurde nicht abgeschlossen. Versuche es erneut oder bestätige auf anderem Weg.",
   "CancelButton": "Abbrechen",
-  "CloseDialog": "Dialog schließen",
   "ErrorRejected": "Diese Bestätigung wurde nicht akzeptiert.",
   "ErrorMissing": "Bitte bestätige mit einem Passkey, deinem Passwort oder einem Wiederherstellungscode.",
   "ErrorTooMany": "Zu viele Versuche. Bitte warte ein paar Minuten.",

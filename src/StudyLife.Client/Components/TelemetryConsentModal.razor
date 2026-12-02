@@ -8,45 +8,37 @@
 
 @* Shown once from MainLayout after settings are first loaded, when TelemetryConsent is still
    null (docs/ARCHITECTURE.md "Telemetry", phase 2) - never again afterward, on either answer.
-   Deliberately no backdrop-click-to-dismiss and no close button (unlike every other modal in
-   this app): a consent prompt needs an explicit choice, not an implicit dismiss that would leave
-   the setting undecided and the modal reappearing on the next load. It must still never trap the
-   user: when the answer cannot be saved (offline, server error) the dialog says so and offers
+   Deliberately no backdrop-click-to-dismiss, no close button and no Escape (unlike every other
+   modal in this app): a consent prompt needs an explicit choice, not an implicit dismiss that
+   would leave the setting undecided and the modal reappearing on the next load. It must still
+   never trap the user: when the answer cannot be saved (offline, server error) the dialog says so and offers
    "later" (closes for this start, nothing recorded, asked again on the next start); a server
    without the endpoint (older than 3.38.0) closes it right away. *@
 
-@if (Show)
-{
-    <div class="modal-overlay">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="telemetry-consent-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="telemetry-consent-title">@T.Heading</h3>
-            </div>
-            <div class="modal-body">
-                <p class="ss-desc">@T.ExplainWhatText</p>
-                <p class="ss-desc">@T.ExplainChangeText</p>
-                @if (_saveFailed)
-                {
-                    <p class="ss-desc" role="alert" data-testid="telemetry-consent-error">@T.ErrorText</p>
-                }
-            </div>
-            <div class="modal-footer">
-                @if (_saveFailed)
-                {
-                    <button type="button" class="btn-secondary" @onclick="LaterAsync" disabled="@_busy" data-testid="telemetry-consent-later">
-                        @T.LaterButton
-                    </button>
-                }
-                <button type="button" class="btn-secondary" @onclick="() => AnswerAsync(false)" disabled="@_busy">
-                    @T.DeclineButton
-                </button>
-                <button type="button" class="btn-primary" @onclick="() => AnswerAsync(true)" disabled="@_busy">
-                    @T.AcceptButton
-                </button>
-            </div>
-        </div>
+<ModalDialog Open="Show" Title="@T.Heading" PreventEscape="true" ShowCloseButton="false">
+    <div class="modal-body">
+        <p class="ss-desc">@T.ExplainWhatText</p>
+        <p class="ss-desc">@T.ExplainChangeText</p>
+        @if (_saveFailed)
+        {
+            <p class="ss-desc" role="alert" data-testid="telemetry-consent-error">@T.ErrorText</p>
+        }
     </div>
-}
+    <div class="modal-footer">
+        @if (_saveFailed)
+        {
+            <button type="button" class="btn-secondary" @onclick="LaterAsync" disabled="@_busy" data-testid="telemetry-consent-later">
+                @T.LaterButton
+            </button>
+        }
+        <button type="button" class="btn-secondary" @onclick="() => AnswerAsync(false)" disabled="@_busy">
+            @T.DeclineButton
+        </button>
+        <button type="button" class="btn-primary" @onclick="() => AnswerAsync(true)" disabled="@_busy">
+            @T.AcceptButton
+        </button>
+    </div>
+</ModalDialog>
 
 @code {
     [Parameter] public bool Show { get; set; }

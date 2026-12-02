@@ -15,7 +15,6 @@
   "Working": "Working…",
   "PasskeyFailed": "The passkey prompt did not complete. Try again, or use another way to confirm.",
   "CancelButton": "Cancel",
-  "CloseDialog": "Close dialog",
   "ErrorRejected": "That confirmation was not accepted.",
   "ErrorMissing": "Please confirm with a passkey, your password or a recovery code.",
   "ErrorTooMany": "Too many attempts. Please wait a few minutes.",

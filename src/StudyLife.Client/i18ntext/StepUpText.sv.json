@@ -15,7 +15,6 @@
   "Working": "Arbetar…",
   "PasskeyFailed": "Nyckelförfrågan slutfördes inte. Försök igen eller bekräfta på ett annat sätt.",
   "CancelButton": "Avbryt",
-  "CloseDialog": "Stäng dialogen",
   "ErrorRejected": "Bekräftelsen godtogs inte.",
   "ErrorMissing": "Bekräfta med en nyckel, ditt lösenord eller en återställningskod.",
   "ErrorTooMany": "För många försök. Vänta några minuter.",

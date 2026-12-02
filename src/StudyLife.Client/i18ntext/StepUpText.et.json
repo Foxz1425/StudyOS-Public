@@ -15,7 +15,6 @@
   "Working": "Töötlen…",
   "PasskeyFailed": "Pääsuvõtme päring ei lõppenud. Proovi uuesti või kinnita muul viisil.",
   "CancelButton": "Tühista",
-  "CloseDialog": "Sulge dialoog",
   "ErrorRejected": "Seda kinnitust ei aktsepteeritud.",
   "ErrorMissing": "Kinnita pääsuvõtme, parooli või taastekoodiga.",
   "ErrorTooMany": "Liiga palju katseid. Oota mõni minut.",

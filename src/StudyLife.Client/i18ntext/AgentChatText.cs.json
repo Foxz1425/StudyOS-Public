@@ -15,6 +15,5 @@
   "ErrorGeneric": "Něco se pokazilo. Zkuste to prosím znovu.",
   "PendingActionTitle": "Tato akce vyžaduje vaše potvrzení",
   "Approve": "Schválit",
-  "Reject": "Odmítnout",
-  "AriaCloseDialog": "Zavřít dialog"
+  "Reject": "Odmítnout"
 }

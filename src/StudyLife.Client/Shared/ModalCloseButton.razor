@@ -1,0 +1,22 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inject Toolbelt.Blazor.I18nText.I18nText I18nText
+
+@* The standard close button in the header of a ModalDialog, and only used there. A component of its
+   own so that loading its label re-renders just this button, not the dialog's content. The glyph
+   is decoration; the name ("Close", in the UI language) is what VoiceOver says and what Voice
+   Control matches ("Tap Close"). *@
+<button type="button" class="modal-close" aria-label="@T.Close" @onclick="OnClick"><span aria-hidden="true">✕</span></button>
+
+@code {
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private I18nText.ModalDialogText T = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        T = await I18nText.GetTextTableAsync<I18nText.ModalDialogText>(this);
+    }
+}

@@ -15,7 +15,6 @@
   "Working": "En cours…",
   "PasskeyFailed": "La demande de clé d’accès n’a pas abouti. Réessayez ou utilisez un autre moyen de confirmation.",
   "CancelButton": "Annuler",
-  "CloseDialog": "Fermer la boîte de dialogue",
   "ErrorRejected": "Cette confirmation n’a pas été acceptée.",
   "ErrorMissing": "Veuillez confirmer avec une clé d’accès, votre mot de passe ou un code de récupération.",
   "ErrorTooMany": "Trop de tentatives. Veuillez patienter quelques minutes.",

@@ -15,64 +15,59 @@
    SetupAiIntegrationCard, MainLayout's app-start check) just call State.AiConsent.EnsureConsentAsync
    or CheckAtStartupAsync. Mounted once, in MainLayout.
 
-   Same shape as TelemetryConsentModal: no backdrop-click-to-dismiss and no close button, because a
-   consent needs an explicit answer ("agree" or "not now"), not an implicit dismiss. WCAG 2.2: a
-   labelled modal dialog (aria-labelledby/-describedby), keyboard focus moves to the dialog when it
-   opens, both choices are real buttons with the global :focus-visible ring. *@
+   Same shape as TelemetryConsentModal: no backdrop-click-to-dismiss, no close button and no
+   Escape, because a consent needs an explicit answer ("agree" or "not now"), not an implicit
+   dismiss. WCAG 2.2: a labelled modal dialog (ModalDialog: title and the body as description,
+   focus moves into it when it opens and back when it closes), both choices are real buttons with
+   the global :focus-visible ring. *@
 
 @if (Pending is { } request && T is { } t)
 {
-    <div class="modal-overlay">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ai-consent-title"
-             aria-describedby="ai-consent-body" tabindex="-1" @ref="_dialog" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="ai-consent-title">@t.Heading</h3>
-            </div>
-            <div class="modal-body" id="ai-consent-body">
-                @if (request.ExistingUser)
-                {
-                    <p class="ss-desc">@t.ExistingUserText</p>
-                }
-                @if (request.ProviderChanged)
-                {
-                    <p class="ss-desc" role="status">@t.ProviderChangedNotice</p>
-                }
-                <p class="ss-desc">@t.WhatText</p>
-                <p class="ss-desc" id="ai-consent-whom">@t.WhomHeading</p>
-                @if (Recipients(request.Status) is { Count: > 0 } recipients)
-                {
-                    <ul class="ss-desc" aria-labelledby="ai-consent-whom">
-                        @foreach (var recipient in recipients)
-                        {
-                            <li>@recipient</li>
-                        }
-                    </ul>
-                }
-                else
-                {
-                    <p class="ss-desc"><strong>@t.WhomUnknown</strong></p>
-                }
-                <p class="ss-desc">@t.LeavesServerText</p>
-                <p class="ss-desc">@t.ThirdCountryText</p>
-                <p class="ss-desc">@t.CheckpointText</p>
-                <p class="ss-desc">@t.EnrichmentText</p>
-                <p class="ss-desc">@t.OptionalText</p>
-                <p class="ss-desc">@t.WithdrawText</p>
-                @if (_failed)
-                {
-                    <p class="ss-desc" role="alert" style="color:var(--danger)">@(State.AiConsent.UpdateRequired ? t.UpdateRequiredError : t.ErrorGeneric)</p>
-                }
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="DeclineAsync" disabled="@_busy">
-                    @t.DeclineButton
-                </button>
-                <button type="button" class="btn-primary" @onclick="AgreeAsync" disabled="@_busy">
-                    @t.AgreeButton
-                </button>
-            </div>
+    <ModalDialog Open="true" Title="@t.Heading" DescribedBy="ai-consent-body" PreventEscape="true" ShowCloseButton="false">
+        <div class="modal-body" id="ai-consent-body">
+            @if (request.ExistingUser)
+            {
+                <p class="ss-desc">@t.ExistingUserText</p>
+            }
+            @if (request.ProviderChanged)
+            {
+                <p class="ss-desc" role="status">@t.ProviderChangedNotice</p>
+            }
+            <p class="ss-desc">@t.WhatText</p>
+            <p class="ss-desc" id="ai-consent-whom">@t.WhomHeading</p>
+            @if (Recipients(request.Status) is { Count: > 0 } recipients)
+            {
+                <ul class="ss-desc" aria-labelledby="ai-consent-whom">
+                    @foreach (var recipient in recipients)
+                    {
+                        <li>@recipient</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="ss-desc"><strong>@t.WhomUnknown</strong></p>
+            }
+            <p class="ss-desc">@t.LeavesServerText</p>
+            <p class="ss-desc">@t.ThirdCountryText</p>
+            <p class="ss-desc">@t.CheckpointText</p>
+            <p class="ss-desc">@t.EnrichmentText</p>
+            <p class="ss-desc">@t.OptionalText</p>
+            <p class="ss-desc">@t.WithdrawText</p>
+            @if (_failed)
+            {
+                <p class="ss-desc" role="alert" style="color:var(--danger)">@(State.AiConsent.UpdateRequired ? t.UpdateRequiredError : t.ErrorGeneric)</p>
+            }
         </div>
-    </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="DeclineAsync" disabled="@_busy">
+                @t.DeclineButton
+            </button>
+            <button type="button" class="btn-primary" @onclick="AgreeAsync" disabled="@_busy">
+                @t.AgreeButton
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 @code {
@@ -81,10 +76,8 @@
     [Parameter] public StudyLife.Client.I18nText.AiConsentText? Text { get; set; }
 
     private StudyLife.Client.I18nText.AiConsentText? T;
-    private ElementReference _dialog;
     private bool _busy;
     private bool _failed;
-    private bool _focusPending;
     private AiConsentRequest? _shown;
 
     private AiConsentRequest? Pending => State.AiConsent.Pending;
@@ -103,20 +96,13 @@
         if (Text is not null) T = Text;
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override void OnAfterRender(bool firstRender)
     {
-        // A new question (or a re-ask after a provider change) starts clean and takes keyboard focus.
+        // A new question (or a re-ask after a provider change) starts clean.
         if (!ReferenceEquals(_shown, Pending))
         {
             _shown = Pending;
             _failed = false;
-            _focusPending = _shown is not null;
-        }
-        if (_focusPending)
-        {
-            _focusPending = false;
-            try { await _dialog.FocusAsync(); }
-            catch { /* the dialog may already be gone, best-effort */ }
         }
     }
 

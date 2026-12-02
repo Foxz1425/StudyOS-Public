@@ -15,7 +15,6 @@
   "Working": "Folyamatban…",
   "PasskeyFailed": "A hozzáférési kulcs kérése nem fejeződött be. Próbáld újra, vagy erősítsd meg más módon.",
   "CancelButton": "Mégse",
-  "CloseDialog": "Párbeszédablak bezárása",
   "ErrorRejected": "Ezt a megerősítést nem fogadtuk el.",
   "ErrorMissing": "Erősítsd meg hozzáférési kulccsal, a jelszavaddal vagy egy helyreállító kóddal.",
   "ErrorTooMany": "Túl sok próbálkozás. Várj néhány percet.",

@@ -15,6 +15,5 @@
   "ErrorGeneric": "Etwas ist schiefgelaufen. Bitte versuch es erneut.",
   "PendingActionTitle": "Diese Aktion braucht deine Bestätigung",
   "Approve": "Bestätigen",
-  "Reject": "Ablehnen",
-  "AriaCloseDialog": "Dialog schließen"
+  "Reject": "Ablehnen"
 }

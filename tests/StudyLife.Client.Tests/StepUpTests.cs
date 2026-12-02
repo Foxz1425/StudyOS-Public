@@ -123,7 +123,7 @@ public class StepUpDialogTests : ConsentBunitTest
         server.On("POST api/auth/account/reauth", _ => new HttpResponseMessage(HttpStatusCode.NoContent));
 
         cut.FindAll(".modal-footer button").First(b => b.TextContent.Trim() == "PasswordToggle").Click();
-        cut.Find("#step-up-password").Input("correct horse");
+        cut.WaitForElement("#step-up-password").Input("correct horse");
         cut.FindAll(".modal-footer button").Last().Click();
 
         cut.WaitForAssertion(() => Assert.Equal(1, confirmed()));
@@ -149,7 +149,7 @@ public class StepUpDialogTests : ConsentBunitTest
         server.On("POST api/auth/account/reauth", _ => new HttpResponseMessage(HttpStatusCode.Forbidden));
 
         cut.FindAll(".modal-footer button").First(b => b.TextContent.Trim() == "RecoveryToggle").Click();
-        cut.Find("#step-up-recovery").Input("AAAA-BBBB-CCCC");
+        cut.WaitForElement("#step-up-recovery").Input("AAAA-BBBB-CCCC");
         cut.FindAll(".modal-footer button").Last().Click();
 
         cut.WaitForAssertion(() => Assert.Equal("ErrorRejected", cut.Find("[role=alert]").TextContent.Trim()));

@@ -15,7 +15,6 @@
   "Working": "Obrada…",
   "PasskeyFailed": "Zahtjev za pristupni ključ nije dovršen. Pokušajte ponovno ili potvrdite na drugi način.",
   "CancelButton": "Odustani",
-  "CloseDialog": "Zatvori dijalog",
   "ErrorRejected": "Ta potvrda nije prihvaćena.",
   "ErrorMissing": "Potvrdite pristupnim ključem, lozinkom ili kodom za oporavak.",
   "ErrorTooMany": "Previše pokušaja. Pričekajte nekoliko minuta.",

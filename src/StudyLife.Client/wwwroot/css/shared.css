@@ -183,6 +183,52 @@ input::-webkit-date-and-time-value {
 .modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .modal-footer { flex-shrink: 0; padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem; justify-content: flex-end; }
 
+/* Native modal dialog (Shared/ModalDialog.razor). The <dialog> element is only a transparent frame
+   around the .modal panel, exactly its size: a click on the <dialog> itself is a click on its
+   ::backdrop. The browser centres it in the top layer, above everything (no z-index needed).
+   The backdrop is the same dim and blur as .modal-overlay; ::backdrop does not inherit custom
+   properties in every WebKit the app supports, so its colours are written out here. */
+dialog.sl-modal {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    margin: auto;
+}
+dialog.sl-modal::backdrop {
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+}
+/* The page behind an open dialog does not scroll (it is inert, but a touch or wheel on the
+   backdrop could still move it). studylifeModal (interop.js) sets the class. */
+html.sl-modal-open .main-content { overflow: hidden; }
+
+/* Increase Contrast: a darker, unblurred backdrop and a solid panel edge, so the dialog stands
+   clearly apart from the page behind it. */
+@media (prefers-contrast: more) {
+    dialog.sl-modal::backdrop { background: rgba(0,0,0,0.85); backdrop-filter: none; }
+    dialog.sl-modal > .modal { border: 2px solid var(--text); }
+}
+@media (forced-colors: active) {
+    dialog.sl-modal > .modal { border: 2px solid CanvasText; }
+}
+
+/* Opening fades and lifts the panel a little. Only for users who did not ask for reduced motion;
+   closing is instant (the element leaves the page as soon as the dialog closes). */
+@media (prefers-reduced-motion: no-preference) {
+    dialog.sl-modal[open] > .modal { animation: sl-modal-in 160ms ease-out; }
+    dialog.sl-modal[open]::backdrop { animation: sl-modal-fade 160ms ease-out; }
+}
+@keyframes sl-modal-in {
+    from { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
+}
+@keyframes sl-modal-fade {
+    from { opacity: 0; }
+}
+
 /* Device management (PushDeviceManager, FAB bell) - somewhat wider than the standard .modal
    (440px) so label + "X days ago" + button don't wrap. The list itself scrolls instead of
    letting the modal grow arbitrarily tall when many devices are registered. */

@@ -1,0 +1,149 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* The one place modal behaviour lives (WCAG 2.4.3, 2.1.2, 4.1.2). A native <dialog> opened with
+   showModal() (window.studylifeModal in interop.js): the browser puts it in the top layer, makes
+   everything behind it inert (no Tab, no VoiceOver cursor, no pointer) and turns Escape into a
+   "cancel" event. The interop adds what the browser leaves out: focus into the dialog on open
+   (InitialFocus, else [autofocus], else the first focusable element), focus back to the element
+   that opened it on close, and the scroll lock on the page behind. Dialogs stack: one opened
+   from another sits on top of it, and closing it returns focus into the one below.
+
+   The dialog renders only while Open is true; the caller keeps its own state and closes it from
+   OnClose (close button, Escape, backdrop click when CloseOnBackdrop). The content is the
+   familiar .modal shell: pass .modal-body / .modal-footer as ChildContent, the header with the
+   title and the close button comes from here. *@
+
+@if (Open)
+{
+    <dialog id="@_id" class="sl-modal" aria-labelledby="@TitleId" aria-describedby="@DescribedBy"
+            @oncancel="OnCancelAsync" @oncancel:preventDefault="true" @onclose="OnNativeCloseAsync"
+            @onclick="OnBackdropClickAsync" @attributes="AdditionalAttributes">
+        @* Clicks inside the panel stop here, so a click that reaches the <dialog> element itself
+           came from its ::backdrop. *@
+        <div class="modal @Class" @onclick:stopPropagation="true">
+            @if (HideTitle)
+            {
+                <h3 id="@TitleId" class="visually-hidden">@Title</h3>
+            }
+            else
+            {
+                <div class="modal-header">
+                    <h3 id="@TitleId">@Title</h3>
+                    @if (ShowCloseButton)
+                    {
+                        <ModalCloseButton OnClick="RequestCloseAsync" />
+                    }
+                </div>
+            }
+            @ChildContent
+        </div>
+    </dialog>
+}
+
+@code {
+    /// <summary>Shows the dialog while true. The caller flips it to false from <see cref="OnClose"/>.</summary>
+    [Parameter] public bool Open { get; set; }
+
+    /// <summary>The dialog's name (aria-labelledby points at it). Required: every dialog has one.</summary>
+    [Parameter, EditorRequired] public string? Title { get; set; }
+
+    /// <summary>Keep the title for assistive technology only, without the visible header (and so
+    /// without the close button): for a dialog whose content already says what it is, like the
+    /// search palette.</summary>
+    [Parameter] public bool HideTitle { get; set; }
+
+    /// <summary>Optional id of an element inside the content that describes the dialog
+    /// (aria-describedby).</summary>
+    [Parameter] public string? DescribedBy { get; set; }
+
+    /// <summary>The user asked to close: the close button, Escape (unless <see cref="PreventEscape"/>)
+    /// or a backdrop click (only with <see cref="CloseOnBackdrop"/>).</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>Escape does nothing. Only for a dialog that needs an explicit answer (a consent).</summary>
+    [Parameter] public bool PreventEscape { get; set; }
+
+    /// <summary>A click on the dimmed backdrop closes the dialog.</summary>
+    [Parameter] public bool CloseOnBackdrop { get; set; }
+
+    /// <summary>The standard close button in the header. Off only for a dialog that needs an
+    /// explicit answer.</summary>
+    [Parameter] public bool ShowCloseButton { get; set; } = true;
+
+    /// <summary>The element that takes focus when the dialog opens (default: an element with
+    /// autofocus, else the first focusable one). A function because the caller's @ref is only
+    /// captured while this dialog renders its content.</summary>
+    [Parameter] public Func<ElementReference>? InitialFocus { get; set; }
+
+    /// <summary>Extra CSS classes for the panel (.modal), e.g. a width modifier.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>data-testid and the like, passed through to the &lt;dialog&gt; element.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private readonly string _id = "modal-" + Guid.NewGuid().ToString("N")[..12];
+
+    // True while the browser has been told to show this dialog (studylifeModal.open ran and
+    // studylifeModal.close has not), so open and close are each called exactly once per opening.
+    private bool _shown;
+
+    private string TitleId => _id + "-title";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Open && !_shown)
+        {
+            _shown = true;
+            await ShowAsync();
+        }
+        else if (!Open && _shown)
+        {
+            _shown = false;
+            await JS.InvokeVoidAsync("studylifeModal.close", _id);
+        }
+    }
+
+    private async Task ShowAsync()
+    {
+        var initial = InitialFocus?.Invoke();
+        // An @ref that was never captured has no id and cannot cross the interop boundary.
+        object? focusTarget = initial is { Id: not null } element ? element : null;
+        await JS.InvokeVoidAsync("studylifeModal.open", _id, focusTarget);
+    }
+
+    private Task RequestCloseAsync() => OnClose.InvokeAsync();
+
+    // Escape. The native close is always prevented: the dialog closes when the caller sets Open to
+    // false, so its state and the browser's never disagree.
+    private Task OnCancelAsync() => PreventEscape ? Task.CompletedTask : OnClose.InvokeAsync();
+
+    private Task OnBackdropClickAsync() => CloseOnBackdrop ? OnClose.InvokeAsync() : Task.CompletedTask;
+
+    // The browser closed the dialog on its own while the caller still has it open (Chromium closes
+    // a dialog on a repeated Escape even when "cancel" is prevented). A dialog that must not close
+    // that way is shown again; any other dialog treats it like Escape.
+    private async Task OnNativeCloseAsync()
+    {
+        if (!Open || !_shown) return;
+        if (PreventEscape) await ShowAsync();
+        else await OnClose.InvokeAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        // Removed while open (the caller's own @if dropped it, or the page changed): the browser
+        // already took the element out of the top layer; focus and the scroll lock still need
+        // their reset.
+        if (!_shown) return;
+        _shown = false;
+        try { await JS.InvokeVoidAsync("studylifeModal.close", _id); }
+        catch (JSDisconnectedException) { /* the page is going away anyway */ }
+    }
+}

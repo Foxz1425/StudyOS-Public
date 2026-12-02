@@ -15,7 +15,6 @@
   "Working": "Notiek apstrāde…",
   "PasskeyFailed": "Piekļuves atslēgas pieprasījums netika pabeigts. Mēģiniet vēlreiz vai apstipriniet citādi.",
   "CancelButton": "Atcelt",
-  "CloseDialog": "Aizvērt dialogu",
   "ErrorRejected": "Šis apstiprinājums netika pieņemts.",
   "ErrorMissing": "Apstipriniet ar piekļuves atslēgu, paroli vai atkopšanas kodu.",
   "ErrorTooMany": "Pārāk daudz mēģinājumu. Lūdzu, uzgaidiet dažas minūtes.",

@@ -15,6 +15,5 @@
   "ErrorGeneric": "Något gick fel. Försök igen.",
   "PendingActionTitle": "Den här åtgärden behöver din bekräftelse",
   "Approve": "Godkänn",
-  "Reject": "Avvisa",
-  "AriaCloseDialog": "Stäng dialogruta"
+  "Reject": "Avvisa"
 }

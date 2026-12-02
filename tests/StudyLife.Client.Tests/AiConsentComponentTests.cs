@@ -72,6 +72,8 @@ public class AiConsentModalTests : ConsentBunitTest
         server ??= new ScriptedServer();
         var state = NewAppState(server);
         Services.AddSingleton(state);
+        // ModalDialog (the dialog's frame) shows and closes it through the studylifeModal interop.
+        Ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var cut = Render<AiConsentModal>(p => p.Add(c => c.Text, Texts));
         return (cut, state.AiConsent, server);
     }
@@ -87,7 +89,7 @@ public class AiConsentModalTests : ConsentBunitTest
     {
         var (cut, _, _) = Render();
 
-        Assert.Empty(cut.FindAll("[role=dialog]"));
+        Assert.Empty(cut.FindAll("dialog"));
     }
 
     [Fact]
@@ -96,10 +98,10 @@ public class AiConsentModalTests : ConsentBunitTest
         var (cut, consent, server) = Render();
 
         _ = AskAsync(consent, server, Status());
-        cut.WaitForElement("[role=dialog]");
+        cut.WaitForElement("dialog");
 
-        var dialog = cut.Find("[role=dialog]");
-        Assert.Equal("true", dialog.GetAttribute("aria-modal"));
+        var dialog = cut.Find("dialog");
+        Assert.Contains("sl-modal", dialog.ClassList); // the shared ModalDialog: native, modal, focus handled
         Assert.Equal("Allow AI?", cut.Find("#" + dialog.GetAttribute("aria-labelledby")).TextContent);
         Assert.False(string.IsNullOrWhiteSpace(cut.Find("#" + dialog.GetAttribute("aria-describedby")).TextContent));
         var recipients = cut.FindAll("li").Select(li => li.TextContent).ToList();
@@ -123,7 +125,7 @@ public class AiConsentModalTests : ConsentBunitTest
         var (cut, consent, server) = Render();
 
         _ = AskAsync(consent, server, Status(known: false));
-        cut.WaitForElement("[role=dialog]");
+        cut.WaitForElement("dialog");
 
         Assert.Contains("The provider the operator configured.", cut.Markup);
         Assert.Empty(cut.FindAll("li"));
@@ -135,13 +137,15 @@ public class AiConsentModalTests : ConsentBunitTest
     {
         var (cut, consent, server) = Render();
         _ = AskAsync(consent, server, Status());
-        cut.WaitForElement("[role=dialog]");
+        cut.WaitForElement("dialog");
 
-        // The backdrop has no click handler at all (unlike every other modal): a consent needs an
-        // explicit answer.
-        Assert.Throws<Bunit.MissingEventHandlerException>(() => cut.Find(".modal-overlay").Click());
+        // Neither a backdrop click nor Escape dismisses it (unlike every other modal): a consent
+        // needs an explicit answer.
+        cut.Find("dialog").Click();
+        await cut.Find("dialog").TriggerEventAsync("oncancel", EventArgs.Empty);
 
-        Assert.NotEmpty(cut.FindAll("[role=dialog]"));
+        Assert.NotEmpty(cut.FindAll("dialog"));
+        Assert.NotNull(consent.Pending);
         Assert.Empty(cut.FindAll(".modal-close")); // no close button
         var buttons = cut.FindAll(".modal-footer button").Select(b => b.TextContent.Trim()).ToList();
         Assert.Equal(["Not now", "Agree"], buttons);
@@ -154,12 +158,12 @@ public class AiConsentModalTests : ConsentBunitTest
         var (cut, consent, server) = Render();
         server.OnJson("POST api/ai/consent/grant", Status(granted: true));
         var ensure = AskAsync(consent, server, Status());
-        cut.WaitForElement("[role=dialog]");
+        cut.WaitForElement("dialog");
 
         cut.FindAll(".modal-footer button")[1].Click();
 
         Assert.True(await ensure);
-        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[role=dialog]")));
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("dialog")));
         Assert.Equal(1, server.Count("POST api/ai/consent/grant"));
     }
 
@@ -168,12 +172,12 @@ public class AiConsentModalTests : ConsentBunitTest
     {
         var (cut, consent, server) = Render();
         var ensure = AskAsync(consent, server, Status());
-        cut.WaitForElement("[role=dialog]");
+        cut.WaitForElement("dialog");
 
         cut.FindAll(".modal-footer button")[0].Click();
 
         Assert.False(await ensure);
-        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[role=dialog]")));
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("dialog")));
         Assert.Empty(cut.FindAll("[role=alert]"));
     }
 
@@ -184,7 +188,7 @@ public class AiConsentModalTests : ConsentBunitTest
         server.On("POST api/ai/consent/withdraw", _ => new HttpResponseMessage(HttpStatusCode.NoContent));
         server.OnJson("GET api/ai/consent", Status(hasKey: true, needsDecision: true));
         var check = consent.CheckAtStartupAsync();
-        cut.WaitForElement("[role=dialog]");
+        cut.WaitForElement("dialog");
 
         Assert.Contains("You already use AI.", cut.Markup);
         cut.FindAll(".modal-footer button")[0].Click();
@@ -199,12 +203,12 @@ public class AiConsentModalTests : ConsentBunitTest
         var (cut, consent, server) = Render();
         server.On("POST api/ai/consent/grant", _ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
         _ = AskAsync(consent, server, Status());
-        cut.WaitForElement("[role=dialog]");
+        cut.WaitForElement("dialog");
 
         cut.FindAll(".modal-footer button")[1].Click();
 
         cut.WaitForElement("[role=alert]");
-        Assert.NotEmpty(cut.FindAll("[role=dialog]"));
+        Assert.NotEmpty(cut.FindAll("dialog"));
         await consent.DeclineAsync();
     }
 
@@ -215,7 +219,7 @@ public class AiConsentModalTests : ConsentBunitTest
         server.OnJson("GET api/ai/consent", Status(fingerprint: 'a'));
         server.OnJson("POST api/ai/consent/grant", Status(fingerprint: 'b'), HttpStatusCode.Conflict);
         var ensure = consent.EnsureConsentAsync();
-        cut.WaitForElement("[role=dialog]");
+        cut.WaitForElement("dialog");
         server.OnJson("GET api/ai/consent", Status(fingerprint: 'b'));
 
         cut.FindAll(".modal-footer button")[1].Click();

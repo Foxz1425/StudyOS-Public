@@ -78,6 +78,5 @@
   "RegisterInviteRequiredHint": "É necessário um link de convite para se registar. Utiliza o link que te foi fornecido.",
   "RegisterInviteInvalid": "Este link de convite é inválido, expirou ou já foi utilizado.",
   "PasskeysRevokeOthers": "Terminar sessão em todos os outros dispositivos",
-  "PasskeysRevokeOthersDone": "Todos os outros dispositivos foram desconectados.",
-  "AriaCloseDialog": "Fechar caixa de diálogo"
+  "PasskeysRevokeOthersDone": "Todos os outros dispositivos foram desconectados."
 }

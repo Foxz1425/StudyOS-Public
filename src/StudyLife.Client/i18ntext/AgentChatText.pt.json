@@ -15,6 +15,5 @@
   "ErrorGeneric": "Algo correu mal. Tente novamente.",
   "PendingActionTitle": "Esta ação precisa da sua confirmação",
   "Approve": "Aprovar",
-  "Reject": "Rejeitar",
-  "AriaCloseDialog": "Fechar caixa de diálogo"
+  "Reject": "Rejeitar"
 }

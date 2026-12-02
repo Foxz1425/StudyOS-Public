@@ -78,6 +78,5 @@
   "RegisterInviteRequiredHint": "Un lien d'invitation est requis pour s'inscrire. Merci d'utiliser le lien qui vous a été communiqué.",
   "RegisterInviteInvalid": "Ce lien d'invitation est invalide, expiré ou déjà utilisé.",
   "PasskeysRevokeOthers": "Se déconnecter de tous les autres appareils",
-  "PasskeysRevokeOthersDone": "Tous les autres appareils ont été déconnectés.",
-  "AriaCloseDialog": "Fermer la boîte de dialogue"
+  "PasskeysRevokeOthersDone": "Tous les autres appareils ont été déconnectés."
 }

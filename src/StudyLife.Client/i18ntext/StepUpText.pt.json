@@ -15,7 +15,6 @@
   "Working": "A processar…",
   "PasskeyFailed": "O pedido da chave de acesso não foi concluído. Tente novamente ou confirme de outra forma.",
   "CancelButton": "Cancelar",
-  "CloseDialog": "Fechar diálogo",
   "ErrorRejected": "Essa confirmação não foi aceite.",
   "ErrorMissing": "Confirme com uma chave de acesso, a sua palavra-passe ou um código de recuperação.",
   "ErrorTooMany": "Demasiadas tentativas. Aguarde alguns minutos.",

@@ -24,202 +24,179 @@
    session that confirmed its user moments ago (2026-11-16 audit M1): when the server answers
    step-up-required, StepUpDialog asks for the proof and the action runs again. *@
 
-@if (Open)
-{
-    <div class="modal-overlay" @onclick="CloseAsync">
-        <div class="modal pdm-modal" role="dialog" aria-modal="true" aria-labelledby="passkeys-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="passkeys-title">@T.PasskeysTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="CloseAsync">✕</button>
-            </div>
-            <div class="modal-body">
-                @if (_loading)
-                {
-                    <p class="ss-desc">@T.PasskeysLoading</p>
-                }
-                else if (_notLoggedIn)
-                {
-                    <p class="ss-desc">@T.PasskeysNotLoggedIn</p>
-                    <a href="/login" class="btn-primary" style="text-align:center;">@T.PasskeysGoToLogin</a>
-                }
-                else if (_error != null)
-                {
-                    <p class="ss-desc" style="color:var(--danger)">@_error</p>
-                }
-                else
-                {
-                    @if (_info != null)
+<ModalDialog Open="Open" Title="@T.PasskeysTitle" OnClose="CloseAsync" CloseOnBackdrop="true" Class="pdm-modal">
+    <div class="modal-body">
+        @if (_loading)
+        {
+            <p class="ss-desc">@T.PasskeysLoading</p>
+        }
+        else if (_notLoggedIn)
+        {
+            <p class="ss-desc">@T.PasskeysNotLoggedIn</p>
+            <a href="/login" class="btn-primary" style="text-align:center;">@T.PasskeysGoToLogin</a>
+        }
+        else if (_error != null)
+        {
+            <p class="ss-desc" style="color:var(--danger)">@_error</p>
+        }
+        else
+        {
+            @if (_info != null)
+            {
+                <p class="ss-desc">@_info</p>
+            }
+            @if (_devices.Count == 0)
+            {
+                <p class="ss-desc">@T.PasskeysEmpty</p>
+            }
+            else
+            {
+                <div class="pdm-list">
+                    @foreach (var device in _devices)
                     {
-                        <p class="ss-desc">@_info</p>
-                    }
-                    @if (_devices.Count == 0)
-                    {
-                        <p class="ss-desc">@T.PasskeysEmpty</p>
-                    }
-                    else
-                    {
-                        <div class="pdm-list">
-                            @foreach (var device in _devices)
-                            {
-                                var d = device;
-                                <div class="pdm-row @(d.Pending ? "pdm-row-pending" : "")">
-                                    <div class="pdm-row-main">
-                                        @if (_editingId == d.Id)
+                        var d = device;
+                        <div class="pdm-row @(d.Pending ? "pdm-row-pending" : "")">
+                            <div class="pdm-row-main">
+                                @if (_editingId == d.Id)
+                                {
+                                    <input class="input" type="text" maxlength="100" @bind="_editLabel" @bind:event="oninput" />
+                                    <div style="display:flex; gap:0.4rem; margin-top:0.3rem;">
+                                        <button type="button" class="btn-primary" @onclick="() => SaveLabelAsync(d)" disabled="@_working">@T.PasskeysSave</button>
+                                        <button type="button" class="btn-secondary" @onclick="() => _editingId = null" disabled="@_working">@T.PasskeysCancel</button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="pdm-row-label">
+                                        <span>@LabelFor(d)</span>
+                                        @if (d.Pending)
                                         {
-                                            <input class="input" type="text" maxlength="100" @bind="_editLabel" @bind:event="oninput" />
-                                            <div style="display:flex; gap:0.4rem; margin-top:0.3rem;">
-                                                <button type="button" class="btn-primary" @onclick="() => SaveLabelAsync(d)" disabled="@_working">@T.PasskeysSave</button>
-                                                <button type="button" class="btn-secondary" @onclick="() => _editingId = null" disabled="@_working">@T.PasskeysCancel</button>
-                                            </div>
-                                        }
-                                        else
-                                        {
-                                            <div class="pdm-row-label">
-                                                <span>@LabelFor(d)</span>
-                                                @if (d.Pending)
-                                                {
-                                                    <span class="pdm-pending-badge">@T.PasskeysPendingBadge</span>
-                                                }
-                                            </div>
-                                            @if (d.Pending)
-                                            {
-                                                <div class="pdm-row-meta">@T.PasskeysPendingExplanation</div>
-                                            }
-                                            else
-                                            {
-                                                <div class="pdm-row-meta">@string.Format(T.PasskeysCreatedFormat ?? "", LocalDate.Short(d.CreatedAt.ToLocalTime())) · @LastUsedLabel(d)</div>
-                                            }
+                                            <span class="pdm-pending-badge">@T.PasskeysPendingBadge</span>
                                         }
                                     </div>
-                                    @if (_editingId != d.Id && d.Pending)
+                                    @if (d.Pending)
                                     {
-                                        <div style="display:flex; gap:0.4rem; flex-shrink:0;">
-                                            <button type="button" class="btn-primary" @onclick="() => ApproveAsync(d)" disabled="@_working">@T.PasskeysApprove</button>
-                                            <button type="button" class="btn-danger" @onclick="() => _confirmDeleteDevice = d">@T.PasskeysReject</button>
-                                        </div>
+                                        <div class="pdm-row-meta">@T.PasskeysPendingExplanation</div>
                                     }
-                                    else if (_editingId != d.Id)
+                                    else
                                     {
-                                        <div style="display:flex; gap:0.4rem; flex-shrink:0;">
-                                            <button type="button" class="btn-secondary" @onclick="() => StartEdit(d)">@T.PasskeysRename</button>
-                                            <button type="button" class="btn-danger" @onclick="() => _confirmDeleteDevice = d">@T.PasskeysRemove</button>
-                                        </div>
+                                        <div class="pdm-row-meta">@string.Format(T.PasskeysCreatedFormat ?? "", LocalDate.Short(d.CreatedAt.ToLocalTime())) · @LastUsedLabel(d)</div>
                                     }
+                                }
+                            </div>
+                            @if (_editingId != d.Id && d.Pending)
+                            {
+                                <div style="display:flex; gap:0.4rem; flex-shrink:0;">
+                                    <button type="button" class="btn-primary" @onclick="() => ApproveAsync(d)" disabled="@_working">@T.PasskeysApprove</button>
+                                    <button type="button" class="btn-danger" @onclick="() => _confirmDeleteDevice = d">@T.PasskeysReject</button>
+                                </div>
+                            }
+                            else if (_editingId != d.Id)
+                            {
+                                <div style="display:flex; gap:0.4rem; flex-shrink:0;">
+                                    <button type="button" class="btn-secondary" @onclick="() => StartEdit(d)">@T.PasskeysRename</button>
+                                    <button type="button" class="btn-danger" @onclick="() => _confirmDeleteDevice = d">@T.PasskeysRemove</button>
                                 </div>
                             }
                         </div>
                     }
-                    @if (_linkCode != null)
-                    {
-                        <div class="setup-section" style="margin-bottom:0.75rem;">
-                            <p class="ss-desc">@string.Format(T.LinkNewDeviceInstructions ?? "", T.GoToLinkDeviceLink)</p>
-                            <p style="font-size:1.4rem; font-weight:600; letter-spacing:0.05em; text-align:center; margin:0.5rem 0;">@_linkCode</p>
-                            <p class="ss-desc" style="text-align:center;">@Plural.Format(T.LinkNewDeviceExpiresFormat, _linkCodeExpiresInMinutes)</p>
-                            <button type="button" class="btn-secondary" @onclick="FinishLinkDeviceAsync">@T.LinkNewDeviceDone</button>
-                        </div>
-                    }
-                    <button type="button" class="btn-primary" @onclick="AddPasskeyAsync" disabled="@_working">
-                        @(_working ? "…" : T.PasskeysAdd)
-                    </button>
-                    <button type="button" class="btn-secondary" @onclick="StartLinkDeviceAsync" disabled="@_working">
-                        @T.LinkNewDeviceButton
-                    </button>
+                </div>
+            }
+            @if (_linkCode != null)
+            {
+                <div class="setup-section" style="margin-bottom:0.75rem;">
+                    <p class="ss-desc">@string.Format(T.LinkNewDeviceInstructions ?? "", T.GoToLinkDeviceLink)</p>
+                    <p style="font-size:1.4rem; font-weight:600; letter-spacing:0.05em; text-align:center; margin:0.5rem 0;">@_linkCode</p>
+                    <p class="ss-desc" style="text-align:center;">@Plural.Format(T.LinkNewDeviceExpiresFormat, _linkCodeExpiresInMinutes)</p>
+                    <button type="button" class="btn-secondary" @onclick="FinishLinkDeviceAsync">@T.LinkNewDeviceDone</button>
+                </div>
+            }
+            <button type="button" class="btn-primary" @onclick="AddPasskeyAsync" disabled="@_working">
+                @(_working ? "…" : T.PasskeysAdd)
+            </button>
+            <button type="button" class="btn-secondary" @onclick="StartLinkDeviceAsync" disabled="@_working">
+                @T.LinkNewDeviceButton
+            </button>
 
-                    @* Recovery codes: shown once after generation (only hashes stored on the
-                       server), status below; generation goes through the confirmation modal
-                       below because doing so invalidates any existing codes. *@
-                    @if (_recoveryCodes != null)
-                    {
-                        <div class="setup-section" style="margin-bottom:0.75rem;">
-                            <p class="ss-desc">⚠️ @T.RecoveryCodesOnceHint</p>
-                            <p style="font-family:monospace; text-align:center; line-height:1.8; letter-spacing:0.06em; margin:0.5rem 0;">
-                                @foreach (var recoveryCode in _recoveryCodes)
-                                {
-                                    @recoveryCode<br />
-                                }
-                            </p>
-                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                                <button type="button" class="btn-secondary" style="flex:1" @onclick="CopyRecoveryCodesAsync">
-                                    @(_recoveryCopied ? T.RecoveryCodesCopied : T.RecoveryCodesCopy)
-                                </button>
-                                <button type="button" class="btn-secondary" style="flex:1" @onclick="DownloadRecoveryCodesAsync">
-                                    @T.RecoveryCodesDownload
-                                </button>
-                                <button type="button" class="btn-secondary" style="flex:1" @onclick="() => _recoveryCodes = null">
-                                    @T.RecoveryCodesDone
-                                </button>
-                            </div>
-                        </div>
-                    }
-                    else
-                    {
-                        <button type="button" class="btn-secondary" @onclick="() => _confirmRecovery = true" disabled="@_working">
-                            @T.RecoveryCodesButton
-                        </button>
-                        @if (_recoveryStatus is { TotalCount: > 0 })
+            @* Recovery codes: shown once after generation (only hashes stored on the
+               server), status below; generation goes through the confirmation modal
+               below because doing so invalidates any existing codes. *@
+            @if (_recoveryCodes != null)
+            {
+                <div class="setup-section" style="margin-bottom:0.75rem;">
+                    <p class="ss-desc">⚠️ @T.RecoveryCodesOnceHint</p>
+                    <p style="font-family:monospace; text-align:center; line-height:1.8; letter-spacing:0.06em; margin:0.5rem 0;">
+                        @foreach (var recoveryCode in _recoveryCodes)
                         {
-                            <p class="ss-desc" style="text-align:center; margin:0;">
-                                @string.Format(T.RecoveryCodesStatusFormat ?? "", _recoveryStatus.UnusedCount, _recoveryStatus.TotalCount)
-                            </p>
+                            @recoveryCode<br />
                         }
-                    }
-
-                    <button type="button" class="btn-secondary" @onclick="LogoutAsync" disabled="@_working">
-                        @T.PasskeysLogout
-                    </button>
-                    <button type="button" class="btn-secondary" @onclick="RevokeOtherSessionsAsync" disabled="@_working">
-                        @T.PasskeysRevokeOthers
-                    </button>
+                    </p>
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                        <button type="button" class="btn-secondary" style="flex:1" @onclick="CopyRecoveryCodesAsync">
+                            @(_recoveryCopied ? T.RecoveryCodesCopied : T.RecoveryCodesCopy)
+                        </button>
+                        <button type="button" class="btn-secondary" style="flex:1" @onclick="DownloadRecoveryCodesAsync">
+                            @T.RecoveryCodesDownload
+                        </button>
+                        <button type="button" class="btn-secondary" style="flex:1" @onclick="() => _recoveryCodes = null">
+                            @T.RecoveryCodesDone
+                        </button>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <button type="button" class="btn-secondary" @onclick="() => _confirmRecovery = true" disabled="@_working">
+                    @T.RecoveryCodesButton
+                </button>
+                @if (_recoveryStatus is { TotalCount: > 0 })
+                {
+                    <p class="ss-desc" style="text-align:center; margin:0;">
+                        @string.Format(T.RecoveryCodesStatusFormat ?? "", _recoveryStatus.UnusedCount, _recoveryStatus.TotalCount)
+                    </p>
                 }
-            </div>
-        </div>
-    </div>
-}
+            }
 
-@if (_confirmRecovery)
-{
-    <div class="modal-overlay" @onclick="() => _confirmRecovery = false">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="passkeys-recovery-confirm-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="passkeys-recovery-confirm-title">@T.RecoveryCodesConfirmTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => _confirmRecovery = false">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @T.RecoveryCodesConfirmWarning</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="() => _confirmRecovery = false" disabled="@_working">
-                    @T.PasskeysCancel
-                </button>
-                <button type="button" class="btn-primary" @onclick="GenerateRecoveryCodesAsync" disabled="@_working">
-                    @(_working ? "…" : T.RecoveryCodesButton)
-                </button>
-            </div>
-        </div>
+            <button type="button" class="btn-secondary" @onclick="LogoutAsync" disabled="@_working">
+                @T.PasskeysLogout
+            </button>
+            <button type="button" class="btn-secondary" @onclick="RevokeOtherSessionsAsync" disabled="@_working">
+                @T.PasskeysRevokeOthers
+            </button>
+        }
     </div>
-}
+</ModalDialog>
 
-@if (_confirmDeleteDevice != null)
-{
-    <div class="modal-overlay" @onclick="() => _confirmDeleteDevice = null">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="passkeys-delete-confirm-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="passkeys-delete-confirm-title">@T.PasskeysConfirmTitle</h3>
-                <button type="button" class="modal-close" aria-label="@T.AriaCloseDialog" @onclick="() => _confirmDeleteDevice = null">✕</button>
-            </div>
-            <div class="modal-body">
-                <p>⚠️ @string.Format(T.PasskeysConfirmWarning ?? "", LabelFor(_confirmDeleteDevice))</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" @onclick="() => _confirmDeleteDevice = null" disabled="@_working">
-                    @T.PasskeysCancel
-                </button>
-                <button type="button" class="btn-danger" @onclick="() => DeleteDeviceAsync(_confirmDeleteDevice)" disabled="@_working">
-                    @(_working ? "…" : T.PasskeysRemove)
-                </button>
-            </div>
-        </div>
+@* The confirmations and the step-up stack on top of the manager (all are ModalDialogs). *@
+<ModalDialog Open="_confirmRecovery" Title="@T.RecoveryCodesConfirmTitle" OnClose="() => _confirmRecovery = false" CloseOnBackdrop="true">
+    <div class="modal-body">
+        <p>⚠️ @T.RecoveryCodesConfirmWarning</p>
     </div>
+    <div class="modal-footer">
+        <button type="button" class="btn-secondary" @onclick="() => _confirmRecovery = false" disabled="@_working">
+            @T.PasskeysCancel
+        </button>
+        <button type="button" class="btn-primary" @onclick="GenerateRecoveryCodesAsync" disabled="@_working">
+            @(_working ? "…" : T.RecoveryCodesButton)
+        </button>
+    </div>
+</ModalDialog>
+
+@if (_confirmDeleteDevice is { } confirmDevice)
+{
+    <ModalDialog Open="true" Title="@T.PasskeysConfirmTitle" OnClose="() => _confirmDeleteDevice = null" CloseOnBackdrop="true">
+        <div class="modal-body">
+            <p>⚠️ @string.Format(T.PasskeysConfirmWarning ?? "", LabelFor(confirmDevice))</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" @onclick="() => _confirmDeleteDevice = null" disabled="@_working">
+                @T.PasskeysCancel
+            </button>
+            <button type="button" class="btn-danger" @onclick="() => DeleteDeviceAsync(confirmDevice)" disabled="@_working">
+                @(_working ? "…" : T.PasskeysRemove)
+            </button>
+        </div>
+    </ModalDialog>
 }
 
 <StepUpDialog Open="_stepUpOpen" OnConfirmed="OnStepUpConfirmedAsync" OnCancel="() => { _stepUpOpen = false; _afterStepUp = null; }" />

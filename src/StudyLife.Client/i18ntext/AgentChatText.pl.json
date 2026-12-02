@@ -15,6 +15,5 @@
   "ErrorGeneric": "Coś poszło nie tak. Spróbuj ponownie.",
   "PendingActionTitle": "Ta czynność wymaga Twojego potwierdzenia",
   "Approve": "Zatwierdź",
-  "Reject": "Odrzuć",
-  "AriaCloseDialog": "Zamknij okno dialogowe"
+  "Reject": "Odrzuć"
 }

@@ -15,7 +15,6 @@
   "Working": "Käsitellään…",
   "PasskeyFailed": "Pääsyavainpyyntö ei valmistunut. Yritä uudelleen tai vahvista toisella tavalla.",
   "CancelButton": "Peruuta",
-  "CloseDialog": "Sulje ikkuna",
   "ErrorRejected": "Vahvistusta ei hyväksytty.",
   "ErrorMissing": "Vahvista pääsyavaimella, salasanallasi tai palautuskoodilla.",
   "ErrorTooMany": "Liian monta yritystä. Odota muutama minuutti.",

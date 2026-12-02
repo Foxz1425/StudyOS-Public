@@ -78,6 +78,5 @@
   "RegisterInviteRequiredHint": "A regisztrációhoz meghívólink szükséges. Használd a kapott linket.",
   "RegisterInviteInvalid": "Ez a meghívólink érvénytelen, lejárt, vagy már felhasználták.",
   "PasskeysRevokeOthers": "Kijelentkezés minden más eszközön",
-  "PasskeysRevokeOthersDone": "Minden más eszköz ki lett jelentkeztetve.",
-  "AriaCloseDialog": "Párbeszédpanel bezárása"
+  "PasskeysRevokeOthersDone": "Minden más eszköz ki lett jelentkeztetve."
 }

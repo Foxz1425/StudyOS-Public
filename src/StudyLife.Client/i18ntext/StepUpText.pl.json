@@ -15,7 +15,6 @@
   "Working": "Trwa przetwarzanie…",
   "PasskeyFailed": "Prośba o klucz dostępu nie została ukończona. Spróbuj ponownie lub potwierdź w inny sposób.",
   "CancelButton": "Anuluj",
-  "CloseDialog": "Zamknij okno",
   "ErrorRejected": "To potwierdzenie nie zostało zaakceptowane.",
   "ErrorMissing": "Potwierdź kluczem dostępu, hasłem lub kodem odzyskiwania.",
   "ErrorTooMany": "Zbyt wiele prób. Odczekaj kilka minut.",

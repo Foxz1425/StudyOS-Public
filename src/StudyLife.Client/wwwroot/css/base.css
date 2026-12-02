@@ -631,16 +631,14 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 .lang-option .lang-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
 /* === Global search overlay (Ctrl+K, GlobalSearch.razor) === */
-/* Builds on .modal-overlay (shared.css, z-index 1000 - above sidebar 100/200 and
-   the fab-dial 110); the modifier only moves the box towards the top. */
-.gs-overlay {
-    align-items: flex-start;
-    padding: 12vh 1rem 1rem;
-}
+/* A ModalDialog (shared.css, dialog.sl-modal) whose panel is .modal.gs-box: the palette sits
+   towards the top instead of the centre and keeps its own, wider and flatter look. ".modal.gs-box"
+   outranks the generic .modal rules, which shared.css loads after this file. */
+dialog.sl-modal:has(> .gs-box) { margin-top: 12vh; }
 
-.gs-box {
-    width: 100%;
-    max-width: 560px;
+.modal.gs-box {
+    width: 560px;
+    max-width: calc(100vw - 2rem);
     background: var(--bg2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -715,8 +713,8 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 }
 
 @media (max-width: 768px) {
-    .gs-overlay { padding: 8vh 0.75rem 1rem; }
-    .gs-box { max-width: 100%; }
+    dialog.sl-modal:has(> .gs-box) { margin-top: 8vh; }
+    .modal.gs-box { max-width: calc(100vw - 1.5rem); }
 }
 
 /* === Main Content === */

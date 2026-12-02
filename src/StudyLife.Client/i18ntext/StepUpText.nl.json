@@ -15,7 +15,6 @@
   "Working": "Bezig…",
   "PasskeyFailed": "De passkey-aanvraag is niet voltooid. Probeer het opnieuw of bevestig op een andere manier.",
   "CancelButton": "Annuleren",
-  "CloseDialog": "Dialoogvenster sluiten",
   "ErrorRejected": "Die bevestiging is niet geaccepteerd.",
   "ErrorMissing": "Bevestig met een passkey, je wachtwoord of een herstelcode.",
   "ErrorTooMany": "Te veel pogingen. Wacht een paar minuten.",

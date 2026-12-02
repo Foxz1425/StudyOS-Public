@@ -12,23 +12,19 @@
    api/auth/account/reauth) and raises OnConfirmed - the host then repeats its request. Which proofs are
    offered follows the account (passkey, password) like the password and deletion cards. *@
 
-@if (Open && T is not null)
+@* A ModalDialog of its own, so it stacks on top of the dialog it was opened from (the passkey
+   manager, the account deletion). *@
+@if (T is not null)
 {
-    <div class="modal-overlay" @onclick="CancelAsync">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="step-up-title" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <h3 id="step-up-title">@T.Title</h3>
-                <button type="button" class="modal-close" aria-label="@T.CloseDialog" @onclick="CancelAsync">✕</button>
-            </div>
-            <FreshProofPicker Dialog="true" Labels="Labels" HasPasskey="_hasPasskey" HasPassword="_hasPassword"
-                              Busy="_busy" Error="@_error" PasswordInputId="step-up-password" RecoveryInputId="step-up-recovery"
-                              OnProof="ConfirmAsync" OnCeremonyFailed="message => _error = message">
-                <Secondary>
-                    <button type="button" class="btn-secondary" @onclick="CancelAsync" disabled="@_busy">@T.CancelButton</button>
-                </Secondary>
-            </FreshProofPicker>
-        </div>
-    </div>
+    <ModalDialog Open="Open" Title="@T.Title" OnClose="CancelAsync" CloseOnBackdrop="true">
+        <FreshProofPicker Dialog="true" Labels="Labels" HasPasskey="_hasPasskey" HasPassword="_hasPassword"
+                          Busy="_busy" Error="@_error" PasswordInputId="step-up-password" RecoveryInputId="step-up-recovery"
+                          OnProof="ConfirmAsync" OnCeremonyFailed="message => _error = message">
+            <Secondary>
+                <button type="button" class="btn-secondary" @onclick="CancelAsync" disabled="@_busy">@T.CancelButton</button>
+            </Secondary>
+        </FreshProofPicker>
+    </ModalDialog>
 }
 
 @code {

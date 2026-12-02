@@ -387,12 +387,18 @@ public class PasskeyDeviceManagerRecoveryCodesDownloadTests : ConsentBunitTest
         return cut;
     }
 
+    /// <summary>The codes are on screen before the recovery status that follows them has loaded; that
+    /// last render can replace the button's handler between finding and clicking it. A click that hit
+    /// a replaced handler did nothing, so it is simply tried again on the current markup.</summary>
+    private static void ClickDownload(IRenderedComponent<PasskeyDeviceManager> cut) =>
+        cut.WaitForAssertion(() => cut.FindAll("button").Single(b => b.TextContent.Trim() == "RecoveryCodesDownload").Click(), ChainTimeout);
+
     [Fact]
     public void TheRecoveryCodesDownload_GoesThroughTheFileDownloadService()
     {
         var cut = RenderWithFreshCodes();
 
-        cut.FindAll("button").Single(b => b.TextContent.Trim() == "RecoveryCodesDownload").Click();
+        ClickDownload(cut);
 
         cut.WaitForAssertion(() => Assert.Single(_downloads.Saved), ChainTimeout);
         var file = _downloads.Saved[0];
@@ -407,7 +413,7 @@ public class PasskeyDeviceManagerRecoveryCodesDownloadTests : ConsentBunitTest
         var cut = RenderWithFreshCodes();
         _downloads.Failure = new InvalidOperationException("no sheet");
 
-        cut.FindAll("button").Single(b => b.TextContent.Trim() == "RecoveryCodesDownload").Click();
+        ClickDownload(cut);
 
         cut.WaitForAssertion(() => Assert.Contains("PasskeysActionFailed", cut.Markup), ChainTimeout);
     }
