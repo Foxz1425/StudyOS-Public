@@ -86,10 +86,11 @@ public partial class BackgroundTaskService
     }
 
     /// <summary>
-    /// Gentle mid-week nudge: checked from Thursday onward, fires if the hours studied so far
-    /// are significantly (&lt;50%) below the proportional path toward WeeklyGoalMinHours (path = goal ×
-    /// elapsed week fraction, the same proration idea as StudyMetrics.ProrateMonthlyTarget,
-    /// deliberately kept local here rather than added there - this is a pure push heuristic, not a UI target value).
+    /// Gentle mid-week nudge. WHEN it may fire is unchanged: opt-in toggle, from Thursday onward,
+    /// hourly-gated, at most once per ISO week. WHETHER the user is behind is no longer a local
+    /// heuristic: it is the dashboard's rule, <see cref="TargetStatus.IsBehind"/> of the current
+    /// week of the active study programme from <see cref="StudyMetrics.CalcTargetStatus"/> (see <see cref="EvaluateWeeklyGoalNudge"/>),
+    /// so push and dashboard can never contradict each other.
     /// </summary>
     internal async Task RunWeeklyGoalNudgeCheckAsync(StudyLifeDb db, Func<Task<List<PushSubscriptionEntity>>> getSubscriptions)
     {
@@ -97,28 +98,26 @@ public partial class BackgroundTaskService
         if (settings is not { WeeklyGoalNudgeEnabled: true }) return;
 
         var now = LocalNow;
-        // ISO weekday (Monday=1..Sunday=7): "Thursday or later" means isoDayOfWeek >= 4.
-        var isoDayOfWeek = ((int)now.DayOfWeek + 6) % 7 + 1;
-        if (isoDayOfWeek < 4) return;
-
         var weekId = $"{System.Globalization.ISOWeek.GetYear(now)}-W{System.Globalization.ISOWeek.GetWeekOfYear(now):D2}";
         var key = $"weeklygoalnudge:{weekId}";
         if (await db.SentReminders.AnyAsync(r => r.Key == key)) return;
 
-        var today = now.Date;
-        var weekStart = StudyMetrics.WeekStartOf(today);
+        // Same scope as the dashboard metrics: only sessions of the ACTIVE study programme count,
+        // resolved by the shared ProgrammeScopeResolver (the one MetricsController uses).
+        var scope = await new ProgrammeScopeResolver(db).ResolveAsync(null, settings.ActiveStudyProgramId);
+        if (scope == null) return;
+        var programmeCourseIds = scope.CourseIds;
 
-        var thisWeek = await db.Sessions
-            .Where(s => s.StartTime.Date >= weekStart && (s.IsCompleted || s.EndTime <= now))
-            .Select(s => new { s.StartTime, s.EndTime })
+        // The same week window as MetricsController (Monday up to the next Monday).
+        var weekStart = StudyMetrics.WeekStartOf(now.Date);
+        var weekEnd = weekStart.AddDays(7);
+        var entities = await db.Sessions
+            .Where(s => s.StartTime >= weekStart && s.StartTime < weekEnd && programmeCourseIds.Contains(s.CourseId))
             .ToListAsync();
-        var studiedHours = thisWeek.Sum(s => (s.EndTime - s.StartTime).TotalHours);
-
-        // Elapsed week fraction (0..1) on an hour basis, capped at one full week.
-        var elapsedFraction = Math.Min(1.0, (now - weekStart).TotalHours / (7 * 24));
-        var expectedSoFar = settings.WeeklyGoalMinHours * elapsedFraction;
-        if (expectedSoFar <= 0 || studiedHours >= expectedSoFar * 0.5) return;
-
+        var status = EvaluateWeeklyGoalNudge(
+            entities.Select(SessionService.ToDto), now, settings.WeeklyGoalMinHours, settings.WeeklyGoalMaxHours);
+        if (status is not { } weekStatus) return;
+        var studiedHours = weekStatus.StudiedHours;
         var subscriptions = await getSubscriptions();
         if (!await HasPushRecipientsAsync(subscriptions)) return;
 
@@ -146,6 +145,25 @@ public partial class BackgroundTaskService
             await db.SaveChangesAsync();
     }
 
+    /// <summary>
+    /// The mid-week nudge decision, pure so it can be tested without a clock or a database. Returns
+    /// the week's <see cref="TargetStatus"/> when a nudge is due, otherwise null. Due means: it is
+    /// Thursday or later (the nudge stays a MID-WEEK nudge even though the dashboard warning can
+    /// show from Tuesday) and <see cref="TargetStatus.IsBehind"/>, the one pace rule shared with
+    /// the dashboard, holds. No goal (max 0) never nudges. There is no second threshold here.
+    /// </summary>
+    internal static TargetStatus? EvaluateWeeklyGoalNudge(
+        IEnumerable<StudySessionDto> sessions, DateTime now, int weeklyMinHours, int weeklyMaxHours)
+    {
+        // ISO weekday (Monday=1..Sunday=7): "Thursday or later" means isoDayOfWeek >= 4.
+        var isoDayOfWeek = ((int)now.DayOfWeek + 6) % 7 + 1;
+        if (isoDayOfWeek < 4) return null;
+
+        var weekStart = StudyMetrics.WeekStartOf(now.Date);
+        var status = StudyMetrics.CalcTargetStatus(
+            sessions, weekStart, weekStart.AddDays(7), now, weeklyMinHours, weeklyMaxHours);
+        return status.IsBehind ? status : null;
+    }
     /// <summary>
     /// "Almost done" nudge per active course (selected, not completed): &gt;=85% but &lt;100%
     /// topic progress (CourseGoalEntity.CompletedTopics vs. CourseDto.Topics, the same formula
