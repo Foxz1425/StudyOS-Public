@@ -6,7 +6,6 @@
   "RowPush": "Mitteilungen",
   "RowAi": "KI-Add-on",
   "PushWeb": "Web Push, direkt von diesem Server",
-  "PushAppleDirect": "Apple-Mitteilungen, direkt von diesem Server, sofern er dafür eingerichtet ist",
   "PushAppleRelay": "Apple-Mitteilungen über das StudyAtrium-Relay",
   "PushUnavailable": "Auf diesem Gerät nicht verfügbar",
   "AiNotConfigured": "Auf diesem Server nicht eingerichtet",

@@ -77,16 +77,14 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
     private RelayClient? _client;
     private HttpClient? _http;
 
-    /// <summary>The production adapter: the server's relay identity and the configured relay.
-    /// Nothing is built - no HttpClient, no client - until the first push is sent, and nothing
-    /// ever while the integration is off.</summary>
-    public RelayDevicePush(PushRelayIdentityProvider identity, IOptions<PushRelayOptions> options,
+    /// <summary>The production adapter: the server's relay identity and the built-in relay
+    /// (<see cref="PushRelayApp"/>). Nothing is built - no HttpClient, no client - until the first
+    /// push is sent, and nothing ever while the integration is switched off.</summary>
+    public RelayDevicePush(PushRelayIdentityProvider identity,
         RelayPause pause, ILogger<RelayDevicePush> logger, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(pause);
-        // Read once, like the identity: the integration is settled at startup.
-        var relay = options.Value;
         _identity = () => identity.Identity;
         _logger = logger;
         _time = timeProvider ?? TimeProvider.System;
@@ -95,16 +93,16 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
         _clockSkew = new ThrottledNotice(_time, NoticeInterval);
         _createClient = serverIdentity =>
         {
-            // PushRelay:BaseUrl is operator configuration (validated at startup: https, a host and
-            // nothing else). The client reaches that one host and the library's transport posts
-            // to its /v1/push only, reading at most its response cap.
+            // The relay address is built in (https, a host and nothing else). The client reaches
+            // that one host and the library's transport posts to its /v1/push only, reading at
+            // most its response cap.
             _http = new HttpClient(OperatorHostHttp.CreateHandler(ConnectTimeout), disposeHandler: true)
             {
                 Timeout = Timeout.InfiniteTimeSpan, // the transport bounds every request itself
             };
-            var transport = new HttpRelayTransport(_http, new Uri(relay.BaseUrl!),
+            var transport = new HttpRelayTransport(_http, PushRelayApp.BaseAddress,
                 new HttpRelayTransportOptions { Timeout = SendTimeout });
-            return new RelayClient(serverIdentity, relay.AppId!, transport, new Clock(_time), new SystemRandomSource());
+            return new RelayClient(serverIdentity, PushRelayApp.AppId, transport, new Clock(_time), new SystemRandomSource());
         };
     }
 
@@ -172,8 +170,7 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
     public Task<DeliveryOutcome> UpdateLiveActivityAsync(RelayActivityTarget target, LiveActivityState state,
         DateTimeOffset staleAt, PhaseAnnouncement? announcement, CancellationToken cancellationToken)
     {
-        // The provider keeps the update until the card goes stale and drops it afterwards, the
-        // same instant the direct way sends as apns-expiration.
+        // The provider keeps the update until the card goes stale and drops it afterwards.
         var ttl = (int)Math.Clamp((long)(staleAt - _time.GetUtcNow()).TotalSeconds, 0, MaxTtlSeconds);
         // A phase change must arrive at once (owner decision 2026-11-30: time_sensitive becomes the
         // provider's immediate priority); a silent update may wait for the device's power budget.
@@ -186,9 +183,8 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
     public Task<DeliveryOutcome> EndLiveActivityAsync(RelayActivityTarget target, LiveActivityState state,
         CancellationToken cancellationToken)
     {
-        // Dismissed at once, as on the direct way. Sent with the update's urgency (owner decision
-        // 2026-12-01: the end stays time_sensitive): the end is the timer's last phase change, and
-        // the direct way sends it with immediate priority too.
+        // Dismissed at once. Sent with the update's urgency (the end stays time_sensitive): the
+        // end is the timer's last phase change.
         var dismissAt = _time.GetUtcNow().ToUnixTimeSeconds();
         return SendLiveActivityAsync(target, state, null, new Delivery(Urgency.TimeSensitive, LiveActivityEndTtlSeconds),
             (token, stateJson, _) => LiveActivityPush.End(token, stateJson, dismissAt: dismissAt),
@@ -212,15 +208,16 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
                 return DeliveryOutcome.RegistrationInvalid;
             }
 
-            // The activity token is fine for the direct way (which accepts a wider alphabet) and
-            // stays; this way cannot carry it.
+            // The relay is the only way and cannot carry this token (it accepts hex only, a
+            // narrower alphabet than the storage does): the token can never be served, so it is
+            // reported as gone and deleted by the caller; the app registers a new one.
             if (!RelayLiveActivityContent.IsActivityToken(target.ActivityToken))
             {
-                _logger.LogWarning("A Live Activity token does not have the shape the push relay accepts (hex, 32 to 256 characters); nothing was sent through the relay.");
-                return DeliveryOutcome.NotDelivered;
+                _logger.LogWarning("A Live Activity token does not have the shape the push relay accepts (hex, 32 to 256 characters); nothing was sent and the token is removed.");
+                return DeliveryOutcome.TargetGone;
             }
 
-            // A state the profile does not accept could never be sent, here or another way: the
+            // A state the profile does not accept could never be sent: the
             // caller is told so explicitly and replaces it (the worker ends the activity with a
             // valid state and stops the timer, logging which timer it was).
             if (!RelayLiveActivityContent.TryWriteState(state, out var stateJson))
@@ -255,7 +252,7 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
     /// <summary>Signs and sends one request within <see cref="_sendTimeout"/>, with the one
     /// correction the contract allows after <c>clock_skew</c>, and maps the answer. While the relay's
     /// <c>retry_after</c> pause runs (<see cref="RelayPause"/>) nothing is sent: the push is reported
-    /// as provably not delivered, so the caller's fallback rules apply.</summary>
+    /// as provably not delivered (<see cref="DeliveryOutcome.NotDelivered"/>).</summary>
     private async Task<DeliveryOutcome> SendOnceAsync(RelayClient client, PushRequest request, PushKind kind,
         CancellationToken cancellationToken)
     {
@@ -322,7 +319,7 @@ public sealed class RelayDevicePush : IRelayDevicePush, IDisposable
 
             // The provider no longer knows the token in the request: for an alert the device's
             // token behind the ticket, for a Live Activity push the activity token in the body.
-            // That target will never work again, and neither would the same push another way.
+            // That target will never work again.
             case PushOutcome.TokenInvalid:
                 return DeliveryOutcome.TargetGone;
 

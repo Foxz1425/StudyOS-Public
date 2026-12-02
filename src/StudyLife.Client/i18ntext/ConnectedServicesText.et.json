@@ -6,7 +6,6 @@
   "RowPush": "Teavitused",
   "RowAi": "AI-lisa",
   "PushWeb": "Web Push, otse sellest serverist",
-  "PushAppleDirect": "Apple’i teavitused, mida see server saadab otse, kui see on selleks seadistatud",
   "PushAppleRelay": "Apple’i teavitused StudyAtriumi releeteenuse kaudu",
   "PushUnavailable": "Selles seadmes pole saadaval",
   "AiNotConfigured": "Selles serveris pole seadistatud",

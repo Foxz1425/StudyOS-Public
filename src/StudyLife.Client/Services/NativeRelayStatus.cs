@@ -16,7 +16,7 @@ public enum NativeRelayState
     NotApplicable = 0,
 
     /// <summary>The server offers no relay this app takes (none, switched off, another relay instance
-    /// or contract). Pushes reach the device on the direct Apple way, if the server has one.</summary>
+    /// or contract). The device then receives no server notifications.</summary>
     NotOffered = 1,
 
     /// <summary>This device cannot register with the relay (no device attestation, a simulator, a build

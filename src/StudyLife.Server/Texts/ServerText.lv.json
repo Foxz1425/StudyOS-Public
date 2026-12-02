@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Pirmais kurss pabeigts 🎓",
   "achievement.allCourses": "Visi kursi pabeigti 🏆",
   "record.title": "Jauns rekords! 🏆",
-  "record.body": "Jauns rekords: {0:0.#} st. pēc kārtas!",
-  "liveActivity.break.title": "Laiks pārtraukumam",
-  "liveActivity.break.body": "{0}: aplis {1}/{2} pabeigts – pārtraukums {3} min.",
-  "liveActivity.focus.title": "Atpakaļ pie darba",
-  "liveActivity.focus.body": "{0}: aplis {1}/{2} – fokuss {3} min."
+  "record.body": "Jauns rekords: {0:0.#} st. pēc kārtas!"
 }

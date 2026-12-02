@@ -8,8 +8,7 @@ namespace StudyLife.Server.Services.Push;
 
 /// <summary>
 /// Makes the text of an alert fit the relay's encrypted content (relay.v1, section 9). The product
-/// rule comes first and is the same as on the direct Apple way (<see cref="PushAlertText"/>, counted
-/// in UTF-16 code units). The contract counts something else: the BYTES of the compact JSON
+/// rule comes first (<see cref="PushAlertText"/>, counted in UTF-16 code units). The contract counts something else: the BYTES of the compact JSON
 /// plaintext, UTF-8 after escaping, at most 2560 with the envelope id and the JSON syntax included.
 /// Ordinary text stays far below that (600 code units are at most 1800 bytes); only text full of
 /// control characters, which the plaintext writes as six-byte <c>\u00XX</c> escapes, can exceed it.

@@ -48,14 +48,14 @@ flowchart LR
     subgraph StudyLife["StudyAtrium (this repo, one image)"]
         API["ASP.NET Core REST API\n(StudyLife.Server, Worker:Enabled=false)\nTTS (Piper) + STT (Whisper) in-process"]
         AiProxy["AiProxyController\n(mints short-lived proxy tokens)"]
-        Worker["Worker\n(reminders, reports, nudges,\nachievements, APNs, capture enrichment)\nWorker:Enabled=true"]
+        Worker["Worker\n(reminders, reports, nudges,\nachievements, push relay, capture enrichment)\nWorker:Enabled=true"]
         DB[("SQLite / PostgreSQL\n(CloudNativePG)")]
         Cache[("In-memory / Redis")]
     end
 
     subgraph Platform["Platform services"]
         WebPush["Web Push\n(browser notifications)"]
-        APNs["Apple Push Notification service\n(Live Activity)"]
+        Relay["StudyAtrium push relay\n(iOS alerts, Live Activity)"]
         Telemetry["Prometheus scrape (/metrics)\nOTLP traces to the collector\n(opt-in, Telemetry:*)"]
     end
 
@@ -85,7 +85,7 @@ flowchart LR
     Worker --> DB
     Worker -- "shard coordination" --> Cache
     Worker -- "reminders, reports" --> WebPush
-    Worker -- "Live Activity updates" --> APNs
+    Worker -- "iOS alerts, Live Activity updates" --> Relay
     Worker -- "shared secret\n(capture enrichment)" --> StudyLifeAI
     API -- "GET /metrics, OTLP" --> Telemetry
     Worker -- "GET /metrics, OTLP" --> Telemetry
@@ -317,7 +317,7 @@ https://github.com/user-attachments/assets/0498d54b-f7e3-4854-b7cf-8eea538dd112
 | Database | SQLite via Entity Framework Core (default) - optionally PostgreSQL (Npgsql) for horizontally scalable operation, with twin migrations for both providers |
 | Cache / coordination | In-memory (default) or Redis (`Cache:Provider=Redis`): response caching, session-token cache, rate-limit buckets, worker shard claims, Data Protection key ring |
 | Speech | Piper voices via ONNX Runtime + espeak-ng (`StudyLife.Tts`), Whisper via Whisper.net (`StudyLife.Stt`) - both run inside the server, no external service |
-| Push | Web Push (VAPID) for browsers; for iOS, alerts and Live Activities through the StudyAtrium push relay (contract `relay.v1`) to APNs |
+| Push | Web Push (VAPID) for browsers; for iOS, alerts and Live Activities through the StudyAtrium push relay (contract `relay.v1`, on by default) to APNs |
 | Telemetry | OpenTelemetry: Prometheus exposition on a dedicated port, OTLP trace export, client beacon - all opt-in |
 | Deployment | Kubernetes/K3s via GitOps (Flux), see below - `docker-compose.scale.yml` for local testing of that same setup |
 | CI/CD | GitHub Actions with Semantic Release, Sigstore keyless signing, Trivy, CodeQL, OpenSSF Scorecard |
@@ -353,7 +353,7 @@ On the very first start (no user registered yet), the server prints a one-time s
 
 **The setup code banner.** The banner is written straight to stdout, never through the structured logger, so it carries no log level or properties and cannot show up as a searchable field. It is printed once per first-run event: at startup while the installation is still unclaimed (so an operator who missed it finds it again after a restart), and once when the last account is deleted and the installation returns to first run. It is not printed otherwise. If you ship container stdout to a log aggregator (Loki, ELK), the banner lands there as one plain line per row, so restrict who can read those logs, or take the code from `docker compose logs` directly and treat it as a secret until the first registration is done; it is cleared as soon as the installation is claimed.
 
-**What the server logs.** Operational logs carry ids, counts and outcomes only: user, session, subscription and note ids, notification keys, HTTP statuses, error types. They never carry content: no course names, session topics, note titles, push titles or bodies, Web Push endpoint URLs, APNs tokens, device names or user agents, and no client IP addresses (the only exception is a startup-style warning that names a reverse proxy address to trust, which is the operator's own infrastructure). Anything that would help debugging but contains such content stays at Debug level, which is off by default and should stay off in production.
+**What the server logs.** Operational logs carry ids, counts and outcomes only: user, session, subscription and note ids, notification keys, HTTP statuses, error types. They never carry content: no course names, session topics, note titles, push titles or bodies, Web Push endpoint URLs, push tokens, device names or user agents, and no client IP addresses (the only exception is a startup-style warning that names a reverse proxy address to trust, which is the operator's own infrastructure). Anything that would help debugging but contains such content stays at Debug level, which is off by default and should stay off in production.
 
 A single-container deployment (`docker run ghcr.io/lukislp/studylife-server`, or plain `dotnet run` for local dev) works too and needs no Kubernetes at all - `Worker:Enabled` defaults to `true`, so one process/container handles both web traffic and the background tick, SQLite lives under `app_data/`, and the in-memory cache replaces Redis.
 
@@ -368,7 +368,7 @@ Up to 2026-11 every private address was trusted. That let anything on the LAN, o
 
 ### Configuration
 
-Server configuration is the ConfigMap/Secret pair in `k8s/01-config-and-secret.yaml` (prod manages the real values as encrypted-in-Git SealedSecrets instead, see [docs/SCALING.md](docs/SCALING.md), "Sealed Secrets") - the same `appsettings`/environment-variable keys apply to every deployment shape, k8s included. The typed sections live in `src/StudyLife.Server/Configuration/` and are validated at startup: `Database` (`Provider`, `ConnectionString`), `Cache` (`Provider`, Redis endpoints/TLS/password), `Worker` (`Enabled`, `ReplicaCount`, `ReplicaCountSource`), `Registration` (`Mode`), `PasswordSignIn` (`Enabled`, default `true`: username + password sign-in next to passkeys; `false` hides every password field, refuses password sign-ins server-side and keeps stored password hashes unusable until it is switched on again), `Fido2` (relying-party pinning), `Consent` (PKCE enforcement, per-audience redirect allow-lists), `Vapid`, `Apns`, `Apple`, `PushRelay` (`AppId` and `BaseUrl` together switch the push relay integration on, `PrivateKey` optionally pins the server's relay identity instead of the generated one in the database; nothing is sent through the relay yet, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), "Push relay server identity"), `StudyLifeAi`, `StudyLifeWebhooks`, `StudyLifeDevelopers`, `Speech`/`Tts`/`Stt`, `Telemetry` (`MetricsPort`, `OtlpEndpoint`, sample ratios), `WebBackendTls`, `ForwardedHeaders`, `Legal` (`PrivacyUrl`, `ImprintUrl`, see below), `SampleData` (`SeedUsername`: at startup, fill that one existing password account with the sample study dataset the live demo uses - dates relative to the current day, only while the account has no study data yet, never on a demo instance; the account stays a normal, fully writable account; `Language`: `de`, the default, or `en` for an English copy of the study program with English texts). Every integration section is optional: with it unset, that integration is simply off. See [docs/SCALING.md](docs/SCALING.md#the-core-idea-configuration-instead-of-two-codebases) for the deployment-shape keys and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the rest.
+Server configuration is the ConfigMap/Secret pair in `k8s/01-config-and-secret.yaml` (prod manages the real values as encrypted-in-Git SealedSecrets instead, see [docs/SCALING.md](docs/SCALING.md), "Sealed Secrets") - the same `appsettings`/environment-variable keys apply to every deployment shape, k8s included. The typed sections live in `src/StudyLife.Server/Configuration/` and are validated at startup: `Database` (`Provider`, `ConnectionString`), `Cache` (`Provider`, Redis endpoints/TLS/password), `Worker` (`Enabled`, `ReplicaCount`, `ReplicaCountSource`), `Registration` (`Mode`), `PasswordSignIn` (`Enabled`, default `true`: username + password sign-in next to passkeys; `false` hides every password field, refuses password sign-ins server-side and keeps stored password hashes unusable until it is switched on again), `Fido2` (relying-party pinning), `Consent` (PKCE enforcement, per-audience redirect allow-lists), `Vapid`, `Apple`, `PushRelay` (`Enabled`, default `true`: the push relay that carries notifications to the iOS app; `PushRelay__Enabled=false` switches it off and iOS devices then get no notifications from this server; `PrivateKey` optionally pins the server's relay identity instead of the generated one in the database; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), "Push relay server identity"), `StudyLifeAi`, `StudyLifeWebhooks`, `StudyLifeDevelopers`, `Speech`/`Tts`/`Stt`, `Telemetry` (`MetricsPort`, `OtlpEndpoint`, sample ratios), `WebBackendTls`, `ForwardedHeaders`, `Legal` (`PrivacyUrl`, `ImprintUrl`, see below), `SampleData` (`SeedUsername`: at startup, fill that one existing password account with the sample study dataset the live demo uses - dates relative to the current day, only while the account has no study data yet, never on a demo instance; the account stays a normal, fully writable account; `Language`: `de`, the default, or `en` for an English copy of the study program with English texts). Every integration section is optional: with it unset, that integration is simply off. See [docs/SCALING.md](docs/SCALING.md#the-core-idea-configuration-instead-of-two-codebases) for the deployment-shape keys and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the rest.
 
 ### Your own privacy policy and imprint
 
@@ -388,7 +388,7 @@ Notifications from your server to the iOS app go through the StudyAtrium push re
 - **Alerts** (reminders, reports, nudges, achievements): the server encrypts the title and text for the device before they leave it. Only the device can read them. The relay operator, Cloudflare, AWS and Apple see metadata only: the device's push token (inside the relay as an encrypted ticket), an identifier of your server, the time, the urgency, the lifetime, a random message id and the size of the encrypted text in steps of 256 bytes. Cloudflare also sees your server's IP address, as for any web request.
 - **The focus timer on the lock screen (Live Activity)** is not encrypted, because iOS draws it from the update without running app code that could decrypt it. It carries the phase end, focus or break, remaining and total seconds, the round numbers and a fixed announcement key. It carries no course names and no other free text, and it travels through the same parties.
 - **What the relay keeps:** the relay's privacy claims ([`docs/privacy-claims.md`](https://github.com/lukislp/push-relay/blob/main/docs/privacy-claims.md)) are each backed by a test. Its code writes no request log, writes nothing to disk for a request and keeps no state of a request after answering it. The claims cover the relay's code only; what Cloudflare, AWS and Apple keep on their side is governed by their terms.
-- **Switching it off:** an operator can switch the relay off. iOS devices then receive no notifications from that server; browsers keep Web Push. A server version that still has the older direct way to Apple, which is being removed, sends to Apple directly instead, and Apple then receives the notification text readable. Such a version also falls back to that direct way for a push the relay provably did not deliver.
+- **Switching it off:** an operator can switch the relay off with `PushRelay__Enabled=false` (it is on by default). iOS devices then receive no notifications from that server; browsers keep Web Push.
 
 Name the relay and these recipients in your own privacy policy; the [template](docs/operator-privacy-template.md) has the wording.
 

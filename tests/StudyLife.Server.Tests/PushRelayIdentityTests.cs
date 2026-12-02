@@ -19,11 +19,13 @@ namespace StudyLife.Server.Tests;
 /// <summary>Shared values and checks of the push relay identity tests.</summary>
 internal static class PushRelayTestValues
 {
-    public const string AppId = "example-app";
-    public const string BaseUrl = "https://push.example.test";
+    /// <summary>The built-in app id: the only one a server ever uses.</summary>
+    public const string AppId = Services.Push.PushRelayApp.AppId;
 
+    /// <summary>The relay is on by default; these settings switch it on explicitly, as an operator
+    /// who wants it spelled out in the configuration would.</summary>
     public static (string Key, string? Value)[] Enabled(params (string Key, string? Value)[] more) =>
-        [("PushRelay:AppId", AppId), ("PushRelay:BaseUrl", BaseUrl), .. more];
+        [("PushRelay:Enabled", "true"), .. more];
 
     /// <summary>The contract's own key vectors (git submodule external/push-relay), read in place.</summary>
     public static (byte[] Seed, string PublicKey, string ServerId) Vector(string server)
@@ -95,7 +97,7 @@ public class PushRelayIdentityTests : IDisposable
     public async Task IntegrationOff_GeneratesNothing_AndStoresNothing()
     {
         using var db = NewContext();
-        using var provider = Provider();
+        using var provider = Provider(null, ("PushRelay:Enabled", "false"));
 
         await provider.InitializeAsync(Secrets(db));
 
@@ -104,12 +106,13 @@ public class PushRelayIdentityTests : IDisposable
         Assert.False(await db.SystemSecrets.AnyAsync());
     }
 
-    /// <summary>A key in the configuration alone does not switch the integration on.</summary>
+    /// <summary>A pinned key does not switch a relay that the operator switched off back on.</summary>
     [Fact]
-    public async Task IntegrationOff_WithOnlyAPrivateKeyConfigured_StaysOff()
+    public async Task IntegrationOff_WithAPrivateKeyConfigured_StaysOff()
     {
         using var db = NewContext();
-        using var provider = Provider(null, ("PushRelay:PrivateKey", Base64Url.EncodeToString(PushRelayTestValues.Vector("server_a").Seed)));
+        using var provider = Provider(null, ("PushRelay:Enabled", "false"),
+            ("PushRelay:PrivateKey", Base64Url.EncodeToString(PushRelayTestValues.Vector("server_a").Seed)));
 
         await provider.InitializeAsync(Secrets(db));
 
@@ -369,8 +372,9 @@ public class PushRelayIdentityStartupLogTests : IClassFixture<PushRelayIdentityS
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             base.ConfigureWebHost(builder);
-            builder.UseSetting("PushRelay:AppId", PushRelayTestValues.AppId);
-            builder.UseSetting("PushRelay:BaseUrl", PushRelayTestValues.BaseUrl);
+            // Switches the integration on for this host (the shared test host keeps it off): the
+            // identity is provisioned at start-up; nothing is sent, there is no worker here.
+            builder.UseSetting("PushRelay:Enabled", "true");
             builder.ConfigureLogging(logging =>
             {
                 logging.AddFilter<RelayRegistrationLogTests.LogCapture>(null, LogLevel.Trace);

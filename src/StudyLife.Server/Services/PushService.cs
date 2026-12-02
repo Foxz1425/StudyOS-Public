@@ -13,17 +13,18 @@ namespace StudyLife.Server.Services;
 /// <summary>Web-push subscription as a browser hands it over.</summary>
 public record PushSubscribeRequest(string Endpoint, string P256dh, string Auth);
 
-/// <summary>Registration of the native app shell (APNs channel, see ApnsSender). DeviceName
-/// fills the UserAgent column for the device list (e.g. "Alex's iPhone").</summary>
+/// <summary>Body of the retired <c>subscribe-apns</c>/<c>unsubscribe-apns</c> calls. Older builds of
+/// the native app still send it; the server accepts it and ignores it (the app is reached through the
+/// push relay, see <see cref="IRelayRegistrationService"/>).</summary>
 public record ApnsSubscribeRequest(string Token, string? DeviceName);
 
 /// <summary>
-/// The /api/push domain operations: the VAPID public key, the web-push and APNs
-/// subscribe/unsubscribe upserts, and the device list. <see cref="PushController"/> keeps route
-/// binding, reading the User-Agent header off the request, and the status-code mapping - which
-/// stays written out there rather than using the ServiceResult extensions, because these
-/// endpoints answer <c>Ok()</c>/bare <c>BadRequest()</c> rather than the 200-with-body /
-/// 400-with-message shape the extensions produce.
+/// The /api/push domain operations: the VAPID public key, the web-push subscribe/unsubscribe
+/// upserts, and the device list (browsers and relay-registered native devices).
+/// <see cref="PushController"/> keeps route binding, reading the User-Agent header off the request,
+/// and the status-code mapping - which stays written out there rather than using the ServiceResult
+/// extensions, because these endpoints answer <c>Ok()</c>/bare <c>BadRequest()</c> rather than the
+/// 200-with-body / 400-with-message shape the extensions produce.
 /// </summary>
 public interface IPushService
 {
@@ -34,17 +35,19 @@ public interface IPushService
     /// it and dies with it (see <see cref="PushSubscriptionEntity.AuthSessionId"/>).</param>
     Task<ServiceResult> SubscribeAsync(PushSubscribeRequest dto, string? userAgent, int? sessionId);
 
-    /// <summary>Upserts the APNs registration. The token must already have passed
-    /// <see cref="PushService.IsValidApnsToken"/> - that check is the controller's, because the
-    /// endpoint answers it with a bodyless 400.</summary>
-    Task SubscribeApnsAsync(ApnsSubscribeRequest dto, int? sessionId);
     Task UnsubscribeAsync(string endpoint);
-    Task UnsubscribeApnsAsync(string token);
-    Task<List<PushSubscriptionListItemDto>> GetSubscriptionsAsync();
+
+    /// <summary>The caller's devices: Web Push subscriptions and relay registrations, newest
+    /// first. <paramref name="sessionId"/> is the calling sign-in session; the relay registration of
+    /// that session is flagged as the current device.</summary>
+    Task<List<PushSubscriptionListItemDto>> GetSubscriptionsAsync(int? sessionId);
+
+    /// <summary>Deletes one device of the list: a Web Push subscription for a positive id, a relay
+    /// registration for a negative one (see <see cref="PushSubscriptionListItemDto.Id"/>).</summary>
     Task<ServiceResult> DeleteSubscriptionAsync(int id);
 }
 
-public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder) : IPushService
+public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder, IRelayRegistrationService relayRegistrations) : IPushService
 {
     /// <summary>Upper bound for the two base64url key strings a browser hands over with a
     /// subscription (p256dh is 65 bytes, auth 16 bytes - well under 200 chars encoded); anything
@@ -58,6 +61,9 @@ public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder) : IPus
     public const int MaxSubscriptionsPerUser = 20;
 
     private static readonly Regex ApnsTokenShape = new("^[A-Za-z0-9_-]{8,256}$", RegexOptions.Compiled);
+
+    /// <summary>Shown for a native device that registered without a name.</summary>
+    private const string RelayDeviceFallbackName = "StudyAtrium App";
 
     public string PublicKey => vapidKeysHolder.Keys!.PublicKey; // always set - see VapidKeysHolder comment
 
@@ -105,49 +111,15 @@ public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder) : IPus
     }
 
     /// <summary>
-    /// APNs device tokens are opaque hex in practice (Apple says not to assume the length);
-    /// what matters here is that the value is interpolated into the APNs request PATH by
-    /// ApnsSender, so anything outside a URL-path-safe alphabet - '/', '?', '#', '.' - is
-    /// refused (2026-09 audit S13). Path-safe rather than strict hex keeps room for whatever
-    /// Apple does next without reopening the injection surface. Static and called from the
-    /// controller rather than folded into <see cref="SubscribeApnsAsync"/>, because that
-    /// endpoint rejects with a bodyless 400 - there is no message for a result to carry.
+    /// The shape a Live Activity push token must have to be stored (<see cref="TimerStateService"/>,
+    /// <see cref="LiveActivityTokenService"/>): path-safe characters only, no '/', '?', '#', '.'.
+    /// Path-safe rather than strict hex keeps room for whatever Apple does next; the relay narrows
+    /// it further to hex when it sends (<c>RelayLiveActivityContent.IsActivityToken</c>). Static, so
+    /// callers outside the push domain need no service; the controller of the retired
+    /// <c>subscribe-apns</c> call also keeps its bodyless 400 for a malformed token.
     /// </summary>
     public static bool IsValidApnsToken(string? token) =>
         !string.IsNullOrWhiteSpace(token) && ApnsTokenShape.IsMatch(token);
-
-    // APNs registration of the native app: same lifecycle as SubscribeAsync, just with a
-    // device token instead of web-push credentials. The synthetic endpoint "apns:<token>"
-    // serves the unique index, dedup, and EndpointHash of the device list unchanged (the
-    // app computes its "this device" hash over the same synthetic value).
-    public async Task SubscribeApnsAsync(ApnsSubscribeRequest dto, int? sessionId)
-    {
-        var syntheticEndpoint = SyntheticApnsEndpoint(dto.Token);
-        var deviceName = string.IsNullOrWhiteSpace(dto.DeviceName) ? "StudyAtrium App" : dto.DeviceName.Trim();
-
-        var existing = await db.PushSubscriptions
-            .FirstOrDefaultAsync(s => s.Endpoint == syntheticEndpoint);
-
-        if (existing == null)
-        {
-            await MakeRoomForOneMoreAsync();
-            db.PushSubscriptions.Add(new PushSubscriptionEntity
-            {
-                Endpoint = syntheticEndpoint,
-                Channel = PushSubscriptionEntity.ChannelApns,
-                ApnsToken = dto.Token,
-                CreatedAt = DateTime.UtcNow,
-                UserAgent = deviceName,
-                AuthSessionId = sessionId
-            });
-        }
-        else
-        {
-            existing.UserAgent = deviceName; // like the web subscribe: refresh the display, keep CreatedAt
-            existing.AuthSessionId = sessionId ?? existing.AuthSessionId; // rebind to the current session
-        }
-        await db.SaveChangesAsync();
-    }
 
     /// <summary>Drops the calling account's oldest registrations until one more fits under
     /// <see cref="MaxSubscriptionsPerUser"/> (the global query filter scopes this to the caller).</summary>
@@ -161,8 +133,6 @@ public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder) : IPus
             .ToListAsync();
         db.PushSubscriptions.RemoveRange(oldest);
     }
-
-    public Task UnsubscribeApnsAsync(string token) => UnsubscribeAsync(SyntheticApnsEndpoint(token));
 
     public async Task UnsubscribeAsync(string endpoint)
     {
@@ -178,24 +148,41 @@ public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder) : IPus
     // Device management (speed-dial FAB): Endpoint/P256dh/Auth are sensitive push credentials
     // and deliberately never leave the server here - EndpointHash is a one-way SHA256 that
     // the client computes identically for its own known subscription, to mark "this device"
-    // without the real endpoint going out over the API.
-    public async Task<List<PushSubscriptionListItemDto>> GetSubscriptionsAsync()
+    // without the real endpoint going out over the API. A relay-registered native device has no
+    // endpoint; it is marked by its sign-in session instead (IsCurrentDevice).
+    public async Task<List<PushSubscriptionListItemDto>> GetSubscriptionsAsync(int? sessionId)
     {
         var subs = await db.PushSubscriptions.AsNoTracking()
-            .OrderByDescending(s => s.CreatedAt)
+            .Where(s => s.Channel != PushSubscriptionEntity.ChannelApns)
             .ToListAsync();
+        var devices = await relayRegistrations.ListDevicesAsync();
 
-        return subs.Select(s => new PushSubscriptionListItemDto
+        var list = subs.Select(s => new PushSubscriptionListItemDto
         {
             Id = s.Id,
             CreatedAt = s.CreatedAt,
             UserAgent = s.UserAgent,
-            EndpointHash = HashEndpoint(s.Endpoint)
-        }).ToList();
+            EndpointHash = HashEndpoint(s.Endpoint),
+            Channel = PushSubscriptionListItemDto.ChannelWebPush,
+        }).Concat(devices.Select(d => new PushSubscriptionListItemDto
+        {
+            // Negative: the id space of the relay registrations never meets the one of the Web Push
+            // rows, so an older client that deletes "subscriptions/{id}" cannot hit the wrong row.
+            Id = -d.Id,
+            CreatedAt = d.CreatedAt,
+            UserAgent = d.DeviceName ?? RelayDeviceFallbackName,
+            EndpointHash = "",
+            Channel = PushSubscriptionListItemDto.ChannelRelay,
+            IsCurrentDevice = sessionId is { } session && d.AuthSessionId == session,
+        }));
+
+        return [.. list.OrderByDescending(d => d.CreatedAt)];
     }
 
     public async Task<ServiceResult> DeleteSubscriptionAsync(int id)
     {
+        if (id < 0) return await relayRegistrations.DeleteByIdAsync(-id);
+
         var existing = await db.PushSubscriptions.FindAsync(id);
         if (existing == null) return ServiceResult.NotFound();
 
@@ -205,10 +192,10 @@ public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder) : IPus
     }
 
     /// <summary>
-    /// Deletes every web-push and APNs registration - and the Live Activity token
-    /// (<see cref="LiveActivityTokenService"/>) - bound to one of the given (just ended)
-    /// sessions - the server-side half of "signing out stops the pushes". Static and taking the
-    /// caller's context, like <see cref="IsValidApnsToken"/>: it runs inside the session-ending
+    /// Deletes every web-push registration (and any row of the retired direct way) - and the Live
+    /// Activity token (<see cref="LiveActivityTokenService"/>) - bound to one of the given (just
+    /// ended) sessions - the server-side half of "signing out stops the pushes". Static and taking
+    /// the caller's context: it runs inside the session-ending
     /// operations (through <see cref="SessionBoundDeviceData"/>, which also removes the device's
     /// timer), which have no
     /// reason to depend on the whole subscribe/unsubscribe service. Ignores the per-user query
@@ -225,8 +212,6 @@ public class PushService(StudyLifeDb db, VapidKeysHolder vapidKeysHolder) : IPus
             .ExecuteDeleteAsync(ct);
         return registrations + await LiveActivityTokenService.DeleteBoundToSessionsAsync(db, sessionIds, ct);
     }
-
-    private static string SyntheticApnsEndpoint(string token) => $"apns:{token}";
 
     private static string HashEndpoint(string endpoint) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(endpoint)));

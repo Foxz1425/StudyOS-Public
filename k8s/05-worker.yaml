@@ -113,27 +113,8 @@ spec:
             # default - those flows keep serving "read note aloud"/dictation unchanged.
             - name: Speech__Enabled
               value: "false"
-            # APNs channel (ApnsSender) - identical config to k8s/04-web.yaml, see the comment
-            # there. The worker sends most push notifications (30s tick), so it's just as
-            # necessary here as in the web pod (which e.g. sends new personal-best pushes
-            # immediately, SessionsController.SendNewRecordPushAsync).
-            - name: Apns__KeyPath
-              value: /secrets/apns/apns-key.p8
-            - name: Apns__KeyId
-              value: "MRQDAG7X98"
-            - name: Apns__TeamId
-              value: "GAP8W46W8A"
-            - name: Apns__BundleId
-              value: app.studylife.mobile
-            # Same as studylife-web (k8s/04-web.yaml): production APNs for TestFlight/App Store.
-            - name: Apns__UseSandbox
-              value: "false"
-            # Push relay: same values as studylife-web (k8s/04-web.yaml, see the comment there).
-            # The worker sends most alerts and every Live Activity push.
-            - name: PushRelay__AppId
-              value: studyatrium
-            - name: PushRelay__BaseUrl
-              value: https://push.studyatrium.app
+            # Push relay: on by default, same as studylife-web (k8s/04-web.yaml, see the comment
+            # there). The worker sends most alerts and every Live Activity push.
             # Redis AUTH password, read from the SAME Secret the Redis StatefulSet uses
             # (k8s/03-redis.yaml, secret "redis-auth", key "password") and merged into the
             # connection options by Program.cs (Cache:Password). optional: the Secret may not
@@ -260,9 +241,6 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 5
           volumeMounts:
-            - name: apns-key
-              mountPath: /secrets/apns
-              readOnly: true
             - name: dataprotection-tls
               mountPath: /etc/studylife-dataprotection-tls
               readOnly: true
@@ -283,8 +261,6 @@ spec:
             - name: app-data
               mountPath: /app/app_data
       volumes:
-        - name: apns-key
-          secret: {secretName: studylife-apns}
         - name: dataprotection-tls
           secret: {secretName: studylife-dataprotection-tls}
         # CNPG cluster CA, ca.crt only - see k8s/04-web.yaml.

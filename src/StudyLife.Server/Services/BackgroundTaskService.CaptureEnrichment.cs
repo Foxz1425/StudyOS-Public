@@ -33,7 +33,7 @@ public partial class BackgroundTaskService
     /// Gated to run at most every CaptureEnrichmentCheckInterval (30s), not every 5s tick like
     /// RunLiveActivityPushAsync and not behind an hourly gate either - a capture should get
     /// enriched promptly, not up to an hour late, but doesn't need Live Activity's sub-minute
-    /// precision. The "power switch" gate is AiProxyClient.Enabled (mirrors ApnsSender/RunLiveActivityPushAsync's
+    /// precision. The "power switch" gate is AiProxyClient.Enabled (mirrors RunLiveActivityPushAsync's
     /// own gate) - without StudyLifeAi:BaseUrl/SharedSecret configured, this is a silent no-op,
     /// notes stay unenriched (SourceUrl set, EnrichedAt null) until the integration is
     /// configured, at which point the next gated run picks them up retroactively.

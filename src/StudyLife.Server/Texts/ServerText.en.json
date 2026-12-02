@@ -74,9 +74,5 @@
   "achievement.firstCourse": "First course completed 🎓",
   "achievement.allCourses": "All courses completed 🏆",
   "record.title": "New record! 🏆",
-  "record.body": "New record: {0:0.#} h in a row!",
-  "liveActivity.break.title": "Time for a break",
-  "liveActivity.break.body": "{0}: round {1} of {2} done – {3} min break.",
-  "liveActivity.focus.title": "Back to it",
-  "liveActivity.focus.body": "{0}: round {1} of {2} – {3} min focus."
+  "record.body": "New record: {0:0.#} h in a row!"
 }

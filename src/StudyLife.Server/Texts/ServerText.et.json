@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Esimene kursus lõpetatud 🎓",
   "achievement.allCourses": "Kõik kursused lõpetatud 🏆",
   "record.title": "Uus rekord! 🏆",
-  "record.body": "Uus rekord: {0:0.#} h järjest!",
-  "liveActivity.break.title": "Aeg pausiks",
-  "liveActivity.break.body": "{0}: ring {1}/{2} tehtud – paus {3} min.",
-  "liveActivity.focus.title": "Tagasi asja juurde",
-  "liveActivity.focus.body": "{0}: ring {1}/{2} – keskendumine {3} min."
+  "record.body": "Uus rekord: {0:0.#} h järjest!"
 }

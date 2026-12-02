@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Premier cours terminé 🎓",
   "achievement.allCourses": "Tous les cours terminés 🏆",
   "record.title": "Nouveau record ! 🏆",
-  "record.body": "Nouveau record : {0:0.#} h d'affilée !",
-  "liveActivity.break.title": "C'est l'heure de la pause",
-  "liveActivity.break.body": "{0} : tour {1} sur {2} terminé – pause de {3} min.",
-  "liveActivity.focus.title": "On s'y remet",
-  "liveActivity.focus.body": "{0} : tour {1} sur {2} – {3} min de concentration."
+  "record.body": "Nouveau record : {0:0.#} h d'affilée !"
 }

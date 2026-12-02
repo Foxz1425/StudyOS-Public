@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Primul curs finalizat 🎓",
   "achievement.allCourses": "Toate cursurile finalizate 🏆",
   "record.title": "Record nou! 🏆",
-  "record.body": "Record nou: {0:0.#} h la rând!",
-  "liveActivity.break.title": "E timpul pentru o pauză",
-  "liveActivity.break.body": "{0}: runda {1} din {2} terminată – pauză de {3} min.",
-  "liveActivity.focus.title": "Înapoi la treabă",
-  "liveActivity.focus.body": "{0}: runda {1} din {2} – {3} min de concentrare."
+  "record.body": "Record nou: {0:0.#} h la rând!"
 }

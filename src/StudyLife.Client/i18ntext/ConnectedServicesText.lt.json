@@ -6,7 +6,6 @@
   "RowPush": "Pranešimai",
   "RowAi": "DI priedas",
   "PushWeb": "Web Push, tiesiai iš šio serverio",
-  "PushAppleDirect": "Apple pranešimai, kuriuos šis serveris siunčia tiesiogiai, jei tam nustatytas",
   "PushAppleRelay": "Apple pranešimai per StudyAtrium retransliatorių",
   "PushUnavailable": "Šiame įrenginyje nepasiekiama",
   "AiNotConfigured": "Šiame serveryje nenustatytas",

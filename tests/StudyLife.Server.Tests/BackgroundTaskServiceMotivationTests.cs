@@ -221,11 +221,11 @@ public class BackgroundTaskServiceDailyMotivationExpiredSubscriptionTests : ICla
     }
 
     [Fact]
-    public async Task ExpiredApnsToken_RemovesSubscription_MotivationStaysClaimed()
+    public async Task LegacyApnsRow_RemovesSubscription_MotivationStaysClaimed()
     {
         await BackgroundTaskTestSettings.PutAsync(_client, s => s.DailyMotivationEnabled = true);
-        await ApnsSubscriptionSeeder.SeedAsync(_factory, "tok-motivation-expired");
-        var service = BackgroundTaskServiceTestFactory.Create(_factory, ApnsStubSender.Create(System.Net.HttpStatusCode.Gone));
+        await LegacyApnsRowSeeder.SeedAsync(_factory, "tok-motivation-expired");
+        var service = BackgroundTaskServiceTestFactory.Create(_factory);
         var beforeHour = DateTime.Now.Hour;
 
         await _factory.WithDbAsync(db => service.RunDailyMotivationAsync(db, () => db.PushSubscriptions.ToListAsync()));

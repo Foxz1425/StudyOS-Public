@@ -21,57 +21,20 @@ using StudyLife.Shared;
 namespace StudyLife.Server.Tests;
 
 /// <summary>
-/// Builds an actually ENABLED ApnsSender whose HTTP traffic goes against a stub handler with a
-/// fixed status code - the counterpart to the DI-registered sender of the test host, which has
-/// no Apns:* config and is therefore always Enabled=false. Needed by all tests that want to
-/// drive SendPushAsync's APNs branch (Delivered/ExpiredToken) without network access. Same
-/// p8/config pattern as LiveActivityPushWorkerTests, homed here because several
-/// BackgroundTaskService test files share it.
+/// Inserts a row of the retired direct Apple way (channel "apns", synthetic "apns:&lt;token&gt;"
+/// endpoint) directly: the migration RemoveApnsPushSubscriptions deleted every such row and no
+/// endpoint creates one any more, so this is how a test gets a stray one. AuthUserId is stamped by
+/// StudyLifeDb.SaveChanges via the ambient fallback user (see CustomWebApplicationFactory).
 /// </summary>
-internal static class ApnsStubSender
+internal static class LegacyApnsRowSeeder
 {
-    public static ApnsSender Create(HttpStatusCode status)
-    {
-        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var keyPath = Path.Combine(Path.GetTempPath(), $"studylife-apns-stub-{Guid.NewGuid():N}.p8");
-        File.WriteAllText(keyPath, key.ExportPkcs8PrivateKeyPem());
-
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Apns:KeyPath"] = keyPath,
-            ["Apns:KeyId"] = "TESTKEY123",
-            ["Apns:TeamId"] = "TEAM123456",
-            ["Apns:BundleId"] = "app.studylife.mobile",
-            ["Apns:Endpoint"] = "https://apns.test",
-        }).Build();
-        return new ApnsSender(TestOptions.For<ApnsOptions>(configuration), NullLogger<ApnsSender>.Instance,
-            new HttpClient(new FixedStatusHandler(status)));
-    }
-
-    private sealed class FixedStatusHandler : HttpMessageHandler
-    {
-        private readonly HttpStatusCode _status;
-        public FixedStatusHandler(HttpStatusCode status) => _status = status;
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-            => Task.FromResult(new HttpResponseMessage(_status));
-    }
-}
-
-/// <summary>
-/// Inserts an APNs-channel push subscription directly (there is no dedicated APNs subscribe
-/// HTTP path in the test host) - Endpoint uses the synthetic "apns:&lt;token&gt;" convention from
-/// PushSubscriptionEntity, AuthUserId is stamped by StudyLifeDb.SaveChanges via the ambient
-/// fallback user (see CustomWebApplicationFactory).
-/// </summary>
-internal static class ApnsSubscriptionSeeder
-{
-    public static Task SeedAsync(CustomWebApplicationFactory factory, string token, string? apnsToken = null) =>
+    public static Task SeedAsync(CustomWebApplicationFactory factory, string token) =>
         factory.WithDbAsync(async db =>
         {
             db.PushSubscriptions.Add(new PushSubscriptionEntity
             {
                 Channel = PushSubscriptionEntity.ChannelApns,
-                ApnsToken = apnsToken ?? token,
+                ApnsToken = token,
                 Endpoint = $"apns:{token}",
             });
             await db.SaveChangesAsync();
@@ -244,7 +207,7 @@ public class BackgroundTaskServiceCancelledClaimTests : IClassFixture<CustomWebA
             _factory.Services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             _factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-            _factory.Services.GetRequiredService<IAppleDevicePush>(),
+            _factory.Services.GetRequiredService<IRelayDevicePush>(),
             claim);
 
         await service.StartAsync(CancellationToken.None);
@@ -311,9 +274,9 @@ public class BackgroundTaskServiceFaultToleranceTests : IClassFixture<CustomWebA
             provider,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             _factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-            // Enabled sender, so RunLiveActivityPushAsync gets past its Enabled gate and its DB
+            // Available relay, so RunLiveActivityPushAsync gets past its CanSend gate and its DB
             // access lands in the LiveActivityPushService catch as well.
-            new ApnsAppleDevicePush(ApnsStubSender.Create(HttpStatusCode.OK)),
+            new RecordingRelayPush(),
             shardClaim: null,
             backupService: backup);
 
@@ -386,79 +349,36 @@ public class BackgroundTaskServiceFaultToleranceTests : IClassFixture<CustomWebA
 }
 
 /// <summary>
-/// SendPushAsync's APNs branch with a DISABLED sender (the free-tier default): the send must be
-/// a silent no-op - subscription stays, the reminder is still recorded (claim-first). Driven via
-/// the inactivity check, the cheapest reliably firing sub-task ("never studied" fires
-/// immediately).
+/// A stray row of the retired direct Apple way, met by the worker: it can never be served, so the
+/// send reports it gone and the worker deletes it; the reminder is still recorded (claim-first).
+/// Driven via the inactivity check, the cheapest reliably firing sub-task ("never studied" fires
+/// immediately). The relay of the test host is switched off, so nothing is sent anywhere.
 /// </summary>
-public class BackgroundTaskServiceApnsChannelDisabledSenderTests : IClassFixture<CustomWebApplicationFactory>
+public class BackgroundTaskServiceLegacyApnsRowTests : IClassFixture<CustomWebApplicationFactory>
 {
     private readonly CustomWebApplicationFactory _factory;
     private readonly HttpClient _client;
     private readonly BackgroundTaskService _service;
 
-    public BackgroundTaskServiceApnsChannelDisabledSenderTests(CustomWebApplicationFactory factory)
+    public BackgroundTaskServiceLegacyApnsRowTests(CustomWebApplicationFactory factory)
     {
         _factory = factory;
         _client = factory.CreateClient();
-        // DI-registered sender of the test host: no Apns:* config -> Enabled=false.
         _service = BackgroundTaskServiceTestFactory.Create(factory);
     }
 
     [Fact]
-    public async Task ApnsSubscription_DisabledSender_IsSilentNoOp_SubscriptionStays()
+    public async Task LegacyApnsRow_IsDeleted_ButTheReminderIsRecorded()
     {
         await BackgroundTaskTestSettings.PutAsync(_client, s => s.InactivityRemindersEnabled = true);
-        await ApnsSubscriptionSeeder.SeedAsync(_factory, "tok-disabled-sender");
+        await LegacyApnsRowSeeder.SeedAsync(_factory, "tok-legacy");
 
         await _factory.WithDbAsync(db => _service.RunInactivityReminderCheckAsync(db, () => db.PushSubscriptions.ToListAsync()));
 
         Assert.Single(await _factory.WithDbAsync(db =>
             db.SentReminders.AsNoTracking().Where(r => r.Key.StartsWith("inactivity:")).ToListAsync()));
-        Assert.Single(await _factory.WithDbAsync(db =>
+        Assert.Empty(await _factory.WithDbAsync(db =>
             db.PushSubscriptions.AsNoTracking().ToListAsync()));
-    }
-}
-
-/// <summary>
-/// SendPushAsync's APNs branch with an ENABLED sender: a delivered push (200) must keep the
-/// subscription, and a row without a device token (defensive: ApnsToken null despite
-/// channel "apns") must be skipped without a send attempt.
-/// </summary>
-public class BackgroundTaskServiceApnsChannelDeliveredTests : IClassFixture<CustomWebApplicationFactory>
-{
-    private readonly CustomWebApplicationFactory _factory;
-    private readonly HttpClient _client;
-
-    public BackgroundTaskServiceApnsChannelDeliveredTests(CustomWebApplicationFactory factory)
-    {
-        _factory = factory;
-        _client = factory.CreateClient();
-    }
-
-    [Fact]
-    public async Task ApnsSubscriptions_DeliveredAndTokenless_BothSurvive()
-    {
-        await BackgroundTaskTestSettings.PutAsync(_client, s => s.InactivityRemindersEnabled = true);
-        await ApnsSubscriptionSeeder.SeedAsync(_factory, "tok-delivered");
-        await _factory.WithDbAsync(async db =>
-        {
-            db.PushSubscriptions.Add(new PushSubscriptionEntity
-            {
-                Channel = PushSubscriptionEntity.ChannelApns,
-                ApnsToken = null, // legacy/inconsistent row - must be skipped, not crash
-                Endpoint = "apns:tokenless",
-            });
-            await db.SaveChangesAsync();
-        });
-        var service = BackgroundTaskServiceTestFactory.Create(_factory, ApnsStubSender.Create(HttpStatusCode.OK));
-
-        await _factory.WithDbAsync(db => service.RunInactivityReminderCheckAsync(db, () => db.PushSubscriptions.ToListAsync()));
-
-        Assert.Single(await _factory.WithDbAsync(db =>
-            db.SentReminders.AsNoTracking().Where(r => r.Key.StartsWith("inactivity:")).ToListAsync()));
-        // Neither the delivered nor the tokenless subscription may be removed.
-        Assert.Equal(2, (await _factory.WithDbAsync(db => db.PushSubscriptions.AsNoTracking().ToListAsync())).Count);
     }
 }
 

@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Első kurzus befejezve 🎓",
   "achievement.allCourses": "Minden kurzus befejezve 🏆",
   "record.title": "Új rekord! 🏆",
-  "record.body": "Új rekord: {0:0.#} ó egyhuzamban!",
-  "liveActivity.break.title": "Ideje szünetet tartani",
-  "liveActivity.break.body": "{0}: kör {1}/{2} kész – {3} perc szünet.",
-  "liveActivity.focus.title": "Vissza a tanuláshoz",
-  "liveActivity.focus.body": "{0}: kör {1}/{2} – {3} perc fókusz."
+  "record.body": "Új rekord: {0:0.#} ó egyhuzamban!"
 }

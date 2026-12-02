@@ -110,7 +110,7 @@ public class BackgroundTaskServiceBackupDumpWithoutServiceTests : IClassFixture<
             _factory.Services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             _factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-            _factory.Services.GetRequiredService<IAppleDevicePush>());
+            _factory.Services.GetRequiredService<IRelayDevicePush>());
 
         await service.RunBackupDumpAsync();
 

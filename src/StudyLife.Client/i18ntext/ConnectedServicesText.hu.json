@@ -6,7 +6,6 @@
   "RowPush": "Értesítések",
   "RowAi": "MI-kiegészítő",
   "PushWeb": "Web Push, közvetlenül erről a szerverről",
-  "PushAppleDirect": "Apple-értesítések, amelyeket ez a szerver közvetlenül küld, ha be van állítva rá",
   "PushAppleRelay": "Apple-értesítések a StudyAtrium továbbítón keresztül",
   "PushUnavailable": "Ezen az eszközön nem érhető el",
   "AiNotConfigured": "Ezen a szerveren nincs beállítva",

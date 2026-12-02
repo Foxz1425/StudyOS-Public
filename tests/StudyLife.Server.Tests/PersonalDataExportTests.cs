@@ -336,6 +336,58 @@ public class ExportAboutBuilderTests
         Assert.NotEmpty(about.Rights);
     }
 
+    private static async Task<List<string>> RecipientNamesAsync(AccountExportDto account) =>
+        (await Builder(new AiCapabilities(false, null), addons: false).BuildAsync(account)).Recipients.Select(r => r.Name).ToList();
+
+    /// <summary>The relay and Apple are recipients when the account has a relay registration, or a
+    /// running Live Activity, and only then; a browser alone does not name them.</summary>
+    [Fact]
+    public async Task TheRelayAndAppleAreRecipients_ForARelayRegistration()
+    {
+        var names = await RecipientNamesAsync(new AccountExportDto
+        {
+            PushDevices = [new PushDeviceExportDto { Channel = PushDeviceExportDto.ChannelRelay, Device = "Alex' iPhone" }],
+        });
+
+        var recipient = Assert.Single(names);
+        Assert.Contains("push relay", recipient, StringComparison.Ordinal);
+        Assert.Contains("Apple", recipient, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheRelayAndAppleAreRecipients_ForALiveActivityToken_EvenWithoutARegistration()
+    {
+        var names = await RecipientNamesAsync(new AccountExportDto { LiveActivityDevices = 1 });
+
+        Assert.Contains("push relay", Assert.Single(names), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ABrowserAlone_DoesNotNameTheRelayOrApple()
+    {
+        var names = await RecipientNamesAsync(new AccountExportDto
+        {
+            PushDevices = [new PushDeviceExportDto { Channel = PushDeviceExportDto.ChannelWebPush }],
+        });
+
+        Assert.DoesNotContain(names, n => n.Contains("Apple", StringComparison.Ordinal));
+        Assert.Contains("Web Push", Assert.Single(names), StringComparison.Ordinal);
+    }
+
+    /// <summary>A stray row of the retired direct way (stored channel "apns") is no device any more:
+    /// the export builder never reports one, and the text no longer describes a direct Apple way.</summary>
+    [Fact]
+    public async Task TheRecipientText_KnowsNoDirectAppleWay()
+    {
+        var about = await Builder(new AiCapabilities(false, null), addons: false).BuildAsync(new AccountExportDto { LiveActivityDevices = 1 });
+
+        var text = Assert.Single(about.Recipients).Receives;
+
+        Assert.DoesNotContain("older direct way", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("directly", text, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("switches the relay off", text, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task UsedServices_AreNamed_IncludingEveryExternalAiProvider()
     {
@@ -352,8 +404,8 @@ public class ExportAboutBuilderTests
         {
             PushDevices =
             [
-                new PushDeviceExportDto { Channel = PushSubscriptionEntity.ChannelWebPush },
-                new PushDeviceExportDto { Channel = PushSubscriptionEntity.ChannelApns },
+                new PushDeviceExportDto { Channel = PushDeviceExportDto.ChannelWebPush },
+                new PushDeviceExportDto { Channel = PushDeviceExportDto.ChannelRelay },
             ],
             AccessKeys = [new AccessKeyExportDto { Purpose = "ha" }, new AccessKeyExportDto { Purpose = AccountExportBuilder.CalendarPurpose }],
             ConnectedApps = [new ConnectedAppExportDto { ClientId = "app" }],

@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Eerste cursus voltooid 🎓",
   "achievement.allCourses": "Alle cursussen voltooid 🏆",
   "record.title": "Nieuw record! 🏆",
-  "record.body": "Nieuw record: {0:0.#} u achter elkaar!",
-  "liveActivity.break.title": "Tijd voor een pauze",
-  "liveActivity.break.body": "{0}: ronde {1} van {2} klaar – {3} min pauze.",
-  "liveActivity.focus.title": "Weer aan de slag",
-  "liveActivity.focus.body": "{0}: ronde {1} van {2} – {3} min focus."
+  "record.body": "Nieuw record: {0:0.#} u achter elkaar!"
 }

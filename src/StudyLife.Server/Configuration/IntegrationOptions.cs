@@ -97,58 +97,33 @@ public sealed class AddonTlsOptions
 }
 
 /// <summary>
-/// APNs delivery channel for the native iOS shell (see <see cref="Services.ApnsSender"/>). The
-/// channel stays inert until KeyPath/KeyId/TeamId/BundleId are all set - that "power switch"
-/// stays a runtime check rather than a DataAnnotation, because "none of them set" is the
-/// supported default, not a misconfiguration.
-/// </summary>
-public sealed class ApnsOptions
-{
-    public const string SectionName = "Apns";
-
-    public string? KeyPath { get; set; }
-    public string? KeyId { get; set; }
-    public string? TeamId { get; set; }
-    public string? BundleId { get; set; }
-
-    /// <summary>Overrides the target URL - test use only.</summary>
-    public string? Endpoint { get; set; }
-
-    /// <summary>True targets api.sandbox.push.apple.com (development-profile installs).</summary>
-    public bool UseSandbox { get; set; }
-}
-
-/// <summary>
 /// Push relay integration (contract <c>relay.v1</c>, see
-/// <see cref="Services.PushRelayIdentityProvider"/>). Off by default: the integration is on once
-/// <see cref="AppId"/> and <see cref="BaseUrl"/> are both set. Only one of the two is a
-/// configuration error that stops the start (<see cref="PushRelayOptionsValidator"/>).
+/// <see cref="Services.PushRelayIdentityProvider"/>): the one way a server sends notifications to
+/// the native iOS app. Part of the standard and ON by default, on every server. The relay itself
+/// (app id <c>studyatrium</c>, https://push.studyatrium.app) is built in, like the app's copy of it
+/// (<see cref="Services.Push.PushRelayApp"/>), not configuration.
 /// <para>While on, the server holds its relay identity, tells the app its <c>server_id</c> (GET
-/// api/system/capabilities) and sends alerts to devices that registered with the relay through
-/// it (<see cref="Services.Push.RelayDevicePush"/>); Live Activity pushes still go to Apple
-/// directly. The relay address is for this server's own outbound calls and is never handed to a
-/// client: the app has its relay host compiled in.</para>
+/// api/system/capabilities) and sends alerts and Live Activity pushes to devices that registered
+/// with the relay (<see cref="Services.Push.RelayDevicePush"/>). Switched off, iOS devices get no
+/// notifications from this server; Web Push for browsers is unaffected. The relay address is for
+/// this server's own outbound calls and is never handed to a client.</para>
+/// <para>The former <c>AppId</c> and <c>BaseUrl</c> keys are gone; a deployment that still sets them
+/// starts as before and the values are ignored (<see cref="Services.PushRelayIdentityProvider"/>
+/// logs one line about it).</para>
 /// </summary>
 public sealed class PushRelayOptions
 {
     public const string SectionName = "PushRelay";
 
-    /// <summary>The app id of the relay instance this server sends for (relay.v1 section 1:
-    /// 1 to 63 characters of a-z, 0-9 and -, not starting with -).</summary>
-    public string? AppId { get; set; }
-
-    /// <summary>The relay's address for this server's own calls: an absolute https:// URL with
-    /// nothing but a host (and an optional port), for example https://push.example.org.</summary>
-    public string? BaseUrl { get; set; }
+    /// <summary>The only operator setting: <c>PushRelay__Enabled</c>, default true. False switches
+    /// the integration off: no identity is created, nothing is sent through the relay.</summary>
+    public bool Enabled { get; set; } = true;
 
     /// <summary>Optional operator-pinned private key of the server's relay identity: the 32-byte
     /// Ed25519 seed as base64url without padding (43 characters). When set it wins over the
     /// database-backed key and nothing is written to the database - the same shape as the
     /// <see cref="VapidOptions"/> override. A secret: supply it from a secret store.</summary>
     public string? PrivateKey { get; set; }
-
-    /// <summary>The "power switch": both required values are present.</summary>
-    public bool Enabled => !string.IsNullOrWhiteSpace(AppId) && !string.IsNullOrWhiteSpace(BaseUrl);
 }
 
 /// <summary>Apple App Site Association. Without a team id the well-known endpoint 404s.</summary>

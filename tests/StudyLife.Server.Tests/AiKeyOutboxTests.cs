@@ -338,7 +338,7 @@ public class AiKeyOutboxDrainTests : IClassFixture<CustomWebApplicationFactory>
         var service = new BackgroundTaskService(
             new ServiceCollection().AddSingleton(purges).BuildServiceProvider(),
             _factory.Services.GetRequiredService<VapidKeysHolder>(), log,
-            _factory.Services.GetRequiredService<IAppleDevicePush>(), aiProxyClient: aiClient);
+            _factory.Services.GetRequiredService<IRelayDevicePush>(), aiProxyClient: aiClient);
         return (service, ai, mcp, log);
     }
 

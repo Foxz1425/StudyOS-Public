@@ -14,7 +14,8 @@ using StudyLife.Shared;
 namespace StudyLife.Server.Tests;
 
 /// <summary>
-/// 2026-11-19 GDPR audit: a push registration (web push or APNs) is bound to the sign-in session
+/// 2026-11-19 GDPR audit: a push registration (web push; the app's relay registration follows the
+/// same rule, see RelayRegistrationTests) is bound to the sign-in session
 /// that registered it and is deleted by the server when that session ends - logout, "sign out
 /// everywhere else", recovery login, expiry - instead of relying on the app's best-effort
 /// unsubscribe call before it signs out. Plus the explicit deletion path for the Live Activity
@@ -60,14 +61,37 @@ public class PushTokenLifecycleTests : IClassFixture<CustomWebApplicationFactory
     {
         var (client, _, sessionId) = await NewSessionAsync();
         var web = NewEndpoint();
-        var apnsToken = NewApnsToken();
 
         await SubscribeWebAsync(client, web);
-        await SubscribeApnsAsync(client, apnsToken);
 
-        var rows = await RowsAsync(web, $"apns:{apnsToken}");
-        Assert.Equal(2, rows.Count);
-        Assert.All(rows, r => Assert.Equal(sessionId, r.AuthSessionId));
+        var row = Assert.Single(await RowsAsync(web));
+        Assert.Equal(sessionId, row.AuthSessionId);
+    }
+
+    /// <summary>The direct Apple way is gone; the app is reached through its relay registration.
+    /// Older app builds still call the two retired endpoints, which answer as before and store or
+    /// delete nothing, so they never error.</summary>
+    [Fact]
+    public async Task TheRetiredApnsEndpoints_AnswerOk_AndStoreNothing()
+    {
+        var (client, _, _) = await NewSessionAsync();
+        var apnsToken = NewApnsToken();
+
+        await SubscribeApnsAsync(client, apnsToken);
+        var unsubscribe = await client.PostAsJsonAsync("/api/push/unsubscribe-apns", new ApnsSubscribeRequest(apnsToken, null));
+
+        Assert.Equal(HttpStatusCode.OK, unsubscribe.StatusCode);
+        Assert.Empty(await RowsAsync($"apns:{apnsToken}"));
+    }
+
+    [Fact]
+    public async Task TheRetiredSubscribeApns_StillAnswers400ForAMalformedToken()
+    {
+        var (client, _, _) = await NewSessionAsync();
+
+        var response = await client.PostAsJsonAsync("/api/push/subscribe-apns", new ApnsSubscribeRequest("has/slash/in/it", null));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

@@ -31,6 +31,15 @@ public interface IRelayRegistrationService
     /// nothing else - the other devices of the user keep theirs. Idempotent.</summary>
     Task<ServiceResult> DeleteAsync(int? sessionId, CancellationToken ct = default);
 
+    /// <summary>For the device list: the calling user's registrations without any credential,
+    /// oldest first. Untracked.</summary>
+    Task<IReadOnlyList<RelayDeviceInfo>> ListDevicesAsync(CancellationToken ct = default);
+
+    /// <summary>Removes one registration of the calling user by its row id (the device list's
+    /// "remove"). Unknown or foreign id: <see cref="ServiceResult.NotFound"/>, as the query filter
+    /// hides other users' rows.</summary>
+    Task<ServiceResult> DeleteByIdAsync(int id, CancellationToken ct = default);
+
     /// <summary>For a sender: the calling user's registrations that can be pushed to right now -
     /// the ticket has not expired and the device's sign-in session is still valid. Untracked.</summary>
     Task<IReadOnlyList<RelayRegistrationEntity>> GetUsableAsync(CancellationToken ct = default);
@@ -48,6 +57,9 @@ public interface IRelayRegistrationService
     /// ticket that was sent. Idempotent.</summary>
     Task MarkTicketExpiredAsync(RelayRegistrationEntity sent, CancellationToken ct = default);
 }
+
+/// <summary>What the device list may know about one relay registration: no ticket, no content key.</summary>
+public sealed record RelayDeviceInfo(int Id, int AuthSessionId, string? DeviceName, DateTime CreatedAt, DateTime UpdatedAt);
 
 public class RelayRegistrationService(
     StudyLifeDb db, ICurrentUserAccessor currentUser, TimeProvider? timeProvider = null) : IRelayRegistrationService
@@ -107,6 +119,19 @@ public class RelayRegistrationService(
         // The per-user query filter scopes this to the caller; no row = already deleted.
         await db.RelayRegistrations.Where(r => r.AuthSessionId == session).ExecuteDeleteAsync(ct);
         return ServiceResult.Success();
+    }
+
+    public async Task<IReadOnlyList<RelayDeviceInfo>> ListDevicesAsync(CancellationToken ct = default) =>
+        await db.RelayRegistrations.AsNoTracking()
+            .OrderBy(r => r.Id)
+            .Select(r => new RelayDeviceInfo(r.Id, r.AuthSessionId, r.DeviceName, r.CreatedAt, r.UpdatedAt))
+            .ToListAsync(ct);
+
+    public async Task<ServiceResult> DeleteByIdAsync(int id, CancellationToken ct = default)
+    {
+        // The per-user query filter scopes this to the caller.
+        var removed = await db.RelayRegistrations.Where(r => r.Id == id).ExecuteDeleteAsync(ct);
+        return removed == 0 ? ServiceResult.NotFound() : ServiceResult.Success();
     }
 
     public async Task<IReadOnlyList<RelayRegistrationEntity>> GetUsableAsync(CancellationToken ct = default)

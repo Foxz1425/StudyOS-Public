@@ -943,11 +943,12 @@ public class PushSubscriptionEntity
     // (rough browser/OS detection via substring check, see PushDeviceManager.razor).
     public string? UserAgent { get; set; }
 
-    // Delivery channel: "webpush" (VAPID, browser/PWA - all existing rows) or "apns"
-    // (native iOS app shell, see ApnsSender). For "apns", ApnsToken carries the device token;
-    // Endpoint is set to the synthetic value "apns:<token>", so the existing
-    // unique index (AuthUserId, Endpoint), the dedup logic, and the EndpointHash of the
-    // device list keep working unchanged. P256dh/Auth stay empty.
+    // Delivery channel: "webpush" (VAPID, browser/PWA) - the only one in use. "apns" is the retired
+    // direct Apple way (a native device token, Endpoint "apns:<token>"): the server no longer
+    // sends it, the migration RemoveApnsPushSubscriptions deleted every such row and nothing
+    // writes one any more; the column and the constant stay (a schema change for no gain) and a
+    // stray row is recognised and deleted by the sender. A native device is a
+    // RelayRegistrationEntity.
     public string Channel { get; set; } = ChannelWebPush;
     public string? ApnsToken { get; set; }
 
@@ -966,12 +967,14 @@ public class PushSubscriptionEntity
 
 /// <summary>
 /// ActivityKit push token of the focus-timer Live Activity running on ONE device (native iOS
-/// app, paid profile) - hex-encoded like <see cref="PushSubscriptionEntity.ApnsToken"/>. A token
+/// app, paid profile) - hex. A token
 /// belongs to a single activity on a single device, so it is keyed like the push registrations
 /// are: by the sign-in session of that device (<see cref="AuthSessionId"/>). Every device of a
 /// user with a running activity gets its own row and its own updates; ending a session
 /// (logout, "sign out everywhere else", expiry) removes exactly that device's row, and the
-/// worker removes a row whose token APNs reports as invalid. Replaces the former single token
+/// worker removes a row whose token is reported as invalid. The activity is pushed through the relay
+/// registration of the same session (a token without a session can never be served and is
+/// removed by the worker). Replaces the former single token
 /// column on the per-user timer row, which one device overwrote or cleared for all the others.
 /// The worker pushes a token only with the timer of the same session
 /// (<see cref="TimerStateEntity.AuthSessionId"/>). Not part of TimerStateDto: the app registers
@@ -985,8 +988,9 @@ public class LiveActivityTokenEntity
     /// <summary>The sign-in session (AuthSessionEntity.Id) of the device that registered the
     /// token. Null = not tied to a session: a row migrated from the per-user column, which no
     /// longer knows its device, or a registration by a credential that is not a session. Such a
-    /// row is replaced as soon as a session registers the same token, and otherwise ends with an
-    /// APNs "invalid token" answer or the retention cleanup. Deliberately no foreign key, like
+    /// row is replaced as soon as a session registers the same token, and otherwise the worker
+    /// deletes it at its next push (no relay registration can be joined to it) or the retention
+    /// cleanup does. Deliberately no foreign key, like
     /// <see cref="PushSubscriptionEntity.AuthSessionId"/>.</summary>
     public int? AuthSessionId { get; set; }
 
@@ -1004,9 +1008,7 @@ public class LiveActivityTokenEntity
 /// sign-in session (<see cref="AuthSessionId"/>), the same device key as
 /// <see cref="LiveActivityTokenEntity"/> and <see cref="TimerStateEntity"/>, so a sender joins
 /// a device's ticket to its Live Activity token by that id. Deliberately not related to
-/// <see cref="PushSubscriptionEntity"/> (the direct Apple path, which goes away later): the
-/// alert fan-out joins the two by the session only to keep one device from being notified
-/// twice (<c>PushDispatcher.SendToUserAsync</c>). Written only by <c>RelayRegistrationService</c>.
+/// <see cref="PushSubscriptionEntity"/> (browsers). Written only by <c>RelayRegistrationService</c>.
 /// <para><see cref="Ticket"/> and <see cref="ContentKey"/> are credentials, stored in plain columns
 /// like <see cref="PushSubscriptionEntity.P256dh"/>/<see cref="PushSubscriptionEntity.Auth"/>:
 /// they are never logged, never returned by an endpoint and not part of the personal data

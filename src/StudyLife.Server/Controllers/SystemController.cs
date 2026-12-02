@@ -102,7 +102,7 @@ public class SystemController : ControllerBase
                 AppId = pushRelay.AppId,
                 Contract = RelayContractSyntax.ContractVersion,
                 ServerId = pushRelay.ServerId,
-                // What is actually sent through the relay today; everything else stays direct.
+                // What is actually sent through the relay today.
                 Types = [.. RelayPushTypes.SentThroughRelay],
             },
         };

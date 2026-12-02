@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Първи завършен курс 🎓",
   "achievement.allCourses": "Всички курсове са завършени 🏆",
   "record.title": "Нов рекорд! 🏆",
-  "record.body": "Нов рекорд: {0:0.#} ч без прекъсване!",
-  "liveActivity.break.title": "Време е за почивка",
-  "liveActivity.break.body": "{0}: кръг {1} от {2} завършен – почивка {3} мин.",
-  "liveActivity.focus.title": "Обратно към работа",
-  "liveActivity.focus.body": "{0}: кръг {1} от {2} – {3} мин фокус."
+  "record.body": "Нов рекорд: {0:0.#} ч без прекъсване!"
 }

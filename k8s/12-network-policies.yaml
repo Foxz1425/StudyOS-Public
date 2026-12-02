@@ -15,7 +15,7 @@
 # traffic, and none may open an outgoing connection, unless explicitly allowed below. Egress used
 # to stay open on the argument that allowlisting every external dependency would cost more than
 # it is worth - it turned out not to: the external dependencies collapse into a single rule
-# (outbound HTTPS, which is all Cloudflare R2, APNs and Web Push ever need), and the interesting
+# (outbound HTTPS, which is all Cloudflare R2, the push relay and Web Push ever need), and the interesting
 # part is the in-cluster traffic, which is a short and stable list. The egress policies live in
 # the second half of this file, after the ingress ones.
 apiVersion: networking.k8s.io/v1
@@ -358,8 +358,8 @@ spec:
 #     them until then. With AddonTls__RequireHttps on, the app never uses them; they can be
 #     dropped here once the switch is live.
 #   - Outbound HTTPS to anywhere. Three things need it and none of them can be pinned to an
-#     address: APNs (api.push.apple.com / api.sandbox.push.apple.com, HTTP/2 on 443, see
-#     ApnsSender), Web Push (the WebPush package posts to whatever endpoint each browser push
+#     address: the push relay (push.studyatrium.app, see
+#     PushRelayApp), Web Push (the WebPush package posts to whatever endpoint each browser push
 #     service handed out - FCM, Mozilla, Apple), and Sign in with Apple key fetches. This is the
 #     same deliberately wide rule claude-queue's api-egress uses for the Anthropic API, minus the
 #     private ranges: a Web Push endpoint is user input, so a name resolving to 10.x, the node

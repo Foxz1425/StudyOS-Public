@@ -38,20 +38,16 @@ public class PushController : ControllerBase
         return result.Outcome == ServiceOutcome.Invalid ? BadRequest(result.Error) : Ok();
     }
 
+    /// <summary>Retired: the native app is reached through the push relay (<c>api/push/relay-registration</c>), not through a stored device token. Older app builds still call this at
+    /// sign-in; it answers as it always did (a bodyless 400 for a malformed token) and otherwise
+    /// stores nothing.</summary>
     [HttpPost("subscribe-apns")]
-    public async Task<IActionResult> SubscribeApns(ApnsSubscribeRequest dto)
-    {
-        if (!PushService.IsValidApnsToken(dto.Token)) return BadRequest();
-        await _push.SubscribeApnsAsync(dto, CurrentSessionId);
-        return Ok();
-    }
+    public IActionResult SubscribeApns(ApnsSubscribeRequest dto) =>
+        PushService.IsValidApnsToken(dto.Token) ? Ok() : BadRequest();
 
+    /// <summary>Retired, see <see cref="SubscribeApns"/>: there is nothing to remove, answers Ok.</summary>
     [HttpPost("unsubscribe-apns")]
-    public async Task<IActionResult> UnsubscribeApns(ApnsSubscribeRequest dto)
-    {
-        await _push.UnsubscribeApnsAsync(dto.Token);
-        return Ok();
-    }
+    public IActionResult UnsubscribeApns(ApnsSubscribeRequest dto) => Ok();
 
     [HttpPost("unsubscribe")]
     public async Task<IActionResult> Unsubscribe(PushSubscribeRequest dto)
@@ -61,7 +57,7 @@ public class PushController : ControllerBase
     }
 
     [HttpGet("subscriptions")]
-    public async Task<IActionResult> GetSubscriptions() => Ok(await _push.GetSubscriptionsAsync());
+    public async Task<IActionResult> GetSubscriptions() => Ok(await _push.GetSubscriptionsAsync(CurrentSessionId));
 
     [HttpDelete("subscriptions/{id:int}")]
     public async Task<IActionResult> DeleteSubscription(int id) =>

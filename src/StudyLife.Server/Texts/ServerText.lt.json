@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Pirmas kursas baigtas 🎓",
   "achievement.allCourses": "Visi kursai baigti 🏆",
   "record.title": "Naujas rekordas! 🏆",
-  "record.body": "Naujas rekordas: {0:0.#} val. iš eilės!",
-  "liveActivity.break.title": "Metas pertraukai",
-  "liveActivity.break.body": "{0}: ratas {1}/{2} baigtas – pertrauka {3} min.",
-  "liveActivity.focus.title": "Atgal į darbą",
-  "liveActivity.focus.body": "{0}: ratas {1}/{2} – susikaupimas {3} min."
+  "record.body": "Naujas rekordas: {0:0.#} val. iš eilės!"
 }

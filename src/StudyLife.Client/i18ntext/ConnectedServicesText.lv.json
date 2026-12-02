@@ -6,7 +6,6 @@
   "RowPush": "Paziņojumi",
   "RowAi": "MI papildinājums",
   "PushWeb": "Web Push, tieši no šī servera",
-  "PushAppleDirect": "Apple paziņojumi, ko šis serveris sūta tieši, ja tas tam ir iestatīts",
   "PushAppleRelay": "Apple paziņojumi caur StudyAtrium releju",
   "PushUnavailable": "Šajā ierīcē nav pieejams",
   "AiNotConfigured": "Šajā serverī nav iestatīts",

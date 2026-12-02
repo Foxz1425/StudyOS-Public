@@ -120,11 +120,11 @@ public class ConnectedServicesTests : ConsentBunitTest
 
     [Theory]
     [InlineData(NativeRelayState.Registered, RelayDeviceLine.Registered, PushChannel.AppleViaRelay)]
-    [InlineData(NativeRelayState.Pending, RelayDeviceLine.Pending, PushChannel.AppleDirect)]
-    [InlineData(NativeRelayState.Failed, RelayDeviceLine.Failed, PushChannel.AppleDirect)]
-    [InlineData(NativeRelayState.DeviceNotSupported, RelayDeviceLine.DeviceNotSupported, PushChannel.AppleDirect)]
-    [InlineData(NativeRelayState.NotOffered, RelayDeviceLine.NotOffered, PushChannel.AppleDirect)]
-    [InlineData(NativeRelayState.NotApplicable, RelayDeviceLine.Unknown, PushChannel.AppleDirect)]
+    [InlineData(NativeRelayState.Pending, RelayDeviceLine.Pending, PushChannel.AppleViaRelay)]
+    [InlineData(NativeRelayState.Failed, RelayDeviceLine.Failed, PushChannel.AppleViaRelay)]
+    [InlineData(NativeRelayState.DeviceNotSupported, RelayDeviceLine.DeviceNotSupported, PushChannel.AppleViaRelay)]
+    [InlineData(NativeRelayState.NotOffered, RelayDeviceLine.NotOffered, PushChannel.AppleViaRelay)]
+    [InlineData(NativeRelayState.NotApplicable, RelayDeviceLine.Unknown, PushChannel.AppleViaRelay)]
     public void View_AppOnARelayServer_ShowsWhatTheDeviceReports(
         NativeRelayState state, RelayDeviceLine line, PushChannel channel)
     {
@@ -145,7 +145,8 @@ public class ConnectedServicesTests : ConsentBunitTest
             Capabilities(relay: false), nativeApp: true, true, new NativeRelayStatus(NativeRelayState.NotOffered));
 
         Assert.Equal(RelayDeviceLine.Hidden, view.Relay.Device);
-        Assert.Equal(PushChannel.AppleDirect, view.Push);
+        // No direct way any more: a server without the relay sends the app nothing.
+        Assert.Equal(PushChannel.Unavailable, view.Push);
     }
 
     [Fact]
@@ -271,7 +272,7 @@ public class ConnectedServicesTests : ConsentBunitTest
 
         var card = cut.WaitForElement("#push-relay");
         Assert.Null(card.QuerySelector(".relay-device"));
-        Assert.Contains("PushAppleDirect", cut.Find("#connected-services").TextContent);
+        Assert.Contains("PushUnavailable", cut.Find("#connected-services").TextContent);
     }
 
     [Fact]

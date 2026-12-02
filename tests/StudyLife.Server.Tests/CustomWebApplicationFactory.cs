@@ -62,6 +62,11 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
         // the actual "unset defaults to invite" production behavior is pinned separately by the
         // pure unit test RegistrationModeConfigTests.Unset_DefaultsToInvite (no host needed there).
         builder.UseSetting("Registration:Mode", "open");
+        // The push relay is ON by default in production (PushRelay:Enabled), so the test host
+        // switches it off explicitly: no test may ever reach the real relay. A test that needs a
+        // relay replaces IRelayDevicePush with a fake or a fake transport (RelayPushHarness).
+        // TestHostNeverReachesTheRealRelayTests pins this.
+        builder.UseSetting("PushRelay:Enabled", "false");
         // The mcp audience's consent flow only accepts loopback or explicitly configured
         // callbacks (ConsentRedirectPolicy) - the https callback the mcp flow tests use has to be
         // on that list, exactly like a real HTTP-mode studylife-mcp deployment configures its own.

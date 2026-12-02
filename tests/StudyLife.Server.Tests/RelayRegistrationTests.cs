@@ -268,18 +268,117 @@ public class RelayRegistrationTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
-    public async Task TheDeviceList_DoesNotShowRelayRegistrations()
+    public async Task TheDeviceList_ShowsRelayRegistrations_ByNameAndDate_NeverTheirCredentials()
     {
         var (phone, _) = await NewDeviceAsync();
         var dto = await RegisterAsync(phone);
 
-        var list = await phone.GetStringAsync("/api/push/subscriptions");
+        var json = await phone.GetStringAsync("/api/push/subscriptions");
 
         foreach (var secret in new[] { dto.Ticket, dto.ContentKey, dto.DeviceRef! })
-            Assert.DoesNotContain(secret, list, StringComparison.Ordinal);
-        Assert.DoesNotContain("Test iPhone", list, StringComparison.Ordinal);
+            Assert.DoesNotContain(secret, json, StringComparison.Ordinal);
+        var device = Assert.Single((await phone.GetFromJsonAsync<List<PushSubscriptionListItemDto>>("/api/push/subscriptions"))!,
+            d => d.Channel == PushSubscriptionListItemDto.ChannelRelay);
+        Assert.Equal("Test iPhone", device.UserAgent);
+        Assert.NotNull(device.CreatedAt);
+        Assert.Equal("", device.EndpointHash); // no endpoint: the device is recognised by its session
+        Assert.True(device.Id < 0); // never meets the id space of the Web Push rows
     }
 
+    [Fact]
+    public async Task TheDeviceList_MarksTheCallersDeviceBySession_NotTheOtherOnes()
+    {
+        var (phone, _) = await NewDeviceAsync();
+        var (tablet, _) = await NewDeviceAsync();
+        await RegisterAsync(phone, NamedDto("Phone"));
+        await RegisterAsync(tablet, NamedDto("Tablet"));
+
+        var seenByPhone = await phone.GetFromJsonAsync<List<PushSubscriptionListItemDto>>("/api/push/subscriptions");
+        var seenByTablet = await tablet.GetFromJsonAsync<List<PushSubscriptionListItemDto>>("/api/push/subscriptions");
+
+        Assert.Equal(["Phone"], seenByPhone!.Where(d => d.IsCurrentDevice).Select(d => d.UserAgent));
+        Assert.Equal(["Tablet"], seenByTablet!.Where(d => d.IsCurrentDevice).Select(d => d.UserAgent));
+        Assert.Equal(2, seenByPhone!.Count(d => d.Channel == PushSubscriptionListItemDto.ChannelRelay));
+    }
+
+    [Fact]
+    public async Task ADeviceWithoutAName_IsListedAsTheApp()
+    {
+        var (phone, _) = await NewDeviceAsync();
+        var dto = RelayTestValues.NewDto();
+        dto.DeviceName = null;
+        await RegisterAsync(phone, dto);
+
+        var device = Assert.Single((await phone.GetFromJsonAsync<List<PushSubscriptionListItemDto>>("/api/push/subscriptions"))!,
+            d => d.Channel == PushSubscriptionListItemDto.ChannelRelay);
+
+        Assert.Equal("StudyAtrium App", device.UserAgent);
+    }
+
+    [Fact]
+    public async Task TheDeviceList_ListsBrowsersAndAppsTogether_NewestFirst_BrowsersNeverCurrent()
+    {
+        var (phone, phoneSession) = await NewDeviceAsync();
+        await phone.PostAsJsonAsync("/api/push/subscribe", new PushSubscribeRequest("https://push.example.com/" + Guid.NewGuid().ToString("N"), "p", "a"));
+        await RegisterAsync(phone);
+
+        var list = (await phone.GetFromJsonAsync<List<PushSubscriptionListItemDto>>("/api/push/subscriptions"))!;
+
+        Assert.Contains(list, d => d.Channel == PushSubscriptionListItemDto.ChannelWebPush && d.Id > 0);
+        Assert.Contains(list, d => d.Channel == PushSubscriptionListItemDto.ChannelRelay && d.IsCurrentDevice);
+        Assert.All(list.Where(d => d.Channel == PushSubscriptionListItemDto.ChannelWebPush), d => Assert.False(d.IsCurrentDevice));
+        Assert.Equal(list.OrderByDescending(d => d.CreatedAt).Select(d => d.Id), list.Select(d => d.Id));
+        _ = phoneSession;
+    }
+
+    [Fact]
+    public async Task RemovingAnAppFromTheList_DeletesItsRelayRegistration_AndNoWebPushRow()
+    {
+        var (phone, phoneSession) = await NewDeviceAsync();
+        var (tablet, tabletSession) = await NewDeviceAsync();
+        await RegisterAsync(phone);
+        await RegisterAsync(tablet);
+        var web = "https://push.example.com/" + Guid.NewGuid().ToString("N");
+        await phone.PostAsJsonAsync("/api/push/subscribe", new PushSubscribeRequest(web, "p", "a"));
+        var listed = (await phone.GetFromJsonAsync<List<PushSubscriptionListItemDto>>("/api/push/subscriptions"))!;
+        var tabletEntry = listed.Single(d => d.Channel == PushSubscriptionListItemDto.ChannelRelay && !d.IsCurrentDevice);
+
+        var response = await phone.DeleteAsync($"/api/push/subscriptions/{tabletEntry.Id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Empty(await RowsOfSessionAsync(tabletSession));
+        Assert.Single(await RowsOfSessionAsync(phoneSession));
+        Assert.Single(await _factory.WithDbAsync(db => db.PushSubscriptions.IgnoreQueryFilters().AsNoTracking().Where(p => p.Endpoint == web).ToListAsync()));
+    }
+
+    [Fact]
+    public async Task RemovingAnUnknownAppFromTheList_IsNotFound()
+    {
+        var (phone, _) = await NewDeviceAsync();
+
+        Assert.Equal(HttpStatusCode.NotFound, (await phone.DeleteAsync("/api/push/subscriptions/-999999")).StatusCode);
+    }
+
+    /// <summary>The relay row's id space is negative, so a client that does not know about it and
+    /// deletes by a positive id can only ever hit a Web Push row - never an app's registration.</summary>
+    [Fact]
+    public async Task ADeleteByAPositiveId_NeverTouchesARelayRegistration()
+    {
+        var (phone, phoneSession) = await NewDeviceAsync();
+        await RegisterAsync(phone);
+        var relayRowId = Assert.Single(await RowsOfSessionAsync(phoneSession)).Id;
+
+        await phone.DeleteAsync($"/api/push/subscriptions/{relayRowId}"); // 204 or 404, depending on a Web Push row of that id
+
+        Assert.Single(await RowsOfSessionAsync(phoneSession));
+    }
+
+    private static RelayRegistrationDto NamedDto(string name)
+    {
+        var dto = RelayTestValues.NewDto();
+        dto.DeviceName = name;
+        return dto;
+    }
     [Fact]
     public async Task OneUsersRegistration_IsInvisibleToAnotherUsersDelete()
     {
@@ -435,10 +534,10 @@ public class RelayRegistrationTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
-    public async Task ThePersonalDataExport_LeavesTheRegistrationOut_WithAReason()
+    public async Task ThePersonalDataExport_ListsTheRegistrationAsADevice_WithoutItsCredentials()
     {
-        Assert.Contains("Credentials", PersonalDataExportCatalog.NotExported[typeof(RelayRegistrationEntity)], StringComparison.Ordinal);
-        Assert.DoesNotContain(typeof(RelayRegistrationEntity), PersonalDataExportCatalog.Exported.Keys);
+        Assert.Equal("account.pushDevices", PersonalDataExportCatalog.Exported[typeof(RelayRegistrationEntity)]);
+        Assert.DoesNotContain(typeof(RelayRegistrationEntity), PersonalDataExportCatalog.NotExported.Keys);
 
         var (phone, _) = await NewDeviceAsync();
         var dto = await RegisterAsync(phone);
@@ -450,6 +549,9 @@ public class RelayRegistrationTests : IClassFixture<CustomWebApplicationFactory>
         foreach (var secret in new[] { dto.Ticket, dto.ContentKey, dto.DeviceRef!, Convert.ToBase64String(keyBytes) })
             Assert.DoesNotContain(secret, export, StringComparison.Ordinal);
         Assert.DoesNotContain("relayRegistration", export, StringComparison.OrdinalIgnoreCase);
+        // ... but the device is in the account's device list, by name, with the channel that says how it is reached.
+        var devices = System.Text.Json.Nodes.JsonNode.Parse(export)!["account"]!["pushDevices"]!.AsArray();
+        Assert.Contains(devices, d => (string?)d!["channel"] == PushDeviceExportDto.ChannelRelay && (string?)d["device"] == "Test iPhone");
     }
 }
 

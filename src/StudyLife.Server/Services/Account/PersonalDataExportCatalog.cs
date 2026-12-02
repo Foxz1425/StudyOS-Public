@@ -35,6 +35,9 @@ public static class PersonalDataExportCatalog
         [typeof(AuthSessionEntity)] = "account.signInSessions",
         [typeof(RecoveryCodeEntity)] = "account.recoveryCodes",
         [typeof(PushSubscriptionEntity)] = "account.pushDevices",
+        // The app's registrations with the push relay: device name and date only, never the ticket or
+        // the content key. They share the device list with the browsers.
+        [typeof(RelayRegistrationEntity)] = "account.pushDevices",
         [typeof(WebhookApiKeyEntity)] = "account.webhookKeys",
         [typeof(ClientApiKeyEntity)] = "account.connectedApps",
         [typeof(OAuthClientEntity)] = "account.registeredApps",
@@ -49,12 +52,9 @@ public static class PersonalDataExportCatalog
     {
         [typeof(LiveActivityTokenEntity)] =
             "Short-lived ActivityKit push credential of the focus timer on one device (it lives as long as the lock-screen " +
-            "card, at most hours) - like the web-push keys and APNs tokens of account.pushDevices, which are exported as a " +
-            "device list without the credentials. The former per-user token column was not part of the exported timer state either.",
-        [typeof(RelayRegistrationEntity)] =
-            "Credentials, not personal content: the push relay's ticket for one device and the content key that device " +
-            "generated, which exist only so the server can push to it - like the web-push keys and APNs tokens of " +
-            "account.pushDevices, which are exported as a device list without the credentials.",
+            "card, at most hours) - like the web-push keys of account.pushDevices, which are exported as a device list " +
+            "without the credentials (account.liveActivityDevices counts the devices that hold one). The former per-user " +
+            "token column was not part of the exported timer state either.",
         [typeof(AiKeyOutboxEntity)] =
             "Delivery queue to the add-ons: a pending row can hold a freshly generated AI key in plaintext, and the rest " +
             "is retry bookkeeping. Whether an AI key exists is exported as account.accessKeys.",

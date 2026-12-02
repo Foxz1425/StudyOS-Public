@@ -1831,7 +1831,7 @@ them is now sealed, in the repo that owns the app it belongs to:
 
 | Secret | Lives in |
 | --- | --- |
-| `studylife-scale/redis-auth`, `studylife-scale/studylife-apns` | this repo, `k8s/sealed-secrets/studylife-scale/` |
+| `studylife-scale/redis-auth` | this repo, `k8s/sealed-secrets/studylife-scale/` |
 | `velero/velero-r2-credentials`, `velero/velero-repo-credentials`, `tailscale/operator-oauth` | `homelab-infra`, `sealed-secrets/<namespace>/` |
 | `studylife-ai`, `studylife-alexa`, `studylife-mcp`, `studylife-webhooks`, `studylife-developers` (one `*-secrets` each) | each app's own repo, `k8s/02-secret-sealed.yaml`, next to the placeholder `k8s/02-secret.yaml` |
 | `homelab-autodoc/autodoc-server-secrets` | `homelab-autodoc`, `k8s/01-secrets-sealed.yaml` |

@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Prvi predmet zaključen 🎓",
   "achievement.allCourses": "Vsi predmeti zaključeni 🏆",
   "record.title": "Nov rekord! 🏆",
-  "record.body": "Nov rekord: {0:0.#} h zapored!",
-  "liveActivity.break.title": "Čas za odmor",
-  "liveActivity.break.body": "{0}: krog {1} od {2} je opravljen – odmor {3} min.",
-  "liveActivity.focus.title": "Nazaj na delo",
-  "liveActivity.focus.body": "{0}: krog {1} od {2} – osredotočenost {3} min."
+  "record.body": "Nov rekord: {0:0.#} h zapored!"
 }

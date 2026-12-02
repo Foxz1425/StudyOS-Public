@@ -189,14 +189,6 @@ public class NotificationTextBuilderTests
         => Assert.Equal(expected, BackgroundTaskService.BuildSessionReminderTitle(minutes, language));
 
     [Fact]
-    public void Phase_alert_is_localised()
-    {
-        var alert = BackgroundTaskService.BuildPhaseChangeAlert("Classic 25/5", isBreak: true, round: 2, totalRounds: 4, phaseMinutes: 5, language: "en");
-        Assert.Equal("Time for a break", alert.Title);
-        Assert.Equal("Classic 25/5: round 2 of 4 done – 5 min break.", alert.Body);
-    }
-
-    [Fact]
     public void Daily_quote_comes_from_the_catalogue_in_the_users_language_and_picks_the_same_index()
     {
         var date = new DateTime(2026, 7, 15);

@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Primo corso completato 🎓",
   "achievement.allCourses": "Tutti i corsi completati 🏆",
   "record.title": "Nuovo record! 🏆",
-  "record.body": "Nuovo record: {0:0.#} h di fila!",
-  "liveActivity.break.title": "È ora di una pausa",
-  "liveActivity.break.body": "{0}: round {1} di {2} completato – pausa di {3} min.",
-  "liveActivity.focus.title": "Si riparte",
-  "liveActivity.focus.body": "{0}: round {1} di {2} – {3} min di concentrazione."
+  "record.body": "Nuovo record: {0:0.#} h di fila!"
 }

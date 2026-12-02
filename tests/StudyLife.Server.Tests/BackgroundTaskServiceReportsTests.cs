@@ -239,15 +239,15 @@ public class BackgroundTaskServiceAchievementExpiredSubscriptionTests : IClassFi
     }
 
     [Fact]
-    public async Task EarnedAchievement_ExpiredApnsToken_RemovesSubscription_AchievementStaysClaimed()
+    public async Task EarnedAchievement_LegacyApnsRow_RemovesSubscription_AchievementStaysClaimed()
     {
         await BackgroundTaskTestSettings.PutAsync(_client, s =>
         {
             s.AchievementNotificationsEnabled = true;
             s.CompletedCourseIds = new List<int> { 5 }; // built-in course -> "first course done"
         });
-        await ApnsSubscriptionSeeder.SeedAsync(_factory, "tok-achievement-expired");
-        var service = BackgroundTaskServiceTestFactory.Create(_factory, ApnsStubSender.Create(System.Net.HttpStatusCode.Gone));
+        await LegacyApnsRowSeeder.SeedAsync(_factory, "tok-achievement-expired");
+        var service = BackgroundTaskServiceTestFactory.Create(_factory);
 
         await _factory.WithDbAsync(db => service.RunAchievementCheckAsync(db, () => db.PushSubscriptions.ToListAsync()));
 

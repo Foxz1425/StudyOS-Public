@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Första kursen avklarad 🎓",
   "achievement.allCourses": "Alla kurser avklarade 🏆",
   "record.title": "Nytt rekord! 🏆",
-  "record.body": "Nytt rekord: {0:0.#} h i sträck!",
-  "liveActivity.break.title": "Dags för en paus",
-  "liveActivity.break.body": "{0}: runda {1} av {2} klar – {3} min paus.",
-  "liveActivity.focus.title": "Tillbaka till det",
-  "liveActivity.focus.body": "{0}: runda {1} av {2} – {3} min fokus."
+  "record.body": "Nytt rekord: {0:0.#} h i sträck!"
 }

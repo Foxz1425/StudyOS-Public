@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Ολοκλήρωσες το πρώτο σου μάθημα 🎓",
   "achievement.allCourses": "Ολοκλήρωσες όλα τα μαθήματα 🏆",
   "record.title": "Νέο ρεκόρ! 🏆",
-  "record.body": "Νέο ρεκόρ: {0:0.#} ώ. συνεχόμενα!",
-  "liveActivity.break.title": "Ώρα για διάλειμμα",
-  "liveActivity.break.body": "{0}: ο γύρος {1} από {2} ολοκληρώθηκε – διάλειμμα {3} λ.",
-  "liveActivity.focus.title": "Πίσω στη δουλειά",
-  "liveActivity.focus.body": "{0}: γύρος {1} από {2} – συγκέντρωση {3} λ."
+  "record.body": "Νέο ρεκόρ: {0:0.#} ώ. συνεχόμενα!"
 }

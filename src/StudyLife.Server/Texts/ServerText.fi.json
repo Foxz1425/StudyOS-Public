@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Ensimmäinen kurssi suoritettu 🎓",
   "achievement.allCourses": "Kaikki kurssit suoritettu 🏆",
   "record.title": "Uusi ennätys! 🏆",
-  "record.body": "Uusi ennätys: {0:0.#} h putkeen!",
-  "liveActivity.break.title": "Aika tauolle",
-  "liveActivity.break.body": "{0}: kierros {1}/{2} valmis – {3} min tauko.",
-  "liveActivity.focus.title": "Takaisin asiaan",
-  "liveActivity.focus.body": "{0}: kierros {1}/{2} – {3} min keskittymistä."
+  "record.body": "Uusi ennätys: {0:0.#} h putkeen!"
 }

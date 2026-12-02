@@ -205,7 +205,7 @@ public class AccountDeletionServiceTests : IClassFixture<CustomWebApplicationFac
         var worker = new BackgroundTaskService(services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             NullLogger<BackgroundTaskService>.Instance,
-            _factory.Services.GetRequiredService<IAppleDevicePush>(),
+            _factory.Services.GetRequiredService<IRelayDevicePush>(),
             aiProxyClient: back.AiClient);
         await _factory.WithDbAsync(db => db.AiKeyOutbox.Where(o => o.AuthUserId == a)
             .ExecuteUpdateAsync(s => s.SetProperty(o => o.LastAttemptAt, DateTime.UtcNow.AddHours(-2))));
@@ -306,7 +306,7 @@ public class AccountDeletionServiceTests : IClassFixture<CustomWebApplicationFac
         var worker = new BackgroundTaskService(services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             NullLogger<BackgroundTaskService>.Instance,
-            _factory.Services.GetRequiredService<IAppleDevicePush>(),
+            _factory.Services.GetRequiredService<IRelayDevicePush>(),
             aiProxyClient: back.AiClient);
         await _factory.WithDbAsync(db => db.AiKeyOutbox.Where(o => o.AuthUserId == a)
             .ExecuteUpdateAsync(s => s.SetProperty(o => o.LastAttemptAt, DateTime.UtcNow.AddHours(-2))));

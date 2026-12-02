@@ -120,12 +120,12 @@ public partial class BackgroundTaskService : BackgroundService
     private UserAlertFanOut UserAlerts => _userAlerts ?? _subscriptionsOnlyAlerts;
 
     // The same for Live Activity pushes: set per user by RunPerUserSubtasksAsync; without a user
-    // scope (tests calling RunLiveActivityPushAsync on its own) every push goes directly, which is
-    // also all there is while the push relay integration is off.
+    // scope (tests calling RunLiveActivityPushAsync on its own) knows no relay registrations, so
+    // nothing is sent; with the push relay integration switched off nothing is sent anyway.
     private readonly LiveActivityDispatcher _liveActivityDispatcher;
     private UserLiveActivityPush? _userLiveActivities;
-    private readonly UserLiveActivityPush _directOnlyLiveActivities;
-    private UserLiveActivityPush LiveActivities => _userLiveActivities ?? _directOnlyLiveActivities;
+    private readonly UserLiveActivityPush _withoutRegistrationsLiveActivities;
+    private UserLiveActivityPush LiveActivities => _userLiveActivities ?? _withoutRegistrationsLiveActivities;
     // Optional constructor param (like _backupService) purely so the 4 existing direct-
     // construction unit tests (none of which exercise capture enrichment) don't all need
     // updating for an unrelated new dependency - always resolved for real via DI in production
@@ -157,7 +157,7 @@ public partial class BackgroundTaskService : BackgroundService
         IServiceProvider services,
         VapidKeysHolder vapidKeysHolder,
         ILogger<BackgroundTaskService> logger,
-        IAppleDevicePush applePush,
+        IRelayDevicePush relayPush,
         IWorkerShardClaim? shardClaim = null,
         DatabaseBackupService? backupService = null,
         TimeProvider? timeProvider = null,
@@ -173,11 +173,11 @@ public partial class BackgroundTaskService : BackgroundService
         // Not passed (direct-construction tests): a production-vetted transport, never an unvetted one.
         _webPush = webPush ?? new WebPushDelivery(vapidKeysHolder, new UserSuppliedUrlHttpClient());
         _logger = logger;
-        // The DI singleton in the app; tests that build the service by hand get one over their port.
-        _pushDispatcher = pushDispatcher ?? new PushDispatcher(applePush);
+        // The DI singletons in the app; tests that build the service by hand get them over their port.
+        _pushDispatcher = pushDispatcher ?? new PushDispatcher(relayPush);
         _subscriptionsOnlyAlerts = new UserAlertFanOut(_pushDispatcher);
-        _liveActivityDispatcher = liveActivityDispatcher ?? new LiveActivityDispatcher(applePush);
-        _directOnlyLiveActivities = new UserLiveActivityPush(_liveActivityDispatcher);
+        _liveActivityDispatcher = liveActivityDispatcher ?? new LiveActivityDispatcher(relayPush);
+        _withoutRegistrationsLiveActivities = new UserLiveActivityPush(_liveActivityDispatcher);
         _backupService = backupService;
         _shardClaim = shardClaim ?? new StaticWorkerShardClaim();
         _time = timeProvider ?? TimeProvider.System;

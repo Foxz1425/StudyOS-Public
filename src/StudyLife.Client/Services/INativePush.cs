@@ -6,23 +6,23 @@ namespace StudyLife.Client.Services;
 /// <summary>
 /// Additive push-channel hook for native app shells (same pattern as INativeAppAuth):
 /// if a native implementation is available (iOS app with the aps-environment entitlement, i.e.
-/// paid signing - see the studylife-app repo), NotificationService registers this
-/// device via an APNs token through api/push/subscribe-apns instead of the web push subscription.
-/// In the browser (NoNativePush) IsAvailable is always false and the existing
+/// paid signing - see the studylife-app repo), NotificationService hands push registration to the
+/// shell instead of creating a web push subscription; the shell registers the device with the push
+/// relay (api/push/relay-registration). In the browser (NoNativePush) IsAvailable is always false and the existing
 /// VAPID web push flow runs exactly as before.
 /// </summary>
 public interface INativePush
 {
     bool IsAvailable { get; }
 
-    /// <summary>Fetches the APNs device token from the operating system and registers it with the
-    /// server (api/push/subscribe-apns). Idempotent - repeated calls only refresh the
-    /// device entry. False on failure (e.g. no permission, no network).</summary>
+    /// <summary>Registers this device so the server can push to it. Idempotent - repeated calls only
+    /// refresh the registration. False on failure (e.g. no permission, no network). Older shells
+    /// still call the retired api/push/subscribe-apns, which the server accepts and ignores.</summary>
     Task<bool> RegisterAsync();
 
-    /// <summary>SHA256 hex over the synthetic endpoint "apns:&lt;token&gt;" - identical to the
-    /// server-side hash computation for the device list, so the UI can mark "this device".
-    /// Null if no token exists (yet).</summary>
+    /// <summary>Hash of a push endpoint that identifies this device in the device list. A shell
+    /// that is reached through the push relay has no endpoint and returns null: the server marks
+    /// its device by the sign-in session instead (PushSubscriptionListItemDto.IsCurrentDevice).</summary>
     Task<string?> GetEndpointHashAsync();
 
     /// <summary>

@@ -20,7 +20,7 @@ public sealed record CaptureEnrichmentResult(
 /// <summary>
 /// Talks to the studylife-ai microservice on the logged-in user's behalf - both the live
 /// /chat, /agent, /agent/confirm proxy (AiProxyController) and the key-registration
-/// callbacks (SettingsController's ai-api-key group). "Enabled" gate mirrors ApnsSender: as
+/// callbacks (SettingsController's ai-api-key group). "Enabled" gate is the usual optional-integration switch: as
 /// long as StudyLifeAi:BaseUrl and a usable proxy-token-signing + internal-API secret aren't
 /// all configured, the AI integration stays off rather than failing the whole app - it's an
 /// optional integration, same as Home Assistant/APNs.

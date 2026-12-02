@@ -4,10 +4,10 @@
 namespace StudyLife.Server.Services.Push;
 
 /// <summary>
-/// The product rule for the visible text of an alert on a native device, shared by every way an
-/// alert reaches one: title and body are user-influenced (course name, topic) and a lock screen
-/// banner shows a few lines at most, so both are capped in UTF-16 code units. Each transport adds
-/// its own wire limit on top (the direct Apple payload, the relay's encrypted content).
+/// The product rule for the visible text of an alert on a native device: title and body are
+/// user-influenced (course name, topic) and a lock screen banner shows a few lines at most, so both
+/// are capped in UTF-16 code units. The relay adds its own wire limit on top (its encrypted
+/// content, <see cref="RelayAlertText"/>).
 /// </summary>
 public static class PushAlertText
 {

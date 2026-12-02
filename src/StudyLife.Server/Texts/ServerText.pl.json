@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Pierwszy kurs ukończony 🎓",
   "achievement.allCourses": "Wszystkie kursy ukończone 🏆",
   "record.title": "Nowy rekord! 🏆",
-  "record.body": "Nowy rekord: {0:0.#} godz. bez przerwy!",
-  "liveActivity.break.title": "Czas na przerwę",
-  "liveActivity.break.body": "{0}: runda {1} z {2} za tobą – przerwa {3} min.",
-  "liveActivity.focus.title": "Wracamy do pracy",
-  "liveActivity.focus.body": "{0}: runda {1} z {2} – skupienie {3} min."
+  "record.body": "Nowy rekord: {0:0.#} godz. bez przerwy!"
 }

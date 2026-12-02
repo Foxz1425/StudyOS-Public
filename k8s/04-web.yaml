@@ -229,34 +229,11 @@ spec:
               value: /etc/studylife-dataprotection-tls/tls.crt
             - name: DataProtection__KeyPath
               value: /etc/studylife-dataprotection-tls/tls.key
-            # APNs channel (ApnsSender) for the native app shell - free signing never registers
-            # a device (no aps-environment entitlement), so this config alone does not enable
-            # sending without a paid-signed app (docs/PLAN-paid-umschaltung.md). Apns__KeyId/
-            # TeamId/BundleId are plain identifiers, not secrets - the actual secret is the
-            # volume-mounted .p8 file (Apns__KeyPath).
-            - name: Apns__KeyPath
-              value: /secrets/apns/apns-key.p8
-            - name: Apns__KeyId
-              value: "MRQDAG7X98"
-            - name: Apns__TeamId
-              value: "GAP8W46W8A"
-            - name: Apns__BundleId
-              value: app.studylife.mobile
-            # false: the app ships via TestFlight/App Store (aps-environment: production), whose
-            # device tokens only work against api.push.apple.com. Set true only for builds
-            # installed directly with a development profile (aps-environment: development).
-            - name: Apns__UseSandbox
-              value: "false"
-            # Push relay (lukislp/push-relay, contract relay.v1): with both values set the server
-            # announces the relay in its capabilities, an app with relay support registers through
-            # it, and alerts and Live Activities to such devices go through the relay (the direct
-            # APNs way above stays as the fallback during the transition). The server's Ed25519
-            # identity is generated on the first start and kept in SystemSecrets; web and worker
-            # share it. Must be set on the worker as well (k8s/05-worker.yaml).
-            - name: PushRelay__AppId
-              value: studyatrium
-            - name: PushRelay__BaseUrl
-              value: https://push.studyatrium.app
+            # Push relay (lukislp/push-relay, contract relay.v1): the one way this server reaches the
+            # native app. On by default, so nothing is set here; PushRelay__Enabled=false would switch
+            # it off (iOS devices then get no notifications from this server). The relay itself (app id
+            # studyatrium, https://push.studyatrium.app) is built in. The server's Ed25519 identity is
+            # generated on the first start and kept in SystemSecrets; web and worker share it.
             # For the AASA endpoint (GET /.well-known/apple-app-site-association, Program.cs) -
             # enables the app's native in-app passkey dialog once it carries the Associated
             # Domains entitlement.
@@ -361,12 +338,6 @@ spec:
             - name: pg-ca
               mountPath: /etc/studylife-pg-ca
               readOnly: true
-            # This secret is NOT managed by Flux (deliberately kept out of k8s/flux/deploy/
-            # resources:, see the comment there) - created manually once, see
-            # docs/PLAN-paid-umschaltung.md step C for the kubectl-create-secret command.
-            - name: apns-key
-              mountPath: /secrets/apns
-              readOnly: true
             # .NET creates its diagnostic IPC socket and debug pipes here on every start, and
             # Path.GetTempPath() is where the backup/restore upload path spools its files
             # (BackupController, DatabaseBackupService).
@@ -397,8 +368,6 @@ spec:
             secretName: studylife-pg-ca
             items:
               - {key: ca.crt, path: ca.crt}
-        - name: apns-key
-          secret: {secretName: studylife-apns}
         - name: tmp
           emptyDir: {sizeLimit: 512Mi}
         - name: home

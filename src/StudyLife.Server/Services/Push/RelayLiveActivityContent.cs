@@ -32,13 +32,13 @@ internal static class RelayLiveActivityContent
     private const int MaxTokenLength = 256;
 
     /// <summary>
-    /// The content state as JSON, with exactly the members, order and JSON types the direct way
-    /// sends (<c>ApnsSender.BuildContentState</c>) and the profile demands: <c>endsAt</c> in Unix
+    /// The content state as JSON, with exactly the members, order and JSON types the profile
+    /// demands (the app's <c>TimerActivityAttributes.ContentState</c>): <c>endsAt</c> in Unix
     /// seconds, integers written as integers, <c>isPaused</c> always false (only a running timer is
     /// pushed). False, and no JSON, when a value lies outside the profile's bounds: the relay would
     /// refuse it with <c>bad_state</c>, so it is never built; the adapter reports it as
-    /// <see cref="DeliveryOutcome.ContentRefused"/> and the worker ends the timer (owner decision
-    /// 2026-12-01, see docs/ARCHITECTURE.md).
+    /// <see cref="DeliveryOutcome.ContentRefused"/> and the worker ends the timer (see
+    /// docs/ARCHITECTURE.md).
     /// </summary>
     public static bool TryWriteState(LiveActivityState state, out string json)
     {
@@ -70,8 +70,8 @@ internal static class RelayLiveActivityContent
     }
 
     /// <summary>The announcement as the profile's alert key and its three arguments, in this order:
-    /// round, total rounds, minutes of the phase that begins (owner decision 2026-11-30). For a
-    /// break the round is the one just finished, the same number the direct text names.</summary>
+    /// round, total rounds, minutes of the phase that begins. For a break the round is the one
+    /// just finished.</summary>
     public static (string Key, IReadOnlyList<double> Args) Alert(PhaseAnnouncement announcement)
     {
         ArgumentNullException.ThrowIfNull(announcement);
@@ -80,8 +80,8 @@ internal static class RelayLiveActivityContent
     }
 
     /// <summary>True when <paramref name="token"/> has the shape relay.v1 allows for a Live
-    /// Activity token. The direct way accepts a wider alphabet, so a stored token can be usable
-    /// there and still not here.</summary>
+    /// Activity token. The storage accepts a wider alphabet (<c>PushService.IsValidApnsToken</c>), so
+    /// a stored token can still be one the relay cannot carry.</summary>
     public static bool IsActivityToken(string? token) =>
         token is { Length: >= MinTokenLength and <= MaxTokenLength } && token.Length % 2 == 0 && token.All(char.IsAsciiHexDigit);
 }

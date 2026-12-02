@@ -4,16 +4,16 @@
 namespace StudyLife.Server.Services.Push;
 
 /// <summary>
-/// Delivers pushes to a native device through the push relay (contract <c>relay.v1</c>) instead
-/// of talking to Apple directly. The second way next to <see cref="IAppleDevicePush"/>; which of
-/// the two serves a device is decided in the push layer (<see cref="PushDispatcher"/> for alerts,
+/// Delivers pushes to a native device through the push relay (contract <c>relay.v1</c>), the only
+/// way a server reaches a native Apple device. What is sent and what becomes of the stored row is
+/// decided in the push layer (<see cref="PushDispatcher"/> for alerts,
 /// <see cref="LiveActivityDispatcher"/> for Live Activities) and nowhere else. The types it sends
 /// are listed in <see cref="RelayPushTypes.SentThroughRelay"/>.
 /// </summary>
 public interface IRelayDevicePush
 {
-    /// <summary>False while the push relay integration is off (no <c>PushRelay</c> configuration):
-    /// nothing is then sent through the relay and every device keeps its direct way.</summary>
+    /// <summary>False while the push relay integration is switched off (<c>PushRelay:Enabled</c>
+    /// is false): nothing is then sent to native devices.</summary>
     bool IsAvailable { get; }
 
     /// <summary>Shows a visible alert on the device. The text is encrypted for the device before
@@ -87,7 +87,7 @@ public sealed class RelayActivityTarget(string ticket, string activityToken)
 /// <summary>
 /// The push types of the relay contract (their wire names) and which of them this server sends
 /// through the relay. The capabilities document reports the list, so the app knows for which
-/// types it can rely on its relay registration and for which it must keep its direct one. A new
+/// types it can rely on its relay registration. A new
 /// sender extends <see cref="SentThroughRelay"/> in the same change that adds it.
 /// </summary>
 public static class RelayPushTypes

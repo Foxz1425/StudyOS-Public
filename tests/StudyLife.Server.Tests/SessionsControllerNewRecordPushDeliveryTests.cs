@@ -132,86 +132,30 @@ public class SessionsControllerNewRecordWebPushGoneTests : IClassFixture<CustomW
 }
 
 /// <summary>
-/// APNs branch of the record push with a genuinely ENABLED sender: the DI-registered
-/// ApnsSender in the test host has no Apns:* config (Enabled=false), so this factory swaps
-/// it for one with a temp p8 key and a stub HTTP handler that answers "Unregistered" (410) -
-/// the terminal token error, which must prune the APNs subscription exactly like a web push
-/// 410 (same expired-list handling in SendNewRecordPushAsync).
+/// A stray row of the retired direct Apple way, met by the record push: it can never be served, so
+/// it is pruned exactly like a web push 410, and the record still counts as announced.
 /// </summary>
-public class SessionsControllerNewRecordApnsExpiredTests
-    : IClassFixture<SessionsControllerNewRecordApnsExpiredTests.ExpiredApnsFactory>
+public class SessionsControllerNewRecordLegacyApnsRowTests : IClassFixture<CustomWebApplicationFactory>
 {
-    /// <summary>Answers every APNs request with 410 {"reason":"Unregistered"}.</summary>
-    private sealed class UnregisteredHandler : HttpMessageHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-            => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Gone)
-            {
-                Content = new StringContent("{\"reason\":\"Unregistered\"}", Encoding.UTF8, "application/json"),
-            });
-    }
-
-    public class ExpiredApnsFactory : CustomWebApplicationFactory
-    {
-        private readonly string _keyPath;
-
-        public ExpiredApnsFactory()
-        {
-            // Same technique as ApnsPushTests.WriteTempP8Key: a real ES256 key, so the
-            // sender's JWT signing runs for real - only the HTTP hop is stubbed.
-            using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-            _keyPath = Path.Combine(Path.GetTempPath(), $"studylife-apns-record-{Guid.NewGuid():N}.p8");
-            File.WriteAllText(_keyPath, key.ExportPkcs8PrivateKeyPem());
-        }
-
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {
-            base.ConfigureWebHost(builder);
-            builder.ConfigureServices(services =>
-            {
-                services.RemoveAll(typeof(ApnsSender));
-                var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["Apns:KeyPath"] = _keyPath,
-                    ["Apns:KeyId"] = "TESTKEY123",
-                    ["Apns:TeamId"] = "TEAM123456",
-                    ["Apns:BundleId"] = "app.studylife.mobile",
-                    ["Apns:Endpoint"] = "https://apns.test",
-                }).Build();
-                services.AddSingleton(new ApnsSender(TestOptions.For<ApnsOptions>(configuration), NullLogger<ApnsSender>.Instance,
-                    new HttpClient(new UnregisteredHandler())));
-            });
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
-            if (disposing)
-                try { File.Delete(_keyPath); } catch (IOException) { /* best effort */ }
-        }
-    }
-
-    private readonly ExpiredApnsFactory _factory;
+    private readonly CustomWebApplicationFactory _factory;
     private readonly HttpClient _client;
 
-    public SessionsControllerNewRecordApnsExpiredTests(ExpiredApnsFactory factory)
+    public SessionsControllerNewRecordLegacyApnsRowTests(CustomWebApplicationFactory factory)
     {
         _factory = factory;
         _client = factory.CreateClient();
     }
 
     [Fact]
-    public async Task RecordPush_ApnsUnregisteredToken_RemovesApnsSubscription()
+    public async Task RecordPush_LegacyApnsRow_IsPruned_AndTheRecordIsRecorded()
     {
         await NewRecordPushDelivery.EnableNewRecordAsync(_client);
-        (await _client.PostAsJsonAsync("/api/push/subscribe-apns",
-            new ApnsSubscribeRequest("record-expired-token", "Test iPhone"))).EnsureSuccessStatusCode();
-        Assert.Single(await NewRecordPushDelivery.GetSubscriptionsAsync(_factory, "apns:record-expired-token"));
+        await LegacyApnsRowSeeder.SeedAsync(_factory, "record-legacy-token");
+        Assert.Single(await NewRecordPushDelivery.GetSubscriptionsAsync(_factory, "apns:record-legacy-token"));
 
         var record = await NewRecordPushDelivery.TriggerRecordAsync(_client);
 
-        // Terminal APNs token error ("Unregistered") -> subscription pruned, record recorded.
-        Assert.Empty(await NewRecordPushDelivery.GetSubscriptionsAsync(_factory, "apns:record-expired-token"));
+        Assert.Empty(await NewRecordPushDelivery.GetSubscriptionsAsync(_factory, "apns:record-legacy-token"));
         Assert.Equal(1, await NewRecordPushDelivery.CountRecordRemindersAsync(_factory, record.Id));
     }
 }

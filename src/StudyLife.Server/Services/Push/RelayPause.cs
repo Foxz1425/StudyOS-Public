@@ -5,10 +5,10 @@ namespace StudyLife.Server.Services.Push;
 
 /// <summary>
 /// The pause the push relay asks for with <c>rate_limited</c> and its <c>retry_after</c> (relay.v1,
-/// section 7.2: "retry no earlier than <c>retry_after</c> seconds after the answer"). Owner decision
-/// 2026-12-01: while it lasts nothing is sent through the relay at all, and every push that would
-/// have gone that way is treated as one the relay provably did not deliver (the direct fallback of
-/// the transition applies; a Live Activity push is not adopted and the worker's next tick tries
+/// section 7.2: "retry no earlier than <c>retry_after</c> seconds after the answer"). While it
+/// lasts nothing is sent through the relay at all, and every push that would have gone that way is
+/// treated as one the relay provably did not deliver (<see cref="DeliveryOutcome.NotDelivered"/>:
+/// an alert is dropped; a Live Activity push is not adopted and the worker's next tick tries
 /// again).
 /// <para>
 /// One pause for the whole relay way of this server, alerts and Live Activity pushes alike: the
@@ -82,11 +82,11 @@ public sealed class RelayPause
 
         if (capped)
             _logger.LogWarning(
-                "The push relay answered rate_limited and asked for a pause of {RetryAfter} s; nothing is sent through the relay for {Seconds} s (the longest pause this server accepts). Until then a push takes the direct way where the device has one.",
+                "The push relay answered rate_limited and asked for a pause of {RetryAfter} s; nothing is sent through the relay for {Seconds} s (the longest pause this server accepts).",
                 retryAfterSeconds, seconds);
         else
             _logger.LogWarning(
-                "The push relay answered rate_limited; nothing is sent through the relay for {Seconds} s. Until then a push takes the direct way where the device has one.",
+                "The push relay answered rate_limited; nothing is sent through the relay for {Seconds} s.",
                 seconds);
     }
 

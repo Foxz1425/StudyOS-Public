@@ -16,7 +16,8 @@
    SetupRestoreCard), not via confirm() or an inline button.
    Endpoint/P256dh/Auth never leave the server - "this device" is recognized via a client-side
    SHA256 hash of its own endpoint, computed identically on both sides (NotificationService.
-   GetCurrentEndpointHashAsync), not via the plaintext endpoint. *@
+   GetCurrentEndpointHashAsync), not via the plaintext endpoint. A native device listed through
+   the push relay is marked by the server itself (IsCurrentDevice, the request's sign-in session). *@
 
 @if (Open)
 {
@@ -49,7 +50,7 @@
                                 <div class="pdm-row-main">
                                     <div class="pdm-row-label">
                                         <span>@FriendlyLabel(d.UserAgent)</span>
-                                        @if (_currentEndpointHash != null && d.EndpointHash == _currentEndpointHash)
+                                        @if (IsThisDevice(d))
                                         {
                                             <span class="pdm-badge">@T.PushDevicesThisDevice</span>
                                         }
@@ -157,7 +158,7 @@
                 // If this hits the device's own subscription, the local browser subscription must
                 // also go - otherwise a later subscribePush() call would keep returning the same
                 // (now only browser-known) subscription instead of creating a new one.
-                if (_currentEndpointHash != null && _confirmDeleteDevice.EndpointHash == _currentEndpointHash)
+                if (IsThisBrowserSubscription(_confirmDeleteDevice))
                     await Notifications.UnsubscribeLocalAsync();
 
                 _devices.RemoveAll(d => d.Id == _confirmDeleteDevice.Id);
@@ -181,6 +182,12 @@
         await OnClose.InvokeAsync();
     }
 
+    // Which entry is "this device" is PushDeviceMarking's rule (pure, tested): a native device is
+    // marked by the server, a browser subscription by the hash of its own endpoint.
+    private bool IsThisBrowserSubscription(PushSubscriptionListItemDto d) => PushDeviceMarking.IsThisBrowserSubscription(d, _currentEndpointHash);
+
+    private bool IsThisDevice(PushSubscriptionListItemDto d) => PushDeviceMarking.IsThisDevice(d, _currentEndpointHash);
+
     private string RegisteredLabel(DateTime? createdAt)
     {
         if (createdAt == null) return T.PushDevicesRegisteredUnknown ?? "";
@@ -197,9 +204,8 @@
     {
         if (string.IsNullOrWhiteSpace(userAgent)) return T.PushDevicesUnknownDevice ?? "";
 
-        // APNs devices from the native app store a plain display name instead of a browser UA
-        // (e.g. "Alex's iPhone", see PushController.SubscribeApns) - real browser UAs, by
-        // contrast, always start with "Mozilla/".
+        // Native-app devices (relay registrations) carry a plain display name instead of a browser
+        // UA (e.g. "Alex's iPhone") - real browser UAs, by contrast, always start with "Mozilla/".
         if (!userAgent.StartsWith("Mozilla/", StringComparison.Ordinal)) return userAgent;
 
         string? browser = null;

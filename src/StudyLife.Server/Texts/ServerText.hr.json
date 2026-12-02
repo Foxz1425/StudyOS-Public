@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Prvi kolegij završen 🎓",
   "achievement.allCourses": "Svi kolegiji završeni 🏆",
   "record.title": "Novi rekord! 🏆",
-  "record.body": "Novi rekord: {0:0.#} h u komadu!",
-  "liveActivity.break.title": "Vrijeme je za pauzu",
-  "liveActivity.break.body": "{0}: krug {1} od {2} gotov – pauza {3} min.",
-  "liveActivity.focus.title": "Natrag na posao",
-  "liveActivity.focus.body": "{0}: krug {1} od {2} – {3} min fokusa."
+  "record.body": "Novi rekord: {0:0.#} h u komadu!"
 }

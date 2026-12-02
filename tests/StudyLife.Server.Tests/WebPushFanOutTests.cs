@@ -121,7 +121,7 @@ public class WebPushFanOutTests : IClassFixture<CustomWebApplicationFactory>
             _factory.Services,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             _factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-            _factory.Services.GetRequiredService<IAppleDevicePush>(),
+            _factory.Services.GetRequiredService<IRelayDevicePush>(),
             webPush: new WebPushDelivery(_factory.Services.GetRequiredService<VapidKeysHolder>(), _factory.Services.GetRequiredService<UserSuppliedUrlHttpClient>(), TimeSpan.FromSeconds(60)))
         {
             PerUserPushBudget = TimeSpan.FromMilliseconds(500),

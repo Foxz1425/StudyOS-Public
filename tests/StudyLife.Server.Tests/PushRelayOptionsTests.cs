@@ -3,110 +3,106 @@
 
 using System.Buffers.Text;
 using System.Security.Cryptography;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using StudyLife.Server.Configuration;
+using StudyLife.Server.Services;
+using StudyLife.Server.Services.Push;
 
 namespace StudyLife.Server.Tests;
 
 /// <summary>
 /// The PushRelay configuration section through the production registration
-/// (StudyLifeOptionsRegistration): key names, the "unset means off" default and the start-up
-/// validation of a half-configured or malformed section.
+/// (StudyLifeOptionsRegistration): the relay is ON by default, <c>PushRelay:Enabled</c> is the
+/// operator's only switch, the pinned private key is validated at start-up, and the retired
+/// <c>AppId</c>/<c>BaseUrl</c> keys are ignored without stopping a deployment that still sets them.
 /// </summary>
 public class PushRelayOptionsTests
 {
     private static readonly string ValidKey = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
 
+    /// <summary>A switched-off relay never touches the secrets: an instance without a database does for it.</summary>
+    private static SystemSecretsService NeverUsedSecrets() =>
+        (SystemSecretsService)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(SystemSecretsService));
+
     [Fact]
-    public void Section_Absent_MeansIntegrationOff()
+    public void Section_Absent_MeansTheRelayIsOn()
     {
         var options = TestOptions.For<PushRelayOptions>().Value;
 
-        Assert.False(options.Enabled);
-        Assert.Null(options.AppId);
-        Assert.Null(options.BaseUrl);
+        Assert.True(options.Enabled);
         Assert.Null(options.PrivateKey);
     }
+
+    [Theory]
+    [InlineData("false", false)]
+    [InlineData("False", false)]
+    [InlineData("true", true)]
+    public void Enabled_BindsTheOperatorsSwitch(string value, bool expected)
+        => Assert.Equal(expected, TestOptions.For<PushRelayOptions>(("PushRelay:Enabled", value)).Value.Enabled);
 
     [Fact]
     public void Section_BindsEveryKeyItDocuments()
     {
         var options = TestOptions.For<PushRelayOptions>(
-            ("PushRelay:AppId", "example-app"),
-            ("PushRelay:BaseUrl", "https://push.example.test"),
+            ("PushRelay:Enabled", "true"),
             ("PushRelay:PrivateKey", ValidKey)).Value;
 
         Assert.True(options.Enabled);
-        Assert.Equal("example-app", options.AppId);
-        Assert.Equal("https://push.example.test", options.BaseUrl);
         Assert.Equal(ValidKey, options.PrivateKey);
     }
 
-    [Theory]
-    [InlineData("https://push.example.test")]
-    [InlineData("https://push.example.test/")]
-    [InlineData("https://push.example.test:8443")]
-    public void AppIdAndBaseUrl_WithoutAPrivateKey_AreEnough(string baseUrl)
+    /// <summary>A deployment from before the cut-over still sets the old keys: it starts, and the
+    /// values change nothing - the relay is built in.</summary>
+    [Fact]
+    public void TheRetiredAppIdAndBaseUrl_AreIgnored_EvenWhenMalformed()
     {
         var options = TestOptions.For<PushRelayOptions>(
-            ("PushRelay:AppId", "a"), ("PushRelay:BaseUrl", baseUrl)).Value;
+            ("PushRelay:AppId", "Not A Valid App Id"),
+            ("PushRelay:BaseUrl", "http://not-https.example.test/with/a/path")).Value;
 
         Assert.True(options.Enabled);
+        Assert.Equal("studyatrium", PushRelayApp.AppId);
+        Assert.Equal("https://push.studyatrium.app/", PushRelayApp.BaseAddress.AbsoluteUri);
     }
 
-    /// <summary>Inert like a Vapid:Subject without keys: the two values that switch the
-    /// integration on are missing, so nothing reads the key.</summary>
     [Fact]
-    public void PrivateKeyAlone_IsNotAnError_AndDoesNotSwitchTheIntegrationOn()
+    public async Task TheRetiredKeys_AreNamedInOneInformationLine_NeverTheirValues()
     {
-        var options = TestOptions.For<PushRelayOptions>(("PushRelay:PrivateKey", ValidKey)).Value;
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["PushRelay:AppId"] = "legacy-app-id-value",
+            ["PushRelay:BaseUrl"] = "https://legacy.example.test",
+        }).Build();
+        var log = new CapturingLogger<PushRelayIdentityProvider>();
+        using var provider = new PushRelayIdentityProvider(
+            Options.Create(new PushRelayOptions { Enabled = false }), log, configuration);
 
-        Assert.False(options.Enabled);
+        await provider.InitializeAsync(NeverUsedSecrets());
+
+        var line = Assert.Single(log.Entries, e => e.Level == LogLevel.Information && e.Message.Contains("no longer used"));
+        Assert.Contains("PushRelay:AppId", line.Message);
+        Assert.Contains("PushRelay:BaseUrl", line.Message);
+        Assert.DoesNotContain("legacy-app-id-value", line.Everything);
+        Assert.DoesNotContain("legacy.example.test", line.Everything);
     }
 
-    [Theory]
-    [InlineData("PushRelay:AppId", "example-app")]
-    [InlineData("PushRelay:BaseUrl", "https://push.example.test")]
-    public void OnlyOneOfAppIdAndBaseUrl_IsRejected(string key, string value)
+    [Fact]
+    public async Task WithoutTheRetiredKeys_NoSuchLineIsLogged()
     {
-        var options = TestOptions.For<PushRelayOptions>((key, value));
+        var log = new CapturingLogger<PushRelayIdentityProvider>();
+        using var provider = new PushRelayIdentityProvider(
+            Options.Create(new PushRelayOptions { Enabled = false }), log, new ConfigurationBuilder().Build());
 
-        Assert.Throws<OptionsValidationException>(() => options.Value);
+        await provider.InitializeAsync(NeverUsedSecrets());
+
+        Assert.DoesNotContain(log.Entries, e => e.Message.Contains("no longer used"));
     }
 
-    [Theory]
-    [InlineData("Example-App")]
-    [InlineData("-example")]
-    [InlineData("example_app")]
-    [InlineData("example app")]
-    [InlineData(" example-app")]
-    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")] // 64 characters
-    public void AppId_OutsideTheContractSyntax_IsRejected(string appId)
-    {
-        var options = TestOptions.For<PushRelayOptions>(
-            ("PushRelay:AppId", appId), ("PushRelay:BaseUrl", "https://push.example.test"));
-
-        Assert.Throws<OptionsValidationException>(() => options.Value);
-    }
-
-    [Theory]
-    [InlineData("http://push.example.test")]
-    [InlineData("push.example.test")]
-    [InlineData("/relay")]
-    [InlineData("https://push.example.test/v1")]
-    [InlineData("https://push.example.test?x=1")]
-    [InlineData("https://push.example.test/#x")]
-    [InlineData("https://user:secret@push.example.test")]
-    [InlineData("ftp://push.example.test")]
-    public void BaseUrl_ThatIsNotAPlainHttpsHost_IsRejected_WithoutEchoingIt(string baseUrl)
-    {
-        var options = TestOptions.For<PushRelayOptions>(
-            ("PushRelay:AppId", "example-app"), ("PushRelay:BaseUrl", baseUrl));
-
-        var error = Assert.Throws<OptionsValidationException>(() => options.Value);
-
-        Assert.DoesNotContain("secret", error.Message, StringComparison.Ordinal);
-    }
+    [Fact]
+    public void ValidKey_PassesTheStartupValidation()
+        => Assert.Equal(ValidKey, TestOptions.For<PushRelayOptions>(("PushRelay:PrivateKey", ValidKey)).Value.PrivateKey);
 
     public static TheoryData<string> MalformedKeys() =>
     [
@@ -122,13 +118,20 @@ public class PushRelayOptionsTests
     [MemberData(nameof(MalformedKeys))]
     public void PrivateKey_ThatIsNotAStrictBase64UrlSeed_IsRejected_WithoutEchoingIt(string privateKey)
     {
-        var options = TestOptions.For<PushRelayOptions>(
-            ("PushRelay:AppId", "example-app"),
-            ("PushRelay:BaseUrl", "https://push.example.test"),
-            ("PushRelay:PrivateKey", privateKey));
+        var options = TestOptions.For<PushRelayOptions>(("PushRelay:PrivateKey", privateKey));
 
         var error = Assert.Throws<OptionsValidationException>(() => options.Value);
 
         Assert.DoesNotContain(privateKey.Trim(), error.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>A pinned key of a server that switched the relay off is never read.</summary>
+    [Fact]
+    public void AMalformedKey_OfASwitchedOffRelay_IsNotAnError()
+    {
+        var options = TestOptions.For<PushRelayOptions>(
+            ("PushRelay:Enabled", "false"), ("PushRelay:PrivateKey", "not-a-key"));
+
+        Assert.False(options.Value.Enabled);
     }
 }

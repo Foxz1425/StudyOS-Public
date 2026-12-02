@@ -633,7 +633,7 @@ public class BackgroundTaskServiceCourseGoalExpiredSubscriptionTests : IClassFix
     }
 
     [Fact]
-    public async Task DueGoal_ExpiredApnsToken_RemovesSubscription_ButRecordsReminder()
+    public async Task DueGoal_LegacyApnsRow_RemovesSubscription_ButRecordsReminder()
     {
         await BackgroundTaskTestSettings.PutAsync(_client, s =>
         {
@@ -648,8 +648,8 @@ public class BackgroundTaskServiceCourseGoalExpiredSubscriptionTests : IClassFix
             CompletedTopics = "",
         });
         Assert.Equal(HttpStatusCode.OK, goalResponse.StatusCode);
-        await ApnsSubscriptionSeeder.SeedAsync(_factory, "tok-goal-expired");
-        var service = BackgroundTaskServiceTestFactory.Create(_factory, ApnsStubSender.Create(HttpStatusCode.Gone));
+        await LegacyApnsRowSeeder.SeedAsync(_factory, "tok-goal-expired");
+        var service = BackgroundTaskServiceTestFactory.Create(_factory);
 
         await _factory.WithDbAsync(db => service.RunCourseGoalReminderCheckAsync(db, () => db.PushSubscriptions.ToListAsync()));
 
@@ -675,11 +675,11 @@ public class BackgroundTaskServiceInactivityExpiredSubscriptionTests : IClassFix
     }
 
     [Fact]
-    public async Task NeverStudied_ExpiredApnsToken_RemovesSubscription_ButRecordsReminder()
+    public async Task NeverStudied_LegacyApnsRow_RemovesSubscription_ButRecordsReminder()
     {
         await BackgroundTaskTestSettings.PutAsync(_client, s => s.InactivityRemindersEnabled = true);
-        await ApnsSubscriptionSeeder.SeedAsync(_factory, "tok-inactivity-expired");
-        var service = BackgroundTaskServiceTestFactory.Create(_factory, ApnsStubSender.Create(HttpStatusCode.Gone));
+        await LegacyApnsRowSeeder.SeedAsync(_factory, "tok-inactivity-expired");
+        var service = BackgroundTaskServiceTestFactory.Create(_factory);
 
         await _factory.WithDbAsync(db => service.RunInactivityReminderCheckAsync(db, () => db.PushSubscriptions.ToListAsync()));
 
@@ -717,7 +717,7 @@ public class BackgroundTaskServicePerCourseInactivityExpiredSubscriptionTests : 
         });
 
     [Fact]
-    public async Task NeglectedCourse_ExpiredApnsToken_RemovesSubscription_ButRecordsReminder()
+    public async Task NeglectedCourse_LegacyApnsRow_RemovesSubscription_ButRecordsReminder()
     {
         await BackgroundTaskTestSettings.PutAsync(_client, s =>
         {
@@ -727,8 +727,8 @@ public class BackgroundTaskServicePerCourseInactivityExpiredSubscriptionTests : 
         });
         await PostSessionAsync(21, "Aktiv", DateTime.Now.AddDays(-1));
         await PostSessionAsync(22, "Vernachlaessigt", DateTime.Now.AddDays(-12));
-        await ApnsSubscriptionSeeder.SeedAsync(_factory, "tok-percourse-expired");
-        var service = BackgroundTaskServiceTestFactory.Create(_factory, ApnsStubSender.Create(HttpStatusCode.Gone));
+        await LegacyApnsRowSeeder.SeedAsync(_factory, "tok-percourse-expired");
+        var service = BackgroundTaskServiceTestFactory.Create(_factory);
 
         await _factory.WithDbAsync(db => service.RunPerCourseInactivityCheckAsync(db, () => db.PushSubscriptions.ToListAsync()));
 

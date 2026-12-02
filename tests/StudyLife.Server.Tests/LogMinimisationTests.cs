@@ -60,7 +60,7 @@ public class LogMinimisationTests : IClassFixture<CustomWebApplicationFactory>
         _factory.Services,
         _factory.Services.GetRequiredService<VapidKeysHolder>(),
         logger,
-        _factory.Services.GetRequiredService<IAppleDevicePush>(),
+        _factory.Services.GetRequiredService<IRelayDevicePush>(),
         backupService: _factory.Services.GetRequiredService<DatabaseBackupService>(),
         timeProvider: new FixedTimeProvider(PinnedClock.Instant),
         webPush: _factory.Services.GetRequiredService<WebPushDelivery>());

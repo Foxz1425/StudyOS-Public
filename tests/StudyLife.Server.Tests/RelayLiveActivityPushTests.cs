@@ -287,8 +287,7 @@ public class RelayLiveActivityPushTests
 
     /// <summary>A state the relay would refuse with bad_state is never built, and the caller is told
     /// so with its own outcome: the content can never be sent, on no way (the worker then ends the
-    /// timer, owner decision 2026-12-01, and logs which one). Not another way's business, so it
-    /// does not allow the fallback; nothing is logged here.</summary>
+    /// timer and logs which one). Nothing is logged here.</summary>
     [Theory]
     [MemberData(nameof(StatesOutsideTheProfile))]
     public async Task AStateOutsideTheProfile_IsNotSent_AndReportedAsRefusedContent(string which)
@@ -301,7 +300,6 @@ public class RelayLiveActivityPushTests
 
         Assert.Equal(DeliveryOutcome.ContentRefused, first);
         Assert.Equal(DeliveryOutcome.ContentRefused, second);
-        Assert.False(first.AllowsAnotherWay());
         Assert.False(first.RemovesRegistration());
         Assert.Empty(harness.Transport.Sent);
         Assert.Empty(harness.Log.Entries);
@@ -335,17 +333,17 @@ public class RelayLiveActivityPushTests
     }
 
     [Theory]
-    [InlineData("tok-phone-aaaa")]                           // the direct way's alphabet, not hex
+    [InlineData("tok-phone-aaaa")]                           // the storage's alphabet, not hex
     [InlineData("abcdef0123456789abcdef0123456789abc")]      // odd length
     [InlineData("abcdef0123456789abcdef012345678")]          // 31 characters
-    public async Task AnActivityTokenTheContractDoesNotAccept_IsNotSent_AndIsNotDelivered(string token)
+    public async Task AnActivityTokenTheContractDoesNotAccept_IsNotSent_AndReportedGone(string token)
     {
         using var harness = new RelayPushHarness();
         var (state, staleAt) = FocusPhase(harness);
 
         var outcome = await harness.Push.UpdateLiveActivityAsync(Target(harness, token), state, staleAt, null, CancellationToken.None);
 
-        Assert.Equal(DeliveryOutcome.NotDelivered, outcome);
+        Assert.Equal(DeliveryOutcome.TargetGone, outcome); // can never be served: the caller deletes the token
         Assert.Empty(harness.Transport.Sent);
     }
 

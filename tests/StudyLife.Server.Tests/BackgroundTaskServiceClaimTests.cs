@@ -40,7 +40,7 @@ public class BackgroundTaskServiceClaimTests : IDisposable
         services: null!, // TryClaimReminderAsync doesn't use _services
         vapidKeysHolder: new VapidKeysHolder { Keys = new VapidKeys("mailto:test@test", "pub", "priv") },
         logger: NullLogger<BackgroundTaskService>.Instance,
-        applePush: new ApnsAppleDevicePush(new ApnsSender(TestOptions.For<ApnsOptions>(), NullLogger<ApnsSender>.Instance)));
+        relayPush: new RecordingRelayPush(available: false));
 
     public void Dispose()
     {

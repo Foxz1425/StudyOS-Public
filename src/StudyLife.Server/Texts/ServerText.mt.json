@@ -74,9 +74,5 @@
   "achievement.firstCourse": "L-ewwel kors tlesta 🎓",
   "achievement.allCourses": "Il-korsijiet kollha tlestew 🏆",
   "record.title": "Rekord ġdid! 🏆",
-  "record.body": "Rekord ġdid: {0:0.#} sig. wara xulxin!",
-  "liveActivity.break.title": "Ħin għal waqfa",
-  "liveActivity.break.body": "{0}: rawnd {1} minn {2} lest – waqfa ta' {3} min.",
-  "liveActivity.focus.title": "Lura għax-xogħol",
-  "liveActivity.focus.body": "{0}: rawnd {1} minn {2} – fokus ta' {3} min."
+  "record.body": "Rekord ġdid: {0:0.#} sig. wara xulxin!"
 }

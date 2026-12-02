@@ -6,7 +6,6 @@
   "RowPush": "Powiadomienia",
   "RowAi": "Dodatek AI",
   "PushWeb": "Web Push, bezpośrednio z tego serwera",
-  "PushAppleDirect": "Powiadomienia Apple wysyłane bezpośrednio przez ten serwer, jeśli jest do tego skonfigurowany",
   "PushAppleRelay": "Powiadomienia Apple przez przekaźnik StudyAtrium",
   "PushUnavailable": "Niedostępne na tym urządzeniu",
   "AiNotConfigured": "Nieskonfigurowany na tym serwerze",

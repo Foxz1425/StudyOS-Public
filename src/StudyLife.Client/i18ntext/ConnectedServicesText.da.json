@@ -6,7 +6,6 @@
   "RowPush": "Notifikationer",
   "RowAi": "AI-tilføjelse",
   "PushWeb": "Web Push, direkte fra denne server",
-  "PushAppleDirect": "Apple-notifikationer, sendt direkte af denne server, hvis den er sat op til det",
   "PushAppleRelay": "Apple-notifikationer via StudyAtrium-relæet",
   "PushUnavailable": "Ikke tilgængelig på denne enhed",
   "AiNotConfigured": "Ikke sat op på denne server",

@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Ersten Kurs abgeschlossen 🎓",
   "achievement.allCourses": "Alle Kurse abgeschlossen 🏆",
   "record.title": "Neuer Rekord! 🏆",
-  "record.body": "Neuer Rekord: {0:0.#} Stunden am Stück!",
-  "liveActivity.break.title": "Zeit für eine Pause",
-  "liveActivity.break.body": "{0}: Runde {1} von {2} geschafft - {3} Minuten Pause.",
-  "liveActivity.focus.title": "Weiter geht's",
-  "liveActivity.focus.body": "{0}: Runde {1} von {2} - {3} Minuten Fokus."
+  "record.body": "Neuer Rekord: {0:0.#} Stunden am Stück!"
 }

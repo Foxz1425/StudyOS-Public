@@ -63,10 +63,9 @@ public static class StudyLifeOptionsRegistration
         services.AddSingleton<Microsoft.Extensions.Options.IValidateOptions<AddonPurgeOptions>, AddonPurgeOptionsValidator>();
         foreach (var target in Services.Account.AddonPurgeTarget.All)
             services.AddOptions<AddonPurgeOptions>(target.Name).BindConfiguration(target.SectionPath).ValidateOnStart();
-        services.AddOptions<ApnsOptions>().BindConfiguration(ApnsOptions.SectionName);
         services.AddOptions<AppleOptions>().BindConfiguration(AppleOptions.SectionName);
-        // Push relay (PushRelayOptions): off while the section is unset; a half-configured or
-        // malformed one stops the start (PushRelayOptionsValidator).
+        // Push relay (PushRelayOptions): on unless PushRelay:Enabled is false; a malformed pinned
+        // private key stops the start (PushRelayOptionsValidator).
         services.AddSingleton<Microsoft.Extensions.Options.IValidateOptions<PushRelayOptions>, PushRelayOptionsValidator>();
         services.AddOptions<PushRelayOptions>()
             .BindConfiguration(PushRelayOptions.SectionName)

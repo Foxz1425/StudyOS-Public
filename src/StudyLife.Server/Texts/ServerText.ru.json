@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Первый курс завершён 🎓",
   "achievement.allCourses": "Все курсы завершены 🏆",
   "record.title": "Новый рекорд! 🏆",
-  "record.body": "Новый рекорд: {0:0.#} ч подряд!",
-  "liveActivity.break.title": "Время для перерыва",
-  "liveActivity.break.body": "{0}: раунд {1} из {2} завершён – перерыв {3} мин.",
-  "liveActivity.focus.title": "Пора возвращаться",
-  "liveActivity.focus.body": "{0}: раунд {1} из {2} – фокус {3} мин."
+  "record.body": "Новый рекорд: {0:0.#} ч подряд!"
 }

@@ -27,17 +27,18 @@ namespace StudyLife.Server.Tests;
 /// </summary>
 internal static class BackgroundTaskServiceTestFactory
 {
-    /// <summary>apnsSender/aiProxyClient overrides for tests that need an actually "enabled"
-    /// dependency with a stub HTTP handler (Live Activity push, see LiveActivityPushTests;
+    /// <summary>relay/aiProxyClient overrides for tests that need an actually "enabled"
+    /// dependency (Live Activity push through a recording relay, see LiveActivityRelayTests;
     /// capture enrichment, see BackgroundTaskServiceCaptureEnrichmentTests) - the DI-registered
-    /// instances in the test host have no Apns:*/StudyLifeAi:* config and are therefore
-    /// Enabled=false.</summary>
+    /// instances in the test host have the push relay switched off (the test host never reaches
+    /// the real relay, see CustomWebApplicationFactory) and no StudyLifeAi:* config, and are
+    /// therefore Enabled=false.</summary>
     public static BackgroundTaskService Create(
-        CustomWebApplicationFactory factory, ApnsSender? apnsSender = null, AiProxyClient? aiProxyClient = null) => new(
+        CustomWebApplicationFactory factory, IRelayDevicePush? relay = null, AiProxyClient? aiProxyClient = null) => new(
         factory.Services,
         factory.Services.GetRequiredService<VapidKeysHolder>(),
         factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-        apnsSender is null ? factory.Services.GetRequiredService<IAppleDevicePush>() : new ApnsAppleDevicePush(apnsSender),
+        relay ?? factory.Services.GetRequiredService<IRelayDevicePush>(),
         backupService: factory.Services.GetRequiredService<DatabaseBackupService>(),
         aiProxyClient: aiProxyClient ?? factory.Services.GetRequiredService<AiProxyClient>(),
         // The host's Web Push transport: vetted client, whose filter CustomWebApplicationFactory

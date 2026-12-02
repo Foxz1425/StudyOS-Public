@@ -17,27 +17,24 @@ public class PushLayeringTests
         return dir?.FullName ?? throw new InvalidOperationException("Repository root not found.");
     }
 
+    /// <summary>The direct Apple way is gone for good: nothing in the server may name its types, so
+    /// the relay stays the only way to a native device and nobody reintroduces a second one by
+    /// accident (a reintroduction is a decision, and this test is where it has to be taken).</summary>
     [Fact]
-    public void NoServerTypeOutsideThePushFolderAndProgramReferencesApnsSender()
+    public void TheDirectAppleWayIsGone_NoServerFileNamesItsTypes()
     {
         var serverDir = Path.Combine(FindRepoRoot(), "src", "StudyLife.Server");
-        var pushDir = Path.Combine(serverDir, "Services", "Push") + Path.DirectorySeparatorChar;
-        var apnsSenderFile = Path.Combine(serverDir, "Services", "ApnsSender.cs");
-        var wiring = Path.Combine(serverDir, "Program.cs");
-        var reference = new Regex(@"\bApnsSender\b");
+        var reference = new Regex(@"\b(ApnsSender|ApnsAppleDevicePush|IAppleDevicePush|ApnsOptions|AppleDeviceTarget)\b");
 
         var offenders = Directory.EnumerateFiles(serverDir, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
-            .Where(f => !f.StartsWith(pushDir, StringComparison.Ordinal) && f != apnsSenderFile && f != wiring)
             .Where(f => reference.IsMatch(StripComments(File.ReadAllText(f))))
             .Select(f => Path.GetRelativePath(serverDir, f))
             .ToList();
 
-        Assert.True(offenders.Count == 0,
-            "Depend on IAppleDevicePush or PushDispatcher instead of ApnsSender: " + string.Join(", ", offenders));
+        Assert.True(offenders.Count == 0, "The direct Apple way was removed; send through IRelayDevicePush: " + string.Join(", ", offenders));
     }
-
     /// <summary>The relay's client library is used in two places only: the relay adapter(s) in
     /// Services/Push/ send with it, and PushRelayIdentityProvider holds its identity type. The
     /// DI wiring may name it. Everything else talks to the port and the dispatcher.</summary>

@@ -9,7 +9,7 @@ namespace StudyLife.Server.Tests;
 
 /// <summary>
 /// The relay's <c>rate_limited</c> with <c>retry_after</c> (relay.v1 section 7.2), honoured as the
-/// owner decided on 2026-12-01: one process-local pause for the whole relay way, bounded at an hour,
+/// contract asks for: one process-local pause for the whole relay way, bounded at an hour,
 /// during which nothing reaches the relay and every push is treated as one the relay provably did
 /// not deliver. All on a hand-moved clock.
 /// </summary>
@@ -174,48 +174,41 @@ public class RelayPauseTests
         Assert.Equal(DeliveryOutcome.Delivered, await harness.SendAsync());
     }
 
-    /// <summary>During the pause an alert takes the device's direct row, exactly as after a
-    /// rate_limited answer, without any relay request.</summary>
+    /// <summary>During the pause an alert is not delivered and no relay request is made; it is not
+    /// sent another way.</summary>
     [Fact]
-    public async Task DuringThePause_AnAlertTakesTheDirectRow_WithoutARelayRequest()
+    public async Task DuringThePause_AnAlertIsNotDelivered_WithoutARelayRequest()
     {
         using var harness = new RelayPushHarness();
         harness.Pause.Start(30);
-        var direct = new RecordingApplePush();
         using var web = FanOutRows.KeylessWebPush();
 
-        var dispatch = await new PushDispatcher(direct, harness.Push).SendToUserAsync(
-            [FanOutRows.Apns("token-a", Session)], [Registration(harness)], FanOutRows.Payload, web, CancellationToken.None);
+        var dispatch = await new PushDispatcher(harness.Push).SendToUserAsync(
+            [], [Registration(harness)], FanOutRows.Payload, web, CancellationToken.None);
 
         Assert.Empty(harness.Transport.Sent);
-        Assert.Equal("token-a", Assert.Single(direct.Alerts).Token);
         Assert.Equal(DeliveryOutcome.NotDelivered, Assert.Single(dispatch.RelayRegistrations).Outcome);
     }
 
-    /// <summary>During the pause a Live Activity push takes the direct way when there is one, and
-    /// without one it is not delivered (the worker's next tick tries again).</summary>
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task DuringThePause_ALiveActivityPushTakesTheDirectWay_OrIsNotDelivered(bool directWay)
+    /// <summary>During the pause a Live Activity push is not delivered and no relay request is made
+    /// (the worker's next tick tries again).</summary>
+    [Fact]
+    public async Task DuringThePause_ALiveActivityPushIsNotDelivered()
     {
         using var harness = new RelayPushHarness();
         harness.Pause.Start(30);
-        var apple = new RecordingApplePush(available: directWay);
         var endsAt = harness.Time.GetUtcNow().AddMinutes(5);
         var state = new LiveActivityState(endsAt, IsBreak: true, SecondsLeft: 300, PhaseTotalSeconds: 300, Round: 1, TotalRounds: 4);
         var update = new LiveActivityUpdate(state, LiveActivityTiming.StaleAt(endsAt),
-            new PhaseAnnouncement(TimerPhase.Break, 1, 4, 5), new PushAlert("Break", "Round 1 of 4 done"));
+            new PhaseAnnouncement(TimerPhase.Break, 1, 4, 5));
 
-        var delivery = await new LiveActivityDispatcher(apple, harness.Push).UpdateAsync(
+        var delivery = await new LiveActivityDispatcher(harness.Push).UpdateAsync(
             new LiveActivityTarget(RelayLiveActivityTestValues.NewActivityToken()), Registration(harness), update);
 
         Assert.Empty(harness.Transport.Sent);
         Assert.Equal(DeliveryOutcome.NotDelivered, delivery.Relay!.Value.Outcome);
-        Assert.Equal(directWay ? DeliveryOutcome.Delivered : DeliveryOutcome.NotDelivered, delivery.Activity);
-        Assert.Equal(directWay ? 1 : 0, apple.LiveActivities.Count);
+        Assert.Equal(DeliveryOutcome.NotDelivered, delivery.Activity);
     }
-
     private static RelayRegistrationEntity Registration(RelayPushHarness harness) => new()
     {
         AuthUserId = 1,

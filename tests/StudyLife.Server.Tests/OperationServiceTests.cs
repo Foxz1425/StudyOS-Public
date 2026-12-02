@@ -386,23 +386,19 @@ public class PushServiceTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
-    public async Task SubscribeApnsThenUnsubscribeApnsAsync_RoundTripsOnTheSyntheticEndpoint()
+    public async Task GetSubscriptionsAsync_ListsBrowsersWithAHashOfTheirEndpoint_NeverTheEndpoint()
     {
-        const string token = "aabbccddeeff0011";
+        const string endpoint = "https://push.example.com/listed";
         await _factory.WithServiceAsync<IPushService>(
-            (push, _) => push.SubscribeApnsAsync(new ApnsSubscribeRequest(token, "Alex' iPhone"), null));
+            (push, _) => push.SubscribeAsync(new PushSubscribeRequest(endpoint, "p", "a"), "Firefox", null));
 
         var subs = await _factory.WithServiceAsync<IPushService, List<PushSubscriptionListItemDto>>(
-            (push, _) => push.GetSubscriptionsAsync());
-        Assert.Contains(subs, s => s.UserAgent == "Alex' iPhone");
-        // The raw endpoint never leaves the server, only its one-way hash.
-        Assert.All(subs, s => Assert.Equal(64, s.EndpointHash.Length));
+            (push, _) => push.GetSubscriptionsAsync(null));
 
-        await _factory.WithServiceAsync<IPushService>((push, _) => push.UnsubscribeApnsAsync(token));
-
-        var remaining = await _factory.WithDbAsync(db => db.PushSubscriptions.AsNoTracking()
-            .CountAsync(s => s.Endpoint == $"apns:{token}"));
-        Assert.Equal(0, remaining);
+        var listed = Assert.Single(subs, s => s.UserAgent == "Firefox");
+        Assert.Equal(PushSubscriptionListItemDto.ChannelWebPush, listed.Channel);
+        Assert.False(listed.IsCurrentDevice);
+        Assert.Equal(64, listed.EndpointHash.Length); // the raw endpoint never leaves the server, only its one-way hash
     }
 
     [Fact]

@@ -11,13 +11,11 @@ public enum PushChannel
     /// <summary>The browser: Web Push, straight from the server.</summary>
     WebPush,
 
-    /// <summary>The app, without the relay: the server's own Apple push.</summary>
-    AppleDirect,
-
-    /// <summary>The app, registered with the relay this server uses.</summary>
+    /// <summary>The app: Apple push through the relay this server uses.</summary>
     AppleViaRelay,
 
-    /// <summary>The app on a device or build without push.</summary>
+    /// <summary>The app on a device or build without push, or on a server that has the relay
+    /// switched off (it then sends no push to the app).</summary>
     Unavailable,
 }
 
@@ -102,7 +100,7 @@ public sealed record ConnectedServicesView(PushChannel Push, AiAddonState Ai, Pu
             line == RelayDeviceLine.Registered ? device.Since : null,
             string.IsNullOrEmpty(relay?.ServerId) ? null : relay.ServerId);
 
-        return new ConnectedServicesView(ChannelOf(nativeApp, nativePushAvailable, line), AiOf(capabilities), view);
+        return new ConnectedServicesView(ChannelOf(nativeApp, nativePushAvailable, serverUsesRelay), AiOf(capabilities), view);
     }
 
     private static RelayDeviceLine DeviceLine(bool serverUsesRelay, bool nativeApp, NativeRelayState state)
@@ -120,11 +118,13 @@ public sealed record ConnectedServicesView(PushChannel Push, AiAddonState Ai, Pu
         };
     }
 
-    private static PushChannel ChannelOf(bool nativeApp, bool nativePushAvailable, RelayDeviceLine line)
+    // Inside the app the relay is the only way a server reaches the device: either the server uses
+    // it (whether this device has registered yet is the relay card's line), or no push arrives.
+    private static PushChannel ChannelOf(bool nativeApp, bool nativePushAvailable, bool serverUsesRelay)
     {
         if (!nativeApp) return PushChannel.WebPush;
-        if (!nativePushAvailable) return PushChannel.Unavailable;
-        return line == RelayDeviceLine.Registered ? PushChannel.AppleViaRelay : PushChannel.AppleDirect;
+        if (!nativePushAvailable || !serverUsesRelay) return PushChannel.Unavailable;
+        return PushChannel.AppleViaRelay;
     }
 
     private static AiAddonState AiOf(SystemCapabilitiesResponseDto capabilities) => capabilities switch

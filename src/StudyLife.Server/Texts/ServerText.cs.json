@@ -74,9 +74,5 @@
   "achievement.firstCourse": "První kurz dokončen 🎓",
   "achievement.allCourses": "Všechny kurzy dokončeny 🏆",
   "record.title": "Nový rekord! 🏆",
-  "record.body": "Nový rekord: {0:0.#} h v kuse!",
-  "liveActivity.break.title": "Čas na pauzu",
-  "liveActivity.break.body": "{0}: kolo {1} z {2} hotovo – pauza {3} min.",
-  "liveActivity.focus.title": "Zpátky do práce",
-  "liveActivity.focus.body": "{0}: kolo {1} z {2} – soustředění {3} min."
+  "record.body": "Nový rekord: {0:0.#} h v kuse!"
 }

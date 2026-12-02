@@ -74,9 +74,5 @@
   "achievement.firstCourse": "An chéad chúrsa críochnaithe 🎓",
   "achievement.allCourses": "Gach cúrsa críochnaithe 🏆",
   "record.title": "Taifead nua! 🏆",
-  "record.body": "Taifead nua: {0:0.#} u. as a chéile!",
-  "liveActivity.break.title": "Am le sos",
-  "liveActivity.break.body": "{0}: babhta {1} as {2} déanta – sos {3} nóim.",
-  "liveActivity.focus.title": "Ar ais chuige",
-  "liveActivity.focus.body": "{0}: babhta {1} as {2} – fócas {3} nóim."
+  "record.body": "Taifead nua: {0:0.#} u. as a chéile!"
 }

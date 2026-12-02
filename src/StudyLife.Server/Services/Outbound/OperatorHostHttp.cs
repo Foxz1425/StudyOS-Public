@@ -4,11 +4,10 @@
 namespace StudyLife.Server.Services.Outbound;
 
 /// <summary>
-/// The handler for a client that talks to exactly ONE host the OPERATOR configured and that is
-/// meant to be a public service (today: the push relay, <c>PushRelay:BaseUrl</c>). The counterpart
-/// of <see cref="UserSuppliedUrlHttp"/> for trusted configuration: the address is not vetted
-/// (an operator may point it wherever the service runs), but the client is as narrow as a
-/// client for one fixed endpoint can be.
+/// The handler for a client that talks to exactly ONE host that is not user input and that is
+/// meant to be a public service (today: the push relay, <see cref="Push.PushRelayApp.BaseAddress"/>,
+/// built in). The counterpart of <see cref="UserSuppliedUrlHttp"/> for a trusted address: the
+/// address is not vetted, but the client is as narrow as a client for one fixed endpoint can be.
 /// <list type="bullet">
 /// <item>No redirects: an answer that points elsewhere is an error of the service, never a reason
 /// to send a signed request to another host.</item>

@@ -1461,11 +1461,27 @@ public class DeviceLinkRedeemRequestDto
 /// </summary>
 public class PushSubscriptionListItemDto
 {
+    /// <summary>Positive: a Web Push subscription. Negative: a push relay registration (the
+    /// negated row id), so the two id spaces never meet; <c>DELETE api/push/subscriptions/{id}</c>
+    /// takes either.</summary>
     public int Id { get; set; }
     /// <summary>Null for legacy records from before the AddPushSubscriptionDeviceInfo migration.</summary>
     public DateTime? CreatedAt { get; set; }
     public string? UserAgent { get; set; }
+    /// <summary>Hash of the Web Push endpoint, for the client to recognise its own subscription;
+    /// empty for a relay registration (it has no endpoint, see <see cref="IsCurrentDevice"/>).</summary>
     public string EndpointHash { get; set; } = "";
+
+    /// <summary>How the device is reached: <see cref="ChannelWebPush"/> or <see cref="ChannelRelay"/>.
+    /// Older servers did not send it; a missing value means Web Push.</summary>
+    public string Channel { get; set; } = ChannelWebPush;
+
+    /// <summary>True for the relay registration of the sign-in session that made this request. Always
+    /// false for Web Push rows, which the client recognises by <see cref="EndpointHash"/>.</summary>
+    public bool IsCurrentDevice { get; set; }
+
+    public const string ChannelWebPush = "webpush";
+    public const string ChannelRelay = "relay";
 }
 
 // Audit finding D2: the five small response DTOs below replace bare `Ok(new { ... })` anonymous

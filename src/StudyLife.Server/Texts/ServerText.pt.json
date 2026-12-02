@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Primeira disciplina concluída 🎓",
   "achievement.allCourses": "Todas as disciplinas concluídas 🏆",
   "record.title": "Novo recorde! 🏆",
-  "record.body": "Novo recorde: {0:0.#} h seguidas!",
-  "liveActivity.break.title": "Hora de uma pausa",
-  "liveActivity.break.body": "{0}: ronda {1} de {2} concluída – pausa de {3} min.",
-  "liveActivity.focus.title": "De volta ao trabalho",
-  "liveActivity.focus.body": "{0}: ronda {1} de {2} – {3} min de foco."
+  "record.body": "Novo recorde: {0:0.#} h seguidas!"
 }

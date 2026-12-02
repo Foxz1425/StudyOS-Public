@@ -599,13 +599,10 @@ builder.Services.AddSingleton<AuthSessionCache>();
 // Registration gate (audit finding A10) - Registration:Mode (env Registration__Mode); see
 // RegistrationGateService for the open/invite/closed semantics and the bootstrap bypass.
 builder.Services.AddScoped<IRegistrationGateService, RegistrationGateService>();
-// APNs channel for the native app shell - permanently inactive without Apns:* configuration
-// (see the ApnsSender comment), web push/VAPID is unaffected by this.
-builder.Services.AddSingleton<ApnsSender>();
-builder.Services.AddSingleton<IAppleDevicePush, ApnsAppleDevicePush>();
-// The second way to a native device: alerts and Live Activity pushes through the push relay -
-// inert without PushRelay:* configuration (see RelayDevicePush). PushDispatcher (alerts) and
-// LiveActivityDispatcher (the worker's Live Activity pushes) decide per device which way it takes;
+// The way to a native device: alerts and Live Activity pushes through the push relay - on by
+// default, switched off with PushRelay:Enabled=false (see RelayDevicePush). Web push/VAPID is
+// unaffected. PushDispatcher (alerts) and LiveActivityDispatcher (the worker's Live Activity
+// pushes) decide what is sent and what becomes of the stored rows;
 // UserAlertFanOut is what callers hand "this alert for this user" to.
 // RelayPause: the relay's rate_limited/retry_after pause, one per process (never shared between
 // pods), consulted and extended by RelayDevicePush only.
@@ -678,7 +675,7 @@ builder.Services.AddScoped(sp => new StudyLife.Server.Services.Erasure.ErasureRe
 builder.Services.AddScoped<SystemSecretsService>();
 builder.Services.AddSingleton<IInstanceIdProvider, InstanceIdProvider>();
 builder.Services.AddSingleton<VapidKeysHolder>();
-// The server's identity towards the push relay - inert without PushRelay:* configuration (see
+// The server's identity towards the push relay - none while PushRelay:Enabled is false (see
 // PushRelayIdentityProvider). The capabilities endpoints only see the key-free read side.
 builder.Services.AddSingleton<PushRelayIdentityProvider>();
 builder.Services.AddSingleton<IPushRelayServerInfo>(sp => sp.GetRequiredService<PushRelayIdentityProvider>());

@@ -74,9 +74,5 @@
   "achievement.firstCourse": "Første kursus gennemført 🎓",
   "achievement.allCourses": "Alle kurser gennemført 🏆",
   "record.title": "Ny rekord! 🏆",
-  "record.body": "Ny rekord: {0:0.#} t i træk!",
-  "liveActivity.break.title": "Tid til en pause",
-  "liveActivity.break.body": "{0}: runde {1} af {2} klaret – {3} min pause.",
-  "liveActivity.focus.title": "Tilbage til det",
-  "liveActivity.focus.body": "{0}: runde {1} af {2} – {3} min fokus."
+  "record.body": "Ny rekord: {0:0.#} t i træk!"
 }

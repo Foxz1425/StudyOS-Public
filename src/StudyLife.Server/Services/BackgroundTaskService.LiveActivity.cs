@@ -17,10 +17,9 @@ public partial class BackgroundTaskService
     /// transitions need to arrive promptly, otherwise the lock-screen card shows "stale" longer
     /// than necessary
     /// (staleDate grace period in LiveActivityBridge.swift, see there). The "power switch" gate
-    /// is UserLiveActivityPush.CanSend - without Apns config (free tier or config missing) and
-    /// without the push relay integration this is a silent no-op, TimerState/LiveActivityTokens
-    /// remain untouched. Which way a push takes (relay or Apple directly) is the push layer's
-    /// decision (LiveActivityDispatcher); this method only sees the outcome per device.
+    /// is UserLiveActivityPush.CanSend - with the push relay integration switched off this is a
+    /// silent no-op, TimerState/LiveActivityTokens remain untouched. The push goes through the
+    /// relay (LiveActivityDispatcher); this method only sees the outcome per device.
     ///
     /// Independently recomputes the phase-transition state machine from TimerService.Tick()
     /// (client): the device is locked/suspended in the meantime, so the client itself can no
@@ -124,14 +123,13 @@ public partial class BackgroundTaskService
         var phaseTotalSeconds = (isBreak ? mode.BreakMinutes : mode.FocusMinutes) * 60;
         // Every push from here is a phase change the user did not see happen in the app (it is
         // closed or suspended, see the head start above), so make it audible.
-        // The same numbers twice: as text for the direct way, as key and arguments for the relay
-        // way (for a break, round is the one just finished - a break keeps its round).
+        // The announcement is a key and numbers; the app holds the text (for a break, round is the
+        // one just finished - a break keeps its round).
         var phaseMinutes = isBreak ? mode.BreakMinutes : mode.FocusMinutes;
-        var alert = BuildPhaseChangeAlert(mode.Name, isBreak, round, mode.Rounds, phaseMinutes, settings?.Language);
         var announcement = BuildPhaseAnnouncement(isBreak, round, mode.Rounds, phaseMinutes);
         var endsAtOffset = new DateTimeOffset(endsAt);
         var updateState = new LiveActivityState(endsAtOffset, isBreak, secondsLeft, phaseTotalSeconds, round, mode.Rounds);
-        var update = new LiveActivityUpdate(updateState, LiveActivityTiming.StaleAt(endsAtOffset), announcement, alert);
+        var update = new LiveActivityUpdate(updateState, LiveActivityTiming.StaleAt(endsAtOffset), announcement);
         var updated = await PushToDevicesAsync(db, tokens, device => LiveActivities.UpdateAsync(device, update));
         if (updated == DevicePush.StateRefused)
         {
@@ -156,8 +154,8 @@ public partial class BackgroundTaskService
     /// Sends one phase change of a device's timer to that device's Live Activity token(s) - one
     /// in practice, as the token is stored per device, but a legacy session-less token can sit
     /// next to the session-less timer - and deletes each token APNs reports as permanently
-    /// invalid (410/BadDeviceToken directly, token_invalid through the relay - both name the
-    /// activity token), so one dead token never takes the others with it. Returns
+    /// invalid (token_invalid from the relay, or a token that can never be served), so one dead
+    /// token never takes the others with it. Returns
     /// whether the caller may adopt the transition on this device's timer: yes unless a send
     /// failed transiently and no token got it. The decision is per device: another device's
     /// transient failure has no say over this one, and if a transient failure hits only some
@@ -165,7 +163,7 @@ public partial class BackgroundTaskService
     /// would push the same alert again). The deletes go straight to the table, not through the
     /// timer row's save, so a concurrency conflict on that row cannot swallow them. Any outcome
     /// but Delivered and TargetGone - a transient failure, an unknown fate, a push the relay
-    /// provably did not deliver and no direct way took over - counts as failed: the push is
+    /// provably did not deliver - counts as failed: the push is
     /// idempotent and the next tick sends it again (the only retry there is). A state the push
     /// layer refuses as content (DeliveryOutcome.ContentRefused) can never be sent, however often
     /// it is tried: that is reported apart, so the caller replaces the push instead of retrying it.
@@ -213,8 +211,7 @@ public partial class BackgroundTaskService
     }
 
     /// <summary>
-    /// A timer whose Live Activity state lies outside what the app's relay profile accepts (owner
-    /// decision 2026-12-01). In practice only a timer row from before the input clamp produces one:
+    /// A timer whose Live Activity state lies outside what the app's relay profile accepts. In practice only a timer row from before the input clamp produces one:
     /// a phase end before 1970, which every phase change of it repeats. Retrying would loop every
     /// 5 s forever, so the timer is ended instead, exactly like a completed one: the device's
     /// activity gets an end with a state that is valid by construction (phase end = now, nothing
@@ -252,20 +249,8 @@ public partial class BackgroundTaskService
     /// before pushing it itself - see RunLiveActivityPushAsync.</summary>
     internal static readonly TimeSpan LiveActivityAppHeadStart = TimeSpan.FromSeconds(3);
 
-    /// <summary>Lock-screen alert for the phase that just began, in the user's language.</summary>
-    internal static PushAlert BuildPhaseChangeAlert(string modeName, bool isBreak, int round, int totalRounds, int phaseMinutes, string? language = null)
-    {
-        var t = ServerText.For(language);
-        return isBreak
-            ? new PushAlert(t.T("liveActivity.break.title"),
-                t.T("liveActivity.break.body", modeName, round, totalRounds, phaseMinutes))
-            : new PushAlert(t.T("liveActivity.focus.title"),
-                t.T("liveActivity.focus.body", modeName, round, totalRounds, phaseMinutes));
-    }
-
-    /// <summary>The phase change as key and numbers, for the relay way (owner decision
-    /// 2026-11-30): exactly the numbers <see cref="BuildPhaseChangeAlert"/> puts into its text,
-    /// without the timer mode's name.</summary>
+    /// <summary>The phase change as key and numbers (the app holds the text): round, rounds in the
+    /// mode and the minutes of the phase that begins, without the timer mode's name.</summary>
     internal static PhaseAnnouncement BuildPhaseAnnouncement(bool isBreak, int round, int totalRounds, int phaseMinutes)
         => new(isBreak ? TimerPhase.Break : TimerPhase.Focus, round, totalRounds, phaseMinutes);
 

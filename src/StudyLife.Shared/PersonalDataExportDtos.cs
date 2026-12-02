@@ -33,6 +33,9 @@ public class AccountExportDto
     public List<SignInSessionExportDto> SignInSessions { get; set; } = new();
     public RecoveryCodesExportDto RecoveryCodes { get; set; } = new();
     public List<PushDeviceExportDto> PushDevices { get; set; } = new();
+    /// <summary>Devices with a running focus-timer Live Activity on the lock screen, as a count: the
+    /// activity's push token is a credential and is never exported.</summary>
+    public int LiveActivityDevices { get; set; }
     public AiConsentExportDto AiConsent { get; set; } = new();
     public TelemetryConsentExportDto TelemetryConsent { get; set; } = new();
     /// <summary>Access keys that currently exist (one per add-on slot, plus the calendar feed
@@ -88,9 +91,12 @@ public class RecoveryCodesExportDto
 
 public class PushDeviceExportDto
 {
-    /// <summary>"webpush" or "apns".</summary>
+    public const string ChannelWebPush = "webpush";
+    public const string ChannelRelay = "relay";
+
+    /// <summary>"webpush" (a browser) or "relay" (a native app, reached through the push relay).</summary>
     public string Channel { get; set; } = "";
-    /// <summary>Browser user agent (Web Push) or device name (APNs) as reported at registration.</summary>
+    /// <summary>Browser user agent (Web Push) or device name (relay) as reported at registration.</summary>
     public string? Device { get; set; }
     public DateTime? CreatedAt { get; set; }
 }

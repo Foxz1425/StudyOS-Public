@@ -186,7 +186,7 @@ public class TimerStateService(StudyLifeDb db, WebhooksProxyClient webhooks, ICu
     /// every call. Only invoked by the app with the push entitlement (paid profile).</summary>
     public async Task<ServiceResult> SetLiveActivityPushTokenAsync(LiveActivityPushTokenDto dto, int? sessionId)
     {
-        // The token ends up in the APNs request path (ApnsSender), so it gets the same shape
+        // The token ends up in a push request, so it gets the same shape
         // check as a device token (audit L6). Null/empty stays the "activity ended" clear.
         var token = string.IsNullOrEmpty(dto.Token) ? null : dto.Token;
         if (token is not null && !PushService.IsValidApnsToken(token))

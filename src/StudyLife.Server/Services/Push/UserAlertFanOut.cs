@@ -20,7 +20,7 @@ namespace StudyLife.Server.Services.Push;
 /// <para>
 /// With the push relay integration off (or without a registration service: a worker subtask
 /// called outside a user scope) nothing is read or written here and the fan-out is the
-/// dispatcher's alone.
+/// dispatcher's alone: browsers only.
 /// </para>
 /// </summary>
 public sealed class UserAlertFanOut(PushDispatcher dispatcher, IRelayRegistrationService? relayRegistrations = null)
@@ -32,8 +32,7 @@ public sealed class UserAlertFanOut(PushDispatcher dispatcher, IRelayRegistratio
     public async Task<bool> HasRelayDevicesAsync() => (await UsableRegistrationsAsync()).Count > 0;
 
     /// <summary>Sends the payload to every subscription row and every relay device of the current
-    /// user (see <see cref="PushDispatcher.SendToUserAsync"/> for which way a device is reached
-    /// on) and returns what became of each subscription row. Relay registrations are handled
+    /// user and returns what became of each subscription row. Relay registrations are handled
     /// here. A failed delivery never affects the others, and no delivery problem throws.</summary>
     public async Task<IReadOnlyList<SubscriptionDelivery>> SendAsync(
         IReadOnlyCollection<PushSubscriptionEntity> subscriptions, string payload, WebPushDelivery webPush,

@@ -21,7 +21,7 @@ namespace StudyLife.Server.Services;
 /// to an LLM agent); every call here already carries its own explicit user_id in the body/query,
 /// and studylife-webhooks trusts the shared secret to mean "this really is StudyAtrium asking".
 ///
-/// "Enabled" gate mirrors AiProxyClient/ApnsSender - an optional integration that silently stays
+/// "Enabled" gate mirrors AiProxyClient - an optional integration that silently stays
 /// off (users simply can't register webhooks, and PublishEventAsync becomes a no-op) rather than
 /// failing the app when StudyLifeWebhooks:* isn't configured.
 /// </summary>

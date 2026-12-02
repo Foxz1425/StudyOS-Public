@@ -72,10 +72,8 @@ public sealed class AccountExportBuilder(StudyLifeDb db) : IAccountExportBuilder
             {
                 Remaining = await db.RecoveryCodes.CountAsync(c => c.AuthUserId == userId && c.UsedAt == null),
             },
-            PushDevices = await db.PushSubscriptions.IgnoreQueryFilters().AsNoTracking()
-                .Where(p => p.AuthUserId == userId).OrderBy(p => p.Id)
-                .Select(p => new PushDeviceExportDto { Channel = p.Channel, Device = p.UserAgent, CreatedAt = p.CreatedAt })
-                .ToListAsync(),
+            PushDevices = await PushDevicesAsync(userId),
+            LiveActivityDevices = await db.LiveActivityTokens.IgnoreQueryFilters().CountAsync(t => t.AuthUserId == userId),
             AiConsent = new AiConsentExportDto
             {
                 GrantedAt = settings?.AiConsentGrantedAt,
@@ -142,6 +140,29 @@ public sealed class AccountExportBuilder(StudyLifeDb db) : IAccountExportBuilder
             .Where(s => s.Hash is not null)
             .Select(s => new AccessKeyExportDto { Purpose = s.Purpose, CreatedAt = s.CreatedAt })
             .ToList();
+    }
+
+    /// <summary>Browsers (Web Push) and native devices (push relay registrations) as one device list,
+    /// without any credential. A row of the retired direct Apple way is not a device any more.</summary>
+    private async Task<List<PushDeviceExportDto>> PushDevicesAsync(int userId)
+    {
+        var browsers = await db.PushSubscriptions.IgnoreQueryFilters().AsNoTracking()
+            .Where(p => p.AuthUserId == userId && p.Channel != PushSubscriptionEntity.ChannelApns).OrderBy(p => p.Id)
+            .Select(p => new PushDeviceExportDto
+            {
+                Channel = PushDeviceExportDto.ChannelWebPush,
+                Device = p.UserAgent,
+                CreatedAt = p.CreatedAt,
+            }).ToListAsync();
+        var apps = await db.RelayRegistrations.IgnoreQueryFilters().AsNoTracking()
+            .Where(r => r.AuthUserId == userId).OrderBy(r => r.Id)
+            .Select(r => new PushDeviceExportDto
+            {
+                Channel = PushDeviceExportDto.ChannelRelay,
+                Device = r.DeviceName,
+                CreatedAt = r.CreatedAt,
+            }).ToListAsync();
+        return [.. browsers, .. apps];
     }
 
     private async Task<List<ConnectedAppExportDto>> ConnectedAppsAsync(int userId)

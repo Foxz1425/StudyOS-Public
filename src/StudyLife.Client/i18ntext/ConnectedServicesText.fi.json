@@ -6,7 +6,6 @@
   "RowPush": "Ilmoitukset",
   "RowAi": "Tekoälylisäosa",
   "PushWeb": "Web Push, suoraan tältä palvelimelta",
-  "PushAppleDirect": "Apple-ilmoitukset, jotka tämä palvelin lähettää suoraan, jos se on määritetty siihen",
   "PushAppleRelay": "Apple-ilmoitukset StudyAtrium-välityspalvelun kautta",
   "PushUnavailable": "Ei käytettävissä tällä laitteella",
   "AiNotConfigured": "Ei määritetty tällä palvelimella",

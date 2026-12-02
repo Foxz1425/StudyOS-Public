@@ -55,11 +55,11 @@ internal static class PinnedClock
     public static readonly DateTime LocalDateTime = new(2027, 8, 1, 21, 0, 0);
     public static readonly DateTimeOffset Instant = new(LocalDateTime, TimeZoneInfo.Local.GetUtcOffset(LocalDateTime));
 
-    public static BackgroundTaskService CreateService(CustomWebApplicationFactory factory, ApnsSender? apnsSender = null) => new(
+    public static BackgroundTaskService CreateService(CustomWebApplicationFactory factory, IRelayDevicePush? relay = null) => new(
         factory.Services,
         factory.Services.GetRequiredService<VapidKeysHolder>(),
         factory.Services.GetRequiredService<ILogger<BackgroundTaskService>>(),
-        apnsSender is null ? factory.Services.GetRequiredService<IAppleDevicePush>() : new ApnsAppleDevicePush(apnsSender),
+        relay ?? factory.Services.GetRequiredService<IRelayDevicePush>(),
         backupService: factory.Services.GetRequiredService<DatabaseBackupService>(),
         timeProvider: new FixedTimeProvider(Instant),
         webPush: factory.Services.GetRequiredService<WebPushDelivery>());
@@ -628,7 +628,7 @@ public class BackgroundTaskServiceDispatchCatchBlocksPinnedClockTests : IClassFi
             provider,
             _factory.Services.GetRequiredService<VapidKeysHolder>(),
             logger,
-            _factory.Services.GetRequiredService<IAppleDevicePush>(),
+            _factory.Services.GetRequiredService<IRelayDevicePush>(),
             shardClaim: null,
             backupService: backup,
             timeProvider: new FixedTimeProvider(PinnedClock.Instant));

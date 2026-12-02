@@ -130,10 +130,9 @@ public class SystemCapabilitiesTests : IClassFixture<CustomWebApplicationFactory
         }
     }
 
-    /// <summary>The default: no PushRelay section, so the block is null, no key is generated and
-    /// an app keeps today's direct Apple push registration.</summary>
+    /// <summary>The relay is on by default in production; the shared test host switches it off\r\n    /// (PushRelay:Enabled=false), so the block is null and no key is generated.</summary>
     [Fact]
-    public async Task Capabilities_WithoutPushRelayConfiguration_CarryNoPushRelayBlock_AndNoKeyIsGenerated()
+    public async Task Capabilities_WithTheRelaySwitchedOff_CarryNoPushRelayBlock_AndNoKeyIsGenerated()
     {
         var client = _factory.CreateClient();
 
@@ -149,7 +148,7 @@ public class SystemCapabilitiesTests : IClassFixture<CustomWebApplicationFactory
     }
 
     [Fact]
-    public async Task Capabilities_WithPushRelayConfigured_ReportAppIdContractServerIdAndSentTypes_AndNothingElse()
+    public async Task Capabilities_WithTheRelayOn_ReportAppIdContractServerIdAndSentTypes_AndNothingElse()
     {
         await using var factory = new PushRelayFactory();
         var client = factory.CreateClient();
@@ -172,7 +171,7 @@ public class SystemCapabilitiesTests : IClassFixture<CustomWebApplicationFactory
         Assert.Equal(PushRelayTestValues.AppId, block.GetProperty("appId").GetString());
         Assert.Equal("relay.v1", block.GetProperty("contract").GetString());
         Assert.Equal(expected.ServerId, block.GetProperty("serverId").GetString());
-        Assert.DoesNotContain("push.example.test", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("push.studyatrium.app", body, StringComparison.OrdinalIgnoreCase);
         PushRelayTestValues.AssertNoKeyIn(body, stored!);
     }
 
@@ -197,7 +196,7 @@ public class SystemCapabilitiesTests : IClassFixture<CustomWebApplicationFactory
         Assert.Equal(capabilities!.PushRelay!.ServerId, block.ServerId);
         Assert.Equal(["alert", "liveactivity"], block.Types);
         Assert.Equal(StudyLife.Server.Services.Push.RelayPushTypes.SentThroughRelay, capabilities.PushRelay.Types);
-        Assert.DoesNotContain("push.example.test", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("push.studyatrium.app", body, StringComparison.OrdinalIgnoreCase);
         PushRelayTestValues.AssertNoKeyIn(body, stored!);
     }
 
@@ -206,8 +205,7 @@ public class SystemCapabilitiesTests : IClassFixture<CustomWebApplicationFactory
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             base.ConfigureWebHost(builder);
-            builder.UseSetting("PushRelay:AppId", PushRelayTestValues.AppId);
-            builder.UseSetting("PushRelay:BaseUrl", PushRelayTestValues.BaseUrl);
+            builder.UseSetting("PushRelay:Enabled", "true");
         }
     }
 
