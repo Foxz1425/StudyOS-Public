@@ -143,7 +143,7 @@
                         <p>@T.ConfirmDismissBuiltInProgramQuestion</p>
                         @if (_dismissBuiltInFailed)
                         {
-                            <p style="color:var(--danger,#e74c3c)">⚠️ @T.DismissBuiltInProgramError</p>
+                            <p style="color:var(--danger)">⚠️ @T.DismissBuiltInProgramError</p>
                         }
                     </div>
                     <div class="modal-footer">
@@ -464,7 +464,7 @@
             <span>v@_appVersion</span>
             @if (_clientVersionMismatch)
             {
-                <span style="color:var(--warning, #e6a23c)"> · UI v@_clientVersion</span>
+                <span style="color:var(--warning)"> · UI v@_clientVersion</span>
             }
             <span aria-hidden="true"> · </span>
         }

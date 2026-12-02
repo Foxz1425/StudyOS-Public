@@ -145,7 +145,7 @@
     font-size: 1.4rem;
     border-color: var(--border2);
 }
-.btn-playpause.running { color: var(--accent); border-color: var(--accent); }
+.btn-playpause.running { color: var(--accent-text); border-color: var(--accent); }
 
 .focus-motivation {
     max-width: min(640px, 90vw);
@@ -209,7 +209,7 @@
 .fe-title { font-size: 1.25rem; font-weight: 300; margin-bottom: 0.5rem; }
 .fe-sub { color: var(--text2); margin-bottom: 1.5rem; }
 
-.fu-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.5rem; }
+.fu-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-text); margin-bottom: 0.5rem; }
 .fu-name { font-size: 1.25rem; font-weight: 500; }
 .fu-time { font-family: var(--font-mono); font-size: 0.875rem; color: var(--text2); }
 .focus-reflection {
@@ -241,7 +241,7 @@
     height: 40px;
     font-size: 1rem;
 }
-.ambient-toggle.active { color: var(--accent); border-color: var(--accent); }
+.ambient-toggle.active { color: var(--accent-text); border-color: var(--accent); }
 
 .ambient-popover {
     position: absolute;

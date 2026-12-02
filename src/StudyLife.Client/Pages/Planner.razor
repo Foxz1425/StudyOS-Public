@@ -76,7 +76,7 @@
                     }
                     @if (!string.IsNullOrEmpty(_examError))
                     {
-                        <div style="color:var(--danger,#e74c3c);font-size:0.875rem">⚠️ @_examError</div>
+                        <div style="color:var(--danger);font-size:0.875rem">⚠️ @_examError</div>
                     }
                     <button class="btn-primary" @onclick="GenerateExamPlan">✦ @T.GenerateProposalButton</button>
                 </div>

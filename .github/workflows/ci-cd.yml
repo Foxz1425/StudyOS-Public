@@ -223,6 +223,9 @@ jobs:
       - run: python3 tools/check-i18n.py
       # Guards the InvariantGlobalization date-format trap (see the script header).
       - run: python3 tools/check-date-formats.py
+      # Colour tokens (base.css): contrast of the role tokens for every accent preset in both themes,
+      # under Increase Contrast, and no hard-coded status colours in components (see the script header).
+      - run: python3 tools/check-contrast.py
 
   test-lint:
     runs-on: ubuntu-latest

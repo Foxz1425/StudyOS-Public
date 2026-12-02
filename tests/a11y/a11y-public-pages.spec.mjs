@@ -19,18 +19,7 @@ const viewports = [
 // Violations that are known and owned by a later accessibility PR. Each entry silences ONE axe rule for
 // the elements matching ONE selector (the violating element or an ancestor of it) - never a rule
 // globally and never a whole page. Remove the entry together with its fix.
-const KNOWN = [
-  {
-    rule: 'color-contrast',
-    selector: '.btn-primary',
-    reason: 'white text on the accent colour is 3.28:1 in both themes (audit W-V2) - PR 2, --on-accent token',
-  },
-  {
-    rule: 'color-contrast',
-    selector: '.public-legal',
-    reason: 'the privacy and imprint links use the accent colour as text, 2.9:1 on the light theme (audit W-V1) - PR 2, --accent-text token',
-  },
-];
+const KNOWN = [];
 
 const blocking = (violation) => violation.impact === 'serious' || violation.impact === 'critical';
 

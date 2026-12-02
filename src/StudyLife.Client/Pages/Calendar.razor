@@ -117,7 +117,7 @@
             <div class="modal-body" @onclick="() => _confirmingDelete = false">
                 @if (!string.IsNullOrEmpty(_formError))
                 {
-                    <div style="color:var(--danger,#e74c3c);margin-bottom:0.75rem;font-size:0.875rem">⚠️ @_formError</div>
+                    <div style="color:var(--danger);margin-bottom:0.75rem;font-size:0.875rem">⚠️ @_formError</div>
                 }
                 @if (!string.IsNullOrEmpty(_formWarning))
                 {
@@ -173,7 +173,7 @@
                         </div>
                         @if (!string.IsNullOrEmpty(_templateFormError))
                         {
-                            <div style="color:var(--danger,#e74c3c);font-size:0.8rem;margin-top:0.35rem">⚠️ @_templateFormError</div>
+                            <div style="color:var(--danger);font-size:0.8rem;margin-top:0.35rem">⚠️ @_templateFormError</div>
                         }
                     }
                 </div>
@@ -237,7 +237,7 @@
                     <InputFile OnChange="OnImportFileSelected" accept=".ics" disabled="@_importBusy" />
                     @if (_importError != null)
                     {
-                        <div style="color:var(--danger,#e74c3c);font-size:0.875rem">⚠️ @_importError</div>
+                        <div style="color:var(--danger);font-size:0.875rem">⚠️ @_importError</div>
                     }
                 }
                 else if (_importStep == "review")

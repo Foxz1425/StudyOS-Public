@@ -65,7 +65,11 @@ small - but it is the same for every change, including the maintainer's own.
   where HTML has nothing; every icon-only control has an `aria-label`; everything works with the
   keyboard, and keyboard focus stays visible (the global `:focus-visible` ring in `shared.css`;
   do not remove an outline without replacing it); text and controls keep a contrast of at least
-  4.5:1 and 3:1 against their background in light and dark mode; colour is never the only signal;
+  4.5:1 and 3:1 against their background in light and dark mode, using the role tokens of
+  `base.css` (`--accent-text`, `--on-accent`, `--success`, `--warning`, `--danger`,
+  `--control-border`, `--focus-ring`) and never a raw colour value for those roles
+  (`python3 tools/check-contrast.py`, part of the CI job `test-i18n`, checks the ratios for
+  every accent preset and both themes); colour is never the only signal;
   animations respect `prefers-reduced-motion` (a global rule in `shared.css` covers CSS, and
   JavaScript animations check the media query); the page `lang` follows the UI language (set in
   `interop.js`). Check new screens with the keyboard and a browser accessibility checker (for

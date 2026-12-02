@@ -36,7 +36,7 @@
             }
             else if (_fetchError)
             {
-                <p class="ss-desc" style="color:var(--danger, #e74c3c)">@T.MarketplaceFetchFailed</p>
+                <p class="ss-desc" style="color:var(--danger)">@T.MarketplaceFetchFailed</p>
             }
             else if (_listings.Count == 0)
             {
@@ -86,7 +86,7 @@
                     </div>
                     @if (_installError != null && _installErrorClientId == listing.Id)
                     {
-                        <p class="ss-desc" style="color:var(--danger, #e74c3c);margin-top:-0.5rem">@_installError</p>
+                        <p class="ss-desc" style="color:var(--danger);margin-top:-0.5rem">@_installError</p>
                     }
                     @if (_installNotice != null && _installNoticeClientId == listing.Id)
                     {

@@ -114,6 +114,26 @@
     color-scheme: dark light;
     --font: 'DM Sans', sans-serif;
     --font-mono: 'DM Mono', monospace;
+
+    /* === Colour tokens ===
+       This file is the only place that holds colour values. Components reference the role tokens
+       below and never a raw hex value for these roles. tools/check-contrast.py reads this file and
+       asserts the ratios for every accent preset in both themes (and under prefers-contrast: more),
+       so a value that stops meeting its target fails CI.
+
+       Surfaces and text (dark values here; the light theme overrides them further down):
+         --bg, --bg2, --bg3        page, card, inset surface
+         --text, --text2, --text3  body, secondary, tertiary text (all >= 4.5:1 on every surface)
+       Roles (each >= the ratio named, on every surface of its theme):
+         --accent                  the preset colour as a FILL (buttons, active chips, bars)
+         --accent-fill             the --accent shade for solid fills that carry text (buttons, FAB,
+                                   active chips, own chat bubble), darker so --on-accent reaches 4.5:1
+         --on-accent               white text on an --accent-fill, >= 4.5:1
+         --accent-text             the accent as link or text colour, >= 4.5:1
+         --accent-tint-text        the accent as text on a tinted chip, >= 4.5:1
+         --success/--warning/--danger   status text and icons, >= 4.5:1; each has a -bg tint
+         --control-border          boundary of inputs, selects, toggles, secondary buttons, >= 3:1
+         --focus-ring              keyboard focus outline, >= 3:1 */
     --bg: #0e0e0f;
     --bg2: #161618;
     --bg3: #1e1e21;
@@ -122,8 +142,28 @@
     --text: #e8e6e0;
     --text2: #9d9b93;
     --text3: #8a8883; /* 4.7:1 on --bg3, WCAG AA (was #6b6965, 3.3:1) */
+    --success: #00b894;
+    --success-bg: rgba(0,184,148,0.12);
+    --warning: #fdcb6e;
+    --warning-bg: rgba(253,203,110,0.14);
+    --danger: #ea705b;
+    --danger-bg: rgba(234,112,91,0.12);
+    --control-border: #727277;
+    --focus-ring: var(--text);
+
+    /* Accent: "coral" is the default preset. Every preset sets --accent, --on-accent and the
+       dark/light pairs below once; the theme blocks pick the pair that applies. */
     --accent: #CC785C;
-    --accent2: #E8A87C;
+    --on-accent: #ffffff;
+    --accent-fill: #A7624B;
+    --accent2-d: #E8A87C;
+    --accent2-l: #bf6a4d;
+    --accent-text-d: #CC785C;
+    --accent-text-l: #935642;
+    --accent2: var(--accent2-d);
+    --accent-text: var(--accent-text-d);
+    --accent-tint-text: color-mix(in srgb, var(--accent-text) 50%, var(--text));
+
     --focus-r: #E17055;
     --focus-b: #74B9FF;
     --radius: 12px;
@@ -136,8 +176,13 @@
     --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Light theme. Applies when the system is light and the user has not forced dark (no [data-theme]
+   = "system"), and when the user forced light on the Setup page. The two blocks below must stay
+   identical; tools/check-contrast.py fails if they drift apart. CSS light-dark() would make this
+   a single block, but the native app supports iOS 15 and light-dark() needs Safari 17.5, so the
+   media query and the attribute stay two selectors for the same declarations. */
 @media (prefers-color-scheme: light) {
-    :root {
+    :root:not([data-theme="dark"]) {
         color-scheme: light;
         --bg: #f4f2ee;
         --bg2: #ffffff;
@@ -147,13 +192,18 @@
         --text: #1a1916;
         --text2: #5a5752;
         --text3: #6a6863; /* 4.5:1 on --bg3, WCAG AA (was #9a9892, 2.5:1) */
-        --accent: #CC785C;
-        --accent2: #bf6a4d;
+        --success: #006954;
+        --success-bg: rgba(0,184,148,0.14);
+        --warning: #75581f;
+        --warning-bg: rgba(225,169,60,0.22);
+        --danger: #a03d2c;
+        --danger-bg: rgba(231,76,60,0.12);
+        --control-border: #7d7b76;
+        --accent2: var(--accent2-l);
+        --accent-text: var(--accent-text-l);
     }
 }
 
-/* Manual theme override (Setup page) - higher specificity than the media query above,
-   so it wins regardless of system preference. No [data-theme] attribute = "system" (media query above applies). */
 :root[data-theme="light"] {
     color-scheme: light;
     --bg: #f4f2ee;
@@ -164,66 +214,70 @@
     --text: #1a1916;
     --text2: #5a5752;
     --text3: #6a6863; /* 4.5:1 on --bg3, WCAG AA (was #9a9892, 2.5:1) */
-    --accent: #CC785C;
-    --accent2: #bf6a4d;
+    --success: #006954;
+    --success-bg: rgba(0,184,148,0.14);
+    --warning: #75581f;
+    --warning-bg: rgba(225,169,60,0.22);
+    --danger: #a03d2c;
+    --danger-bg: rgba(231,76,60,0.12);
+    --control-border: #7d7b76;
+    --accent2: var(--accent2-l);
+    --accent-text: var(--accent-text-l);
 }
 
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #0e0e0f;
-    --bg2: #161618;
-    --bg3: #1e1e21;
-    --border: rgba(255,255,255,0.07);
-    --border2: rgba(255,255,255,0.12);
-    --text: #e8e6e0;
-    --text2: #9d9b93;
-    --text3: #8a8883; /* 4.7:1 on --bg3, WCAG AA (was #6b6965, 3.3:1) */
-    --accent: #CC785C;
-    --accent2: #E8A87C;
-}
+/* Manual dark override: the values are the :root defaults, only the colour-scheme hint differs
+   (form controls and scrollbars follow it even when the system is light). */
+:root[data-theme="dark"] { color-scheme: dark; }
 
 /* Curated accent colors (Setup page, separate from the dark/light theme above) - pure
    CSS custom-property overrides; every derivation of --accent (color-mix(...) etc. in the
    feature CSS files) picks up a new value automatically without further changes.
-   "coral" is the original default tone from the blocks above and therefore needs no
-   own [data-accent]. --accent stays (as with the default) theme-invariant, only --accent2
-   (hover/secondary tone) shifts lighter (dark) resp. darker (light) per theme - exactly
-   the same logic as accent2 above. Applied via wwwroot/js/accent.js (AppStateService). */
-:root[data-accent="blue"] { --accent: #4C86E0; --accent2: #92B5EC; }
-:root[data-accent="green"] { --accent: #3C8F40; --accent2: #60BC65; }
-:root[data-accent="purple"] { --accent: #7B5EEA; --accent2: #B6A6F3; }
-:root[data-accent="red"] { --accent: #E5484D; --accent2: #EF8F92; }
-:root[data-accent="teal"] { --accent: #178783; --accent2: #23CDC7; }
-:root[data-accent="amber"] { --accent: #A66E10; --accent2: #E99E1E; }
+   "coral" is the original default tone from the :root block and therefore needs no own
+   [data-accent]. --accent stays theme-invariant (and so do --accent-fill, the darker shade used
+   for solid fills with text on them, and --on-accent, the white text on it); --accent2 (hover/secondary tone) and --accent-text (the accent as text) come as a
+   dark and a light value and the theme blocks above pick one. Applied via wwwroot/js/accent.js
+   (AppStateService). --accent-fill is the preset hue darkened just enough for white text (4.5:1). */
+:root[data-accent="blue"] { --accent: #4C86E0; --on-accent: #ffffff; --accent-fill: #4275C3; --accent2-d: #92B5EC; --accent2-l: #2261C3; --accent-text-d: #4E87E0; --accent-text-l: #3B67AC; }
+:root[data-accent="green"] { --accent: #3C8F40; --on-accent: #ffffff; --accent-fill: #37843B; --accent2-d: #60BC65; --accent2-l: #275D29; --accent-text-d: #4A974D; --accent-text-l: #317534; }
+:root[data-accent="purple"] { --accent: #7B5EEA; --on-accent: #ffffff; --accent-fill: #7A5DE8; --accent2-d: #B6A6F3; --accent2-l: #471FE2; --accent-text-d: #8D75ED; --accent-text-l: #6B52CC; }
+:root[data-accent="red"] { --accent: #E5484D; --on-accent: #ffffff; --accent-fill: #D04246; --accent2-d: #EF8F92; --accent2-l: #C91D22; --accent-text-d: #E75559; --accent-text-l: #B73A3E; }
+:root[data-accent="teal"] { --accent: #178783; --on-accent: #ffffff; --accent-fill: #16827E; --accent2-d: #23CDC7; --accent2-l: #0D4A48; --accent-text-d: #339592; --accent-text-l: #14736F; }
+:root[data-accent="amber"] { --accent: #A66E10; --on-accent: #ffffff; --accent-fill: #9F6A0F; --accent2-d: #E99E1E; --accent2-l: #65430A; --accent-text-d: #B07E2A; --accent-text-l: #8B5C0D; }
 
-@media (prefers-color-scheme: light) {
-    :root[data-accent="blue"] { --accent2: #2261C3; }
-    :root[data-accent="green"] { --accent2: #275D29; }
-    :root[data-accent="purple"] { --accent2: #471FE2; }
-    :root[data-accent="red"] { --accent2: #C91D22; }
-    :root[data-accent="teal"] { --accent2: #0D4A48; }
-    :root[data-accent="amber"] { --accent2: #65430A; }
+/* Increase Contrast (iOS/macOS accessibility setting, also Windows contrast preferences exposed
+   as prefers-contrast): text steps collapse to the primary colour, borders and the control
+   outline get much stronger, and the accent as text becomes plain text. One theme-independent
+   block: every value is derived from the tokens of the active theme. ":root:root" has the same
+   specificity as the theme blocks above and comes later, so it wins over them. */
+@media (prefers-contrast: more) {
+    :root:root {
+        --text2: var(--text);
+        --text3: var(--text);
+        --accent-text: var(--text);
+        --accent-tint-text: var(--text);
+        --border: color-mix(in srgb, var(--text) 45%, transparent);
+        --border2: color-mix(in srgb, var(--text) 65%, transparent);
+        --control-border: var(--text);
+    }
 }
 
-:root[data-theme="light"][data-accent="blue"] { --accent2: #2261C3; }
-:root[data-theme="light"][data-accent="green"] { --accent2: #275D29; }
-:root[data-theme="light"][data-accent="purple"] { --accent2: #471FE2; }
-:root[data-theme="light"][data-accent="red"] { --accent2: #C91D22; }
-:root[data-theme="light"][data-accent="teal"] { --accent2: #0D4A48; }
-:root[data-theme="light"][data-accent="amber"] { --accent2: #65430A; }
-
-:root[data-theme="dark"][data-accent="blue"] { --accent2: #92B5EC; }
-:root[data-theme="dark"][data-accent="green"] { --accent2: #60BC65; }
-:root[data-theme="dark"][data-accent="purple"] { --accent2: #B6A6F3; }
-:root[data-theme="dark"][data-accent="red"] { --accent2: #EF8F92; }
-:root[data-theme="dark"][data-accent="teal"] { --accent2: #23CDC7; }
-:root[data-theme="dark"][data-accent="amber"] { --accent2: #E99E1E; }
+/* Forced colours (Windows High Contrast): the user's palette replaces ours, so the tokens map to
+   system colours and the places that signalled state by a background fill get a visible border. */
+@media (forced-colors: active) {
+    :root:root {
+        --accent-text: LinkText;
+        --accent-tint-text: LinkText;
+        --control-border: ButtonText;
+        --focus-ring: Highlight;
+    }
+    .btn-primary, .btn-focus, .fab-main, .lang-option.active { border: 1px solid ButtonText; }
+}
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
 html { font-size: 15px; }
 body { font-family: var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
-a { color: var(--accent); text-decoration: none; }
+a { color: var(--accent-text); text-decoration: none; }
 a:hover { opacity: 0.8; }
 /* Links inside running text are underlined: colour alone must not be the only cue that something
    is a link (WCAG 1.4.1; accent against body text is only 2.6:1 on the dark theme). Button-styled
@@ -326,7 +380,7 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 
 .brand-icon {
     font-size: 1.3rem;
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .brand-name {
@@ -360,7 +414,7 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 .nav-item:hover { background: var(--bg3); color: var(--text); }
 .nav-item.active { background: var(--bg3); color: var(--text); }
 .nav-icon { font-size: 1rem; opacity: 0.7; }
-.nav-badge { margin-left: auto; color: #E17055; font-size: 0.5rem; }
+.nav-badge { margin-left: auto; color: var(--danger); font-size: 0.5rem; }
 
 /* Offline-sync badge (MainLayout): visible as long as writes from an offline
    phase are still waiting to be replayed. Fixed instead of in the nav so it stays
@@ -368,8 +422,8 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 .pending-sync-chip {
     position: fixed; top: calc(10px + var(--safe-top)); right: 12px; z-index: 900;
     display: flex; align-items: center; gap: 4px;
-    background: rgba(225, 112, 85, 0.15); color: #E17055;
-    border: 1px solid rgba(225, 112, 85, 0.4);
+    background: var(--danger-bg); color: var(--danger);
+    border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
     border-radius: 999px; padding: 2px 10px; font-size: 0.75rem;
 }
 .psc-icon { font-size: 0.85rem; }
@@ -378,16 +432,16 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 .update-toast {
     position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 950;
     display: flex; align-items: center; gap: 10px;
-    background: var(--card-bg, #1a1a1c); color: var(--fg, #e8e6e0);
-    border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px;
+    background: var(--bg2); color: var(--text);
+    border: 1px solid var(--border2); border-radius: 12px;
     padding: 10px 14px; font-size: 0.85rem;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
 }
 .update-toast .btn-primary { padding: 4px 12px; font-size: 0.8rem; }
-.ut-close { background: none; border: none; color: var(--fg-muted, #6b6965); cursor: pointer; font-size: 0.9rem; }
+.ut-close { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 0.9rem; }
 .ut-spinner {
     width: 16px; height: 16px; flex-shrink: 0; border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.2); border-top-color: #E17055;
+    border: 2px solid var(--border2); border-top-color: var(--danger);
     animation: ut-spin 0.8s linear infinite;
 }
 @keyframes ut-spin { to { transform: rotate(360deg); } }
@@ -395,8 +449,8 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 /* "Timer running on another device" hint on the Focus page (user-scoped, purely informational) */
 .focus-remote-banner {
     align-self: center; margin: 0 auto 4px;
-    background: rgba(255, 255, 255, 0.08); color: var(--fg-muted, #6b6965);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--bg3); color: var(--text3);
+    border: 1px solid var(--border2);
     border-radius: 999px; padding: 4px 14px; font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
 }
@@ -454,8 +508,8 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
     width: var(--fab-size);
     height: var(--fab-size);
     border-radius: 50%;
-    background: var(--accent);
-    color: #fff;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     font-size: 1.3rem;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     transition: var(--transition);
@@ -525,7 +579,7 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
     min-width: 0;
 }
 .lang-option:hover { background: var(--bg3); color: var(--text); }
-.lang-option.active { background: var(--accent); color: #fff; }
+.lang-option.active { background: var(--accent-fill); color: var(--on-accent); }
 .lang-option .lang-flag { font-size: 1rem; }
 .lang-option .lang-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 

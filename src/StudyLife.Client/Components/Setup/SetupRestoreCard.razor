@@ -25,7 +25,7 @@
 
     @if (_pending)
     {
-        <p class="ss-desc" style="color:var(--warning, #e6a23c);font-weight:600">⚠️ @T.RestorePendingBanner</p>
+        <p class="ss-desc" style="color:var(--warning);font-weight:600">⚠️ @T.RestorePendingBanner</p>
         @if (_staged)
         {
             <p class="ss-desc">@T.RestoreStagedMessage</p>
@@ -55,7 +55,7 @@
 
     @if (_error != null)
     {
-        <p class="ss-desc" style="color:var(--danger, #e74c3c)">@_error</p>
+        <p class="ss-desc" style="color:var(--danger)">@_error</p>
     }
 </div>
 
@@ -74,7 +74,7 @@
                    unencrypted and never need to see it. *@
                 @if (_needsPassword)
                 {
-                    <p class="ss-desc" style="color:var(--warning, #e6a23c)">@T.RestoreEncryptedPrompt</p>
+                    <p class="ss-desc" style="color:var(--warning)">@T.RestoreEncryptedPrompt</p>
                     <input class="input" type="password" placeholder="@T.RestorePasswordPlaceholder"
                            @bind="_password" @bind:event="oninput" disabled="@_uploading" />
                 }

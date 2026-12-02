@@ -39,7 +39,7 @@
     padding: 0.6rem 1rem;
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--accent);
+    color: var(--accent-text);
     display: inline-block;
 }
 
@@ -67,7 +67,7 @@
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     padding: 0.75rem 0 0.2rem;
     margin-top: 0.25rem;
     display: flex;
@@ -99,9 +99,9 @@
 }
 .course-card:hover { border-color: var(--c); }
 .course-card.selected { border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, var(--bg3)); }
-.course-card.completed { border-color: #55EFC4; background: color-mix(in srgb, #55EFC4 8%, var(--bg3)); opacity: 0.7; }
+.course-card.completed { border-color: var(--success); background: color-mix(in srgb, var(--success) 8%, var(--bg3)); opacity: 0.7; }
 .course-card.completed .cc-name { text-decoration: line-through; color: var(--text3); }
-.cc-done { color: #55EFC4; font-size: 0.875rem; }
+.cc-done { color: var(--success); font-size: 0.875rem; }
 
 .cc-head { display: flex; align-items: flex-start; gap: 0.75rem; }
 .cc-icon { font-size: 1.5rem; margin-top: 2px; width: 28px; text-align: center; }
@@ -142,8 +142,8 @@
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 999px;
-    background: color-mix(in srgb, #55EFC4 15%, transparent);
-    color: #55efc4;
+    background: var(--success-bg);
+    color: var(--success);
 }
 .cc-completion-note { margin-top: 0.4rem; font-size: 0.75rem; font-style: italic; color: var(--text2); }
 .cc-tag-pill {
@@ -153,7 +153,7 @@
     padding: 2px 8px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--accent2) 18%, transparent);
-    color: var(--accent2);
+    color: var(--accent-tint-text);
 }
 .topic-pill {
     font-size: 0.65rem;
@@ -182,7 +182,7 @@
     font-size: 0.8rem;
     transition: var(--transition);
 }
-.cc-resources-btn:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, var(--bg2)); }
+.cc-resources-btn:hover { color: var(--accent-tint-text); background: color-mix(in srgb, var(--accent) 15%, var(--bg2)); }
 
 /* Course resources modal (CourseResourcesModal) - somewhat wider than the standard .modal (440px)
    so title + link + delete button don't get too cramped in the list. */
@@ -198,7 +198,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
 }
-.cr-row-link { color: var(--accent); font-size: 0.85rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-row-link { color: var(--accent-text); font-size: 0.85rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-row-delete { flex-shrink: 0; padding: 0.3rem 0.5rem; }
 .cr-add-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .cr-add-form .input { flex: 1 1 160px; min-width: 0; }
@@ -211,14 +211,14 @@
 /* The checkbox stays in the layout, visually hidden, so it keeps keyboard focus and a screen reader
    still finds the switch (display:none removed it from both). */
 .toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
-.toggle input:focus-visible + .toggle-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toggle input:focus-visible + .toggle-track { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* A row whose text is part of the switch's label: the whole row is the tap target. */
 .toggle-row-label { cursor: pointer; }
 .toggle-track {
     position: absolute;
     inset: 0;
     background: var(--bg3);
-    border: 1px solid var(--border2);
+    border: 1px solid var(--control-border);
     border-radius: 11px;
     transition: var(--transition);
 }
@@ -249,7 +249,7 @@
     transition: var(--transition);
 }
 .theme-opt:hover { color: var(--text); border-color: var(--border2); }
-.theme-opt.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.theme-opt.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 
 /* Accent-color swatches (SetupAccentColorCard) - a larger variant of the .apm-swatch pattern */
 .accent-swatches { display: flex; gap: 0.6rem; flex-wrap: wrap; }
@@ -313,7 +313,7 @@
     border-radius: 6px;
     transition: var(--transition);
 }
-.cm-delete:hover { color: #E17055; background: color-mix(in srgb, #E17055 12%, transparent); }
+.cm-delete:hover { color: var(--danger); background: var(--danger-bg); }
 
 .reminder-custom-note {
     font-size: 0.75rem;
@@ -330,7 +330,7 @@
     flex: 1 1 240px;
     max-width: 420px;
     font-weight: 500;
-    color: var(--accent);
+    color: var(--accent-text);
 }
 .btn-add-programme { flex-shrink: 0; white-space: nowrap; }
 
@@ -345,8 +345,8 @@
 .programme-completed-badge {
     font-size: 0.8rem;
     font-weight: 600;
-    color: #00B894;
-    background: color-mix(in srgb, #00B894 12%, transparent);
+    color: var(--success);
+    background: var(--success-bg);
     border-radius: 999px;
     padding: 0.2rem 0.6rem;
     white-space: nowrap;
@@ -407,7 +407,7 @@
     padding: 2px 8px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--accent) 15%, transparent);
-    color: var(--accent);
+    color: var(--accent-text);
 }
 .apm-add-group { display: flex; gap: 0.6rem; align-items: flex-end; flex-wrap: wrap; }
 .apm-add-group > .input { flex: 1 1 180px; }
@@ -435,7 +435,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .apm-course-list { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.75rem; }
@@ -460,7 +460,7 @@
     padding: 2px 7px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--accent) 14%, transparent);
-    color: var(--accent);
+    color: var(--accent-text);
     max-width: 140px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -534,7 +534,7 @@
 
 .apm-error {
     font-size: 0.75rem;
-    color: #E17055;
+    color: var(--danger);
     margin-top: 0.4rem;
 }
 
@@ -643,7 +643,7 @@ h2.ss-label { margin-top: 0; }
     border-radius: 50%;
     background: currentColor;
 }
-.relay-state-on { color: #00B894; background: color-mix(in srgb, #00B894 12%, transparent); }
+.relay-state-on { color: var(--success); background: var(--success-bg); }
 .relay-state-off { color: var(--text2); background: var(--bg3); }
 .relay-types-label { font-size: 0.75rem; color: var(--text3); margin-bottom: 0.4rem; }
 .relay-types {
@@ -670,9 +670,9 @@ h2.ss-label { margin-top: 0; }
     background: var(--text3);
     transform: translateY(-0.05rem);
 }
-.relay-dot-ok { background: #00B894; }
-.relay-dot-wait { background: var(--warning, #e6a23c); }
-.relay-dot-fail { background: var(--danger, #e74c3c); }
+.relay-dot-ok { background: var(--success); }
+.relay-dot-wait { background: var(--warning); }
+.relay-dot-fail { background: var(--danger); }
 .relay-operator { margin-top: 0.75rem; }
 .relay-privacy { margin-top: 0.75rem; }
 .relay-privacy ul {

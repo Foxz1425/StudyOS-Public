@@ -28,7 +28,7 @@
         <h1>@Heading</h1>
         @if (_invalidRequest)
         {
-            <p class="ss-desc" style="color:var(--danger, #e74c3c)">@T.ConnectInvalidRequest</p>
+            <p class="ss-desc" style="color:var(--danger)">@T.ConnectInvalidRequest</p>
         }
         else
         {
@@ -39,7 +39,7 @@
             <p class="ss-desc" data-testid="consent-registrant">@T.ConnectBuiltInClient</p>
             @if (_error != null)
             {
-                <p class="ss-desc" style="color:var(--danger, #e74c3c)">@_error</p>
+                <p class="ss-desc" style="color:var(--danger)">@_error</p>
             }
             <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1.25rem;">
                 <button type="button" class="btn-primary" @onclick="ConnectAsync" disabled="@_busy">

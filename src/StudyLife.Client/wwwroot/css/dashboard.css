@@ -72,7 +72,7 @@
 .sr-time { font-size: 0.75rem; font-family: var(--font-mono); color: var(--text3); }
 .sr-name { font-size: 0.875rem; font-weight: 500; }
 .sr-topic { font-size: 0.8rem; color: var(--text2); }
-.sr-status { margin-left: auto; font-size: 0.75rem; color: var(--accent); }
+.sr-status { margin-left: auto; font-size: 0.75rem; color: var(--accent-text); }
 
 .empty-state {
     color: var(--text3);
@@ -98,14 +98,14 @@
 .stat-val { font-size: 2rem; font-weight: 300; font-family: var(--font-mono); color: var(--text); line-height: 1; }
 .stat-key { font-size: 0.75rem; color: var(--text3); margin-top: 4px; }
 .stat-delta { font-size: 0.7rem; margin-top: 4px; font-family: var(--font-mono); }
-.stat-delta.delta-up { color: #00b894; }
-.stat-delta.delta-down { color: #e17055; }
+.stat-delta.delta-up { color: var(--success); }
+.stat-delta.delta-down { color: var(--danger); }
 .stat-sub { font-size: 0.68rem; color: var(--text3); margin-top: 4px; font-family: var(--font-mono); }
 
 /* Streak flame: emphasizes the current-streak number when it matches or nears the all-time
    record (see Index.razor's stat-item-streak). Record = full-opacity/slight glow, "almost" = dimmer. */
 .streak-flame { font-size: 1rem; margin-left: 0.3rem; vertical-align: middle; }
-.streak-flame-record { filter: drop-shadow(0 0 4px rgba(225, 112, 85, 0.6)); }
+.streak-flame-record { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--danger) 60%, transparent)); }
 .streak-flame-close { opacity: 0.55; }
 
 /* Course pills */
@@ -127,7 +127,7 @@
     padding: 1px 6px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--accent2) 18%, transparent);
-    color: var(--accent2);
+    color: var(--accent-tint-text);
 }
 /* Deadline countdown badge next to the course pills, same amber/red urgency tiers as .exam-row
    (<=7 days amber, <=3 days red) for consistent urgency colors across both cards. */
@@ -139,12 +139,12 @@
     color: var(--text3);
 }
 .pill-deadline.deadline-soon {
-    background: color-mix(in srgb, #fdcb6e 18%, transparent);
-    color: #fdcb6e;
+    background: var(--warning-bg);
+    color: var(--warning);
 }
 .pill-deadline.deadline-urgent {
-    background: color-mix(in srgb, #e17055 18%, transparent);
-    color: #e17055;
+    background: var(--danger-bg);
+    color: var(--danger);
 }
 
 /* === Monthly Quota Card === */
@@ -272,12 +272,12 @@
 
 /* Urgency color-coding: amber for due-soon (<=7 days), red for due-very-soon/overdue (<=3 days
    or already past). Left accent bar makes the tier scannable at a glance, not just the days text. */
-.exam-row.soon { border-left: 2px solid #fdcb6e; padding-left: 0.6rem; }
-.exam-row.soon .exam-name { color: #fdcb6e; }
-.exam-row.soon .exam-days { color: #fdcb6e; }
-.exam-row.urgent { border-left: 2px solid #e17055; padding-left: 0.6rem; }
-.exam-row.urgent .exam-name { color: #e17055; }
-.exam-row.urgent .exam-days { color: #e17055; font-weight: 500; }
+.exam-row.soon { border-left: 2px solid var(--warning); padding-left: 0.6rem; }
+.exam-row.soon .exam-name { color: var(--warning); }
+.exam-row.soon .exam-days { color: var(--warning); }
+.exam-row.urgent { border-left: 2px solid var(--danger); padding-left: 0.6rem; }
+.exam-row.urgent .exam-name { color: var(--danger); }
+.exam-row.urgent .exam-days { color: var(--danger); font-weight: 500; }
 
 .trend-chart { display: flex; align-items: flex-end; gap: 0.75rem; height: 100px; }
 .trend-bar-col { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; height: 100%; }
@@ -316,21 +316,21 @@
 }
 
 .badge-ok {
-    background: rgba(0, 184, 148, 0.12);
-    color: #00b894;
-    border: 1px solid rgba(0, 184, 148, 0.25);
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
 }
 
 .badge-warn {
-    background: rgba(253, 203, 110, 0.12);
-    color: #fdcb6e;
-    border: 1px solid rgba(253, 203, 110, 0.25);
+    background: var(--warning-bg);
+    color: var(--warning);
+    border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
 }
 
 .badge-bad {
-    background: rgba(225, 112, 85, 0.12);
-    color: #e17055;
-    border: 1px solid rgba(225, 112, 85, 0.25);
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
 }
 
 .quota-bar-track {
@@ -348,9 +348,9 @@
     transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.fill-ok  { background: linear-gradient(90deg, #00b894, #55efc4); }
-.fill-warn { background: linear-gradient(90deg, #e17055, #fdcb6e); }
-.fill-bad { background: linear-gradient(90deg, #b02e21, #e17055); }
+.fill-ok  { background: linear-gradient(90deg, var(--success), color-mix(in srgb, var(--success) 55%, white)); }
+.fill-warn { background: linear-gradient(90deg, var(--danger), var(--warning)); }
+.fill-bad { background: linear-gradient(90deg, color-mix(in srgb, var(--danger) 70%, black), var(--danger)); }
 
 .quota-bar-min {
     position: absolute;
@@ -375,16 +375,16 @@
     font-size: 0.8rem;
     color: var(--text2);
     padding: 0.5rem 0.75rem;
-    background: rgba(253, 203, 110, 0.07);
-    border-left: 2px solid #fdcb6e;
+    background: color-mix(in srgb, var(--warning) 7%, transparent);
+    border-left: 2px solid var(--warning);
     border-radius: 0 6px 6px 0;
 }
 
-.quota-hint a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.quota-hint a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 
 .card-quota.quota-warn,
 .card-quota-week.quota-warn {
-    border-color: rgba(253, 203, 110, 0.2);
+    border-color: color-mix(in srgb, var(--warning) 20%, transparent);
 }
 
 @media (max-width: 700px) {
@@ -417,16 +417,16 @@
     margin-top: 0.4rem;
     font-size: 0.7rem;
     font-weight: 500;
-    color: #fdcb6e;
+    color: var(--warning);
     padding: 0.15rem 0.5rem;
     border-radius: 20px;
-    background: rgba(253, 203, 110, 0.12);
-    border: 1px solid rgba(253, 203, 110, 0.25);
+    background: var(--warning-bg);
+    border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
 }
 
 /* === Trend chart peak marker (Task 2): highlight the highest bar within the visible 8-week window === */
-.trend-bar-fill.peak { background: linear-gradient(180deg, #fdcb6e, color-mix(in srgb, #fdcb6e 55%, transparent)); }
-.trend-bar-label.peak { color: #fdcb6e; }
+.trend-bar-fill.peak { background: linear-gradient(180deg, var(--warning), color-mix(in srgb, var(--warning) 55%, transparent)); }
+.trend-bar-label.peak { color: var(--warning); }
 
 /* === Donut deep-link (Task 3) === */
 .donut-chart-clickable, .donut-legend-row.clickable { cursor: pointer; transition: var(--transition); }
@@ -434,6 +434,6 @@
 .donut-chart-clickable:hover { filter: brightness(1.08); }
 
 /* === Today ring exceeded (Task 5): gold shift once the daily target is met/exceeded === */
-.today-ring-exceeded .today-ring-hole { box-shadow: 0 0 0 1px rgba(253, 203, 110, 0.4) inset; }
-.today-ring-exceeded .today-ring-val { color: #fdcb6e; }
+.today-ring-exceeded .today-ring-hole { box-shadow: 0 0 0 1px color-mix(in srgb, var(--warning) 40%, transparent) inset; }
+.today-ring-exceeded .today-ring-val { color: var(--warning); }
 .today-ring-badge { margin-left: 0.3rem; font-size: 0.8rem; vertical-align: middle; }

@@ -81,14 +81,14 @@
 .csr-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
 .csr-icon { font-size: 1rem; }
 .csr-name { font-size: 0.875rem; font-weight: 500; }
-.csr-badge { margin-left: auto; font-size: 0.7rem; color: #55efc4; }
+.csr-badge { margin-left: auto; font-size: 0.7rem; color: var(--success); }
 .csr-bar-track { position: relative; height: 6px; background: var(--bg3); border-radius: 3px; margin-bottom: 0.5rem; overflow: hidden; }
 .csr-bar-fill { height: 100%; border-radius: 3px; background: var(--c); transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
 .csr-meta { display: flex; gap: 1rem; font-size: 0.75rem; color: var(--text2); flex-wrap: wrap; }
-.csr-overdue { color: #e17055; }
+.csr-overdue { color: var(--danger); }
 .csr-trend { font-family: var(--font-mono); cursor: default; }
-.csr-trend-up { color: #55efc4; }
-.csr-trend-down { color: #e17055; }
+.csr-trend-up { color: var(--success); }
+.csr-trend-down { color: var(--danger); }
 .csr-trend-flat { color: var(--text3); }
 .csr-note { margin-top: 0.4rem; font-size: 0.75rem; font-style: italic; color: var(--text3); }
 
@@ -195,7 +195,7 @@ button.donut-legend-row {
     transition: var(--transition);
 }
 button.donut-legend-row:hover .donut-legend-name,
-button.donut-legend-row.selected .donut-legend-name { color: var(--accent); }
+button.donut-legend-row.selected .donut-legend-name { color: var(--accent-text); }
 .donut-click-hint { margin-top: 0.6rem; font-size: 0.72rem; color: var(--text3); }
 .donut-detail { width: 100%; }
 .donut-detail-chart { height: 60px; margin: 0.5rem 0 0.75rem; }
@@ -247,7 +247,7 @@ button.time-heatmap-cell.selected { outline: 2px solid var(--accent); outline-of
 .mini-bar-track { position: relative; flex: 1 1 auto; width: 100%; max-width: 22px; display: flex; align-items: flex-end; background: var(--bg3); border-radius: 3px; overflow: visible; }
 .mini-bar-fill { width: 100%; background: var(--accent); border-radius: 3px; min-height: 2px; transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
 .mini-bar-fill.peak { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 70%, white), var(--accent)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
-.mini-bar-peak-star { position: absolute; top: -1.05rem; left: 50%; transform: translateX(-50%); font-size: 0.68rem; color: var(--accent); line-height: 1; }
+.mini-bar-peak-star { position: absolute; top: -1.05rem; left: 50%; transform: translateX(-50%); font-size: 0.68rem; color: var(--accent-text); line-height: 1; }
 .mini-bar-label { font-size: 0.62rem; color: var(--text3); font-family: var(--font-mono); }
 
 /* Grade trend per semester (reuses .mini-bar-* chart, inverted grade scale) */
@@ -307,7 +307,7 @@ button.time-heatmap-cell.selected { outline: 2px solid var(--accent); outline-of
 
 /* Study-programme comparison: deliberately the same row look as the per-course list (.csr-*),
    just with the accent color instead of the course color and an "active" badge for the currently selected programme. */
-.csr-badge.program-active-badge { color: var(--accent); }
+.csr-badge.program-active-badge { color: var(--accent-text); }
 
 /* Session follow-through (productivity) weekly trend - reuses .mini-bar-* chart like .grade-chart.
    12 weekly columns don't fit a phone-width card at .mini-bar-col's default shrink-to-fit sizing
@@ -351,8 +351,8 @@ button.time-heatmap-cell.selected { outline: 2px solid var(--accent); outline-of
 .balance-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
 .balance-name { flex: 1; }
 .balance-delta { font-family: var(--font-mono); font-size: 0.75rem; cursor: default; }
-.balance-delta-over { color: #55efc4; }
-.balance-delta-under { color: #e17055; }
+.balance-delta-over { color: var(--success); }
+.balance-delta-under { color: var(--danger); }
 .balance-delta-flat { color: var(--text3); }
 .balance-track { position: relative; height: 8px; background: var(--bg3); border-radius: 4px; margin-bottom: 0.4rem; overflow: visible; }
 .balance-actual-fill { height: 100%; border-radius: 4px; background: var(--c); transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -369,7 +369,7 @@ button.time-heatmap-cell.selected { outline: 2px solid var(--accent); outline-of
 .ranking-list { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.6rem; }
 .ranking-row { display: flex; align-items: center; gap: 0.6rem; }
 .ranking-pos { width: 1.2rem; flex-shrink: 0; text-align: right; font-size: 0.72rem; color: var(--text3); font-family: var(--font-mono); }
-.ranking-pos.top { color: var(--accent); }
+.ranking-pos.top { color: var(--accent-text); }
 .ranking-label { width: 2.2rem; flex-shrink: 0; font-size: 0.75rem; color: var(--text2); font-family: var(--font-mono); }
 .ranking-track { flex: 1 1 auto; height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
 .ranking-fill { height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--accent) 65%, var(--bg3)); min-width: 2px; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }

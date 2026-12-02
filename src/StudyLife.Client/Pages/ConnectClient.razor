@@ -28,11 +28,11 @@
         <h1>@T.ConnectClientHeading</h1>
         @if (_invalidRequest)
         {
-            <p class="ss-desc" style="color:var(--danger, #e74c3c)">@T.ConnectInvalidRequest</p>
+            <p class="ss-desc" style="color:var(--danger)">@T.ConnectInvalidRequest</p>
         }
         else if (_notRegistered)
         {
-            <p class="ss-desc" style="color:var(--danger, #e74c3c)">@T.ConnectClientNotRegistered</p>
+            <p class="ss-desc" style="color:var(--danger)">@T.ConnectClientNotRegistered</p>
         }
         else
         {
@@ -57,11 +57,11 @@
             }
             @if (_error != null)
             {
-                <p class="ss-desc" style="color:var(--danger, #e74c3c)">@_error</p>
+                <p class="ss-desc" style="color:var(--danger)">@_error</p>
             }
             @if (_clientInfo is not null && _clientInfo.Approval != OAuthClientApprovalStates.Approved)
             {
-                <p class="ss-desc" style="color:var(--danger, #e74c3c)" data-testid="consent-not-approved">
+                <p class="ss-desc" style="color:var(--danger)" data-testid="consent-not-approved">
                     @(_clientInfo.Approval == OAuthClientApprovalStates.Rejected ? T.ConnectClientRejected : T.ConnectClientPendingApproval)
                 </p>
                 <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1.25rem;">

@@ -27,7 +27,7 @@
 
     @if (!string.IsNullOrEmpty(_error))
     {
-        <div style="color:var(--danger,#e74c3c);font-size:0.8rem;margin-bottom:0.5rem">⚠️ @_error</div>
+        <div style="color:var(--danger);font-size:0.8rem;margin-bottom:0.5rem">⚠️ @_error</div>
     }
     <div class="field" style="margin-bottom:0.75rem">
         <input class="input input-sm" maxlength="24" placeholder="@NamePlaceholder" @bind="_name" @bind:event="oninput" @bind:after="ClearError" />

@@ -5,8 +5,8 @@
 
 /* Buttons */
 .btn-primary {
-    background: var(--accent);
-    color: white;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     border-radius: 8px;
     padding: 0.6rem 1.25rem;
     font-size: 0.875rem;
@@ -14,35 +14,35 @@
     transition: var(--transition);
     display: inline-block;
 }
-.btn-primary:hover { opacity: 0.9; color: white; }
-.btn-primary.saved { background: #00B894; }
+.btn-primary:hover { opacity: 0.9; color: var(--on-accent); }
+.btn-primary.saved { background: var(--success); color: var(--bg); }
 
 .btn-secondary {
     background: var(--bg3);
     color: var(--text2);
-    border: 1px solid var(--border);
+    border: 1px solid var(--control-border);
     border-radius: 8px;
     padding: 0.6rem 1.25rem;
     font-size: 0.875rem;
     transition: var(--transition);
 }
-.btn-secondary:hover { color: var(--text); border-color: var(--border2); }
+.btn-secondary:hover { color: var(--text); border-color: var(--text3); }
 
 .btn-danger {
     background: transparent;
-    color: #E17055;
-    border: 1px solid rgba(225,112,85,0.3);
+    color: var(--danger);
+    border: 1px solid var(--danger);
     border-radius: 8px;
     padding: 0.6rem 1.25rem;
     font-size: 0.875rem;
     transition: var(--transition);
 }
-.btn-danger:hover { background: rgba(225,112,85,0.1); }
+.btn-danger:hover { background: var(--danger-bg); }
 
 .btn-focus {
     display: inline-block;
-    background: var(--accent);
-    color: white;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     border-radius: 8px;
     padding: 0.5rem 1rem;
     font-size: 0.825rem;
@@ -50,7 +50,7 @@
     margin-top: 0.5rem;
     transition: var(--transition);
 }
-.btn-focus:hover { opacity: 0.9; color: white; }
+.btn-focus:hover { opacity: 0.9; color: var(--on-accent); }
 
 /* Form elements */
 .field { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
@@ -72,11 +72,11 @@
     transition: var(--transition);
 }
 .weekday-chip:hover { border-color: var(--accent); }
-.weekday-chip.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+.weekday-chip.selected { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
 
 .input {
     background: var(--bg3);
-    border: 1px solid var(--border);
+    border: 1px solid var(--control-border);
     border-radius: 8px;
     padding: 0.6rem 0.875rem;
     font-family: var(--font);
@@ -117,7 +117,7 @@ input::-webkit-date-and-time-value {
 
 .select {
     background: var(--bg3);
-    border: 1px solid var(--border);
+    border: 1px solid var(--control-border);
     border-radius: 8px;
     padding: 0.6rem 0.875rem;
     font-family: var(--font);
@@ -204,7 +204,7 @@ input::-webkit-date-and-time-value {
 .pdm-badge {
     font-size: 0.7rem;
     font-weight: 600;
-    color: var(--accent);
+    color: var(--accent-tint-text);
     background: color-mix(in srgb, var(--accent) 15%, transparent);
     border-radius: 999px;
     padding: 0.1rem 0.5rem;
@@ -212,12 +212,12 @@ input::-webkit-date-and-time-value {
 /* An additional passkey still awaiting approval (PasskeyDeviceManager) - amber instead of the
    accent color, so a new/unknown entry stands out visually right away instead of looking like a
    normal, already-approved device. */
-.pdm-row-pending { border-color: color-mix(in srgb, #E1A93C 40%, var(--border)); }
+.pdm-row-pending { border-color: color-mix(in srgb, var(--warning) 40%, var(--border)); }
 .pdm-pending-badge {
     font-size: 0.7rem;
     font-weight: 600;
-    color: #E1A93C;
-    background: color-mix(in srgb, #E1A93C 15%, transparent);
+    color: var(--warning);
+    background: var(--warning-bg);
     border-radius: 999px;
     padding: 0.1rem 0.5rem;
 }
@@ -254,7 +254,7 @@ input::-webkit-date-and-time-value {
     white-space: pre-wrap;
     overflow-wrap: break-word;
 }
-.acm-msg-user .acm-msg-bubble { background: var(--accent); color: white; border-bottom-right-radius: 4px; }
+.acm-msg-user .acm-msg-bubble { background: var(--accent-fill); color: var(--on-accent); border-bottom-right-radius: 4px; }
 .acm-msg-assistant .acm-msg-bubble { background: var(--bg3); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
 .acm-sources { font-size: 0.75rem; color: var(--text3); }
 
@@ -262,8 +262,8 @@ input::-webkit-date-and-time-value {
 .acm-input-row .input { flex: 1; }
 
 .acm-pending {
-    background: color-mix(in srgb, #E1A93C 10%, var(--bg3));
-    border: 1px solid color-mix(in srgb, #E1A93C 40%, var(--border));
+    background: color-mix(in srgb, var(--warning) 10%, var(--bg3));
+    border: 1px solid color-mix(in srgb, var(--warning) 40%, var(--border));
     border-radius: 10px;
     padding: 0.75rem 0.9rem;
     display: flex;
@@ -325,11 +325,11 @@ input::-webkit-date-and-time-value {
    focus ring for keyboard users there too. :where() keeps the generic rule at zero specificity,
    so a component that draws its own focus style still wins. */
 :where(a, button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]:not([tabindex="-1"])):focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
 }
 .input:focus-visible, .select:focus-visible, .gs-input:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
 }
 

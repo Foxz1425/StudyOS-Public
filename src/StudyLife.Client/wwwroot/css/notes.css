@@ -69,14 +69,14 @@
     text-decoration: none;
     width: fit-content;
 }
-.note-source-link:hover { color: var(--accent); }
+.note-source-link:hover { color: var(--accent-text); }
 .note-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .note-tag-pill {
     font-size: 0.7rem;
     padding: 2px 8px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--accent2) 18%, transparent);
-    color: var(--accent2);
+    color: var(--accent-tint-text);
 }
 .note-summary { font-size: 0.8rem; color: var(--text2); font-style: italic; margin: 0; }
 
@@ -88,7 +88,7 @@
     padding: 0;
     text-align: left;
     font-size: 0.78rem;
-    color: var(--accent);
+    color: var(--accent-text);
     cursor: pointer;
     width: fit-content;
 }
@@ -134,11 +134,11 @@
     transition: var(--transition);
 }
 .notes-format-opt:hover { color: var(--text); border-color: var(--border2); }
-.notes-format-opt.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.notes-format-opt.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 
 /* Voice dictation button while actively recording - a plain color change would be easy to miss
    given how small this toolbar button is, so it pulses instead. */
-.note-dictate-recording { background: #e33; border-color: #e33; color: #fff; animation: note-dictate-pulse 1.4s ease-in-out infinite; }
+.note-dictate-recording { background: var(--danger); border-color: var(--danger); color: var(--bg); animation: note-dictate-pulse 1.4s ease-in-out infinite; }
 @keyframes note-dictate-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 
 /* Live Markdown preview: same box dimensions as .note-textarea (it swaps in for it 1:1) but
@@ -173,7 +173,7 @@
 .notes-print-card-content--markdown :is(ul, ol) { margin: 0 0 0.75em; padding-left: 1.4em; }
 .note-markdown-preview li, .notes-print-card-content--markdown li { margin: 0.2em 0; }
 .note-markdown-preview strong, .notes-print-card-content--markdown strong { font-weight: 700; }
-.note-markdown-preview a, .notes-print-card-content--markdown a { color: var(--accent); text-decoration: underline; }
+.note-markdown-preview a, .notes-print-card-content--markdown a { color: var(--accent-text); text-decoration: underline; }
 .note-markdown-preview code, .notes-print-card-content--markdown code {
     font-family: var(--font-mono);
     font-size: 0.9em;

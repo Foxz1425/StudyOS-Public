@@ -6,7 +6,7 @@
     <div class="card-label">@Label</div>
     <div class="today-focus-row">
         <div class="today-ring-block">
-            <div class="today-ring @(Exceeded ? "today-ring-exceeded" : "")" style="background: conic-gradient(@(Exceeded ? "#fdcb6e" : "var(--accent)") 0% @RingPercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%, var(--bg3) @RingPercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)% 100%)">
+            <div class="today-ring @(Exceeded ? "today-ring-exceeded" : "")" style="background: conic-gradient(@(Exceeded ? "var(--warning)" : "var(--accent)") 0% @RingPercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%, var(--bg3) @RingPercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)% 100%)">
                 <div class="today-ring-hole">
                     <div class="today-ring-val">@HoursLabel @if (Exceeded) { <span class="today-ring-badge" title="@ExceededHint">🏆</span> }</div>
                     <div class="today-ring-target">@TargetLabel</div>
