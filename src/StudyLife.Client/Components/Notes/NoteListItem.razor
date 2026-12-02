@@ -1,0 +1,53 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+
+@* One row of the notes list: a real <button> inside a list item, so a keyboard, switch or screen
+   reader user reaches every note with Tab and opens it with Enter or Space. The open note is
+   exposed with aria-current, not only by its background. The accessible name is the row's own
+   text (title, course, date, preview). The parent list carries role="list". *@
+<div role="listitem">
+    <button type="button"
+            class="btn-plain note-row @(Active ? "note-row--active" : "")"
+            aria-current="@(Active ? "true" : null)"
+            @onclick="OnSelect">
+        <span class="note-row__title">@Title</span>
+        <span class="note-row__meta">
+            @if (!string.IsNullOrEmpty(CourseCode))
+            {
+                <span class="topic-pill on-tint" style="--c:@CourseColor">@CourseIcon @CourseCode</span>
+            }
+            <span class="note-row__date">@DateText</span>
+            @if (Linked)
+            {
+                <span class="note-linked-badge" role="img" aria-label="@LinkedHint" title="@LinkedHint">🔗</span>
+            }
+        </span>
+        <span class="note-row__preview">@Preview</span>
+    </button>
+</div>
+
+@code {
+    /// <summary>The title, already HTML-encoded with the search match marked.</summary>
+    [Parameter] public MarkupString Title { get; set; }
+
+    /// <summary>The first line of the text, already HTML-encoded with the search match marked.</summary>
+    [Parameter] public MarkupString Preview { get; set; }
+
+    /// <summary>Course chip: shown when <see cref="CourseCode"/> is set.</summary>
+    [Parameter] public string? CourseIcon { get; set; }
+    [Parameter] public string? CourseCode { get; set; }
+    [Parameter] public string? CourseColor { get; set; }
+
+    [Parameter] public string DateText { get; set; } = "";
+
+    /// <summary>The note belongs to a session; <see cref="LinkedHint"/> is its text.</summary>
+    [Parameter] public bool Linked { get; set; }
+    [Parameter] public string LinkedHint { get; set; } = "";
+
+    /// <summary>This is the note open in the editor.</summary>
+    [Parameter] public bool Active { get; set; }
+
+    [Parameter] public EventCallback OnSelect { get; set; }
+}

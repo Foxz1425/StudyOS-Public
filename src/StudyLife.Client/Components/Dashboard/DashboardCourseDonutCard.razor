@@ -2,8 +2,11 @@
   SPDX-FileCopyrightText: 2026 Lukas Körber
   SPDX-License-Identifier: AGPL-3.0-only
 *@
-@inject NavigationManager Nav
 
+@* The donut and its legend lead to the Stats page, as real links. The legend rows are the links a
+   keyboard or screen reader user meets (named by the course and its share); the ring is the same
+   target for the pointer and is left out of the tab order and the accessibility tree so the one
+   destination is not announced twice. *@
 <div class="dash-card card-mini-donut">
     <div class="card-label">@Label</div>
     @if (Slices.Count == 0)
@@ -13,19 +16,20 @@
     else
     {
         <div class="donut-wrap donut-wrap-sm">
-            <div class="donut-chart donut-chart-sm donut-chart-clickable" style="background: @Gradient" @onclick="GoToStats" title="@StatsLinkHint">
-                <div class="donut-hole">
-                    <div class="donut-total">@((int)TotalHours)h</div>
-                </div>
-            </div>
+            <a class="donut-chart donut-chart-sm donut-chart-clickable" href="@StatsHref" style="background: @Gradient"
+               tabindex="-1" aria-hidden="true" title="@StatsLinkHint">
+                <span class="donut-hole">
+                    <span class="donut-total">@((int)TotalHours)h</span>
+                </span>
+            </a>
             <div class="donut-legend">
                 @foreach (var s in Slices)
                 {
-                    <div class="donut-legend-row clickable" @onclick="GoToStats" title="@StatsLinkHint">
-                        <span class="donut-swatch" style="background:@s.Color"></span>
+                    <a class="donut-legend-row clickable" href="@StatsHref" title="@StatsLinkHint">
+                        <span class="donut-swatch" style="background:@s.Color" aria-hidden="true"></span>
                         <span class="donut-legend-name">@s.Name</span>
                         <span class="donut-legend-val">@LocalNumber.Number(s.Percent, "0.#")%</span>
-                    </div>
+                    </a>
                 }
             </div>
         </div>
@@ -35,6 +39,8 @@
 @code {
     public record DonutSlice(string Name, string Color, double Hours, double Percent);
 
+    private const string StatsHref = "/auswertung";
+
     [Parameter] public string Label { get; set; } = "";
     [Parameter] public List<DonutSlice> Slices { get; set; } = new();
     [Parameter] public string Gradient { get; set; } = "";
@@ -43,6 +49,4 @@
     /// <summary>Tooltip on donut/legend rows that link to the Stats page (deep link without
     /// course preselection - StatsHeatmapCard's course filter is pure client state with no query-string support).</summary>
     [Parameter] public string StatsLinkHint { get; set; } = "";
-
-    private void GoToStats() => Nav.NavigateTo("/auswertung");
 }

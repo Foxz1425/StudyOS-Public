@@ -61,5 +61,7 @@
   "NavPreviousHint": "Edellinen (←)",
   "NavNextHint": "Seuraava (→)",
   "AriaSessionDone": "Suoritettu",
-  "PageTitle": "Kalenteri"
+  "PageTitle": "Kalenteri",
+  "AriaSessionRunning": "Käynnissä",
+  "AriaSessionNotCompleted": "Ei suoritettu"
 }

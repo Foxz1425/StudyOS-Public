@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Διαγραφή λειτουργίας χρονομέτρου",
   "ReportProblemLink": "Αναφορά προβλήματος",
   "ReportProblemHint": "Ανοίγει μια αναφορά σφάλματος στο GitHub με προσυμπληρωμένη την έκδοση της εφαρμογής και την πλατφόρμα. Δεν αποστέλλονται δεδομένα λογαριασμού ή αρχεία καταγραφής.",
-  "TestNotificationBody": "Οι ειδοποιήσεις λειτουργούν!"
+  "TestNotificationBody": "Οι ειδοποιήσεις λειτουργούν!",
+  "CourseStateNotSelected": "Δεν επιλέχθηκε",
+  "CourseStateActive": "Ενεργό",
+  "CourseStateCompleted": "Ολοκληρώθηκε",
+  "CourseTargetDateLabel": "Ημερομηνία στόχος"
 }

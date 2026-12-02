@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Kustuta taimeri režiim",
   "ReportProblemLink": "Teata probleemist",
   "ReportProblemHint": "Avab GitHubis veateate, kus rakenduse versioon ja platvorm on eeltäidetud. Konto andmeid ega logisid ei saadeta.",
-  "TestNotificationBody": "Teavitused toimivad!"
+  "TestNotificationBody": "Teavitused toimivad!",
+  "CourseStateNotSelected": "Valimata",
+  "CourseStateActive": "Aktiivne",
+  "CourseStateCompleted": "Lõpetatud",
+  "CourseTargetDateLabel": "Sihtkuupäev"
 }

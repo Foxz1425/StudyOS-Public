@@ -7,6 +7,10 @@
 @inherits LocalizedComponentBase<I18nText.CalendarText>
 @inject TimeProvider Clock
 
+@* A session block is a real <button> when it can be opened (the calendar page: opens the edit
+   dialog), so a keyboard, switch or screen reader user reaches it with Tab and opens it with Enter
+   or Space. Its accessible name is course, topic, time and state. Where nothing happens on a
+   click (the planner preview) it stays a plain block. Both forms draw the same. *@
 @if (IsTextLoaded)
 {
     var geo = Layout;
@@ -15,29 +19,47 @@
     var label = string.IsNullOrEmpty(Session.Topic)
         ? $"{Session.CourseName} · {time}"
         : $"{Session.CourseName} · {Session.Topic} · {time}";
-    <div class="cal-session on-tint @geo.StateClass @(geo.Compact ? "cal-session-compact" : "")"
-         style="top:@(geo.Top)px;height:@(geo.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;--c:@Session.CourseColor"
-         title="@label"
-         @onclick:stopPropagation="true"
-         @onclick="OnClick">
+    var state = geo.State switch
+    {
+        SessionBlockState.Done => T.AriaSessionDone,
+        SessionBlockState.Running => T.AriaSessionRunning,
+        SessionBlockState.Past => T.AriaSessionNotCompleted,
+        _ => null,
+    };
+    var css = $"cal-session on-tint {geo.StateClass} {(geo.Compact ? "cal-session-compact" : "")}";
+    var style = $"top:{geo.Top}px;height:{geo.Height.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;--c:{Session.CourseColor}";
+
+    RenderFragment content = @<text>
         @if (geo.Compact)
         {
-            <div class="cs-name">@if (done) {<span class="cs-done-mark" role="img" aria-label="@T.AriaSessionDone">✓</span>}@Session.CourseName · @time</div>
+            <span class="cs-name">@if (done) {<span class="cs-done-mark" role="img" aria-label="@T.AriaSessionDone">✓</span>}@Session.CourseName · @time</span>
         }
         else
         {
-            <div class="cs-name">@if (done) {<span class="cs-done-mark" role="img" aria-label="@T.AriaSessionDone">✓</span>}@Session.CourseName</div>
+            <span class="cs-name">@if (done) {<span class="cs-done-mark" role="img" aria-label="@T.AriaSessionDone">✓</span>}@Session.CourseName</span>
             @if (!string.IsNullOrEmpty(Session.Topic))
             {
-                <div class="cs-topic">@Session.Topic</div>
+                <span class="cs-topic">@Session.Topic</span>
             }
-            <div class="cs-time">@time</div>
+            <span class="cs-time">@time</span>
         }
-    </div>
+    </text>;
+
+    @if (OnClick.HasDelegate)
+    {
+        <button type="button" class="btn-plain @css" style="@style" title="@label"
+                aria-label="@(state is null ? label : $"{label} · {state}")"
+                @onclick:stopPropagation="true"
+                @onclick="OnClick">@content</button>
+    }
+    else
+    {
+        <div class="@css" style="@style" title="@label">@content</div>
+    }
 }
 
 @code {
-        [Parameter] public StudySession Session { get; set; } = new();
+    [Parameter] public StudySession Session { get; set; } = new();
     [Parameter] public EventCallback OnClick { get; set; }
 
     private SessionBlockLayout Layout => SessionBlockLayout.Compute(

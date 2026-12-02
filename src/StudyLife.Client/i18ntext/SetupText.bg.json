@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Изтриване на режима на таймера",
   "ReportProblemLink": "Докладвай проблем",
   "ReportProblemHint": "Отваря доклад за грешка в GitHub с попълнени версия на приложението и платформа. Не се изпращат данни от акаунта или дневници.",
-  "TestNotificationBody": "Известията работят!"
+  "TestNotificationBody": "Известията работят!",
+  "CourseStateNotSelected": "Не е избран",
+  "CourseStateActive": "Активен",
+  "CourseStateCompleted": "Завършен",
+  "CourseTargetDateLabel": "Целева дата"
 }

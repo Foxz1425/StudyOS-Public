@@ -61,5 +61,7 @@
   "NavPreviousHint": "Előző (←)",
   "NavNextHint": "Következő (→)",
   "AriaSessionDone": "Befejezve",
-  "PageTitle": "Naptár"
+  "PageTitle": "Naptár",
+  "AriaSessionRunning": "Folyamatban",
+  "AriaSessionNotCompleted": "Nem teljesített"
 }

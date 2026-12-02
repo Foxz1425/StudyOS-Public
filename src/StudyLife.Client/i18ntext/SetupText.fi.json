@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Poista ajastintila",
   "ReportProblemLink": "Ilmoita ongelmasta",
   "ReportProblemHint": "Avaa GitHubissa virheilmoituksen, johon sovelluksen versio ja alusta on täytetty valmiiksi. Tilitietoja tai lokeja ei lähetetä.",
-  "TestNotificationBody": "Ilmoitukset toimivat!"
+  "TestNotificationBody": "Ilmoitukset toimivat!",
+  "CourseStateNotSelected": "Ei valittu",
+  "CourseStateActive": "Aktiivinen",
+  "CourseStateCompleted": "Suoritettu",
+  "CourseTargetDateLabel": "Tavoitepäivä"
 }

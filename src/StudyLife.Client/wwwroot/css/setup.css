@@ -104,6 +104,15 @@
 .cc-done { color: var(--success); font-size: 0.875rem; }
 
 .cc-head { display: flex; align-items: flex-start; gap: 0.75rem; }
+/* The card's own button (icon, code, name, hidden state text). Its ::after is stretched over the
+   whole card, so a click anywhere on the card presses it; the controls inside the card are lifted
+   above that layer with z-index. The keyboard focus ring goes round the card, not the text. */
+.cc-select { display: flex; align-items: flex-start; gap: 0.75rem; min-width: 0; }
+.cc-select::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+.cc-select:focus-visible { outline: none; }
+.cc-select:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cc-info, .cc-code, .cc-name { display: block; }
+.cc-resources-btn, .cc-topics .topic-pill.clickable, .cc-goal { position: relative; z-index: 1; }
 .cc-icon { font-size: 1.5rem; margin-top: 2px; width: 28px; text-align: center; }
 .cc-code { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text3); }
 .cc-name { font-size: 0.875rem; font-weight: 500; margin-top: 2px; }
@@ -272,7 +281,11 @@
 
 /* Style picker */
 .style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.75rem; }
+/* Each card is a <label> around a native radio button (SetupMotivationalStyleCard): the radio is
+   visually hidden, the card is what is seen, and the arrow keys move between the cards natively. */
 .style-card {
+    display: block;
+    position: relative;
     padding: 1rem;
     border-radius: 10px;
     border: 1px solid var(--border);
@@ -282,6 +295,8 @@
 }
 .style-card:hover { border-color: var(--border2); }
 .style-card.selected { border-color: var(--accent); }
+.style-card:has(.style-radio:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.sc-emoji, .sc-name, .sc-desc { display: block; }
 .sc-emoji { font-size: 1.5rem; margin-bottom: 0.5rem; }
 .sc-name { font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
 .sc-desc { font-size: 0.75rem; color: var(--text3); line-height: 1.5; }

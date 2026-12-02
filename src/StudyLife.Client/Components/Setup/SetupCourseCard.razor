@@ -4,13 +4,21 @@
 *@
 @using StudyLife.Shared
 
-<div class="course-card @StateClass" style="--c: @Course.Color" @onclick="() => OnCardClick.InvokeAsync()">
+@* The course card. Its status (not selected, active, completed) cycles with each press of the
+   card's own button (.cc-select: the icon, code and name, with the current state as hidden text);
+   that button is stretched over the whole card (.cc-select::after, setup.css), so a click anywhere
+   on the card still does the same without a second handler. The controls inside the card (resources,
+   topic pills, target date, tag) sit above that layer and are real controls of their own. *@
+<div class="course-card @StateClass" style="--c: @Course.Color">
     <div class="cc-head">
-        <div class="cc-icon">@Course.Icon</div>
-        <div class="cc-info">
-            <div class="cc-code">@Course.Code · @Course.Ects ECTS</div>
-            <div class="cc-name">@Course.Name</div>
-        </div>
+        <button type="button" class="btn-plain cc-select" @onclick="() => OnCardClick.InvokeAsync()">
+            <span class="cc-icon" aria-hidden="true">@Course.Icon</span>
+            <span class="cc-info">
+                <span class="cc-code">@Course.Code · @Course.Ects ECTS</span>
+                <span class="cc-name">@Course.Name</span>
+            </span>
+            <span class="visually-hidden">@StateText</span>
+        </button>
         @if (Completed && Grade.HasValue)
         {
             <span class="cc-grade-pill">@GradeLabel @FormatGrade(Grade)</span>
@@ -19,13 +27,13 @@
         {
             <span class="cc-tag-pill">@Tag</span>
         }
-        <div class="cc-check">
+        <div class="cc-check" aria-hidden="true">
             @if (Completed) { <span class="cc-done">✓</span> }
             else if (Selected) { <span>✓</span> }
         </div>
-        <button type="button" class="cc-resources-btn" aria-label="@ResourcesLabel" title="@ResourcesLabel" @onclick:stopPropagation="true"
+        <button type="button" class="cc-resources-btn" aria-label="@ResourcesLabel" title="@ResourcesLabel"
                 @onclick="() => OnResourcesClick.InvokeAsync()">
-            🔗
+            <span aria-hidden="true">🔗</span>
         </button>
     </div>
     <div class="cc-topics">
@@ -35,8 +43,8 @@
             var isDone = CompletedTopics.Contains(t);
             @if (Selected || Completed)
             {
-                <span class="topic-pill clickable @(isDone ? "done on-tint" : "")" @onclick:stopPropagation="true"
-                      @onclick="() => OnTopicToggle.InvokeAsync(t)">@(isDone ? "✓ " : "")@t</span>
+                <ToggleButton Class="@("topic-pill clickable " + (isDone ? "done on-tint" : ""))" Pressed="isDone"
+                              OnClick="() => OnTopicToggle.InvokeAsync(t)">@if (isDone) {<span aria-hidden="true">✓ </span>}@t</ToggleButton>
             }
             else
             {
@@ -50,14 +58,14 @@
     </div>
     @if (Selected || Completed)
     {
-        <div class="cc-goal" @onclick:stopPropagation="true">
-            <span class="cc-goal-icon">🎯</span>
-            <input type="date" class="cc-goal-input" value="@TargetDateValue"
+        <div class="cc-goal">
+            <span class="cc-goal-icon" aria-hidden="true">🎯</span>
+            <input type="date" class="cc-goal-input" value="@TargetDateValue" aria-label="@TargetDateLabel"
                    @onchange='e => OnTargetDateChanged.InvokeAsync(e.Value?.ToString() ?? "")' />
         </div>
-        <div class="cc-goal" @onclick:stopPropagation="true">
-            <span class="cc-goal-icon">🏷️</span>
-            <input type="text" class="input input-sm" maxlength="24" placeholder="@TagPlaceholder"
+        <div class="cc-goal">
+            <span class="cc-goal-icon" aria-hidden="true">🏷️</span>
+            <input type="text" class="input input-sm" maxlength="24" placeholder="@TagPlaceholder" aria-label="@TagPlaceholder"
                    value="@(Tag ?? "")"
                    @onchange='e => OnTagChanged.InvokeAsync(e.Value?.ToString() ?? "")' />
         </div>
@@ -80,7 +88,12 @@
     [Parameter] public string GradeLabel { get; set; } = "";
     [Parameter] public string TopicsProgressFormat { get; set; } = "";
     [Parameter] public string TagPlaceholder { get; set; } = "";
+    [Parameter] public string TargetDateLabel { get; set; } = "";
     [Parameter] public string ResourcesLabel { get; set; } = "";
+    /// <summary>The state words the card's button announces after the course name.</summary>
+    [Parameter] public string StateNotSelectedText { get; set; } = "";
+    [Parameter] public string StateActiveText { get; set; } = "";
+    [Parameter] public string StateCompletedText { get; set; } = "";
     [Parameter] public EventCallback OnCardClick { get; set; }
     [Parameter] public EventCallback<string> OnTopicToggle { get; set; }
     [Parameter] public EventCallback<string> OnTargetDateChanged { get; set; }
@@ -88,6 +101,7 @@
     [Parameter] public EventCallback OnResourcesClick { get; set; }
 
     private string StateClass => Completed ? "completed" : Selected ? "selected" : "";
+    private string StateText => Completed ? StateCompletedText : Selected ? StateActiveText : StateNotSelectedText;
     private int DoneTopicsCount => Course.Topics.Count(t => CompletedTopics.Contains(t));
 
     private static string FormatGrade(decimal? grade) =>

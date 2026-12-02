@@ -56,6 +56,9 @@
     transition: var(--transition);
 }
 .btn-today:hover { color: var(--text); }
+/* "New session": the same filled look as the active view switch (.cal-view-opt.active). */
+.btn-today.cal-new-session { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); white-space: nowrap; }
+.btn-today.cal-new-session:hover { color: var(--on-accent); opacity: 0.9; }
 
 .cal-import-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; padding-right: 1.5rem; }
 
@@ -293,6 +296,10 @@
     position: absolute;
     left: 3px;
     right: 3px;
+    /* A <button> does not stretch between left and right like a div; the block is one or the other. */
+    width: calc(100% - 6px);
+    display: block;
+    text-align: left;
     /* Surface and text come from .on-tint (shared.css); the block is opaque so grid lines and
        overlapping blocks do not show through. */
     --tint-base: var(--bg2);
@@ -304,6 +311,11 @@
     overflow: hidden;
 }
 .cal-session:hover { filter: brightness(1.1); }
+/* The block's own overflow clips nothing of an inset ring, and an outside ring would be cut at the
+   column edge by the scrolling grid. */
+.cal-session:focus-visible { outline-offset: -2px; z-index: 1; }
+/* The text lines are spans (a button holds phrasing content only) that stack like the divs they replaced. */
+.cs-name, .cs-topic, .cs-time { display: block; }
 .cs-name { font-size: 0.7rem; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-topic { font-size: 0.65rem; color: var(--text2); }
 .cs-time { font-size: 0.6rem; font-family: var(--font-mono); color: var(--text2); }

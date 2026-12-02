@@ -61,5 +61,7 @@
   "NavPreviousHint": "Föregående (←)",
   "NavNextHint": "Nästa (→)",
   "AriaSessionDone": "Slutförd",
-  "PageTitle": "Kalender"
+  "PageTitle": "Kalender",
+  "AriaSessionRunning": "Pågår",
+  "AriaSessionNotCompleted": "Inte slutförd"
 }

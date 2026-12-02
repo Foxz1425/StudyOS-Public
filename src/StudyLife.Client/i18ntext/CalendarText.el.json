@@ -61,5 +61,7 @@
   "NavPreviousHint": "Προηγούμενο (←)",
   "NavNextHint": "Επόμενο (→)",
   "AriaSessionDone": "Ολοκληρώθηκε",
-  "PageTitle": "Ημερολόγιο"
+  "PageTitle": "Ημερολόγιο",
+  "AriaSessionRunning": "Σε εξέλιξη",
+  "AriaSessionNotCompleted": "Δεν ολοκληρώθηκε"
 }

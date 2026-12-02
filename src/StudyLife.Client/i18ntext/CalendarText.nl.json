@@ -61,5 +61,7 @@
   "NavPreviousHint": "Vorige (←)",
   "NavNextHint": "Volgende (→)",
   "AriaSessionDone": "Voltooid",
-  "PageTitle": "Kalender"
+  "PageTitle": "Kalender",
+  "AriaSessionRunning": "Bezig",
+  "AriaSessionNotCompleted": "Niet voltooid"
 }

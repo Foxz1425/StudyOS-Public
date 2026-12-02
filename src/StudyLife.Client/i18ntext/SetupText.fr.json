@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Supprimer le mode de minuterie",
   "ReportProblemLink": "Signaler un problème",
   "ReportProblemHint": "Ouvre un rapport de bogue sur GitHub avec la version de l'application et la plateforme préremplies. Aucune donnée de compte ni journal n'est envoyé.",
-  "TestNotificationBody": "Les notifications fonctionnent !"
+  "TestNotificationBody": "Les notifications fonctionnent !",
+  "CourseStateNotSelected": "Non sélectionné",
+  "CourseStateActive": "Actif",
+  "CourseStateCompleted": "Terminé",
+  "CourseTargetDateLabel": "Date cible"
 }

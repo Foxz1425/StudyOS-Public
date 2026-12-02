@@ -61,5 +61,7 @@
   "NavPreviousHint": "Eelmine (←)",
   "NavNextHint": "Järgmine (→)",
   "AriaSessionDone": "Lõpetatud",
-  "PageTitle": "Kalender"
+  "PageTitle": "Kalender",
+  "AriaSessionRunning": "Pooleli",
+  "AriaSessionNotCompleted": "Lõpetamata"
 }

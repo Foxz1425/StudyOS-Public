@@ -11,12 +11,15 @@
         <button class="cal-view-opt @(ViewMode == "day" ? "active" : "")" @onclick='() => OnViewModeChanged.InvokeAsync("day")'>@DayViewText</button>
     </div>
     <button class="btn-today" title="@TodayHint" @onclick="OnToday">@TodayText</button>
+    @* The keyboard-reachable way to create a session; clicking an empty spot in the grid still works for pointers. *@
+    <button type="button" class="btn-today cal-new-session" @onclick="OnNewSession"><span aria-hidden="true">＋ </span>@NewSessionText</button>
 </div>
 
 @code {
     [Parameter] public string WeekLabel { get; set; } = "";
     [Parameter] public string TodayText { get; set; } = "";
     [Parameter] public string ViewMode { get; set; } = "week";
+    [Parameter] public string NewSessionText { get; set; } = "";
     [Parameter] public string WeekViewText { get; set; } = "";
     [Parameter] public string DayViewText { get; set; } = "";
     [Parameter] public string PrevWeekLabel { get; set; } = "";
@@ -28,6 +31,7 @@
     [Parameter] public EventCallback OnPrevWeek { get; set; }
     [Parameter] public EventCallback OnNextWeek { get; set; }
     [Parameter] public EventCallback OnToday { get; set; }
+    [Parameter] public EventCallback OnNewSession { get; set; }
     [Parameter] public EventCallback<TouchEventArgs> OnHeaderTouchStart { get; set; }
     [Parameter] public EventCallback<TouchEventArgs> OnHeaderTouchEnd { get; set; }
 }

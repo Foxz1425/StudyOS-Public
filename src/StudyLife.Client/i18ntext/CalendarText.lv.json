@@ -61,5 +61,7 @@
   "NavPreviousHint": "Iepriekšējais (←)",
   "NavNextHint": "Nākamais (→)",
   "AriaSessionDone": "Pabeigta",
-  "PageTitle": "Kalendārs"
+  "PageTitle": "Kalendārs",
+  "AriaSessionRunning": "Notiek",
+  "AriaSessionNotCompleted": "Nepabeigta"
 }

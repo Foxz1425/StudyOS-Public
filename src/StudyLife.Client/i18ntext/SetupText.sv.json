@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Ta bort timerläge",
   "ReportProblemLink": "Rapportera ett problem",
   "ReportProblemHint": "Öppnar en felrapport på GitHub med appversion och plattform förifyllda. Inga kontouppgifter eller loggar skickas.",
-  "TestNotificationBody": "Aviseringar fungerar!"
+  "TestNotificationBody": "Aviseringar fungerar!",
+  "CourseStateNotSelected": "Inte vald",
+  "CourseStateActive": "Aktiv",
+  "CourseStateCompleted": "Slutförd",
+  "CourseTargetDateLabel": "Måldatum"
 }

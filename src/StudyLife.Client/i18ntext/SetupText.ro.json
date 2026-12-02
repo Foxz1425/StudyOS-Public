@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Șterge modul cronometru",
   "ReportProblemLink": "Raportează o problemă",
   "ReportProblemHint": "Deschide un raport de eroare pe GitHub cu versiunea aplicației și platforma completate în prealabil. Nu se trimit date de cont sau jurnale.",
-  "TestNotificationBody": "Notificările funcționează!"
+  "TestNotificationBody": "Notificările funcționează!",
+  "CourseStateNotSelected": "Neselectat",
+  "CourseStateActive": "Activ",
+  "CourseStateCompleted": "Finalizat",
+  "CourseTargetDateLabel": "Data țintă"
 }

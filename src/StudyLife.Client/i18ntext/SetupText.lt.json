@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Ištrinti laikmačio režimą",
   "ReportProblemLink": "Pranešti apie problemą",
   "ReportProblemHint": "Atidaro pranešimą apie klaidą GitHub su iš anksto užpildyta programos versija ir platforma. Paskyros duomenys ir žurnalai nesiunčiami.",
-  "TestNotificationBody": "Pranešimai veikia!"
+  "TestNotificationBody": "Pranešimai veikia!",
+  "CourseStateNotSelected": "Nepasirinkta",
+  "CourseStateActive": "Aktyvus",
+  "CourseStateCompleted": "Baigtas",
+  "CourseTargetDateLabel": "Tikslo data"
 }

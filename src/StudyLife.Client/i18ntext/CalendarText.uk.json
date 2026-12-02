@@ -61,5 +61,7 @@
   "NavPreviousHint": "Назад (←)",
   "NavNextHint": "Вперед (→)",
   "AriaSessionDone": "Завершено",
-  "PageTitle": "Календар"
+  "PageTitle": "Календар",
+  "AriaSessionRunning": "Триває",
+  "AriaSessionNotCompleted": "Не завершена"
 }

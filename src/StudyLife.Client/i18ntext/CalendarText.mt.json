@@ -61,5 +61,7 @@
   "NavPreviousHint": "Preċedenti (←)",
   "NavNextHint": "Li jmiss (→)",
   "AriaSessionDone": "Tlestiet",
-  "PageTitle": "Kalendarju"
+  "PageTitle": "Kalendarju",
+  "AriaSessionRunning": "Għaddej",
+  "AriaSessionNotCompleted": "Mhux mitmma"
 }

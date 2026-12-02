@@ -63,7 +63,10 @@ small - but it is the same for every change, including the maintainer's own.
 - **Accessibility.** UI changes follow [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA as far
   as the change reaches: semantic elements first (`button`, `a`, `label`, headings) and ARIA only
   where HTML has nothing; every icon-only control has an `aria-label`; everything works with the
-  keyboard, and keyboard focus stays visible (the global `:focus-visible` ring in `shared.css`;
+  keyboard: anything that can be clicked is a `button` or `a` (never a `div @onclick`; add the
+  `btn-plain` class from `shared.css` to make a button look like the element it replaces), and an
+  on/off control is `Shared/ToggleButton.razor`, which exposes its state with `aria-pressed`;
+  keyboard focus stays visible (the global `:focus-visible` ring in `shared.css`;
   do not remove an outline without replacing it); text and controls keep a contrast of at least
   4.5:1 and 3:1 against their background in light and dark mode, using the role tokens of
   `base.css` (`--accent-text`, `--on-accent`, `--success`, `--warning`, `--danger`,

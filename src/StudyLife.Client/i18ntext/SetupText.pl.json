@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Usuń tryb minutnika",
   "ReportProblemLink": "Zgłoś problem",
   "ReportProblemHint": "Otwiera zgłoszenie błędu na GitHubie z wstępnie wypełnioną wersją aplikacji i platformą. Nie są wysyłane żadne dane konta ani logi.",
-  "TestNotificationBody": "Powiadomienia działają!"
+  "TestNotificationBody": "Powiadomienia działają!",
+  "CourseStateNotSelected": "Nie wybrano",
+  "CourseStateActive": "Aktywny",
+  "CourseStateCompleted": "Ukończony",
+  "CourseTargetDateLabel": "Data docelowa"
 }

@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Izbriši način časovnika",
   "ReportProblemLink": "Prijavi težavo",
   "ReportProblemHint": "Odpre prijavo napake na GitHubu z vnaprej izpolnjeno različico aplikacije in platformo. Podatki računa in dnevniki se ne pošiljajo.",
-  "TestNotificationBody": "Obvestila delujejo!"
+  "TestNotificationBody": "Obvestila delujejo!",
+  "CourseStateNotSelected": "Ni izbrano",
+  "CourseStateActive": "Aktiven",
+  "CourseStateCompleted": "Dokončano",
+  "CourseTargetDateLabel": "Ciljni datum"
 }

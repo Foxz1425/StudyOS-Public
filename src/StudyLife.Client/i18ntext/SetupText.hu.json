@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Időzítő mód törlése",
   "ReportProblemLink": "Hiba jelentése",
   "ReportProblemHint": "Hibajelentést nyit a GitHubon az alkalmazásverzióval és a platformmal előre kitöltve. Fiókadatok és naplók nem kerülnek elküldésre.",
-  "TestNotificationBody": "Az értesítések működnek!"
+  "TestNotificationBody": "Az értesítések működnek!",
+  "CourseStateNotSelected": "Nincs kiválasztva",
+  "CourseStateActive": "Aktív",
+  "CourseStateCompleted": "Teljesítve",
+  "CourseTargetDateLabel": "Célnap"
 }

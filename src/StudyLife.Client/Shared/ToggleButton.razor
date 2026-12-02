@@ -1,0 +1,36 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+
+@* The one place a "pressed / not pressed" control is built: a real <button> that exposes its state
+   with aria-pressed, so the state is spoken ("pressed", "not pressed") and not only drawn. It looks
+   like whatever the caller's Class makes of it (.btn-plain, shared.css, resets the browser's own
+   button look; the caller's class then adds the visual). The accessible name is the content; give
+   an icon-only toggle an aria-label through the extra attributes. Used for the topic pills in
+   Setup; the chips, filters and mode switches of the other pages move onto it as well. *@
+<button type="button"
+        class="btn-plain @Class"
+        aria-pressed="@(Pressed ? "true" : "false")"
+        disabled="@Disabled"
+        @onclick="OnClick"
+        @attributes="AdditionalAttributes">@ChildContent</button>
+
+@code {
+    /// <summary>The current state: on (pressed) or off.</summary>
+    [Parameter] public bool Pressed { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Extra CSS classes; they come after .btn-plain.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>Raised on click, Enter and Space. The owner flips the state it passes in as
+    /// <see cref="Pressed"/>.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>aria-label, title, style, data-* ... pass-through to the button.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+}

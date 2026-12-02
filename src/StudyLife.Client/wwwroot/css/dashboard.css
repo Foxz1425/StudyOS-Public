@@ -434,6 +434,10 @@
 .donut-chart-clickable, .donut-legend-row.clickable { cursor: pointer; transition: var(--transition); }
 .donut-legend-row.clickable:hover { background: var(--bg3); border-radius: 4px; }
 .donut-chart-clickable:hover { filter: brightness(1.08); }
+/* The ring and the legend rows of the course donut are links (DashboardCourseDonutCard): they keep
+   the text colours of the card they replaced instead of the global link colour and hover fade. */
+a.donut-chart-clickable, a.donut-legend-row.clickable { display: flex; color: var(--text); opacity: 1; }
+a.donut-chart-clickable { display: block; }
 
 /* === Today ring exceeded (Task 5): gold shift once the daily target is met/exceeded === */
 .today-ring-exceeded .today-ring-hole { box-shadow: 0 0 0 1px color-mix(in srgb, var(--warning) 40%, transparent) inset; }

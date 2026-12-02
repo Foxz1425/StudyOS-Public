@@ -61,5 +61,7 @@
   "NavPreviousHint": "Forrige (←)",
   "NavNextHint": "Næste (→)",
   "AriaSessionDone": "Fuldført",
-  "PageTitle": "Kalender"
+  "PageTitle": "Kalender",
+  "AriaSessionRunning": "I gang",
+  "AriaSessionNotCompleted": "Ikke gennemført"
 }

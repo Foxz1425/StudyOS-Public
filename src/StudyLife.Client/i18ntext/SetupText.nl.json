@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Timermodus verwijderen",
   "ReportProblemLink": "Een probleem melden",
   "ReportProblemHint": "Opent een bugmelding op GitHub met de appversie en het platform al ingevuld. Er worden geen accountgegevens of logs verzonden.",
-  "TestNotificationBody": "Meldingen werken!"
+  "TestNotificationBody": "Meldingen werken!",
+  "CourseStateNotSelected": "Niet geselecteerd",
+  "CourseStateActive": "Actief",
+  "CourseStateCompleted": "Voltooid",
+  "CourseTargetDateLabel": "Streefdatum"
 }

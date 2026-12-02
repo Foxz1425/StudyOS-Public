@@ -3,18 +3,27 @@
   SPDX-License-Identifier: AGPL-3.0-only
 *@
 @using StudyLife.Shared
+
+@* The style choice is a radio group: each card is a <label> around a native radio button (hidden
+   visually, see .style-card in setup.css). The browser gives it the group semantics, one tab stop
+   and the arrow-key movement; the name of each option is its title and the description is its
+   description. *@
 <div class="setup-section">
-    <div class="ss-label">@Label</div>
-    <div class="style-grid">
+    <div class="ss-label" id="@_labelId">@Label</div>
+    <div class="style-grid" role="radiogroup" aria-labelledby="@_labelId">
         @foreach (var style in Styles)
         {
             var s = style;
-            <div class="style-card @(SelectedKey == s.Key ? "selected" : "")"
-                 @onclick="() => OnStyleSelected.InvokeAsync(s.Key)">
-                <div class="sc-emoji">@s.Emoji</div>
-                <div class="sc-name">@s.Name</div>
-                <div class="sc-desc">@s.Desc</div>
-            </div>
+            var selected = SelectedKey == s.Key;
+            <label class="style-card @(selected ? "selected" : "")">
+                <input type="radio" class="style-radio visually-hidden" name="@_group" value="@s.Key"
+                       checked="@selected"
+                       aria-labelledby="@($"{_group}-{s.Key}-name")" aria-describedby="@($"{_group}-{s.Key}-desc")"
+                       @onchange="() => OnStyleSelected.InvokeAsync(s.Key)" />
+                <span class="sc-emoji" aria-hidden="true">@s.Emoji</span>
+                <span class="sc-name" id="@($"{_group}-{s.Key}-name")">@s.Name</span>
+                <span class="sc-desc" id="@($"{_group}-{s.Key}-desc")">@s.Desc</span>
+            </label>
         }
     </div>
 </div>
@@ -29,6 +38,10 @@
         new("intense", "⚡", "Intense", "No excuses. Pure drive. Built for sprints."),
         new("hype", "🔥", "Hype", "Energy, enthusiasm, and high-fives. Loud motivation."),
     };
+
+    // One group name (and id prefix) per instance: radios with the same name form one group.
+    private readonly string _group = $"style-{Guid.NewGuid():N}";
+    private string _labelId => $"{_group}-label";
 
     [Parameter] public string Label { get; set; } = "";
     [Parameter] public List<StyleOption> Styles { get; set; } = DefaultStyles;

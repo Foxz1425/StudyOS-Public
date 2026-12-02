@@ -61,5 +61,7 @@
   "NavPreviousHint": "Précédent (←)",
   "NavNextHint": "Suivant (→)",
   "AriaSessionDone": "Terminée",
-  "PageTitle": "Calendrier"
+  "PageTitle": "Calendrier",
+  "AriaSessionRunning": "En cours",
+  "AriaSessionNotCompleted": "Non terminée"
 }

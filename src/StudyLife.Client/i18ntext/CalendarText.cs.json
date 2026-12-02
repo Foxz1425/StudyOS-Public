@@ -61,5 +61,7 @@
   "NavPreviousHint": "Předchozí (←)",
   "NavNextHint": "Další (→)",
   "AriaSessionDone": "Dokončeno",
-  "PageTitle": "Kalendář"
+  "PageTitle": "Kalendář",
+  "AriaSessionRunning": "Probíhá",
+  "AriaSessionNotCompleted": "Nedokončeno"
 }

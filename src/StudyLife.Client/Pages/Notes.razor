@@ -113,31 +113,23 @@ else
                             @T.NoMatchingNotes
                         </div>
                     }
-                    <div class="notes-list-scroll">
+                    <div class="notes-list-scroll" role="list">
                         <Virtualize Items="FilteredNotes" Context="note" ItemSize="84">
                             @{
                                 var n = note;
                                 var isActive = _selectedNote?.Id == n.Id;
+                                var course = n.CourseId.HasValue ? _courses.FirstOrDefault(c => c.Id == n.CourseId) : null;
                             }
-                            <div class="note-row @(isActive ? "note-row--active" : "")" @onclick="() => SelectNote(n)">
-                                <div class="note-row__title">@GetHighlightedTitle(n)</div>
-                                <div class="note-row__meta">
-                                    @if (n.CourseId.HasValue)
-                                    {
-                                        var course = _courses.FirstOrDefault(c => c.Id == n.CourseId);
-                                        if (course != null)
-                                        {
-                                            <span class="topic-pill on-tint" style="--c:@course.Color">@course.Icon @course.Code</span>
-                                        }
-                                    }
-                                    <span style="color:var(--text3);font-size:0.75rem">@FormatDate(n.UpdatedAt)</span>
-                                    @if (n.SessionId.HasValue)
-                                    {
-                                        <span class="note-linked-badge" title="@T.LinkedToSessionHint">🔗</span>
-                                    }
-                                </div>
-                                <div class="note-row__preview">@GetHighlightedPreview(n)</div>
-                            </div>
+                            <NoteListItem Title="GetHighlightedTitle(n)"
+                                          Preview="GetHighlightedPreview(n)"
+                                          CourseIcon="@course?.Icon"
+                                          CourseCode="@course?.Code"
+                                          CourseColor="@course?.Color"
+                                          DateText="@FormatDate(n.UpdatedAt)"
+                                          Linked="n.SessionId.HasValue"
+                                          LinkedHint="@T.LinkedToSessionHint"
+                                          Active="isActive"
+                                          OnSelect="@(() => SelectNote(n))" />
                         </Virtualize>
                     </div>
                 }

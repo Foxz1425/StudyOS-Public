@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Smazat režim časovače",
   "ReportProblemLink": "Nahlásit problém",
   "ReportProblemHint": "Otevře hlášení chyby na GitHubu s předvyplněnou verzí aplikace a platformou. Neodesílají se žádná data účtu ani protokoly.",
-  "TestNotificationBody": "Oznámení fungují!"
+  "TestNotificationBody": "Oznámení fungují!",
+  "CourseStateNotSelected": "Nevybráno",
+  "CourseStateActive": "Aktivní",
+  "CourseStateCompleted": "Dokončeno",
+  "CourseTargetDateLabel": "Cílové datum"
 }

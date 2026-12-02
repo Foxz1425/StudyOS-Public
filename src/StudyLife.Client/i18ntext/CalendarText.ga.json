@@ -61,5 +61,7 @@
   "NavPreviousHint": "Roimhe seo (←)",
   "NavNextHint": "Ar aghaidh (→)",
   "AriaSessionDone": "Críochnaithe",
-  "PageTitle": "Féilire"
+  "PageTitle": "Féilire",
+  "AriaSessionRunning": "Ar siúl",
+  "AriaSessionNotCompleted": "Gan chríochnú"
 }

@@ -61,5 +61,7 @@
   "NavPreviousHint": "Назад (←)",
   "NavNextHint": "Вперёд (→)",
   "AriaSessionDone": "Завершено",
-  "PageTitle": "Календарь"
+  "PageTitle": "Календарь",
+  "AriaSessionRunning": "Идёт сейчас",
+  "AriaSessionNotCompleted": "Не завершена"
 }

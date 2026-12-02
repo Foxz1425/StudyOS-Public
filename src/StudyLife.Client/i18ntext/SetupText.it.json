@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Elimina modalità timer",
   "ReportProblemLink": "Segnala un problema",
   "ReportProblemHint": "Apre una segnalazione di bug su GitHub con versione dell'app e piattaforma già compilate. Non vengono inviati dati dell'account né log.",
-  "TestNotificationBody": "Le notifiche funzionano!"
+  "TestNotificationBody": "Le notifiche funzionano!",
+  "CourseStateNotSelected": "Non selezionato",
+  "CourseStateActive": "Attivo",
+  "CourseStateCompleted": "Completato",
+  "CourseTargetDateLabel": "Data obiettivo"
 }

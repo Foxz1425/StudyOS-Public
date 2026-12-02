@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Ħassar il-modalità tat-timer",
   "ReportProblemLink": "Irrapporta problema",
   "ReportProblemHint": "Jiftaħ rapport tal-bug fuq GitHub bil-verżjoni tal-app u l-pjattaforma mimlija minn qabel. L-ebda dejta tal-kont jew logs ma tintbagħat.",
-  "TestNotificationBody": "In-notifiki qed jaħdmu!"
+  "TestNotificationBody": "In-notifiki qed jaħdmu!",
+  "CourseStateNotSelected": "Mhux magħżul",
+  "CourseStateActive": "Attiv",
+  "CourseStateCompleted": "Mitmum",
+  "CourseTargetDateLabel": "Data fil-mira"
 }

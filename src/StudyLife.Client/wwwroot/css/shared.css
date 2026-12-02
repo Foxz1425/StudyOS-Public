@@ -333,6 +333,37 @@ input::-webkit-date-and-time-value {
     outline-offset: 1px;
 }
 
+/* Button reset: the one place that turns a native <button> into a control that looks like the
+   element it replaces (a calendar block, a list row, a pill). The global "button" rule in base.css
+   already clears border and background; this adds what the browser still applies to buttons
+   (own font, own colour, centred text). :where() keeps the specificity at zero, so the component
+   class that is combined with it (.cal-session, .note-row, .topic-pill, ...) always decides the
+   look. The keyboard focus ring is the global :focus-visible rule above - nothing to add here. */
+:where(.btn-plain) {
+    appearance: none;
+    -webkit-appearance: none;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    color: inherit;
+    text-align: inherit;
+    touch-action: manipulation;
+}
+
+/* Text for assistive technology only (state words, long names that are drawn as a glyph). */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 /* "Skip to main content" (Shared/SkipLink.razor): off-screen until it takes keyboard focus. */
 .skip-link {
     position: fixed;

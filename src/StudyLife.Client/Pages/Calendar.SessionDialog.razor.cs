@@ -27,6 +27,18 @@ public partial class Calendar
         var start = new DateTime(day.Year, day.Month, day.Day, Math.Max(0, Math.Min(23, clickedHour)), 0, 0);
         if (start < Clock.LocalNow())
             start = new DateTime(Clock.LocalNow().Year, Clock.LocalNow().Month, Clock.LocalNow().Day, Clock.LocalNow().Hour, 0, 0).AddHours(1);
+        OpenNewSession(start);
+    }
+
+    /// <summary>The "New session" button: the same create flow as a click on the grid, with the
+    /// start the page proposes (<see cref="NewSessionSlot"/>) instead of one read off the
+    /// pointer position, so a session can be created without a pointer.</summary>
+    private void OnNewSessionClick() =>
+        OpenNewSession(NewSessionSlot.Default(Clock.LocalNow(), VisibleDays, _sessions));
+
+    /// <summary>Opens the create dialog for a session starting at <paramref name="start"/>.</summary>
+    private void OpenNewSession(DateTime start)
+    {
         _editSession = new StudySession();
         _formCourseId = _courses.FirstOrDefault()?.Id ?? 1;
         _formTopic = null;

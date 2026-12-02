@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Eliminar modo de temporizador",
   "ReportProblemLink": "Informar de un problema",
   "ReportProblemHint": "Abre un informe de error en GitHub con la versión de la app y la plataforma ya rellenadas. No se envían datos de la cuenta ni registros.",
-  "TestNotificationBody": "¡Las notificaciones funcionan!"
+  "TestNotificationBody": "¡Las notificaciones funcionan!",
+  "CourseStateNotSelected": "No seleccionado",
+  "CourseStateActive": "Activo",
+  "CourseStateCompleted": "Completado",
+  "CourseTargetDateLabel": "Fecha objetivo"
 }

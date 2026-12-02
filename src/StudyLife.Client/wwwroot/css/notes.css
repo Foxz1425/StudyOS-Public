@@ -28,6 +28,10 @@
 }
 
 .note-row {
+    /* A <button> (Components/Notes/NoteListItem): full row width, text from the left. */
+    display: block;
+    width: 100%;
+    text-align: left;
     padding: 0.75rem 0.5rem;
     border-radius: 8px;
     cursor: pointer;
@@ -37,6 +41,10 @@
 }
 
 .note-row:hover { background: var(--bg3); }
+/* The list scrolls, so an outside ring would be cut at its edge. */
+.note-row:focus-visible { outline-offset: -2px; }
+.note-row__title, .note-row__preview { display: block; }
+.note-row__date { color: var(--text3); font-size: 0.75rem; }
 
 .note-row--active {
     background: var(--bg3);

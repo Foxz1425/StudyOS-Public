@@ -21,7 +21,7 @@ public class CalendarSessionBlockTests : ConsentBunitTest
 
     private static readonly DateTime Start = new(2026, 11, 15, 13, 0, 0);
 
-    private IRenderedComponent<CalendarSessionBlock> Arrange(int minutes, bool completed, DateTime now, string? topic = "Backprop")
+    private IRenderedComponent<CalendarSessionBlock> Arrange(int minutes, bool completed, DateTime now, string? topic = "Backprop", Action? onClick = null)
     {
         Ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddI18nText();
@@ -34,9 +34,65 @@ public class CalendarSessionBlockTests : ConsentBunitTest
             IsCompleted = completed,
         };
         Services.AddSingleton<TimeProvider>(new FixedClock(now));
-        var cut = Render<CalendarSessionBlock>(p => p.Add(c => c.Session, session));
+        var cut = Render<CalendarSessionBlock>(p =>
+        {
+            p.Add(c => c.Session, session);
+            if (onClick is not null) p.Add(c => c.OnClick, onClick);
+        });
         cut.WaitForElement(".cal-session");
         return cut;
+    }
+
+    [Fact]
+    public void An_openable_block_is_a_real_button_named_by_course_topic_and_time()
+    {
+        var cut = Arrange(90, false, Start.AddHours(-1), onClick: () => { });
+
+        var button = cut.Find("button.cal-session");
+        Assert.Equal("button", button.TagName.ToLowerInvariant());
+        Assert.Equal("button", button.GetAttribute("type"));
+        Assert.Equal("Math · Backprop · 13:00", button.GetAttribute("aria-label"));
+    }
+
+    [Theory]
+    [InlineData(true, 20, "Math · Backprop · 13:00 · AriaSessionDone")]
+    [InlineData(false, 20, "Math · Backprop · 13:00 · AriaSessionNotCompleted")]
+    [InlineData(false, -10, "Math · Backprop · 13:00")]
+    public void The_name_ends_with_the_state_of_the_session(bool completed, int minutesAfterStart, string expected)
+    {
+        var cut = Arrange(15, completed, Start.AddMinutes(minutesAfterStart), onClick: () => { });
+
+        Assert.Equal(expected, cut.Find("button.cal-session").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void A_running_session_says_so_in_its_name()
+    {
+        var cut = Arrange(60, false, Start.AddMinutes(10), onClick: () => { });
+
+        Assert.EndsWith("AriaSessionRunning", cut.Find("button.cal-session").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void Activating_the_button_runs_the_action_once()
+    {
+        // A native button turns Enter and Space into this same click event, so the one handler
+        // covers pointer and keyboard (no key handler to keep in step).
+        var clicks = 0;
+        var cut = Arrange(90, false, Start.AddHours(-1), onClick: () => clicks++);
+
+        cut.Find("button.cal-session").Click();
+
+        Assert.Equal(1, clicks);
+    }
+
+    [Fact]
+    public void Without_an_action_the_block_is_not_offered_as_a_button()
+    {
+        var cut = Arrange(90, false, Start.AddHours(-1));
+
+        Assert.Empty(cut.FindAll("button.cal-session"));
+        Assert.NotNull(cut.Find("div.cal-session"));
     }
 
     [Fact]

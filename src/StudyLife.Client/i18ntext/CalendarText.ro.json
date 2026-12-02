@@ -61,5 +61,7 @@
   "NavPreviousHint": "Anterior (←)",
   "NavNextHint": "Următor (→)",
   "AriaSessionDone": "Finalizată",
-  "PageTitle": "Calendar"
+  "PageTitle": "Calendar",
+  "AriaSessionRunning": "În desfășurare",
+  "AriaSessionNotCompleted": "Neterminată"
 }

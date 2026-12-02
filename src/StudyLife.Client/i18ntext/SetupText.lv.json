@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Dzēst taimera režīmu",
   "ReportProblemLink": "Ziņot par problēmu",
   "ReportProblemHint": "Atver kļūdas ziņojumu GitHub ar iepriekš aizpildītu lietotnes versiju un platformu. Konta dati un žurnāli netiek sūtīti.",
-  "TestNotificationBody": "Paziņojumi darbojas!"
+  "TestNotificationBody": "Paziņojumi darbojas!",
+  "CourseStateNotSelected": "Nav izvēlēts",
+  "CourseStateActive": "Aktīvs",
+  "CourseStateCompleted": "Pabeigts",
+  "CourseTargetDateLabel": "Mērķa datums"
 }

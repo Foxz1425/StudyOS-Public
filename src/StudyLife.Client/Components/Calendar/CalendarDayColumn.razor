@@ -18,7 +18,7 @@
         @foreach (var session in Sessions)
         {
             var s = session;
-            <CalendarSessionBlock Session="s" OnClick="@(() => OnSessionClick.InvokeAsync(s))" />
+            <CalendarSessionBlock Session="s" OnClick="ClickFor(s)" />
         }
         @GhostContent
     </div>
@@ -33,6 +33,11 @@
     /// session blocks above - used by PlannerCalendarPreview.razor to overlay not-yet-created
     /// proposed sessions without duplicating this component's real-session rendering.</summary>
     [Parameter] public RenderFragment? GhostContent { get; set; }
+
+    /// <summary>The block's click handler - none where the owner does not handle session clicks
+    /// (the planner preview), so the block is then not offered as a button.</summary>
+    private EventCallback ClickFor(StudySession s) =>
+        OnSessionClick.HasDelegate ? EventCallback.Factory.Create(this, () => OnSessionClick.InvokeAsync(s)) : default;
 
     private bool IsToday => Date.Date == Clock.LocalToday();
     private bool IsPast => Date.Date < Clock.LocalToday();

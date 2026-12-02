@@ -61,5 +61,7 @@
   "NavPreviousHint": "Ankstesnis (←)",
   "NavNextHint": "Kitas (→)",
   "AriaSessionDone": "Baigta",
-  "PageTitle": "Kalendorius"
+  "PageTitle": "Kalendorius",
+  "AriaSessionRunning": "Vyksta",
+  "AriaSessionNotCompleted": "Neužbaigta"
 }

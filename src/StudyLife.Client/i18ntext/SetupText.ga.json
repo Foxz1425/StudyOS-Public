@@ -317,5 +317,9 @@
   "AriaDeleteTimerMode": "Scrios modh an amadóra",
   "ReportProblemLink": "Tuairiscigh fadhb",
   "ReportProblemHint": "Osclaíonn sé tuarascáil fabht ar GitHub le leagan na haipe agus an ardán réamhlíonta. Ní sheoltar aon sonraí cuntais ná logaí.",
-  "TestNotificationBody": "Tá na fógraí ag obair!"
+  "TestNotificationBody": "Tá na fógraí ag obair!",
+  "CourseStateNotSelected": "Gan roghnú",
+  "CourseStateActive": "Gníomhach",
+  "CourseStateCompleted": "Críochnaithe",
+  "CourseTargetDateLabel": "Spriocdháta"
 }

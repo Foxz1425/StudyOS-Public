@@ -61,5 +61,7 @@
   "NavPreviousHint": "Prethodno (←)",
   "NavNextHint": "Sljedeće (→)",
   "AriaSessionDone": "Završeno",
-  "PageTitle": "Kalendar"
+  "PageTitle": "Kalendar",
+  "AriaSessionRunning": "U tijeku",
+  "AriaSessionNotCompleted": "Nije dovršeno"
 }

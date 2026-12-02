@@ -61,5 +61,7 @@
   "NavPreviousHint": "Prejšnje (←)",
   "NavNextHint": "Naslednje (→)",
   "AriaSessionDone": "Dokončano",
-  "PageTitle": "Koledar"
+  "PageTitle": "Koledar",
+  "AriaSessionRunning": "V teku",
+  "AriaSessionNotCompleted": "Ni dokončano"
 }
