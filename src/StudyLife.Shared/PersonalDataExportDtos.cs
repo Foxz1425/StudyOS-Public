@@ -99,6 +99,15 @@ public class PushDeviceExportDto
     /// <summary>Browser user agent (Web Push) or device name (relay) as reported at registration.</summary>
     public string? Device { get; set; }
     public DateTime? CreatedAt { get; set; }
+    /// <summary>Relay only: the last hand-over (registration, renewal or a new content key).</summary>
+    public DateTime? UpdatedAt { get; set; }
+    /// <summary>Relay only: when the relay's ticket for this device expires (UTC).</summary>
+    public DateTime? TicketExpiresAt { get; set; }
+    /// <summary>Relay only: the id of the device's content key. It is sent in the clear with every encrypted
+    /// notification, so it is not a credential; the key itself is never exported.</summary>
+    public string? KeyId { get; set; }
+    /// <summary>Relay only: the relay's reference for this server and device (not the ticket).</summary>
+    public string? DeviceRef { get; set; }
 }
 
 public class AiConsentExportDto

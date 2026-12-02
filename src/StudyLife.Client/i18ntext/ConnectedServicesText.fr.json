@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Cette version de l’app ne peut pas encore indiquer si cet appareil est enregistré auprès du relais.",
   "RelayOperator": "L’exploitant de ce serveur décide s’il utilise le relais. Cet appareil suit le serveur, il n’y a donc rien à activer ici.",
   "RelayPrivacyHeading": "Qui voit quoi ?",
-  "RelayPrivacyContent": "Le titre et le texte d’une notification sont chiffrés de bout en bout : seule l’app sur ton appareil peut les lire.",
-  "RelayPrivacyMetadata": "Le relais, Cloudflare (en amont), AWS (où il fonctionne) et Apple (distribution) voient qu’une notification part vers un appareil, et quand. Rien n’est promis ici sur ce que ces fournisseurs conservent de leur côté.",
+  "RelayPrivacyContent": "Le titre et le texte d’une notification sont chiffrés de bout en bout entre ce serveur et ton appareil : seuls le serveur et l’app sur ton appareil peuvent les lire.",
+  "RelayPrivacyMetadata": "Le relais, Cloudflare (en amont), AWS (où il fonctionne) et Apple (distribution) voient quand une notification est envoyée, son type, son urgence et sa taille, ainsi qu’un identifiant de clé qui reste le même pour cet appareil et ce serveur. Le relais et Apple voient aussi le jeton push de l’appareil. Cloudflare et le relais voient aussi un identifiant de ce serveur, et Cloudflare son adresse IP. Quand l’appareil s’enregistre, Cloudflare voit en plus son adresse IP et son jeton push. Le jeton push d’une Activité en direct transite sans chiffrement. Rien n’est promis ici sur ce que ces fournisseurs conservent de leur côté.",
   "RelayPrivacyRelay": "Le relais lui-même n’écrit aucun journal de requêtes et ne conserve rien d’une requête.",
   "RelayPrivacyLiveActivity": "L’état d’une Activité en direct n’est pas chiffré, car le système l’affiche sans l’app.",
   "RelayServerIdLabel": "Identifiant du serveur pour l’assistance :"

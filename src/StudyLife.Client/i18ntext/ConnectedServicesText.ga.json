@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Ní féidir leis an leagan seo den aip a thaispeáint fós an bhfuil an gléas cláraithe leis an athsheachadán.",
   "RelayOperator": "Is é oibreoir an fhreastalaí seo a shocraíonn an úsáidtear an t-athsheachadán. Leanann an gléas an freastalaí, mar sin níl aon rud le hathrú anseo.",
   "RelayPrivacyHeading": "Cé a fheiceann cad?",
-  "RelayPrivacyContent": "Tá teideal agus téacs fógra criptithe ó cheann ceann: ní féidir ach leis an aip ar do ghléas iad a léamh.",
-  "RelayPrivacyMetadata": "Feiceann an t-athsheachadán, Cloudflare (roimhe), AWS (áit a ritheann sé) agus Apple (seachadadh) go bhfuil fógra ag dul chuig gléas, agus cathain. Ní gheallfar rud ar bith anseo faoin méid a choinníonn na soláthraithe sin ar a dtaobh féin.",
+  "RelayPrivacyContent": "Tá teideal agus téacs fógra criptithe ó cheann ceann idir an freastalaí seo agus do ghléas: ní féidir ach leis an bhfreastalaí agus leis an aip ar do ghléas iad a léamh.",
+  "RelayPrivacyMetadata": "Feiceann an t-athsheachadán, Cloudflare (roimhe), AWS (áit a ritheann sé) agus Apple (seachadadh) cathain a sheoltar fógra, a chineál, a phráinn agus a mhéid, agus id eochrach a fhanann mar an gcéanna don ghléas seo agus don fhreastalaí seo. Feiceann an t-athsheachadán agus Apple comhartha brú an ghléis freisin. Feiceann Cloudflare agus an t-athsheachadán aitheantóir an fhreastalaí seo freisin, agus feiceann Cloudflare a sheoladh IP. Nuair a chláraíonn an gléas, feiceann Cloudflare a sheoladh IP agus a chomhartha brú freisin. Téann comhartha brú Gníomhaíochta Beo thar bráid gan chriptiú. Ní gheallfar rud ar bith anseo faoin méid a choinníonn na soláthraithe sin ar a dtaobh féin.",
   "RelayPrivacyRelay": "Ní scríobhann an t-athsheachadán féin aon loga iarratas agus ní stórálann sé aon rud ó iarratas.",
   "RelayPrivacyLiveActivity": "Níl staid Gníomhaíochta Beo criptithe, mar taispeánann an córas í gan an aip.",
   "RelayServerIdLabel": "Aitheantas an fhreastalaí don tacaíocht:"

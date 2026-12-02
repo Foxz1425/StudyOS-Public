@@ -35,8 +35,9 @@ public static class PersonalDataExportCatalog
         [typeof(AuthSessionEntity)] = "account.signInSessions",
         [typeof(RecoveryCodeEntity)] = "account.recoveryCodes",
         [typeof(PushSubscriptionEntity)] = "account.pushDevices",
-        // The app's registrations with the push relay: device name and date only, never the ticket or
-        // the content key. They share the device list with the browsers.
+        // The app's registrations with the push relay: device name, created and last updated, ticket
+        // expiry, key id and device reference, never the ticket or the content key. They share the
+        // device list with the browsers.
         [typeof(RelayRegistrationEntity)] = "account.pushDevices",
         [typeof(WebhookApiKeyEntity)] = "account.webhookKeys",
         [typeof(ClientApiKeyEntity)] = "account.connectedApps",

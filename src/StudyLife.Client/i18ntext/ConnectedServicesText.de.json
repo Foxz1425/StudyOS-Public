@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Ob dieses Gerät beim Relay angemeldet ist, kann diese App-Version noch nicht anzeigen.",
   "RelayOperator": "Der Betreiber dieses Servers entscheidet, ob er das Relay nutzt. Dieses Gerät folgt dem Server, hier gibt es nichts umzuschalten.",
   "RelayPrivacyHeading": "Was sieht wer?",
-  "RelayPrivacyContent": "Titel und Text einer Mitteilung sind Ende-zu-Ende verschlüsselt: Nur die App auf deinem Gerät kann sie lesen.",
-  "RelayPrivacyMetadata": "Das Relay, Cloudflare (davor), AWS (wo es läuft) und Apple (Zustellung) sehen, dass und wann eine Mitteilung an ein Gerät geht. Was diese Anbieter auf ihrer Seite speichern, wird hier nicht zugesagt.",
+  "RelayPrivacyContent": "Titel und Text einer Mitteilung sind zwischen diesem Server und deinem Gerät Ende-zu-Ende verschlüsselt: Nur der Server und die App auf deinem Gerät können sie lesen.",
+  "RelayPrivacyMetadata": "Das Relay, Cloudflare (davor), AWS (wo es läuft) und Apple (Zustellung) sehen, wann eine Mitteilung gesendet wird, ihre Art, Dringlichkeit und Größe sowie eine Schlüssel-ID, die für dieses Gerät und diesen Server gleich bleibt. Das Relay und Apple sehen außerdem das Push-Token des Geräts. Cloudflare und das Relay sehen außerdem eine Kennung dieses Servers, Cloudflare auch dessen IP-Adresse. Wenn sich das Gerät registriert, sieht Cloudflare zusätzlich seine IP-Adresse und sein Push-Token. Das Push-Token einer Live-Aktivität läuft unverschlüsselt durch. Was diese Anbieter auf ihrer Seite speichern, wird hier nicht zugesagt.",
   "RelayPrivacyRelay": "Das Relay selbst schreibt kein Anfrageprotokoll und speichert nichts aus einer Anfrage.",
   "RelayPrivacyLiveActivity": "Der Zustand einer Live-Aktivität ist nicht verschlüsselt, weil das System ihn ohne die App anzeigt.",
   "RelayServerIdLabel": "Server-Kennung für den Support:"

@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Tämä sovelluksen versio ei vielä pysty näyttämään, onko laite rekisteröity välityspalveluun.",
   "RelayOperator": "Tämän palvelimen ylläpitäjä päättää, käytetäänkö välityspalvelua. Laite seuraa palvelinta, joten tässä ei ole mitään kytkettävää.",
   "RelayPrivacyHeading": "Kuka näkee mitä?",
-  "RelayPrivacyContent": "Ilmoituksen otsikko ja teksti on salattu päästä päähän: vain laitteesi sovellus voi lukea ne.",
-  "RelayPrivacyMetadata": "Välityspalvelu, Cloudflare (sen edessä), AWS (jossa se toimii) ja Apple (toimitus) näkevät, että ilmoitus lähtee laitteelle, ja milloin. Tässä ei luvata mitään siitä, mitä nämä palveluntarjoajat säilyttävät omalla puolellaan.",
+  "RelayPrivacyContent": "Ilmoituksen otsikko ja teksti on salattu päästä päähän tämän palvelimen ja laitteesi välillä: vain palvelin ja laitteesi sovellus voivat lukea ne.",
+  "RelayPrivacyMetadata": "Välityspalvelu, Cloudflare (sen edessä), AWS (jossa se toimii) ja Apple (toimitus) näkevät, milloin ilmoitus lähetetään, sen tyypin, kiireellisyyden ja koon sekä avaintunnuksen, joka pysyy samana tälle laitteelle ja tälle palvelimelle. Välityspalvelu ja Apple näkevät myös laitteen push-tunnuksen. Cloudflare ja välityspalvelu näkevät myös tämän palvelimen tunnisteen, ja Cloudflare näkee sen IP-osoitteen. Kun laite rekisteröityy, Cloudflare näkee lisäksi sen IP-osoitteen ja push-tunnuksen. Live-toiminnon push-tunnus kulkee salaamattomana. Tässä ei luvata mitään siitä, mitä nämä palveluntarjoajat säilyttävät omalla puolellaan.",
   "RelayPrivacyRelay": "Välityspalvelu itse ei kirjoita pyyntölokia eikä tallenna mitään pyynnöstä.",
   "RelayPrivacyLiveActivity": "Live-toiminnon tilaa ei salata, koska järjestelmä näyttää sen ilman sovellusta.",
   "RelayServerIdLabel": "Palvelimen tunniste tukea varten:"

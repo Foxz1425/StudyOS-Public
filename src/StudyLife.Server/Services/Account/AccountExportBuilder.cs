@@ -143,7 +143,8 @@ public sealed class AccountExportBuilder(StudyLifeDb db) : IAccountExportBuilder
     }
 
     /// <summary>Browsers (Web Push) and native devices (push relay registrations) as one device list,
-    /// without any credential. A row of the retired direct Apple way is not a device any more.</summary>
+    /// without any credential (a relay device lists its name, times, key id and device reference, never the ticket or the
+    /// content key). A row of the retired direct Apple way is not a device any more.</summary>
     private async Task<List<PushDeviceExportDto>> PushDevicesAsync(int userId)
     {
         var browsers = await db.PushSubscriptions.IgnoreQueryFilters().AsNoTracking()
@@ -161,6 +162,10 @@ public sealed class AccountExportBuilder(StudyLifeDb db) : IAccountExportBuilder
                 Channel = PushDeviceExportDto.ChannelRelay,
                 Device = r.DeviceName,
                 CreatedAt = r.CreatedAt,
+                UpdatedAt = r.UpdatedAt,
+                TicketExpiresAt = r.TicketExpiresAt,
+                KeyId = r.ContentKeyId,
+                DeviceRef = r.DeviceRef,
             }).ToListAsync();
         return [.. browsers, .. apps];
     }

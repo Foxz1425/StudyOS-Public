@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Deze versie van de app kan nog niet tonen of dit apparaat bij de relay is aangemeld.",
   "RelayOperator": "De beheerder van deze server beslist of die de relay gebruikt. Dit apparaat volgt de server, dus hier valt niets om te schakelen.",
   "RelayPrivacyHeading": "Wie ziet wat?",
-  "RelayPrivacyContent": "De titel en tekst van een melding zijn end-to-end versleuteld: alleen de app op jouw apparaat kan ze lezen.",
-  "RelayPrivacyMetadata": "De relay, Cloudflare (ervoor), AWS (waar hij draait) en Apple (bezorging) zien dat er een melding naar een apparaat gaat, en wanneer. Over wat deze aanbieders aan hun kant bewaren, wordt hier niets beloofd.",
+  "RelayPrivacyContent": "De titel en tekst van een melding zijn end-to-end versleuteld tussen deze server en jouw apparaat: alleen de server en de app op jouw apparaat kunnen ze lezen.",
+  "RelayPrivacyMetadata": "De relay, Cloudflare (ervoor), AWS (waar hij draait) en Apple (bezorging) zien wanneer een melding wordt verstuurd, het type, de urgentie en de grootte, en een sleutel-id dat gelijk blijft voor dit apparaat en deze server. De relay en Apple zien ook de pushtoken van het apparaat. Cloudflare en de relay zien ook een identificatie van deze server, en Cloudflare het IP-adres ervan. Wanneer het apparaat zich registreert, ziet Cloudflare daarnaast het IP-adres en de pushtoken van het apparaat. De pushtoken van een live-activiteit gaat onversleuteld door. Over wat deze aanbieders aan hun kant bewaren, wordt hier niets beloofd.",
   "RelayPrivacyRelay": "De relay zelf schrijft geen aanvraaglogboek en bewaart niets uit een aanvraag.",
   "RelayPrivacyLiveActivity": "De status van een live-activiteit is niet versleuteld, omdat het systeem die zonder de app toont.",
   "RelayServerIdLabel": "Server-ID voor ondersteuning:"

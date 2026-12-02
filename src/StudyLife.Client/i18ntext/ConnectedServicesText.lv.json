@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Šī lietotnes versija vēl nevar parādīt, vai ierīce ir reģistrēta relejā.",
   "RelayOperator": "Šī servera operators izlemj, vai izmantot releju. Ierīce seko serverim, tāpēc šeit nav ko pārslēgt.",
   "RelayPrivacyHeading": "Kurš ko redz?",
-  "RelayPrivacyContent": "Paziņojuma virsraksts un teksts ir pilnībā šifrēti: tos var izlasīt tikai lietotne tavā ierīcē.",
-  "RelayPrivacyMetadata": "Relejs, Cloudflare (pirms tā), AWS (kur tas darbojas) un Apple (piegāde) redz, ka paziņojums dodas uz ierīci, un kad. Šeit netiek solīts nekas par to, ko šie pakalpojumu sniedzēji glabā savā pusē.",
+  "RelayPrivacyContent": "Paziņojuma virsraksts un teksts starp šo serveri un tavu ierīci ir pilnībā šifrēti: tos var izlasīt tikai serveris un lietotne tavā ierīcē.",
+  "RelayPrivacyMetadata": "Relejs, Cloudflare (pirms tā), AWS (kur tas darbojas) un Apple (piegāde) redz, kad paziņojums tiek sūtīts, tā veidu, steidzamību un izmēru, kā arī atslēgas ID, kas šai ierīcei un šim serverim paliek nemainīgs. Relejs un Apple redz arī ierīces push marķieri. Cloudflare un relejs redz arī šī servera identifikatoru, un Cloudflare redz tā IP adresi. Kad ierīce reģistrējas, Cloudflare papildus redz tās IP adresi un push marķieri. Tiešraides aktivitātes push marķieris iet cauri nešifrēts. Šeit netiek solīts nekas par to, ko šie pakalpojumu sniedzēji glabā savā pusē.",
   "RelayPrivacyRelay": "Pats relejs neraksta pieprasījumu žurnālu un neko nesaglabā no pieprasījuma.",
   "RelayPrivacyLiveActivity": "Tiešraides aktivitātes stāvoklis nav šifrēts, jo sistēma to rāda bez lietotnes.",
   "RelayServerIdLabel": "Servera ID atbalstam:"

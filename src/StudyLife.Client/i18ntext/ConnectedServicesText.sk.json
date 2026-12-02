@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Táto verzia aplikácie zatiaľ nevie ukázať, či je toto zariadenie registrované v relay.",
   "RelayOperator": "Prevádzkovateľ tohto servera rozhoduje, či relay používa. Toto zariadenie sa riadi serverom, takže tu nie je čo prepínať.",
   "RelayPrivacyHeading": "Kto čo vidí?",
-  "RelayPrivacyContent": "Názov a text upozornenia sú koncovo šifrované: prečítať ich môže len aplikácia v tvojom zariadení.",
-  "RelayPrivacyMetadata": "Relay, Cloudflare (pred ním), AWS (kde beží) a Apple (doručenie) vidia, že upozornenie ide do zariadenia, a kedy. Čo si títo poskytovatelia uchovávajú na svojej strane, sa tu nesľubuje.",
+  "RelayPrivacyContent": "Názov a text upozornenia sú koncovo šifrované medzi týmto serverom a tvojím zariadením: prečítať ich môže len server a aplikácia v tvojom zariadení.",
+  "RelayPrivacyMetadata": "Relay, Cloudflare (pred ním), AWS (kde beží) a Apple (doručenie) vidia, kedy sa upozornenie odosiela, jeho druh, naliehavosť a veľkosť, a ID kľúča, ktoré zostáva rovnaké pre toto zariadenie a tento server. Relay a Apple vidia aj push token zariadenia. Cloudflare a relay vidia aj identifikátor tohto servera a Cloudflare aj jeho IP adresu. Keď sa zariadenie registruje, Cloudflare navyše vidí jeho IP adresu a push token. Push token živej aktivity prechádza nešifrovaný. Čo si títo poskytovatelia uchovávajú na svojej strane, sa tu nesľubuje.",
   "RelayPrivacyRelay": "Samotný relay nevedie žiadny protokol požiadaviek a z požiadavky nič neukladá.",
   "RelayPrivacyLiveActivity": "Stav živej aktivity nie je šifrovaný, pretože ho systém zobrazuje bez aplikácie.",
   "RelayServerIdLabel": "ID servera pre podporu:"

@@ -546,12 +546,34 @@ public class RelayRegistrationTests : IClassFixture<CustomWebApplicationFactory>
 
         var keyBytes = await _factory.WithDbAsync(db => db.RelayRegistrations.IgnoreQueryFilters().AsNoTracking()
             .Where(r => r.Ticket == dto.Ticket).Select(r => r.ContentKey).SingleAsync());
-        foreach (var secret in new[] { dto.Ticket, dto.ContentKey, dto.DeviceRef!, Convert.ToBase64String(keyBytes) })
+        foreach (var secret in new[] { dto.Ticket, dto.ContentKey, Convert.ToBase64String(keyBytes) })
             Assert.DoesNotContain(secret, export, StringComparison.Ordinal);
         Assert.DoesNotContain("relayRegistration", export, StringComparison.OrdinalIgnoreCase);
         // ... but the device is in the account's device list, by name, with the channel that says how it is reached.
         var devices = System.Text.Json.Nodes.JsonNode.Parse(export)!["account"]!["pushDevices"]!.AsArray();
         Assert.Contains(devices, d => (string?)d!["channel"] == PushDeviceExportDto.ChannelRelay && (string?)d["device"] == "Test iPhone");
+    }
+
+    [Fact]
+    public async Task ThePersonalDataExport_ListsTheRelayDeviceDetails_ButNeitherTicketNorContentKey()
+    {
+        var (phone, _) = await NewDeviceAsync();
+        var dto = await RegisterAsync(phone);
+
+        var export = await phone.GetStringAsync("/api/backup/export");
+
+        var devices = System.Text.Json.Nodes.JsonNode.Parse(export)!["account"]!["pushDevices"]!.AsArray();
+        var device = Assert.Single(devices, d => (string?)d!["channel"] == PushDeviceExportDto.ChannelRelay)!;
+        Assert.Equal("Test iPhone", (string?)device["device"]);
+        Assert.Equal(dto.ContentKeyId, (string?)device["keyId"]);
+        Assert.Equal(dto.DeviceRef, (string?)device["deviceRef"]);
+        Assert.NotNull(device["createdAt"]);
+        Assert.NotNull(device["updatedAt"]);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(dto.TicketExpiresAt).UtcDateTime,
+            DateTime.SpecifyKind(device["ticketExpiresAt"]!.GetValue<DateTime>(), DateTimeKind.Utc));
+        // The credentials stay out of the file: the entry has no field that could hold them.
+        Assert.Null(device["ticket"]);
+        Assert.Null(device["contentKey"]);
     }
 }
 

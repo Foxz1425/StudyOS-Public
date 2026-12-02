@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "See rakenduse versioon ei oska veel näidata, kas seade on releesse registreeritud.",
   "RelayOperator": "Selle serveri haldaja otsustab, kas releed kasutatakse. Seade järgib serverit, seega pole siin midagi ümber lülitada.",
   "RelayPrivacyHeading": "Kes mida näeb?",
-  "RelayPrivacyContent": "Teavituse pealkiri ja tekst on otspunktist otspunktini krüpteeritud: neid saab lugeda ainult sinu seadme rakendus.",
-  "RelayPrivacyMetadata": "Relee, Cloudflare (selle ees), AWS (kus see töötab) ja Apple (kohaletoimetamine) näevad, et teavitus läheb seadmesse, ja millal. Selle kohta, mida need teenusepakkujad oma poolel säilitavad, siin midagi ei lubata.",
+  "RelayPrivacyContent": "Teavituse pealkiri ja tekst on selle serveri ja sinu seadme vahel otspunktist otspunktini krüpteeritud: neid saavad lugeda ainult server ja sinu seadme rakendus.",
+  "RelayPrivacyMetadata": "Relee, Cloudflare (selle ees), AWS (kus see töötab) ja Apple (kohaletoimetamine) näevad, millal teavitus saadetakse, selle liiki, kiireloomulisust ja suurust ning võtme ID-d, mis jääb selle seadme ja selle serveri puhul samaks. Relee ja Apple näevad ka seadme push-tokenit. Cloudflare ja relee näevad ka selle serveri identifikaatorit ning Cloudflare selle IP-aadressi. Kui seade registreerub, näeb Cloudflare lisaks selle IP-aadressi ja push-tokenit. Reaalajas tegevuse push-token liigub krüpteerimata. Selle kohta, mida need teenusepakkujad oma poolel säilitavad, siin midagi ei lubata.",
   "RelayPrivacyRelay": "Relee ise ei kirjuta päringulogi ega salvesta päringust midagi.",
   "RelayPrivacyLiveActivity": "Reaalajas tegevuse olek pole krüpteeritud, sest süsteem näitab seda ilma rakenduseta.",
   "RelayServerIdLabel": "Serveri ID toe jaoks:"

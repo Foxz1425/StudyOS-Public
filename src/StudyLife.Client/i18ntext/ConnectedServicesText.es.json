@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Esta versión de la app aún no puede mostrar si este dispositivo está registrado en el relé.",
   "RelayOperator": "El operador de este servidor decide si usa el relé. Este dispositivo sigue al servidor, así que aquí no hay nada que activar.",
   "RelayPrivacyHeading": "¿Quién ve qué?",
-  "RelayPrivacyContent": "El título y el texto de una notificación están cifrados de extremo a extremo: solo la app de tu dispositivo puede leerlos.",
-  "RelayPrivacyMetadata": "El relé, Cloudflare (delante de él), AWS (donde se ejecuta) y Apple (entrega) ven que una notificación va a un dispositivo y cuándo. Aquí no se promete nada sobre lo que estos proveedores guardan por su parte.",
+  "RelayPrivacyContent": "El título y el texto de una notificación están cifrados de extremo a extremo entre este servidor y tu dispositivo: solo el servidor y la app de tu dispositivo pueden leerlos.",
+  "RelayPrivacyMetadata": "El relé, Cloudflare (delante de él), AWS (donde se ejecuta) y Apple (entrega) ven cuándo se envía una notificación, su tipo, urgencia y tamaño, y un ID de clave que sigue siendo el mismo para este dispositivo y este servidor. El relé y Apple ven además el token push del dispositivo. Cloudflare y el relé ven además un identificador de este servidor, y Cloudflare ve su dirección IP. Cuando el dispositivo se registra, Cloudflare ve además su dirección IP y su token push. El token push de una Actividad en vivo pasa sin cifrar. Aquí no se promete nada sobre lo que estos proveedores guardan por su parte.",
   "RelayPrivacyRelay": "El propio relé no escribe ningún registro de solicitudes ni guarda nada de una solicitud.",
   "RelayPrivacyLiveActivity": "El estado de una Actividad en vivo no está cifrado, porque el sistema lo muestra sin la app.",
   "RelayServerIdLabel": "ID del servidor para soporte:"

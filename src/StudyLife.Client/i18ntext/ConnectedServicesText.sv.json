@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Den här versionen av appen kan ännu inte visa om enheten är registrerad hos reläet.",
   "RelayOperator": "Operatören av den här servern bestämmer om reläet används. Enheten följer servern, så här finns inget att slå på eller av.",
   "RelayPrivacyHeading": "Vem ser vad?",
-  "RelayPrivacyContent": "Rubriken och texten i en notis är end-to-end-krypterade: bara appen på din enhet kan läsa dem.",
-  "RelayPrivacyMetadata": "Reläet, Cloudflare (framför det), AWS (där det körs) och Apple (leverans) ser att en notis går till en enhet, och när. Här utlovas inget om vad dessa leverantörer sparar på sin sida.",
+  "RelayPrivacyContent": "Rubriken och texten i en notis är end-to-end-krypterade mellan den här servern och din enhet: bara servern och appen på din enhet kan läsa dem.",
+  "RelayPrivacyMetadata": "Reläet, Cloudflare (framför det), AWS (där det körs) och Apple (leverans) ser när en notis skickas, dess typ, brådska och storlek samt ett nyckel-id som förblir detsamma för den här enheten och den här servern. Reläet och Apple ser också enhetens push-token. Cloudflare och reläet ser också en identifierare för den här servern, och Cloudflare ser dess IP-adress. När enheten registrerar sig ser Cloudflare dessutom dess IP-adress och push-token. En Live-aktivitets push-token passerar okrypterad. Här utlovas inget om vad dessa leverantörer sparar på sin sida.",
   "RelayPrivacyRelay": "Reläet självt skriver ingen förfrågningslogg och sparar inget från en förfrågan.",
   "RelayPrivacyLiveActivity": "Statusen för en Live-aktivitet är inte krypterad, eftersom systemet visar den utan appen.",
   "RelayServerIdLabel": "Server-ID för support:"

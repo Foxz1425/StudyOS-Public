@@ -146,13 +146,23 @@ internal static class ExportAboutText
     public const string RelayName = "StudyAtrium push relay and Apple Push Notification service";
     public const string RelayReceives =
         "Each notification for the Apple devices listed in account.pushDevices. It goes through the StudyAtrium push relay: " +
-        "its title and text are end-to-end encrypted, so only your device can read them. The relay's " +
-        "operator (the publisher of StudyAtrium), its providers Cloudflare and Amazon Web Services (EU regions), and Apple " +
-        "see only metadata: your device's push token, an identifier of this server, the time and the urgency. The relay's " +
-        "code keeps no log of the notifications; what those providers keep is governed by their own terms. The focus timer " +
-        "on your lock screen (Live Activity) is not encrypted, because iOS shows it without the app: its phase end, " +
-        "remaining seconds and round numbers reach the same parties, but no course names or other text. If the operator " +
-        "switches the relay off, your Apple devices receive no notifications from this server.";
+        "its title and text are end-to-end encrypted between this server and your device. This server can read them, because it " +
+        "writes them; apart from your device, nobody on the way can. The relay's operator (the publisher of StudyAtrium), its " +
+        "providers Cloudflare and Amazon Web Services (AWS; the relay runs in the EU regions Frankfurt and Ireland, Cloudflare " +
+        "is a global network) and Apple see metadata: when a notification is sent, its urgency, type and size (in steps of 256 " +
+        "bytes), and a random key id that stays the same for your device and this server. Cloudflare and the relay also see an " +
+        "identifier of this server, and Cloudflare sees this server's IP address. When a notification is sent, only the relay " +
+        "and Apple see your device's push token (for Cloudflare and AWS it is inside an encrypted ticket), and Apple does not " +
+        "see the identifier of this server. When your device registers, Cloudflare and the relay see its push token and Apple's " +
+        "App Attest proof, and Cloudflare also sees its IP address. The relay's software keeps no log of the notifications, and " +
+        "its functions at AWS are not allowed to write logs. Cloudflare keeps short-lived rate-limit counters by IP address and " +
+        "server identifier and, for requests its rate-limiting rule counts or blocks, a security event with the IP address, the " +
+        "address requested and the browser identifier for up to 31 days. What Cloudflare, AWS and Apple keep beyond that is " +
+        "governed by their own terms. The focus timer on your lock screen (Live Activity) is not encrypted, because iOS shows " +
+        "it without the app: its end time, whether it is focus or a break, the remaining and total seconds, the round and the " +
+        "number of rounds, and a fixed announcement key with those numbers reach the same parties, together with the Live " +
+        "Activity's push token, but no course names or other text. If the operator switches the relay off, your Apple devices " +
+        "receive no notifications from this server.";
     public const string AiAddonName = "AI add-on of this installation (studylife-ai)";
     public const string AiAddonReceives = "Your notes, courses, sessions and goals, only while your AI consent is in place.";
     public const string AiProviderReceives = "Parts of that content needed for the \"{0}\" task, passed on by the AI add-on.";

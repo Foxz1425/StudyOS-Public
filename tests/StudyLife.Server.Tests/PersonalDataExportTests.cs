@@ -141,7 +141,10 @@ public class PersonalDataExportTests : IClassFixture<CustomWebApplicationFactory
         Assert.NotEqual(alex, blake);
     }
 
-    private static readonly Regex SecretName = new("Hash|Token|Secret|Plaintext|Endpoint|P256dh|PublicKey|CredentialId|^Auth$|Ticket|ContentKey|DeviceRef",
+    // ContentKeyId and DeviceRef of a relay registration are exported on purpose (the key id travels in the
+    // clear with every alert, the device reference is the relay's pseudonym for the device); the ticket and
+    // the content key itself are not.
+    private static readonly Regex SecretName = new("Hash|Token|Secret|Plaintext|Endpoint|P256dh|PublicKey|CredentialId|^Auth$|Ticket|^ContentKey$",
         RegexOptions.CultureInvariant);
 
     /// <summary>String columns of user-data tables whose name says they hold a secret.</summary>
@@ -372,6 +375,28 @@ public class ExportAboutBuilderTests
 
         Assert.DoesNotContain(names, n => n.Contains("Apple", StringComparison.Ordinal));
         Assert.Contains("Web Push", Assert.Single(names), StringComparison.Ordinal);
+    }
+
+    /// <summary>The recipient text says who sees what the way the privacy policy (section "Push relay") does:
+    /// the server can read the content, "EU regions" belongs to AWS only, the alert device token is not seen
+    /// by Cloudflare and AWS, Apple does not see the server identifier, and Cloudflare's security events and
+    /// the Live Activity token are named.</summary>
+    [Fact]
+    public async Task TheRecipientText_MatchesThePrivacyPolicyOnWhoSeesWhat()
+    {
+        var about = await Builder(new AiCapabilities(false, null), addons: false).BuildAsync(new AccountExportDto { LiveActivityDevices = 1 });
+
+        var text = Assert.Single(about.Recipients).Receives;
+
+        Assert.Contains("This server can read them", text, StringComparison.Ordinal);
+        Assert.Contains("AWS; the relay runs in the EU regions", text, StringComparison.Ordinal);
+        Assert.Contains("only the relay and Apple see your device's push token", text, StringComparison.Ordinal);
+        Assert.Contains("Apple does not see the identifier of this server", text, StringComparison.Ordinal);
+        Assert.Contains("key id", text, StringComparison.Ordinal);
+        Assert.Contains("security event", text, StringComparison.Ordinal);
+        Assert.Contains("31 days", text, StringComparison.Ordinal);
+        Assert.Contains("Live Activity's push token", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("only your device can read", text, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>A stray row of the retired direct way (stored channel "apns") is no device any more:

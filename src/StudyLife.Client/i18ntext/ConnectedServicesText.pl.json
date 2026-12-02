@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Ta wersja aplikacji nie potrafi jeszcze pokazać, czy to urządzenie jest zarejestrowane w przekaźniku.",
   "RelayOperator": "Operator tego serwera decyduje, czy korzysta z przekaźnika. To urządzenie podąża za serwerem, więc nie ma tu nic do przełączania.",
   "RelayPrivacyHeading": "Kto co widzi?",
-  "RelayPrivacyContent": "Tytuł i treść powiadomienia są szyfrowane end-to-end: odczytać je może tylko aplikacja na twoim urządzeniu.",
-  "RelayPrivacyMetadata": "Przekaźnik, Cloudflare (przed nim), AWS (gdzie działa) i Apple (doręczenie) widzą, że powiadomienie trafia do urządzenia, i kiedy. Nie obiecuje się tu niczego co do tego, co ci dostawcy przechowują po swojej stronie.",
+  "RelayPrivacyContent": "Tytuł i treść powiadomienia są szyfrowane end-to-end między tym serwerem a twoim urządzeniem: odczytać je może tylko serwer i aplikacja na twoim urządzeniu.",
+  "RelayPrivacyMetadata": "Przekaźnik, Cloudflare (przed nim), AWS (gdzie działa) i Apple (doręczenie) widzą, kiedy wysyłane jest powiadomienie, jego rodzaj, pilność i rozmiar oraz identyfikator klucza, który pozostaje taki sam dla tego urządzenia i tego serwera. Przekaźnik i Apple widzą też token push urządzenia. Cloudflare i przekaźnik widzą też identyfikator tego serwera, a Cloudflare jego adres IP. Gdy urządzenie się rejestruje, Cloudflare widzi dodatkowo jego adres IP i token push. Token push aktywności na żywo przechodzi niezaszyfrowany. Nie obiecuje się tu niczego co do tego, co ci dostawcy przechowują po swojej stronie.",
   "RelayPrivacyRelay": "Sam przekaźnik nie prowadzi dziennika żądań i nie przechowuje niczego z żądania.",
   "RelayPrivacyLiveActivity": "Stan aktywności na żywo nie jest szyfrowany, ponieważ system wyświetla go bez aplikacji.",
   "RelayServerIdLabel": "Identyfikator serwera dla pomocy technicznej:"

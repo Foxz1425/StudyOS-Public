@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Ta različica aplikacije še ne more pokazati, ali je naprava registrirana pri releju.",
   "RelayOperator": "Upravljavec tega strežnika odloča, ali uporablja relej. Naprava sledi strežniku, zato tu ni ničesar za preklapljanje.",
   "RelayPrivacyHeading": "Kdo kaj vidi?",
-  "RelayPrivacyContent": "Naslov in besedilo obvestila sta šifrirana od konca do konca: prebere ju lahko samo aplikacija na tvoji napravi.",
-  "RelayPrivacyMetadata": "Relej, Cloudflare (pred njim), AWS (kjer deluje) in Apple (dostava) vidijo, da gre obvestilo na napravo, in kdaj. Tu se ne obljublja ničesar o tem, kaj ti ponudniki hranijo na svoji strani.",
+  "RelayPrivacyContent": "Naslov in besedilo obvestila sta med tem strežnikom in tvojo napravo šifrirana od konca do konca: preberejo ju lahko samo strežnik in aplikacija na tvoji napravi.",
+  "RelayPrivacyMetadata": "Relej, Cloudflare (pred njim), AWS (kjer deluje) in Apple (dostava) vidijo, kdaj se obvestilo pošlje, njegovo vrsto, nujnost in velikost ter ID ključa, ki ostane enak za to napravo in ta strežnik. Relej in Apple vidita tudi potisni žeton naprave. Cloudflare in relej vidita tudi identifikator tega strežnika, Cloudflare pa tudi njegov naslov IP. Ko se naprava registrira, Cloudflare dodatno vidi njen naslov IP in potisni žeton. Potisni žeton dejavnosti v živo gre skozi nešifriran. Tu se ne obljublja ničesar o tem, kaj ti ponudniki hranijo na svoji strani.",
   "RelayPrivacyRelay": "Relej sam ne piše dnevnika zahtev in ne shrani ničesar iz zahteve.",
   "RelayPrivacyLiveActivity": "Stanje dejavnosti v živo ni šifrirano, ker ga sistem prikaže brez aplikacije.",
   "RelayServerIdLabel": "ID strežnika za podporo:"

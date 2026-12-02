@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Această versiune a aplicației nu poate arăta încă dacă dispozitivul este înregistrat la releu.",
   "RelayOperator": "Operatorul acestui server decide dacă folosește releul. Acest dispozitiv urmează serverul, așa că aici nu e nimic de comutat.",
   "RelayPrivacyHeading": "Cine ce vede?",
-  "RelayPrivacyContent": "Titlul și textul unei notificări sunt criptate end-to-end: doar aplicația de pe dispozitivul tău le poate citi.",
-  "RelayPrivacyMetadata": "Releul, Cloudflare (în fața lui), AWS (unde rulează) și Apple (livrare) văd că o notificare merge către un dispozitiv și când. Aici nu se promite nimic despre ce păstrează acești furnizori de partea lor.",
+  "RelayPrivacyContent": "Titlul și textul unei notificări sunt criptate end-to-end între acest server și dispozitivul tău: doar serverul și aplicația de pe dispozitivul tău le pot citi.",
+  "RelayPrivacyMetadata": "Releul, Cloudflare (în fața lui), AWS (unde rulează) și Apple (livrare) văd când se trimite o notificare, tipul, urgența și dimensiunea ei, precum și un ID de cheie care rămâne același pentru acest dispozitiv și acest server. Releul și Apple văd și tokenul push al dispozitivului. Cloudflare și releul văd și un identificator al acestui server, iar Cloudflare adresa lui IP. Când dispozitivul se înregistrează, Cloudflare vede în plus adresa lui IP și tokenul push. Tokenul push al unei activități live trece necriptat. Aici nu se promite nimic despre ce păstrează acești furnizori de partea lor.",
   "RelayPrivacyRelay": "Releul în sine nu scrie niciun jurnal de cereri și nu păstrează nimic dintr-o cerere.",
   "RelayPrivacyLiveActivity": "Starea unei activități live nu este criptată, deoarece sistemul o afișează fără aplicație.",
   "RelayServerIdLabel": "ID-ul serverului pentru asistență:"

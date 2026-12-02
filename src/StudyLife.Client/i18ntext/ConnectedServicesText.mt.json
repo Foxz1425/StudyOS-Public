@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Din il-verżjoni tal-app għadha ma tistax turi jekk dan l-apparat huwiex irreġistrat mar-relay.",
   "RelayOperator": "L-operatur ta’ dan is-server jiddeċiedi jekk jużax ir-relay. Dan l-apparat isegwi s-server, għalhekk hawn m’hemm xejn x’taqleb.",
   "RelayPrivacyHeading": "Min jara x’hiex?",
-  "RelayPrivacyContent": "It-titlu u t-test ta’ notifika huma kriptati minn tarf għal tarf: l-app fuq l-apparat tiegħek biss tista’ taqrahom.",
-  "RelayPrivacyMetadata": "Ir-relay, Cloudflare (quddiemu), AWS (fejn jaħdem) u Apple (kunsinna) jaraw li notifika sejra lejn apparat, u meta. Hawn ma jitwiegħed xejn dwar x’iżommu dawn il-fornituri min-naħa tagħhom.",
+  "RelayPrivacyContent": "It-titlu u t-test ta’ notifika huma kriptati minn tarf għal tarf bejn dan is-server u l-apparat tiegħek: is-server u l-app fuq l-apparat tiegħek biss jistgħu jaqrawhom.",
+  "RelayPrivacyMetadata": "Ir-relay, Cloudflare (quddiemu), AWS (fejn jaħdem) u Apple (kunsinna) jaraw meta tintbagħat notifika, it-tip, l-urġenza u d-daqs tagħha, u ID taċ-ċavetta li jibqa’ l-istess għal dan l-apparat u dan is-server. Ir-relay u Apple jaraw ukoll il-push token tal-apparat. Cloudflare u r-relay jaraw ukoll identifikatur ta’ dan is-server, u Cloudflare jara l-indirizz IP tiegħu. Meta l-apparat jirreġistra, Cloudflare jara wkoll l-indirizz IP u l-push token tiegħu. Il-push token ta’ Attività Live jgħaddi mhux kriptat. Hawn ma jitwiegħed xejn dwar x’iżommu dawn il-fornituri min-naħa tagħhom.",
   "RelayPrivacyRelay": "Ir-relay innifsu ma jiktibx log tat-talbiet u ma jaħżen xejn minn talba.",
   "RelayPrivacyLiveActivity": "L-istat ta’ Attività Live mhuwiex kriptat, għax is-sistema turih mingħajr l-app.",
   "RelayServerIdLabel": "ID tas-server għall-appoġġ:"

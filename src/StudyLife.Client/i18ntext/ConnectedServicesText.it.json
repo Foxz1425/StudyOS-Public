@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Questa versione dell’app non può ancora mostrare se questo dispositivo è registrato presso il relay.",
   "RelayOperator": "Il gestore di questo server decide se usare il relay. Questo dispositivo segue il server, quindi qui non c’è nulla da attivare.",
   "RelayPrivacyHeading": "Chi vede cosa?",
-  "RelayPrivacyContent": "Il titolo e il testo di una notifica sono crittografati end-to-end: solo l’app sul tuo dispositivo può leggerli.",
-  "RelayPrivacyMetadata": "Il relay, Cloudflare (a monte), AWS (dove funziona) e Apple (consegna) vedono che una notifica va a un dispositivo, e quando. Qui non si promette nulla su ciò che questi fornitori conservano dalla loro parte.",
+  "RelayPrivacyContent": "Il titolo e il testo di una notifica sono crittografati end-to-end tra questo server e il tuo dispositivo: solo il server e l’app sul tuo dispositivo possono leggerli.",
+  "RelayPrivacyMetadata": "Il relay, Cloudflare (a monte), AWS (dove funziona) e Apple (consegna) vedono quando viene inviata una notifica, il suo tipo, l’urgenza e la dimensione, e un ID chiave che resta lo stesso per questo dispositivo e questo server. Il relay e Apple vedono anche il token push del dispositivo. Cloudflare e il relay vedono anche un identificatore di questo server, e Cloudflare il suo indirizzo IP. Quando il dispositivo si registra, Cloudflare vede inoltre il suo indirizzo IP e il suo token push. Il token push di un’Attività Live passa non crittografato. Qui non si promette nulla su ciò che questi fornitori conservano dalla loro parte.",
   "RelayPrivacyRelay": "Il relay stesso non scrive alcun registro delle richieste e non conserva nulla di una richiesta.",
   "RelayPrivacyLiveActivity": "Lo stato di un’Attività Live non è crittografato, perché il sistema lo mostra senza l’app.",
   "RelayServerIdLabel": "ID del server per l’assistenza:"

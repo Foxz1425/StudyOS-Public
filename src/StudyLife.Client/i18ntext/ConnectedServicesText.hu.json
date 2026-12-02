@@ -32,8 +32,8 @@
   "RelayDeviceUnknown": "Az alkalmazás ezen verziója még nem tudja megmutatni, hogy az eszköz regisztrálva van-e a továbbítónál.",
   "RelayOperator": "A szerver üzemeltetője dönti el, hogy használja-e a továbbítót. Az eszköz a szervert követi, így itt nincs mit átkapcsolni.",
   "RelayPrivacyHeading": "Ki mit lát?",
-  "RelayPrivacyContent": "Az értesítés címe és szövege végpontok között titkosított: csak az eszközödön lévő alkalmazás tudja elolvasni.",
-  "RelayPrivacyMetadata": "A továbbító, a Cloudflare (előtte), az AWS (ahol fut) és az Apple (kézbesítés) látja, hogy egy értesítés egy eszközre megy, és mikor. Arról, hogy ezek a szolgáltatók mit őriznek meg a saját oldalukon, itt nincs ígéret.",
+  "RelayPrivacyContent": "Az értesítés címe és szövege végpontok között titkosított e szerver és az eszközöd között: csak a szerver és az eszközödön lévő alkalmazás tudja elolvasni.",
+  "RelayPrivacyMetadata": "A továbbító, a Cloudflare (előtte), az AWS (ahol fut) és az Apple (kézbesítés) látja, mikor megy el egy értesítés, annak típusát, sürgősségét és méretét, valamint egy kulcsazonosítót, amely ennél az eszköznél és ennél a szervernél változatlan marad. A továbbító és az Apple látja az eszköz push-tokenjét is. A Cloudflare és a továbbító látja e szerver azonosítóját is, a Cloudflare pedig az IP-címét. Amikor az eszköz regisztrál, a Cloudflare ezenfelül látja az IP-címét és a push-tokenjét. Az élő tevékenység push-tokenje titkosítatlanul halad át. Arról, hogy ezek a szolgáltatók mit őriznek meg a saját oldalukon, itt nincs ígéret.",
   "RelayPrivacyRelay": "Maga a továbbító nem vezet kérésnaplót, és semmit sem tárol egy kérésből.",
   "RelayPrivacyLiveActivity": "Egy élő tevékenység állapota nincs titkosítva, mert a rendszer az alkalmazás nélkül jeleníti meg.",
   "RelayServerIdLabel": "Szerverazonosító a támogatáshoz:"
