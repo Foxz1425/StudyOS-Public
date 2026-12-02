@@ -14,7 +14,13 @@
    layout carries them. PrivacyPolicyNote reads the operator's Legal:* settings from the anonymous
    GET api/instance and labels the publisher's imprint as such when the operator set none. *@
 <div class="public-shell" tabindex="-1">
-    @Body
+    <SkipLink Target="public-main" />
+    @* The page content is the <main> landmark (axe: landmark-one-main, region); the legal footer
+       (contentinfo) stays outside it. .public-main is a flex column that takes the leftover height
+       (progressshare.css), so the page inside it still fills the window as it did before. *@
+    <main id="public-main" class="public-main" tabindex="-1">
+        @Body
+    </main>
     <footer class="public-legal">
         <PrivacyPolicyNote />
     </footer>

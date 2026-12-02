@@ -304,6 +304,85 @@ jobs:
       - name: Third-party notices and licence policy
         run: python3 tools/check-licences.py
 
+  # ---------------------------------------------------------------------
+  # Accessibility guard: axe-core against the public pages of the published client
+  # ---------------------------------------------------------------------
+  # The sign-in and registration pages need no API or account, so the published Blazor client is
+  # served as plain static files (tests/a11y/serve.mjs, canned answers for the two start-up calls)
+  # and checked with axe-core through Playwright, in the light and dark theme at 320 px and desktop
+  # width. Serious and critical violations fail the job; a known one owned by a later fix is listed
+  # (one rule, one selector) in tests/a11y/a11y-public-pages.spec.mjs. The system Chrome that the
+  # runner image already has is used, so no browser download is needed; the only extra egress is the
+  # npm registry for the two pinned, lock-file-verified test dependencies.
+  test-a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            aka.ms:443
+            api.github.com:443
+            api.nuget.org:443
+            auth.docker.io:443
+            builds.dotnet.microsoft.com:443
+            check.trivy.dev:443
+            crl3.digicert.com:80
+            dc.services.visualstudio.com:443
+            fulcio.sigstore.dev:443
+            ghcr.io:443
+            github.com:22
+            github.com:443
+            *.githubapp.com:443
+            mcr.microsoft.com:443
+            pkg-containers.githubusercontent.com:443
+            production.cloudfront.docker.com:443
+            docker-images-prod.s3.dualstack.us-east-1.amazonaws.com:443
+            *.blob.core.windows.net:443
+            raw.githubusercontent.com:443
+            registry-1.docker.io:443
+            rekor.sigstore.dev:443
+            release-assets.githubusercontent.com:443
+            results-receiver.actions.githubusercontent.com:443
+            run-actions-*.actions.githubusercontent.com:443
+            timestamp.sigstore.dev:443
+            token.actions.githubusercontent.com:443
+            tuf-repo-cdn.sigstore.dev:443
+            uploads.github.com:443
+            *.data.mcr.microsoft.com:443
+            registry.npmjs.org:443
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'StudyLife.sln') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+      - run: dotnet publish src/StudyLife.Client/StudyLife.Client.csproj --configuration ${{ env.CONFIGURATION }} --output "$RUNNER_TEMP/publish-client"
+      - name: Install the test dependencies
+        working-directory: tests/a11y
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: axe-core on /login and /register
+        working-directory: tests/a11y
+        run: npx playwright test
+        env:
+          CLIENT_PUBLISH_DIR: ${{ runner.temp }}/publish-client
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a11y-report
+          path: tests/a11y/test-results
+          if-no-files-found: ignore
+          retention-days: 7
   test-security:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -603,7 +682,7 @@ jobs:
     # test-openapi-contract and test-ef-migrations were missing here (2026-09-11 audit): both
     # are described as gates but weren't in the release DAG, so a stale docs/api/openapi.json or
     # a missing Postgres twin migration still built, released and shipped to the cluster.
-    needs: [test-unit, test-i18n, test-lint, test-security, test-openapi-contract, test-ef-migrations, test-k8s-manifests, test-compose-scale]
+    needs: [test-unit, test-i18n, test-lint, test-a11y, test-security, test-openapi-contract, test-ef-migrations, test-k8s-manifests, test-compose-scale]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

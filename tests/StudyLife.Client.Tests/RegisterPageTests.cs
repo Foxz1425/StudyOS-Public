@@ -54,6 +54,13 @@ public class RegisterPageTests : ConsentBunitTest
         return (cut, server);
     }
 
+    [Fact]
+    public void TheDisplayNameField_AsksTheBrowserForANickname()
+    {
+        var (cut, _) = Render(passwordOffered: false);
+        Assert.Equal("nickname", cut.Find("#register-name").GetAttribute("autocomplete"));
+    }
+
     private sealed class FakeSignal : IConnectivitySignal
     {
         public event Action? Restored;

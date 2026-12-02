@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "Kuulamine brauseri kõnetuvastuse abil…",
   "CaptureSourceLinkLabel": "Vaata originaali",
   "RelatedNotesLabel": "Seotud märkmed",
-  "AriaCloseDialog": "Sulge dialoog"
+  "AriaCloseDialog": "Sulge dialoog",
+  "ReadAloudStop": "Lõpeta ettelugemine"
 }

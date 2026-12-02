@@ -60,5 +60,6 @@
   "AriaNextWeek": "Săptămâna următoare",
   "NavPreviousHint": "Anterior (←)",
   "NavNextHint": "Următor (→)",
-  "AriaSessionDone": "Finalizată"
+  "AriaSessionDone": "Finalizată",
+  "PageTitle": "Calendar"
 }

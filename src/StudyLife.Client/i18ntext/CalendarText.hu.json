@@ -60,5 +60,6 @@
   "AriaNextWeek": "Következő hét",
   "NavPreviousHint": "Előző (←)",
   "NavNextHint": "Következő (→)",
-  "AriaSessionDone": "Befejezve"
+  "AriaSessionDone": "Befejezve",
+  "PageTitle": "Naptár"
 }

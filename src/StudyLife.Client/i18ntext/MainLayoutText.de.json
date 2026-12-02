@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Dialog schließen",
   "AriaDismissUpdate": "Update-Hinweis ausblenden",
   "AriaOpenMenu": "Menü öffnen",
-  "AriaCloseMenu": "Menü schließen"
+  "AriaCloseMenu": "Menü schließen",
+  "SkipToContent": "Zum Hauptinhalt springen",
+  "DemoBadgeTitle": "Schreibgeschützte Demo — Änderungen werden beim Neuladen zurückgesetzt",
+  "NotFoundTitle": "Nicht gefunden",
+  "NotFoundText": "Hier gibt es leider nichts."
 }

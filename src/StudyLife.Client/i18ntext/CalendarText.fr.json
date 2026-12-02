@@ -60,5 +60,6 @@
   "AriaNextWeek": "Semaine suivante",
   "NavPreviousHint": "Précédent (←)",
   "NavNextHint": "Suivant (→)",
-  "AriaSessionDone": "Terminée"
+  "AriaSessionDone": "Terminée",
+  "PageTitle": "Calendrier"
 }

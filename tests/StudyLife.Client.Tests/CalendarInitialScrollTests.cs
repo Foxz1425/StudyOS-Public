@@ -107,7 +107,7 @@ public class CalendarInitialScrollPageTests : ConsentBunitTest
         cut.WaitForAssertion(() => Assert.True(ScrollCalls() >= 1), ChainTimeout);
         var settled = ScrollCalls();
 
-        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false));
+        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false, inGrid: true));
 
         cut.WaitForAssertion(() => Assert.Equal(settled + 1, ScrollCalls()), ChainTimeout);
         // Another day without sessions: the morning default at the top of the view.
@@ -126,7 +126,7 @@ public class CalendarInitialScrollPageTests : ConsentBunitTest
         cut.WaitForAssertion(() => Assert.True(ScrollCalls() >= 1), ChainTimeout);
         var before = ScrollCalls();
 
-        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false));
+        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false, inGrid: true));
 
         cut.WaitForAssertion(() => Assert.Equal(before + 1, ScrollCalls()), ChainTimeout);
         Assert.Equal(10 * 60 + 15, LastScrollCall().Arguments[1]);

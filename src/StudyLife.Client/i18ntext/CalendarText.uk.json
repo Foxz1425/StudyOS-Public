@@ -60,5 +60,6 @@
   "AriaNextWeek": "Наступний тиждень",
   "NavPreviousHint": "Назад (←)",
   "NavNextHint": "Вперед (→)",
-  "AriaSessionDone": "Завершено"
+  "AriaSessionDone": "Завершено",
+  "PageTitle": "Календар"
 }

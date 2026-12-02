@@ -60,5 +60,6 @@
   "AriaNextWeek": "Sljedeći tjedan",
   "NavPreviousHint": "Prethodno (←)",
   "NavNextHint": "Sljedeće (→)",
-  "AriaSessionDone": "Završeno"
+  "AriaSessionDone": "Završeno",
+  "PageTitle": "Kalendar"
 }

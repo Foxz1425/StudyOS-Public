@@ -352,8 +352,8 @@ public partial class Calendar
     private IJSObjectReference? _navModule;
 
     [JSInvokable]
-    public bool OnShortcutKey(string key, bool ctrl, bool meta, bool alt, bool shift, bool blocked)
-        => ApplyNavigation(CalendarNavigation.FromKey(key, ctrl, meta, alt, shift, blocked));
+    public bool OnShortcutKey(string key, bool ctrl, bool meta, bool alt, bool shift, bool blocked, bool inGrid)
+        => ApplyNavigation(CalendarNavigation.FromKey(key, ctrl, meta, alt, shift, blocked, inGrid));
 
     [JSInvokable]
     public void OnHorizontalGesture(double dx, double dy)

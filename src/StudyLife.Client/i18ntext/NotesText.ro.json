@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "Se ascultă prin recunoașterea vocală a browserului…",
   "CaptureSourceLinkLabel": "Vezi originalul",
   "RelatedNotesLabel": "Notițe conexe",
-  "AriaCloseDialog": "Închide dialogul"
+  "AriaCloseDialog": "Închide dialogul",
+  "ReadAloudStop": "Oprește citirea cu voce tare"
 }

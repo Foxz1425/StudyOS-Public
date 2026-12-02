@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Close dialog",
   "AriaDismissUpdate": "Dismiss update notice",
   "AriaOpenMenu": "Open menu",
-  "AriaCloseMenu": "Close menu"
+  "AriaCloseMenu": "Close menu",
+  "SkipToContent": "Skip to main content",
+  "DemoBadgeTitle": "Read-only demo — changes reset on reload",
+  "NotFoundTitle": "Not found",
+  "NotFoundText": "Sorry, there's nothing at this address."
 }

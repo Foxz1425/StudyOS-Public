@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Sulge dialoog",
   "AriaDismissUpdate": "Peida uuendusteade",
   "AriaOpenMenu": "Ava menüü",
-  "AriaCloseMenu": "Sulge menüü"
+  "AriaCloseMenu": "Sulge menüü",
+  "SkipToContent": "Liigu põhisisu juurde",
+  "DemoBadgeTitle": "Demo ainult lugemiseks — muudatused lähtestatakse uuesti laadimisel",
+  "NotFoundTitle": "Ei leitud",
+  "NotFoundText": "Vabandust, sellel aadressil pole midagi."
 }

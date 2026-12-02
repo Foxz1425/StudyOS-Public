@@ -8,6 +8,14 @@
 const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 const DIALOG = '[role="dialog"], [aria-modal="true"], .modal-overlay';
 
+// Focus is inside the grid's own scroll container (#cal-outer, which is itself focusable: a click
+// on the grid and FocusOnNavigate's fallback both land there). The single-letter shortcut "T" is
+// only live here (WCAG 2.1.4).
+function focusIsInGrid(scrollerId) {
+    const active = document.activeElement;
+    return !!(active && active.closest && active.closest('#' + scrollerId));
+}
+
 function keyIsBlocked() {
     const active = document.activeElement;
     if (active && active.closest && active.closest(EDITABLE)) return true;
@@ -41,7 +49,7 @@ export function attach(dotnetRef, scrollerId, wheelThreshold) {
     const onKeyDown = (e) => {
         if (e.defaultPrevented || e.repeat) return;
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 't' && e.key !== 'T') return;
-        dotnetRef.invokeMethodAsync('OnShortcutKey', e.key, e.ctrlKey, e.metaKey, e.altKey, e.shiftKey, keyIsBlocked())
+        dotnetRef.invokeMethodAsync('OnShortcutKey', e.key, e.ctrlKey, e.metaKey, e.altKey, e.shiftKey, keyIsBlocked(), focusIsInGrid(scrollerId))
             .then((handled) => { if (handled) e.preventDefault(); })
             .catch(() => { });
     };

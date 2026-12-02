@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Aizvērt dialoglodziņu",
   "AriaDismissUpdate": "Noraidīt atjauninājuma paziņojumu",
   "AriaOpenMenu": "Atvērt izvēlni",
-  "AriaCloseMenu": "Aizvērt izvēlni"
+  "AriaCloseMenu": "Aizvērt izvēlni",
+  "SkipToContent": "Pāriet uz galveno saturu",
+  "DemoBadgeTitle": "Demonstrācija tikai lasīšanai — izmaiņas tiek atiestatītas pēc pārlādes",
+  "NotFoundTitle": "Nav atrasts",
+  "NotFoundText": "Diemžēl šajā adresē nekā nav."
 }

@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "A ouvir através do reconhecimento de voz do navegador…",
   "CaptureSourceLinkLabel": "Ver original",
   "RelatedNotesLabel": "Notas relacionadas",
-  "AriaCloseDialog": "Fechar caixa de diálogo"
+  "AriaCloseDialog": "Fechar caixa de diálogo",
+  "ReadAloudStop": "Parar a leitura em voz alta"
 }

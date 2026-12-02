@@ -314,7 +314,12 @@ else
                         }
                         else if (_ttsBrowserFallbackActive)
                         {
-                            <div style="font-size:0.75rem;color:var(--text3);margin-top:0.5rem">🔊 @T.ReadAloudBrowserVoice</div>
+                            <div style="font-size:0.75rem;color:var(--text3);margin-top:0.5rem;display:flex;align-items:center;gap:0.5rem">
+                                <span role="status">🔊 @T.ReadAloudBrowserVoice</span>
+                                @* The browser voice has no player controls (unlike the server voice's <audio controls>),
+                                   so reading aloud needs its own way to stop (WCAG 1.4.2). *@
+                                <button type="button" class="btn-secondary" style="font-size:0.75rem;padding:0.25rem 0.6rem;border-radius:6px" @onclick="StopBrowserSpeechAsync">⏹️ @T.ReadAloudStop</button>
+                            </div>
                         }
                         else if (_ttsUnavailable)
                         {
@@ -630,6 +635,8 @@ else
 
     private void ResetTtsState()
     {
+        // A browser voice still reading the previous note must not carry on over the next one.
+        if (_ttsBrowserFallbackActive) _ = JS.InvokeVoidAsync("stopSpeakText");
         _ttsLoading = false;
         _ttsAudioUrl = null;
         _ttsUnavailable = false;
@@ -750,6 +757,12 @@ else
         using var cts = new CancellationTokenSource(PerAttemptTimeout);
         var bytes = await Http.GetByteArrayAsync($"api/notes/{noteId}/tts?lang={lang}", cts.Token);
         return $"data:audio/wav;base64,{Convert.ToBase64String(bytes)}";
+    }
+
+    private async Task StopBrowserSpeechAsync()
+    {
+        _ttsBrowserFallbackActive = false;
+        await JS.InvokeVoidAsync("stopSpeakText");
     }
 
     private async Task TryBrowserSpeechFallback(string lang)

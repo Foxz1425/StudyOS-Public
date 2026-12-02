@@ -60,5 +60,6 @@
   "AriaNextWeek": "Nākamā nedēļa",
   "NavPreviousHint": "Iepriekšējais (←)",
   "NavNextHint": "Nākamais (→)",
-  "AriaSessionDone": "Pabeigta"
+  "AriaSessionDone": "Pabeigta",
+  "PageTitle": "Kalendārs"
 }

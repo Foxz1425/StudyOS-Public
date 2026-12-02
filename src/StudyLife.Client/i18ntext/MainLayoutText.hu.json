@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Párbeszédpanel bezárása",
   "AriaDismissUpdate": "Frissítési értesítés elvetése",
   "AriaOpenMenu": "Menü megnyitása",
-  "AriaCloseMenu": "Menü bezárása"
+  "AriaCloseMenu": "Menü bezárása",
+  "SkipToContent": "Ugrás a fő tartalomhoz",
+  "DemoBadgeTitle": "Csak olvasható demó — a módosítások újratöltéskor visszaállnak",
+  "NotFoundTitle": "Nem található",
+  "NotFoundText": "Sajnáljuk, ezen a címen nincs semmi."
 }

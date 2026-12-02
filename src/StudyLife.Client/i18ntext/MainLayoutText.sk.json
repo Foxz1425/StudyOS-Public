@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Zavrieť dialóg",
   "AriaDismissUpdate": "Skryť oznámenie o aktualizácii",
   "AriaOpenMenu": "Otvoriť ponuku",
-  "AriaCloseMenu": "Zavrieť ponuku"
+  "AriaCloseMenu": "Zavrieť ponuku",
+  "SkipToContent": "Preskočiť na hlavný obsah",
+  "DemoBadgeTitle": "Demo len na čítanie — zmeny sa po opätovnom načítaní vrátia",
+  "NotFoundTitle": "Nenájdené",
+  "NotFoundText": "Ľutujeme, na tejto adrese nič nie je."
 }

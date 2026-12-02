@@ -115,6 +115,9 @@
     border-radius: var(--radius);
     background: var(--bg2);
     position: relative;
+    /* The sticky day header and the sticky hour column cover the top and left edge: focus that
+       scrolls into view stops short of them (WCAG 2.4.11). */
+    scroll-padding: 4rem 0.5rem 0.5rem 60px;
 }
 
 /* Inner: header + body rigidly together, min-width forces horizontal scroll */

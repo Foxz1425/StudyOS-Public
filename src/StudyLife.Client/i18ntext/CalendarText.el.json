@@ -60,5 +60,6 @@
   "AriaNextWeek": "Επόμενη εβδομάδα",
   "NavPreviousHint": "Προηγούμενο (←)",
   "NavNextHint": "Επόμενο (→)",
-  "AriaSessionDone": "Ολοκληρώθηκε"
+  "AriaSessionDone": "Ολοκληρώθηκε",
+  "PageTitle": "Ημερολόγιο"
 }

@@ -69,8 +69,14 @@ small - but it is the same for every change, including the maintainer's own.
   animations respect `prefers-reduced-motion` (a global rule in `shared.css` covers CSS, and
   JavaScript animations check the media query); the page `lang` follows the UI language (set in
   `interop.js`). Check new screens with the keyboard and a browser accessibility checker (for
-  example Lighthouse or axe DevTools) before opening the PR. No automated accessibility check runs
-  in CI yet.
+  example Lighthouse or axe DevTools) before opening the PR. The CI job `test-a11y` runs
+  axe-core (Playwright) against the sign-in and registration pages of the published client, in the
+  light and dark theme at 320 px and desktop width, and fails on serious or critical violations.
+  Run it locally with `dotnet publish src/StudyLife.Client -c Release -o publish-client`, then
+  `cd tests/a11y && npm ci && npx playwright test` (set `CLIENT_PUBLISH_DIR` if the output is
+  elsewhere). A violation that belongs to a later fix is listed in `KNOWN` in
+  `tests/a11y/a11y-public-pages.spec.mjs` with its reason: one rule, for the elements matching one
+  selector, never a rule globally.
 - **API contract.** A change to controllers or DTOs regenerates `docs/api/openapi.json`; commit
   the regenerated file (`test-openapi-contract` fails otherwise) - add-ons and the CLI build
   against it.

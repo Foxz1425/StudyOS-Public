@@ -1,4 +1,4 @@
-﻿@*
+@*
   SPDX-FileCopyrightText: 2026 Lukas Körber
   SPDX-License-Identifier: AGPL-3.0-only
 *@
@@ -15,9 +15,8 @@
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
     <NotFound>
-        <PageTitle>Not found</PageTitle>
         <LayoutView Layout="@typeof(MainLayout)">
-            <p role="alert">Sorry, there's nothing at this address.</p>
+            <NotFoundMessage />
             @* Whoever lands on a dead link may not have an account: privacy policy and imprint (S3). *@
             <PrivacyPolicyNote />
         </LayoutView>

@@ -55,7 +55,7 @@
                 </fieldset>
             }
             <label class="ss-label" for="register-name">@T.DisplayNameLabel</label>
-            <input id="register-name" class="input" type="text" maxlength="100" @ref="_nameInput"
+            <input id="register-name" class="input" type="text" maxlength="100" autocomplete="nickname" @ref="_nameInput"
                    aria-invalid="@AriaInvalid(RegistrationField.DisplayName)"
                    placeholder="@T.DisplayNamePlaceholder" @bind="_displayName" @bind:event="oninput" />
             @if (string.IsNullOrEmpty(_inviteToken))

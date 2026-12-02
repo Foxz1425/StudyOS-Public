@@ -225,6 +225,10 @@ html { font-size: 15px; }
 body { font-family: var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { opacity: 0.8; }
+/* Links inside running text are underlined: colour alone must not be the only cue that something
+   is a link (WCAG 1.4.1; accent against body text is only 2.6:1 on the dark theme). Button-styled
+   anchors and navigation keep their own look. */
+:where(p, li, label, .ss-desc, .public-legal) a:not([class*="btn"]):not(.nav-item) { text-decoration: underline; }
 button { font-family: var(--font); cursor: pointer; border: none; background: none; }
 
 /* App.razor's <FocusOnNavigate Selector="h1" /> programmatically focuses each page's <h1>
@@ -259,6 +263,11 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
     position: absolute;
     right: 0.75rem;
     top: 0.5rem;
+    /* A <button> now (keyboard reachable); keep it looking like the plain glyph it was. */
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
 }
 
 /* Boot screen (index.html, shown until Blazor renders the first page). Fixed colours on
@@ -275,7 +284,7 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 }
 .boot-screen-inner { text-align: center; }
 .boot-screen-mark { font-size: 2rem; margin-bottom: 1rem; color: #CC785C; }
-.boot-screen-text { font-size: 0.875rem; color: #6b6965; letter-spacing: 0.05em; }
+.boot-screen-text { font-size: 0.875rem; color: #8a8883; letter-spacing: 0.05em; }
 
 /* === App Shell === */
 .app-shell {
@@ -624,6 +633,9 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
        so inside their own container, never through this one. */
     overflow-x: hidden;
     overscroll-behavior-x: none;
+    /* Keyboard focus that scrolls into view must not land under the floating action button at the
+       bottom (WCAG 2.4.11); the right-hand lane is already covered by the padding above. */
+    scroll-padding-block: 1rem calc(var(--fab-clearance) + 0.5rem);
     /* Keep the floating action button's lane free: every page already pads its content 2rem
        from the right edge, this adds the rest of --fab-lane, so no card, legend value or chart
        label ever sits underneath the button (iPad store screenshots showed the dashboard

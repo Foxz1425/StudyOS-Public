@@ -1,0 +1,14 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Client.I18nText
+@inherits LocalizedComponentBase<MainLayoutText>
+
+@* The "nothing at this address" message of App.razor's NotFound route: page title and text in the
+   user's UI language (it used to be hard-coded English). *@
+@if (IsTextLoaded)
+{
+    <PageTitle>@T.NotFoundTitle</PageTitle>
+    <p role="alert">@T.NotFoundText</p>
+}

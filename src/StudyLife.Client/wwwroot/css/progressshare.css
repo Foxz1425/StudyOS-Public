@@ -25,6 +25,14 @@
     flex-direction: column;
 }
 
+/* The <main> landmark of the public layout: stands in for the former direct children of
+   .public-shell, so the page keeps filling the space above the legal footer. */
+.public-main {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
 /* Privacy policy and imprint under every public page (Shared/PublicLayout.razor). */
 .public-legal {
     flex: 0 0 auto;

@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Закрыть диалог",
   "AriaDismissUpdate": "Скрыть уведомление об обновлении",
   "AriaOpenMenu": "Открыть меню",
-  "AriaCloseMenu": "Закрыть меню"
+  "AriaCloseMenu": "Закрыть меню",
+  "SkipToContent": "Перейти к основному содержимому",
+  "DemoBadgeTitle": "Демо только для чтения — изменения сбрасываются при перезагрузке",
+  "NotFoundTitle": "Не найдено",
+  "NotFoundText": "К сожалению, по этому адресу ничего нет."
 }

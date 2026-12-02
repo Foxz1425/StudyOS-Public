@@ -1,0 +1,24 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Client.I18nText
+@inherits LocalizedComponentBase<MainLayoutText>
+@inject IJSRuntime JS
+
+@* "Skip to main content": the first Tab stop of both layouts (MainLayout, PublicLayout), visible
+   only while it has keyboard focus (.skip-link in shared.css). The click focuses the target in
+   JS instead of letting the router handle the "#fragment" - a hash navigation would raise
+   LocationChanged for no reason and does not reliably move focus into the region. *@
+@if (IsTextLoaded)
+{
+    <a class="skip-link" href="@("#" + Target)" @onclick="FocusTargetAsync" @onclick:preventDefault="true">@T.SkipToContent</a>
+}
+
+@code {
+    /// <summary>Id of the element that holds the page content (the layout's &lt;main&gt;); it must
+    /// carry tabindex="-1" so script can focus it.</summary>
+    [Parameter, EditorRequired] public string Target { get; set; } = "";
+
+    private Task FocusTargetAsync() => JS.InvokeVoidAsync("focusElementById", Target).AsTask();
+}

@@ -23,7 +23,7 @@ public class CalendarNavigationDecisionTests
     [InlineData("a", CalendarNavStep.None)]
     [InlineData(null, CalendarNavStep.None)]
     public void Plain_keys_map_to_steps(string? key, CalendarNavStep expected) =>
-        Assert.Equal(expected, CalendarNavigation.FromKey(key, false, false, false, false, false));
+        Assert.Equal(expected, CalendarNavigation.FromKey(key, false, false, false, false, false, inGrid: true));
 
     [Theory]
     [InlineData(true, false, false, false)]
@@ -31,14 +31,29 @@ public class CalendarNavigationDecisionTests
     [InlineData(false, false, true, false)]
     [InlineData(false, false, false, true)]
     public void Modifier_combinations_stay_free(bool ctrl, bool meta, bool alt, bool shift) =>
-        Assert.Equal(CalendarNavStep.None, CalendarNavigation.FromKey("ArrowLeft", ctrl, meta, alt, shift, false));
+        Assert.Equal(CalendarNavStep.None, CalendarNavigation.FromKey("ArrowLeft", ctrl, meta, alt, shift, false, inGrid: true));
 
     [Theory]
     [InlineData("ArrowLeft")]
     [InlineData("ArrowRight")]
     [InlineData("t")]
     public void Keys_in_a_text_field_or_dialog_are_ignored(string key) =>
-        Assert.Equal(CalendarNavStep.None, CalendarNavigation.FromKey(key, false, false, false, false, blocked: true));
+        Assert.Equal(CalendarNavStep.None, CalendarNavigation.FromKey(key, false, false, false, false, blocked: true, inGrid: true));
+
+    [Theory]
+    [InlineData("t")]
+    [InlineData("T")]
+    public void The_letter_shortcut_only_fires_while_focus_is_inside_the_grid(string key)
+    {
+        Assert.Equal(CalendarNavStep.None, CalendarNavigation.FromKey(key, false, false, false, false, false, inGrid: false));
+        Assert.Equal(CalendarNavStep.Today, CalendarNavigation.FromKey(key, false, false, false, false, false, inGrid: true));
+    }
+
+    [Theory]
+    [InlineData("ArrowLeft", CalendarNavStep.Previous)]
+    [InlineData("ArrowRight", CalendarNavStep.Next)]
+    public void The_arrow_keys_do_not_depend_on_grid_focus(string key, CalendarNavStep expected) =>
+        Assert.Equal(expected, CalendarNavigation.FromKey(key, false, false, false, false, false, inGrid: false));
 
     [Fact]
     public void Wheel_needs_the_threshold_and_a_dominant_horizontal_axis()
@@ -89,15 +104,15 @@ public class CalendarKeyboardNavigationTests : ConsentBunitTest
         var cut = Arrange();
         var today = Title(cut);
 
-        Assert.True(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false)));
+        Assert.True(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false, inGrid: true)));
         var next = Title(cut);
         Assert.NotEqual(today, next);
 
-        Assert.True(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowLeft", false, false, false, false, false)));
+        Assert.True(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowLeft", false, false, false, false, false, inGrid: true)));
         Assert.Equal(today, Title(cut));
 
-        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowLeft", false, false, false, false, false));
-        Assert.True(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("t", false, false, false, false, false)));
+        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowLeft", false, false, false, false, false, inGrid: true));
+        Assert.True(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("t", false, false, false, false, false, inGrid: true)));
         Assert.Equal(today, Title(cut));
     }
 
@@ -107,12 +122,22 @@ public class CalendarKeyboardNavigationTests : ConsentBunitTest
         var cut = Arrange();
         var today = Title(cut);
 
-        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, blocked: true)));
-        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, true, false, false, false)));
-        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", true, false, false, false, false)));
-        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, true, false, false)));
-        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("x", false, false, false, false, false)));
+        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, blocked: true, inGrid: true)));
+        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, true, false, false, false, inGrid: true)));
+        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", true, false, false, false, false, inGrid: true)));
+        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, true, false, false, inGrid: true)));
+        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("x", false, false, false, false, false, inGrid: true)));
         Assert.Equal(today, Title(cut));
+    }
+
+    [Fact]
+    public async Task The_t_shortcut_outside_the_grid_is_not_consumed()
+    {
+        var cut = Arrange();
+        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false, inGrid: false));
+        var moved = Title(cut);
+        Assert.False(await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("t", false, false, false, false, false, inGrid: false)));
+        Assert.Equal(moved, Title(cut));
     }
 
     [Fact]
@@ -140,9 +165,9 @@ public class CalendarKeyboardNavigationTests : ConsentBunitTest
         cut.WaitForAssertion(() => Assert.NotEqual(week, Title(cut)), ChainTimeout);
         var day = Title(cut);
 
-        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false));
+        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false, inGrid: true));
         Assert.NotEqual(day, Title(cut));
-        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowLeft", false, false, false, false, false));
+        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowLeft", false, false, false, false, false, inGrid: true));
         Assert.Equal(day, Title(cut));
     }
 }

@@ -60,5 +60,6 @@
   "AriaNextWeek": "Nasledujúci týždeň",
   "NavPreviousHint": "Predchádzajúce (←)",
   "NavNextHint": "Ďalšie (→)",
-  "AriaSessionDone": "Dokončené"
+  "AriaSessionDone": "Dokončené",
+  "PageTitle": "Kalendár"
 }

@@ -60,5 +60,6 @@
   "AriaNextWeek": "Volgende week",
   "NavPreviousHint": "Vorige (←)",
   "NavNextHint": "Volgende (→)",
-  "AriaSessionDone": "Voltooid"
+  "AriaSessionDone": "Voltooid",
+  "PageTitle": "Kalender"
 }

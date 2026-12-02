@@ -10,7 +10,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    /* "safe": when the content is taller than the page (200% zoom, landscape phone) it starts at
+       the top and scrolls instead of being centred half off-screen. */
+    justify-content: safe center;
     position: relative;
     gap: 1.5rem;
     padding: 2rem;

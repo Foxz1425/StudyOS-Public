@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Zapri pogovorno okno",
   "AriaDismissUpdate": "Opusti obvestilo o posodobitvi",
   "AriaOpenMenu": "Odpri meni",
-  "AriaCloseMenu": "Zapri meni"
+  "AriaCloseMenu": "Zapri meni",
+  "SkipToContent": "Preskoči na glavno vsebino",
+  "DemoBadgeTitle": "Predstavitev samo za branje — spremembe se ob ponovnem nalaganju ponastavijo",
+  "NotFoundTitle": "Ni najdeno",
+  "NotFoundText": "Žal na tem naslovu ni ničesar."
 }

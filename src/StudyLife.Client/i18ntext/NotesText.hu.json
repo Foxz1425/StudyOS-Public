@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "Hallgatás a böngésző beszédfelismerésével…",
   "CaptureSourceLinkLabel": "Eredeti megtekintése",
   "RelatedNotesLabel": "Kapcsolódó jegyzetek",
-  "AriaCloseDialog": "Párbeszédpanel bezárása"
+  "AriaCloseDialog": "Párbeszédpanel bezárása",
+  "ReadAloudStop": "Felolvasás leállítása"
 }

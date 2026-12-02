@@ -60,5 +60,6 @@
   "AriaNextWeek": "Kita savaitė",
   "NavPreviousHint": "Ankstesnis (←)",
   "NavNextHint": "Kitas (→)",
-  "AriaSessionDone": "Baigta"
+  "AriaSessionDone": "Baigta",
+  "PageTitle": "Kalendorius"
 }

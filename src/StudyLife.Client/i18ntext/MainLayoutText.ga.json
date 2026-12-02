@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Dún an dialóg",
   "AriaDismissUpdate": "Cuir fógra an nuashonraithe i leataobh",
   "AriaOpenMenu": "Oscail an roghchlár",
-  "AriaCloseMenu": "Dún an roghchlár"
+  "AriaCloseMenu": "Dún an roghchlár",
+  "SkipToContent": "Léim go dtí an príomhábhar",
+  "DemoBadgeTitle": "Taispeántas inléite amháin — athshocraítear athruithe nuair a athlódáiltear",
+  "NotFoundTitle": "Gan aimsiú",
+  "NotFoundText": "Tá brón orainn, níl aon rud ag an seoladh seo."
 }

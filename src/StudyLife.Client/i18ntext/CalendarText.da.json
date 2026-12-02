@@ -60,5 +60,6 @@
   "AriaNextWeek": "Næste uge",
   "NavPreviousHint": "Forrige (←)",
   "NavNextHint": "Næste (→)",
-  "AriaSessionDone": "Fuldført"
+  "AriaSessionDone": "Fuldført",
+  "PageTitle": "Kalender"
 }

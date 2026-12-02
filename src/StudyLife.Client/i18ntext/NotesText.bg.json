@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "Слушане чрез разпознаване на реч на браузъра…",
   "CaptureSourceLinkLabel": "Виж оригинала",
   "RelatedNotesLabel": "Свързани бележки",
-  "AriaCloseDialog": "Затваряне на диалога"
+  "AriaCloseDialog": "Затваряне на диалога",
+  "ReadAloudStop": "Спиране на четенето на глас"
 }

@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Закрити діалог",
   "AriaDismissUpdate": "Сховати сповіщення про оновлення",
   "AriaOpenMenu": "Відкрити меню",
-  "AriaCloseMenu": "Закрити меню"
+  "AriaCloseMenu": "Закрити меню",
+  "SkipToContent": "Перейти до основного вмісту",
+  "DemoBadgeTitle": "Демо лише для читання — зміни скидаються після перезавантаження",
+  "NotFoundTitle": "Не знайдено",
+  "NotFoundText": "На жаль, за цією адресою нічого немає."
 }

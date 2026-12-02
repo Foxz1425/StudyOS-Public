@@ -110,6 +110,36 @@ public class PublicPageLegalFooterTests : ConsentBunitTest
     }
 
     [Fact]
+    public void Public_pages_sit_in_one_main_landmark_with_a_skip_link_in_front()
+    {
+        NewServer(null);
+        var cut = RenderInLayout<Login>();
+        FooterLinks(cut); // wait until the layout and the page have rendered
+
+        // axe landmark-one-main / region: the page content is the main landmark, the legal footer
+        // is outside it, and the first element in the layout is the skip link to that landmark.
+        var main = cut.Find("main#public-main");
+        Assert.Equal("-1", main.GetAttribute("tabindex"));
+        Assert.NotNull(main.QuerySelector("h1"));
+        Assert.Null(main.QuerySelector("footer"));
+        var skip = cut.Find(".public-shell > a.skip-link");
+        Assert.Equal("#public-main", skip.GetAttribute("href"));
+        Assert.Equal("SkipToContent", skip.TextContent.Trim()); // text keys stand in for the table here
+    }
+
+    [Fact]
+    public void The_recovery_code_field_is_a_one_time_code_for_autofill()
+    {
+        NewServer(null);
+        var cut = RenderInLayout<Login>();
+        FooterLinks(cut);
+        var recovery = cut.FindAll("button.btn-secondary").First(b => b.TextContent.Trim() == "RecoveryLoginLink");
+        recovery.Click();
+        cut.WaitForAssertion(() =>
+            Assert.Equal("one-time-code", cut.Find("input[placeholder='XXXX-XXXX-XXXX-XXXX']").GetAttribute("autocomplete")), ChainTimeout);
+    }
+
+    [Fact]
     public void The_footer_stays_when_api_instance_fails()
     {
         var server = NewServer(null);

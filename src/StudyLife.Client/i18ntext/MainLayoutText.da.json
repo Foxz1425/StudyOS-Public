@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Luk dialog",
   "AriaDismissUpdate": "Skjul opdateringsbesked",
   "AriaOpenMenu": "Åbn menu",
-  "AriaCloseMenu": "Luk menu"
+  "AriaCloseMenu": "Luk menu",
+  "SkipToContent": "Spring til hovedindholdet",
+  "DemoBadgeTitle": "Skrivebeskyttet demo — ændringer nulstilles ved genindlæsning",
+  "NotFoundTitle": "Ikke fundet",
+  "NotFoundText": "Beklager, der er intet på denne adresse."
 }

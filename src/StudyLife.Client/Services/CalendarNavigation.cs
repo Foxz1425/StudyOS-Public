@@ -26,7 +26,11 @@ public static class CalendarNavigation
     /// <param name="key">KeyboardEvent.key.</param>
     /// <param name="blocked">Focus is in a text input/textarea/select/contenteditable, or a
     /// dialog is open - the key belongs to that context.</param>
-    public static CalendarNavStep FromKey(string? key, bool ctrl, bool meta, bool alt, bool shift, bool blocked)
+    /// <param name="inGrid">Focus is inside the calendar grid (#cal-outer). The bare letter key
+    /// "T" only counts there: a single-character shortcut that fires from anywhere on the page
+    /// can be triggered by speech input and by assistive technology (WCAG 2.1.4). The arrow keys
+    /// keep working page-wide, as the native app's hardware-key handling relies on.</param>
+    public static CalendarNavStep FromKey(string? key, bool ctrl, bool meta, bool alt, bool shift, bool blocked, bool inGrid)
     {
         // Cmd/Ctrl/Alt combinations stay with the browser and the OS (Cmd+Left is "back"),
         // Shift is left free for future selection shortcuts.
@@ -35,7 +39,7 @@ public static class CalendarNavigation
         {
             "ArrowLeft" => CalendarNavStep.Previous,
             "ArrowRight" => CalendarNavStep.Next,
-            "t" or "T" => CalendarNavStep.Today,
+            "t" or "T" when inGrid => CalendarNavStep.Today,
             _ => CalendarNavStep.None,
         };
     }

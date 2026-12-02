@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Zatvori dijalog",
   "AriaDismissUpdate": "Odbaci obavijest o ažuriranju",
   "AriaOpenMenu": "Otvori izbornik",
-  "AriaCloseMenu": "Zatvori izbornik"
+  "AriaCloseMenu": "Zatvori izbornik",
+  "SkipToContent": "Preskoči na glavni sadržaj",
+  "DemoBadgeTitle": "Demo samo za čitanje — promjene se poništavaju pri ponovnom učitavanju",
+  "NotFoundTitle": "Nije pronađeno",
+  "NotFoundText": "Žao nam je, na ovoj adresi nema ničega."
 }

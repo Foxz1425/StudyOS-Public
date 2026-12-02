@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "Listening via browser speech recognition…",
   "CaptureSourceLinkLabel": "View original",
   "RelatedNotesLabel": "Related notes",
-  "AriaCloseDialog": "Close dialog"
+  "AriaCloseDialog": "Close dialog",
+  "ReadAloudStop": "Stop reading aloud"
 }

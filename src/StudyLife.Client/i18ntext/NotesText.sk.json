@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "Počúvanie pomocou rozpoznávania reči prehliadača…",
   "CaptureSourceLinkLabel": "Zobraziť originál",
   "RelatedNotesLabel": "Súvisiace poznámky",
-  "AriaCloseDialog": "Zavrieť dialóg"
+  "AriaCloseDialog": "Zavrieť dialóg",
+  "ReadAloudStop": "Zastaviť čítanie nahlas"
 }

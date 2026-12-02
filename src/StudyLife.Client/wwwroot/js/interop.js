@@ -16,12 +16,15 @@
             el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;' +
                 'background:#7a1f1f;color:#fff;font:12px monospace;padding:8px;' +
                 'max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-all;';
-            var dismiss = document.createElement('div');
+            // role="alert" so the banner is announced; the dismiss control is a real <button>.
+            el.setAttribute('role', 'alert');
+            var dismiss = document.createElement('button');
+            dismiss.type = 'button';
             dismiss.textContent = '✕';
             dismiss.setAttribute('aria-label', 'Close');
             dismiss.title = 'Close';
-            dismiss.setAttribute('role', 'button');
-            dismiss.style.cssText = 'text-align:right;cursor:pointer;font-weight:bold;';
+            dismiss.style.cssText = 'display:block;margin-left:auto;background:none;border:0;color:inherit;' +
+                'font:inherit;cursor:pointer;font-weight:bold;';
             dismiss.onclick = function () { el.remove(); };
             el.appendChild(dismiss);
             var content = document.createElement('div');
@@ -61,6 +64,13 @@ function focusScrollRegion(id) {
         (a.id === id) || a.id === 'main-scroll' || (a.closest && a.closest('nav'));
     if (!idle || a === el) return;
     el.focus({ preventScroll: true });
+}
+
+// Moves keyboard/screen-reader focus to an element that carries tabindex="-1" (the skip link's
+// target, the layouts' <main>).
+function focusElementById(id) {
+    var el = document.getElementById(id);
+    if (el) el.focus();
 }
 
 function scrollElementToBottom(id) {
@@ -480,6 +490,11 @@ function speakText(text, lang) {
     utterance.lang = lang;
     window.speechSynthesis.speak(utterance);
     return true;
+}
+
+// Stops the browser voice started by speakText (the read-aloud "Stop" button, or a note switch).
+function stopSpeakText() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
 }
 
 // Voice dictation ("speak a note instead of typing it") - records via MediaRecorder in

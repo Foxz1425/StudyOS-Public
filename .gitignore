@@ -33,6 +33,10 @@ coverage-report/
 ## dotnet publish output (generated locally for the K8s image build, see docs/SCALING.md)
 publish/
 
+## Accessibility guard (tests/a11y): installed tooling and Playwright output
+tests/a11y/node_modules/
+tests/a11y/test-results/
+
 ## Python (Home Assistant custom component)
 __pycache__/
 *.pyc

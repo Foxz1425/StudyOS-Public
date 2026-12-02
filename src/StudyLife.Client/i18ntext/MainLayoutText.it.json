@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Chiudi finestra di dialogo",
   "AriaDismissUpdate": "Ignora l'avviso di aggiornamento",
   "AriaOpenMenu": "Apri menu",
-  "AriaCloseMenu": "Chiudi menu"
+  "AriaCloseMenu": "Chiudi menu",
+  "SkipToContent": "Vai al contenuto principale",
+  "DemoBadgeTitle": "Demo di sola lettura: le modifiche vengono azzerate al ricaricamento",
+  "NotFoundTitle": "Non trovato",
+  "NotFoundText": "Spiacenti, a questo indirizzo non c'è nulla."
 }

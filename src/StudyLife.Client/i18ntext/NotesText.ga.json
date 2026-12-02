@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "Ag éisteacht trí aitheantóireacht ghutha an bhrabhsálaí…",
   "CaptureSourceLinkLabel": "Féach ar an mbunleagan",
   "RelatedNotesLabel": "Nótaí gaolmhara",
-  "AriaCloseDialog": "Dún an dialóg"
+  "AriaCloseDialog": "Dún an dialóg",
+  "ReadAloudStop": "Stop an léamh os ard"
 }

@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "Ascolto tramite il riconoscimento vocale del browser…",
   "CaptureSourceLinkLabel": "Visualizza originale",
   "RelatedNotesLabel": "Note correlate",
-  "AriaCloseDialog": "Chiudi finestra di dialogo"
+  "AriaCloseDialog": "Chiudi finestra di dialogo",
+  "ReadAloudStop": "Interrompi la lettura ad alta voce"
 }

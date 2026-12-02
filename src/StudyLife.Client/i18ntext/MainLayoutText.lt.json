@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Uždaryti dialogo langą",
   "AriaDismissUpdate": "Atmesti naujinimo pranešimą",
   "AriaOpenMenu": "Atidaryti meniu",
-  "AriaCloseMenu": "Uždaryti meniu"
+  "AriaCloseMenu": "Uždaryti meniu",
+  "SkipToContent": "Pereiti prie pagrindinio turinio",
+  "DemoBadgeTitle": "Demonstracija tik skaitymui — pakeitimai atstatomi iš naujo įkėlus",
+  "NotFoundTitle": "Nerasta",
+  "NotFoundText": "Atsiprašome, šiuo adresu nieko nėra."
 }

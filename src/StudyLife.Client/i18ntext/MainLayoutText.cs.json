@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Zavřít dialog",
   "AriaDismissUpdate": "Skrýt oznámení o aktualizaci",
   "AriaOpenMenu": "Otevřít nabídku",
-  "AriaCloseMenu": "Zavřít nabídku"
+  "AriaCloseMenu": "Zavřít nabídku",
+  "SkipToContent": "Přeskočit na hlavní obsah",
+  "DemoBadgeTitle": "Demo jen pro čtení — změny se po opětovném načtení vrátí",
+  "NotFoundTitle": "Nenalezeno",
+  "NotFoundText": "Na této adrese bohužel nic není."
 }

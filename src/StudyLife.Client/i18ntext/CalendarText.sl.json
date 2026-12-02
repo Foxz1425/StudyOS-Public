@@ -60,5 +60,6 @@
   "AriaNextWeek": "Naslednji teden",
   "NavPreviousHint": "Prejšnje (←)",
   "NavNextHint": "Naslednje (→)",
-  "AriaSessionDone": "Dokončano"
+  "AriaSessionDone": "Dokončano",
+  "PageTitle": "Koledar"
 }

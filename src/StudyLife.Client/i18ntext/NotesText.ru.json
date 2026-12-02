@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "Прослушивание через распознавание речи браузера…",
   "CaptureSourceLinkLabel": "Смотреть оригинал",
   "RelatedNotesLabel": "Похожие заметки",
-  "AriaCloseDialog": "Закрыть диалог"
+  "AriaCloseDialog": "Закрыть диалог",
+  "ReadAloudStop": "Остановить чтение вслух"
 }

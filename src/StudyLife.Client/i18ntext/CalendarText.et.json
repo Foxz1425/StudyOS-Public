@@ -60,5 +60,6 @@
   "AriaNextWeek": "Järgmine nädal",
   "NavPreviousHint": "Eelmine (←)",
   "NavNextHint": "Järgmine (→)",
-  "AriaSessionDone": "Lõpetatud"
+  "AriaSessionDone": "Lõpetatud",
+  "PageTitle": "Kalender"
 }

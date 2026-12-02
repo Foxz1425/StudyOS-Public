@@ -39,7 +39,7 @@
         <div class="boot-screen">
             <div class="boot-screen-inner">
                 <div class="boot-screen-mark">✦</div>
-                <div id="boot-loading-text" class="boot-screen-text">Loading StudyAtrium</div>
+                <div id="boot-loading-text" class="boot-screen-text" role="status">Loading StudyAtrium</div>
             </div>
         </div>
     </div>
@@ -49,10 +49,12 @@
          before Blazor itself. -->
     <script src="js/boot-loading.js"></script>
 
-    <div id="blazor-error-ui">
+    <!-- role="alert": announced the moment Blazor's own script unhides it. The dismiss control is a
+         real button (keyboard reachable, has a name); blazor.webassembly.js binds ".dismiss". -->
+    <div id="blazor-error-ui" role="alert">
         An unhandled error has occurred.
         <a href="" class="reload">Reload</a>
-        <a class="dismiss">🗙</a>
+        <button type="button" class="dismiss" aria-label="Dismiss">🗙</button>
     </div>
 
     <!-- autostart="false": boot-start.js calls Blazor.start() itself right after this loads -

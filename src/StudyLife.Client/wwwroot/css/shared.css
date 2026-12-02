@@ -333,6 +333,27 @@ input::-webkit-date-and-time-value {
     outline-offset: 1px;
 }
 
+/* "Skip to main content" (Shared/SkipLink.razor): off-screen until it takes keyboard focus. */
+.skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2000;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius, 8px);
+    background: var(--bg2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    text-decoration: underline;
+    transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* Hint text in every field (the browser default, #757575, is 3.6-3.8:1 on both themes). The
+   theme's own tertiary text colour is the one place that decides it; opacity: 1 because Firefox
+   dims the colour of placeholders by default. .gs-input (base.css) uses the same colour. */
+::placeholder { color: var(--text3); opacity: 1; }
+
 /* Users who ask the OS for reduced motion get no animations or transitions anywhere, not only
    in the skeleton loaders that already had their own rule. Durations are shortened instead of
    removed so transitionend/animationend handlers still fire. */

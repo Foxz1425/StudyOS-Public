@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Sulje valintaikkuna",
   "AriaDismissUpdate": "Ohita päivitysilmoitus",
   "AriaOpenMenu": "Avaa valikko",
-  "AriaCloseMenu": "Sulje valikko"
+  "AriaCloseMenu": "Sulje valikko",
+  "SkipToContent": "Siirry pääsisältöön",
+  "DemoBadgeTitle": "Vain luku -demo — muutokset nollautuvat uudelleenlatauksessa",
+  "NotFoundTitle": "Ei löytynyt",
+  "NotFoundText": "Valitettavasti tässä osoitteessa ei ole mitään."
 }

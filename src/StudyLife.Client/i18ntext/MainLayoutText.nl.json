@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Dialoogvenster sluiten",
   "AriaDismissUpdate": "Updatemelding sluiten",
   "AriaOpenMenu": "Menu openen",
-  "AriaCloseMenu": "Menu sluiten"
+  "AriaCloseMenu": "Menu sluiten",
+  "SkipToContent": "Naar de hoofdinhoud",
+  "DemoBadgeTitle": "Alleen-lezen demo — wijzigingen worden bij herladen teruggezet",
+  "NotFoundTitle": "Niet gevonden",
+  "NotFoundText": "Sorry, er is niets op dit adres."
 }

@@ -24,6 +24,7 @@
 @if (_authenticated)
 {
 <div class="app-shell @(_currentPage)">
+    <SkipLink Target="main-scroll" />
     @if (_pendingWrites > 0)
     {
         <!-- Offline sync badge: visible as long as writes from an offline period are
@@ -64,7 +65,7 @@
             {
                 <!-- Public demo instance (DEMO_MODE=true): a persistent, unobtrusive marker so
                      visitors always know edits are local-only and reset on reload. -->
-                <span title="Read-only demo — changes reset on reload"
+                <span title="@T.DemoBadgeTitle"
                       style="font-size:0.6rem; font-weight:600; letter-spacing:0.08em; padding:0.1rem 0.35rem; border:1px solid var(--accent, #e8a87c); border-radius:4px; color:var(--accent, #e8a87c); align-self:center;">
                     DEMO
                 </span>
@@ -130,7 +131,8 @@
                         var l = lang;
                         <button class="lang-option @(l.Code == _lang ? "active" : "")" @onclick="() => SetLanguageAsync(l.Code)">
                             <span class="lang-flag">@l.Flag</span>
-                            <span class="lang-name">@l.Name</span>
+                            @* Each language is named in itself: lang makes a screen reader pronounce it that way. *@
+                            <span class="lang-name" lang="@l.Code">@l.Name</span>
                         </button>
                     }
                 }
@@ -142,7 +144,7 @@
                 <button class="fab-action" aria-label="@T.SearchLabel" title="@T.SearchLabel" @onclick="OpenSearchFromFab">
                     <span>⌕</span>
                 </button>
-                <button class="fab-action" aria-label="@CurrentLanguage.Name" title="@CurrentLanguage.Name" @onclick="OpenLangFromFab">
+                <button class="fab-action" aria-label="@CurrentLanguage.Name" title="@CurrentLanguage.Name" lang="@CurrentLanguage.Code" @onclick="OpenLangFromFab">
                     <span class="lang-flag">@CurrentLanguage.Flag</span>
                 </button>
                 @* Hidden on public demo instances: push subscription and passkey/device-link

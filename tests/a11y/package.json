@@ -1,0 +1,13 @@
+{
+  "name": "studylife-a11y",
+  "private": true,
+  "type": "module",
+  "description": "Automated accessibility guard: axe-core on the public pages of the published Blazor client.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.3",
+    "@playwright/test": "1.59.1"
+  }
+}

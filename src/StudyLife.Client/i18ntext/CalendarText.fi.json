@@ -60,5 +60,6 @@
   "AriaNextWeek": "Seuraava viikko",
   "NavPreviousHint": "Edellinen (←)",
   "NavNextHint": "Seuraava (→)",
-  "AriaSessionDone": "Suoritettu"
+  "AriaSessionDone": "Suoritettu",
+  "PageTitle": "Kalenteri"
 }

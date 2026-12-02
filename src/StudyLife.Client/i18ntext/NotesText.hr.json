@@ -54,5 +54,6 @@
   "DictateBrowserVoice": "Slušanje putem prepoznavanja govora preglednika…",
   "CaptureSourceLinkLabel": "Pogledaj izvornik",
   "RelatedNotesLabel": "Povezane bilješke",
-  "AriaCloseDialog": "Zatvori dijalog"
+  "AriaCloseDialog": "Zatvori dijalog",
+  "ReadAloudStop": "Zaustavi čitanje naglas"
 }

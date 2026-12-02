@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Agħlaq id-djalogu",
   "AriaDismissUpdate": "Warrab l-avviż tal-aġġornament",
   "AriaOpenMenu": "Iftaħ il-menu",
-  "AriaCloseMenu": "Agħlaq il-menu"
+  "AriaCloseMenu": "Agħlaq il-menu",
+  "SkipToContent": "Aqbeż għall-kontenut ewlieni",
+  "DemoBadgeTitle": "Demo għall-qari biss — il-bidliet jerġgħu jiġu rrisettjati meta terġa' tgħabbi",
+  "NotFoundTitle": "Ma nstabx",
+  "NotFoundText": "Jiddispjaċina, m'hemm xejn f'dan l-indirizz."
 }

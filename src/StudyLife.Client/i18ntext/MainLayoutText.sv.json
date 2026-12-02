@@ -36,5 +36,9 @@
   "AriaCloseDialog": "Stäng dialogruta",
   "AriaDismissUpdate": "Stäng uppdateringsmeddelandet",
   "AriaOpenMenu": "Öppna meny",
-  "AriaCloseMenu": "Stäng meny"
+  "AriaCloseMenu": "Stäng meny",
+  "SkipToContent": "Hoppa till huvudinnehållet",
+  "DemoBadgeTitle": "Skrivskyddad demo — ändringar återställs vid omladdning",
+  "NotFoundTitle": "Hittades inte",
+  "NotFoundText": "Tyvärr finns det inget på den här adressen."
 }

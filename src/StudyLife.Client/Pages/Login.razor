@@ -50,7 +50,7 @@
             else
             {
                 <input class="input" style="text-align:center;letter-spacing:0.08em" placeholder="XXXX-XXXX-XXXX-XXXX"
-                       autocapitalize="characters" spellcheck="false"
+                       autocapitalize="characters" spellcheck="false" autocomplete="one-time-code"
                        @bind="_recoveryCode" @bind:event="oninput"
                        @onkeyup="@(e => { if (e.Key == "Enter") _ = RecoverySignInAsync(); })" />
                 <button type="button" class="btn-primary" @onclick="RecoverySignInAsync"
