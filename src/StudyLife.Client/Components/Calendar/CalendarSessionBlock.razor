@@ -15,7 +15,7 @@
     var label = string.IsNullOrEmpty(Session.Topic)
         ? $"{Session.CourseName} · {time}"
         : $"{Session.CourseName} · {Session.Topic} · {time}";
-    <div class="cal-session @geo.StateClass @(geo.Compact ? "cal-session-compact" : "")"
+    <div class="cal-session on-tint @geo.StateClass @(geo.Compact ? "cal-session-compact" : "")"
          style="top:@(geo.Top)px;height:@(geo.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;--c:@Session.CourseColor"
          title="@label"
          @onclick:stopPropagation="true"

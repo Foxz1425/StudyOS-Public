@@ -27,7 +27,9 @@
 .cal-filter-row .input { max-width: 240px; }
 .cal-filter-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .cal-filter-pill { transition: var(--transition); }
-.cal-filter-pill.dimmed { opacity: 0.35; }
+/* A hidden course in the filter: no fill and a plain outline instead of a faded pill. */
+.cal-filter-pill.dimmed { background: transparent; box-shadow: inset 0 0 0 1px var(--border2); }
+.cal-filter-pill.dimmed .cp-name { color: var(--disabled-text); }
 
 .btn-nav {
     width: 32px;
@@ -180,7 +182,8 @@
     border-right: 1px solid var(--border);
 }
 .cal-day-header-cell:last-child { border-right: none; }
-.cal-day-header-cell.past { opacity: 0.6; }
+.cal-day-header-cell.past { background: var(--bg3); }
+.cal-day-header-cell.past .day-name, .cal-day-header-cell.past .day-num { color: var(--muted-text); }
 .cal-day-header-cell.today { background: rgba(204,120,92,0.03); }
 
 /* Scroll body: no scroll of its own, cal-outer scrolls vertically */
@@ -280,7 +283,7 @@
 }
 
 .cal-day.today { background: rgba(204,120,92,0.03); }
-.cal-day.past { opacity: 0.6; }
+.cal-day.past { background: var(--bg3); }
 
 .day-body {
     flex: 1;
@@ -290,7 +293,9 @@
     position: absolute;
     left: 3px;
     right: 3px;
-    background: color-mix(in srgb, var(--c) 20%, var(--bg2));
+    /* Surface and text come from .on-tint (shared.css); the block is opaque so grid lines and
+       overlapping blocks do not show through. */
+    --tint-base: var(--bg2);
     border-left: 3px solid var(--c);
     border-radius: 6px;
     padding: 3px 6px;
@@ -301,7 +306,7 @@
 .cal-session:hover { filter: brightness(1.1); }
 .cs-name { font-size: 0.7rem; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-topic { font-size: 0.65rem; color: var(--text2); }
-.cs-time { font-size: 0.6rem; font-family: var(--font-mono); color: var(--text3); }
+.cs-time { font-size: 0.6rem; font-family: var(--font-mono); color: var(--text2); }
 
 
 .warning-banner {
@@ -328,10 +333,11 @@
 
 /* Block state (SessionBlockLayout): done = finished with the timer, past = over but never
    completed, running = in progress right now. */
-.cal-session.is-done { opacity: 0.6; border-left-style: solid; }
-.cal-session.is-past { opacity: 0.75; }
+.cal-session.is-done, .cal-session.is-past { --tint: var(--tint-muted); }
+.cal-session.is-done .cs-name, .cal-session.is-past .cs-name { color: var(--muted-text); }
+.cal-session.is-done { border-left-style: solid; }
 .cal-session.is-running { box-shadow: 0 0 0 1px var(--c); }
-.cs-done-mark { margin-right: 0.25rem; color: var(--c); font-weight: 700; }
+.cs-done-mark { margin-right: 0.25rem; color: var(--text); font-weight: 700; }
 
 /* Blocks shorter than SessionBlockLayout.CompactBelowMinutes: one "name · time" line. */
 .cal-session-compact { padding: 0 6px; border-radius: 4px; display: flex; align-items: center; }

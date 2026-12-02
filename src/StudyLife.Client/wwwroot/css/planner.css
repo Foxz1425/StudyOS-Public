@@ -113,7 +113,6 @@
 .cal-session-ghost {
     border-style: dashed;
     border-width: 1px 1px 1px 3px;
-    background: color-mix(in srgb, var(--c) 12%, var(--bg2));
 }
 .cs-ghost-actions { position: absolute; top: 2px; right: 2px; display: flex; gap: 2px; }
 .cs-ghost-btn {

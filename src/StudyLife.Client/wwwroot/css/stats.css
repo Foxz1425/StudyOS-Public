@@ -17,8 +17,8 @@
 .wrapped-trigger-btn {
     display: inline-block;
     margin-top: 1rem;
-    background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
-    color: white;
+    background: linear-gradient(var(--wrapped-scrim), var(--wrapped-scrim)), linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+    color: var(--on-wrapped);
     border: none;
     border-radius: 999px;
     padding: 0.7rem 1.5rem;
@@ -53,8 +53,12 @@
 .wrapped-slide {
     border-radius: 20px;
     padding: 2.5rem 1.5rem;
-    color: white;
+    color: var(--on-wrapped);
     text-align: center;
+    /* The gradients (and a course colour) are decorative and can be light: the scrim between them
+       and the text is what makes the text readable (see --wrapped-scrim in base.css). */
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -63,11 +67,13 @@
     min-height: 180px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
-.wrapped-slide-label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
+.wrapped-slide::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--wrapped-scrim); z-index: -1; }
+.wrapped-slide.sl-skeleton::before { display: none; }
+.wrapped-slide-label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
 .wrapped-slide-icon { font-size: 2rem; }
 .wrapped-slide-value { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
-.wrapped-slide-value-total { font-size: 1.25rem; font-weight: 500; opacity: 0.75; }
-.wrapped-slide-sub { font-size: 0.9rem; opacity: 0.9; }
+.wrapped-slide-value-total { font-size: 1.25rem; font-weight: 500; }
+.wrapped-slide-sub { font-size: 0.9rem; }
 
 .wrapped-grad-1 { background: linear-gradient(135deg, #f857a6, #ff5858); }
 .wrapped-grad-2 { background: linear-gradient(135deg, #4facfe, #00f2fe); }

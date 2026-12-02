@@ -133,7 +133,20 @@
          --accent-tint-text        the accent as text on a tinted chip, >= 4.5:1
          --success/--warning/--danger   status text and icons, >= 4.5:1; each has a -bg tint
          --control-border          boundary of inputs, selects, toggles, secondary buttons, >= 3:1
-         --focus-ring              keyboard focus outline, >= 3:1 */
+         --focus-ring              keyboard focus outline, >= 3:1
+       Muted states carry meaning through a colour, never through opacity (opacity lowers the
+       contrast of everything inside the element):
+         --muted-text              text of a past, done or completed item, >= 4.5:1 (an alias of --text2)
+         --disabled-text           text of a locked or dimmed item, >= 4.5:1 (an alias of --text3: the
+                                   item still tells the user what it is, so it is not exempt)
+       Course colours are user data. They are never used as text colour; they tint a surface and the
+       text on it stays --text (see .on-tint in shared.css):
+         --tint, --tint-muted      share of the course colour in that tint (normal, past or done);
+                                   tools/check-contrast.py proves --text and --text2 stay >= 4.5:1
+                                   on it for black, white and the course palette on every surface
+       Wrapped (year in review) slides sit on decorative gradients in both themes:
+         --wrapped-scrim           the dark layer between gradient and text
+         --on-wrapped              the text colour on it, >= 4.5:1 on every gradient stop */
     --bg: #0e0e0f;
     --bg2: #161618;
     --bg3: #1e1e21;
@@ -150,6 +163,12 @@
     --danger-bg: rgba(234,112,91,0.12);
     --control-border: #727277;
     --focus-ring: var(--text);
+    --muted-text: var(--text2);
+    --disabled-text: var(--text3);
+    --tint: 8%;
+    --tint-muted: 4%;
+    --wrapped-scrim: rgba(0,0,0,0.6);
+    --on-wrapped: #ffffff;
 
     /* Accent: "coral" is the default preset. Every preset sets --accent, --on-accent and the
        dark/light pairs below once; the theme blocks pick the pair that applies. */
@@ -269,6 +288,7 @@
         --accent-tint-text: LinkText;
         --control-border: ButtonText;
         --focus-ring: Highlight;
+        --disabled-text: GrayText;
     }
     .btn-primary, .btn-focus, .fab-main, .lang-option.active { border: 1px solid ButtonText; }
 }

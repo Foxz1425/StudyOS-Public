@@ -194,7 +194,7 @@
 .dash-anomaly-banner,
 .dash-backup-banner { margin: 0 0 1.5rem 0; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 
-.sr-recurring { margin-left: 0.3rem; font-size: 0.7rem; opacity: 0.75; }
+.sr-recurring { margin-left: 0.3rem; font-size: 0.7rem; color: var(--muted-text); }
 
 .achievements-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .achievement-badge {
@@ -208,7 +208,9 @@
     font-size: 0.78rem;
     transition: var(--transition);
 }
-.achievement-badge.locked { opacity: 0.35; filter: grayscale(1); }
+.achievement-badge.locked { background: transparent; border-style: dashed; }
+.achievement-badge.locked .achievement-icon { filter: grayscale(1); }
+.achievement-badge.locked .achievement-name { color: var(--disabled-text); }
 .achievement-badge.unlocked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg3)); }
 .achievement-icon { font-size: 1rem; }
 .achievement-name { color: var(--text2); white-space: nowrap; }

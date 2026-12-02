@@ -35,7 +35,7 @@
             var isDone = CompletedTopics.Contains(t);
             @if (Selected || Completed)
             {
-                <span class="topic-pill clickable @(isDone ? "done" : "")" @onclick:stopPropagation="true"
+                <span class="topic-pill clickable @(isDone ? "done on-tint" : "")" @onclick:stopPropagation="true"
                       @onclick="() => OnTopicToggle.InvokeAsync(t)">@(isDone ? "✓ " : "")@t</span>
             }
             else

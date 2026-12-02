@@ -127,7 +127,7 @@ else
                                         var course = _courses.FirstOrDefault(c => c.Id == n.CourseId);
                                         if (course != null)
                                         {
-                                            <span class="topic-pill" style="--c:@course.Color;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)">@course.Icon @course.Code</span>
+                                            <span class="topic-pill on-tint" style="--c:@course.Color">@course.Icon @course.Code</span>
                                         }
                                     }
                                     <span style="color:var(--text3);font-size:0.75rem">@FormatDate(n.UpdatedAt)</span>

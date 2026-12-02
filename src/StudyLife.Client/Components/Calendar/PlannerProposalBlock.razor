@@ -5,7 +5,7 @@
 @using StudyLife.Client.Services
 @using StudyLife.Shared
 
-<div class="cal-session cal-session-ghost @(Layout.Compact ? "cal-session-compact" : "")" title="@Proposal.CourseName · @LocalDate.Time(Proposal.Start)–@LocalDate.Time(Proposal.End)" style="top:@(Layout.Top)px;height:@(Layout.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;--c:@Proposal.CourseColor"
+<div class="cal-session on-tint cal-session-ghost @(Layout.Compact ? "cal-session-compact" : "")" title="@Proposal.CourseName · @LocalDate.Time(Proposal.Start)–@LocalDate.Time(Proposal.End)" style="top:@(Layout.Top)px;height:@(Layout.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;--c:@Proposal.CourseColor"
      @onclick:stopPropagation="true">
     @if (Layout.Compact)
     {

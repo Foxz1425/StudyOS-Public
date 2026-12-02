@@ -13,6 +13,11 @@
 #   success / warning / danger     >= 4.5:1 on every surface and on their own -bg tint
 #   control-border                 >= 3:1 on every surface (non-text UI component, WCAG 1.4.11)
 #   focus-ring                     >= 3:1 on every surface (WCAG 1.4.11 / 2.4.11)
+#   muted-text, disabled-text      >= 4.5:1 on every surface (muted states are a colour, not an opacity)
+#   --text, --text2 on a course tint  >= 4.5:1 for black, white, a few saturated extremes and the whole course
+#                                  palette, as the tint (--tint, and --tint-muted with --muted-text) sits on every surface
+#   on-wrapped                     >= 4.5:1 on every Wrapped gradient stop (and a black/white/palette course
+#                                  colour) under --wrapped-scrim
 # Under prefers-contrast: more every text token must reach 7:1.
 # It also fails when the two light-theme blocks (media query and [data-theme="light"]) differ, and
 # when a rule puts --on-accent text on var(--accent) instead of var(--accent-fill), or when a component stylesheet or Razor file holds one of the retired status hex values or a
@@ -32,17 +37,28 @@ THEMES = ["dark", "light"]
 SURFACES = ["--bg", "--bg2", "--bg3"]
 REQUIRED = ["--bg", "--bg2", "--bg3", "--text", "--text2", "--text3", "--accent", "--accent-fill", "--on-accent", "--accent2",
             "--accent-text", "--accent-tint-text", "--success", "--success-bg", "--warning", "--warning-bg",
-            "--danger", "--danger-bg", "--control-border", "--focus-ring"]
+            "--danger", "--danger-bg", "--control-border", "--focus-ring", "--muted-text", "--disabled-text",
+            "--tint", "--tint-muted", "--wrapped-scrim", "--on-wrapped"]
+PERCENT = ("--tint", "--tint-muted")
 STATUS = ["--success", "--warning", "--danger"]
 TINT_ALPHA = 0.18
 
 # Colour values that used to be hard-coded per component and must not come back, and role tokens
 # that must be used without a fallback value.
 RETIRED_HEX = ["#00b894", "#55efc4", "#fdcb6e", "#e17055", "#e74c3c", "#e6a23c", "#e1a93c", "#b02e21", "#e33"]
-NO_FALLBACK = re.compile(r"var\(\s*--(success|warning|danger|accent-text|on-accent|control-border|focus-ring)\s*,")
+NO_FALLBACK = re.compile(r"var\(\s*--(success|warning|danger|accent-text|on-accent|control-border|focus-ring|muted-text|disabled-text|on-wrapped|wrapped-scrim)\s*,")
 # The colour picker of a study programme offers a fixed palette of course colours: user data, not UI roles.
 DATA_COLOUR_FILES = {"AddStudyProgramModal.razor"}
 UNDEFINED_TOKENS = re.compile(r"var\(\s*--(fg|fg-muted|card-bg)\b")
+
+# Muted states use a colour token, never opacity: opacity lowers the contrast of everything inside.
+MUTED_SELECTOR = re.compile(r"\.(past|is-done|is-past|dimmed|locked|completed|setup-version|sr-recurring|wrapped-slide[\w-]*)\b")
+# Course colours that stand in for "any user-chosen colour": the extremes, saturated primaries and the
+# palette of the course colour picker (AddStudyProgramModal.razor).
+COURSE_EXTREMES = ["#000000", "#ffffff", "#808080", "#ffff00", "#00ffff", "#ff00ff", "#0000ff", "#ff0000", "#00ff00"]
+PALETTE_FILE = CLIENT_DIR / "Components/Setup/AddStudyProgramModal.razor"
+WRAPPED_PAGE = CLIENT_DIR / "Pages/Wrapped.razor"
+STATS_CSS = CSS_DIR / "stats.css"
 
 
 # --- CSS parsing ------------------------------------------------------------------------------
@@ -216,7 +232,13 @@ def tokens_for(rules, preset, theme, more):
         for ctx, sel, d in rules:
             if ctx == ("@media (prefers-contrast: more)",) and sel == ":root:root":
                 decls.update(d)
-    return {name: parse_color(resolve(name, decls)) for name in decls if name in REQUIRED}
+    out = {}
+    for name in decls:
+        if name in PERCENT:
+            out[name] = float(resolve(name, decls).rstrip("%")) / 100.0
+        elif name in REQUIRED:
+            out[name] = parse_color(resolve(name, decls))
+    return out
 
 
 def check_light_blocks_identical(rules):
@@ -233,6 +255,29 @@ def check_light_blocks_identical(rules):
         if media[0].get(name) != attr[0].get(name):
             errors.append(f"the two light blocks differ at {name}: media={media[0].get(name)!r} attribute={attr[0].get(name)!r}")
     return errors
+
+
+# --- user and decorative colours --------------------------------------------------------------
+
+def course_colours():
+    palette = re.findall(r'"(#[0-9a-fA-F]{6})"', PALETTE_FILE.read_text(encoding="utf-8"))
+    return [parse_color(h) for h in COURSE_EXTREMES + palette]
+
+
+def wrapped_backgrounds():
+    """Every colour a Wrapped slide or the trigger button can sit on: the gradient stops in stats.css, the fixed
+    end of the top-course gradient in Wrapped.razor, and any course colour (its other end)."""
+    stops = []
+    css = strip_comments(STATS_CSS.read_text(encoding="utf-8"))
+    for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+        if "wrapped-grad" in m.group(1) or "wrapped-trigger-btn" in m.group(1):
+            stops += re.findall(r"#[0-9a-fA-F]{6}", m.group(2))
+    stops += re.findall(r"#[0-9a-fA-F]{6}", WRAPPED_PAGE.read_text(encoding="utf-8"))
+    if not stops:
+        raise SystemExit("no Wrapped gradient stops found in stats.css")
+    # The gradient is interpolated in sRGB and relative luminance is convex along a segment, so the
+    # lightest and darkest points are the stops themselves.
+    return [parse_color(h) for h in sorted(set(stops))] + course_colours()
 
 
 # --- the assertions ---------------------------------------------------------------------------
@@ -259,6 +304,15 @@ def evaluate(rules):
                 add("on-accent", tok["--on-accent"], [tok["--accent-fill"]], 4.5)
                 tints = [over((*tok[a][:3], TINT_ALPHA), s) for a in ("--accent", "--accent2") for s in surfaces]
                 add("accent-tint-text", tok["--accent-tint-text"], tints, text_target)
+                add("muted-text", tok["--muted-text"], surfaces, text_target)
+                add("disabled-text", tok["--disabled-text"], surfaces, text_target)
+                course = course_colours()
+                strong = [over((*c[:3], tok["--tint"]), s) for c in course for s in surfaces]
+                faint = [over((*c[:3], tok["--tint-muted"]), s) for c in course for s in surfaces]
+                add("tint-text", tok["--text2"], strong, text_target)  # --text2 is the weaker of the two
+                add("tint-muted-text", tok["--muted-text"], faint, text_target)
+                scrim = tok["--wrapped-scrim"]
+                add("on-wrapped", tok["--on-wrapped"], [over(scrim, b) for b in wrapped_backgrounds()], 4.5)
                 for s in STATUS:
                     tint = [over(tok[s + "-bg"], x) for x in surfaces]
                     add(s[2:], tok[s], surfaces + tint, 4.5)
@@ -287,6 +341,17 @@ def scan_components():
     return errors
 
 
+def scan_muted_opacity():
+    errors = []
+    for path in sorted(CSS_DIR.glob("*.css")):
+        css = strip_comments(path.read_text(encoding="utf-8"))
+        for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+            sel, body = " ".join(m.group(1).split()), m.group(2)
+            if MUTED_SELECTOR.search(sel) and re.search(r"(?<![\w-])opacity\s*:", body):
+                errors.append(f"{path}: {sel}: a muted state is a colour (--muted-text, --disabled-text), not an opacity")
+    return errors
+
+
 def scan_on_accent():
     errors = []
     for path in sorted(CSS_DIR.glob("*.css")):
@@ -301,9 +366,10 @@ def scan_on_accent():
 def main():
     rules = parse_rules(BASE_CSS)
     errors = check_light_blocks_identical(rules)
-    table = ["| Preset | Theme | text3 | accent text | chip text | on accent | success | warning | danger | control border | focus ring |",
-             "|---|---|---|---|---|---|---|---|---|---|---|"]
-    keys = ["text3", "accent-text", "accent-tint-text", "on-accent", "success", "warning", "danger", "control-border", "focus-ring"]
+    table = ["| Preset | Theme | text3 | accent text | chip text | on accent | success | warning | danger | control border | focus ring | muted | disabled | text on tint | muted on tint | wrapped |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    keys = ["text3", "accent-text", "accent-tint-text", "on-accent", "success", "warning", "danger", "control-border", "focus-ring",
+            "muted-text", "disabled-text", "tint-text", "tint-muted-text", "on-wrapped"]
     for preset, theme, mode, res in evaluate(rules):
         for label, (got, target) in res.items():
             if got + 1e-9 < target:
@@ -312,6 +378,7 @@ def main():
             table.append(f"| {preset} | {theme} | " + " | ".join(f"{res[k][0]:.2f}" for k in keys) + " |")
     errors += scan_components()
     errors += scan_on_accent()
+    errors += scan_muted_opacity()
     if "--table" in sys.argv:
         print("\n".join(table))
     if errors:

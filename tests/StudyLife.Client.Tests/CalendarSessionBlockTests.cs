@@ -82,6 +82,19 @@ public class CalendarSessionBlockTests : ConsentBunitTest
     }
 
     [Fact]
+    public void The_block_takes_its_surface_and_text_from_the_shared_tint_rule()
+    {
+        // Course colours are user data: the block only sets --c and on-tint (shared.css) decides the
+        // surface and text colour. tools/check-contrast.py proves the ratios for any course colour.
+        var cut = Arrange(90, false, Start.AddHours(-1));
+
+        var block = cut.Find(".cal-session");
+        Assert.Contains("on-tint", block.ClassName);
+        Assert.Contains("--c:", block.GetAttribute("style"));
+        Assert.DoesNotContain("color:", block.GetAttribute("style")!.Replace("--c:", ""));
+    }
+
+    [Fact]
     public void A_running_session_gets_the_now_accent()
     {
         var cut = Arrange(60, false, Start.AddMinutes(10));

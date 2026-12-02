@@ -99,8 +99,8 @@
 }
 .course-card:hover { border-color: var(--c); }
 .course-card.selected { border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, var(--bg3)); }
-.course-card.completed { border-color: var(--success); background: color-mix(in srgb, var(--success) 8%, var(--bg3)); opacity: 0.7; }
-.course-card.completed .cc-name { text-decoration: line-through; color: var(--text3); }
+.course-card.completed { border-color: var(--success); background: color-mix(in srgb, var(--success) 8%, var(--bg3)); }
+.course-card.completed .cc-name { text-decoration: line-through; color: var(--muted-text); }
 .cc-done { color: var(--success); font-size: 0.875rem; }
 
 .cc-head { display: flex; align-items: flex-start; gap: 0.75rem; }
@@ -164,7 +164,7 @@
 }
 .topic-pill.clickable { cursor: pointer; transition: var(--transition); }
 .topic-pill.clickable:hover { filter: brightness(1.3); }
-.topic-pill.done { background: color-mix(in srgb, var(--c) 35%, var(--bg2)); color: var(--c); font-weight: 600; }
+.topic-pill.done { font-weight: 600; } /* surface and text: .on-tint, set next to .done in SetupCourseCard */
 .cc-topics-progress { font-size: 0.65rem; color: var(--text3); margin-left: auto; align-self: center; }
 
 /* Course resources button (opens CourseResourcesModal) - its own small icon button next to
@@ -541,8 +541,7 @@
 .setup-version {
     text-align: center;
     font-size: 0.75rem;
-    color: var(--text2);
-    opacity: 0.6;
+    color: var(--muted-text);
     padding: 0.5rem 0 1rem;
 }
 .setup-report-link {

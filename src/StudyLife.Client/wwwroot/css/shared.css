@@ -354,6 +354,20 @@ input::-webkit-date-and-time-value {
    dims the colour of placeholders by default. .gs-input (base.css) uses the same colour. */
 ::placeholder { color: var(--text3); opacity: 1; }
 
+/* Text on a course colour (WCAG 1.4.3). Course colours are user data and can be anything from black
+   to white, so no text is ever drawn in --c and no text colour is derived from it. The colour only
+   tints the surface (--tint of it, --tint-muted for past and done items) and the text on it is
+   --text or --text2, the colours of the theme. The tint is small enough that these stay >= 4.5:1 on
+   it for every possible course colour: tools/check-contrast.py proves it for black, white and the
+   whole course palette, on every surface, theme and contrast mode, so this is the single place that
+   decides it. --tint-base is the surface under the tint (default: transparent, the element's own
+   surface shows through). ":root" in front beats the component rules whatever order the per-page
+   sheets load in. */
+:root .on-tint {
+    background: color-mix(in srgb, var(--c) var(--tint), var(--tint-base, transparent));
+    color: var(--text);
+}
+
 /* Users who ask the OS for reduced motion get no animations or transitions anywhere, not only
    in the skeleton loaders that already had their own rule. Durations are shortened instead of
    removed so transitionend/animationend handlers still fire. */

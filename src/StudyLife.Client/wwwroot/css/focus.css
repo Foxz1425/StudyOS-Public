@@ -294,5 +294,5 @@
     color: var(--text2);
 }
 .ambient-volume input[type="range"] { width: 100%; }
-.ambient-volume input[type="range"]:disabled { opacity: 0.4; }
+.ambient-volume input[type="range"]:disabled { accent-color: var(--disabled-text); cursor: not-allowed; }
 
