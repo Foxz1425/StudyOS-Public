@@ -755,6 +755,13 @@ public class RegenerateCalendarTokenResponseDto
 public class VersionResponseDto
 {
     public string Version { get; set; } = "";
+
+    /// <summary>The IANA id of the time zone this server runs in, e.g. "Europe/Berlin". StudyAtrium stores
+    /// naive local timestamps in one zone per server (docs/ARCHITECTURE.md, "Single-Timezone Invariant"),
+    /// so this is the zone every stored time is in; the Alexa skill computes "today" and "this week" in it
+    /// (voice-bridge ADR 0001, decision Q5). Null when the host's zone has no IANA id; an older server
+    /// omits it. Public like the rest of this response: it names a zone, not a place.</summary>
+    public string? TimeZone { get; set; }
 }
 
 /// <summary>Response of GET /api/instance (anonymous): the stable random id of this installation
@@ -1563,6 +1570,11 @@ public class SystemCapabilitiesResponseDto
     /// <summary>This server's push relay integration, or null while it is off (the default, and
     /// what an older server omits): the app then keeps today's direct Apple push registration.</summary>
     public PushRelayCapabilityDto? PushRelay { get; set; }
+
+    /// <summary>True while the built-in Alexa skill client is switched on (<c>Alexa__Enabled</c>, the
+    /// default): this server accepts links from the skill. A client can show or hide its Alexa entry by
+    /// it. An older server omits it; false then means "not offered".</summary>
+    public bool Alexa { get; set; }
 }
 
 /// <summary>

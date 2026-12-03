@@ -49,7 +49,10 @@ public class DeveloperClientService(StudyLifeDb db, ICurrentUserAccessor current
         var error = Validate(request.ClientId, request.Name, request.AllowedRedirectUris, request.RequestedScopes);
         if (error != null) return ServiceResult<DeveloperClientDto>.Invalid(error);
 
-        if (await db.OAuthClients.AnyAsync(c => c.ClientId == request.ClientId))
+        // The ids of the built-in clients belong to the server (BuiltInOAuthClients): a registration
+        // under one would only be shadowed, and could pose as it while the built-in client is off.
+        if (BuiltInOAuthClients.IsReserved(request.ClientId)
+            || await db.OAuthClients.AnyAsync(c => c.ClientId == request.ClientId))
             return ServiceResult<DeveloperClientDto>.Invalid($"ClientId '{request.ClientId}' is already taken.");
 
         var userId = currentUser.AuthUserId;
@@ -109,7 +112,10 @@ public class DeveloperClientService(StudyLifeDb db, ICurrentUserAccessor current
         // snapshot lives on the key row, see ClientApiKeyEntity.GrantedScopes) - a deleted
         // registration must take its issued keys with it, otherwise they become unrevocable
         // orphans (2026-09 audit S5).
-        await db.ClientApiKeys.Where(k => k.ClientId == clientId).ExecuteDeleteAsync();
+        // Except under a reserved id: a stale row registered before a built-in client shipped must not
+        // revoke that client's keys (they belong to the server, not to the row).
+        if (!BuiltInOAuthClients.IsReserved(clientId))
+            await db.ClientApiKeys.Where(k => k.ClientId == clientId).ExecuteDeleteAsync();
         await db.SaveChangesAsync();
         return ServiceResult.Success();
     }

@@ -184,7 +184,7 @@ public sealed class AccountExportBuilder(StudyLifeDb db) : IAccountExportBuilder
         return grants.Select(g => new ConnectedAppExportDto
         {
             ClientId = g.ClientId,
-            Name = names.GetValueOrDefault(g.ClientId),
+            Name = BuiltInOAuthClients.Find(g.ClientId)?.Name ?? names.GetValueOrDefault(g.ClientId),
             GrantedScopes = ScopeNames(g.GrantedScopes),
             CreatedAt = g.CreatedAt,
         }).ToList();

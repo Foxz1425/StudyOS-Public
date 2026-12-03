@@ -38,7 +38,8 @@ public partial class AuthController
     /// <param name="CodeChallenge">S256 PKCE challenge the flow started with (always set for
     /// dynamic clients; for the five fixed audiences null only while Consent:RequirePkce is off
     /// and the client predates PKCE) - see RedeemConsentAssertionAsync for how it gates redemption.</param>
-    private sealed record PendingConsentAssertion(int UserId, string Audience, string ApiKey, string? CodeChallenge = null);
+    private sealed record PendingConsentAssertion(
+        int UserId, string Audience, string ApiKey, string? CodeChallenge = null, string? DeferredScopes = null);
 
     /// <summary>
     /// Shared core of every consent "connect" action (step 3 of the flow): validates redirect_uri
@@ -106,7 +107,7 @@ public partial class AuthController
     /// assertion was well-formed, expired, or simply wrong-audience - null (-> 401) uniformly for
     /// all three, same non-distinguishing pattern as Exchange/LoginComplete.
     /// </summary>
-    private async Task<(int UserId, string ApiKey)?> RedeemConsentAssertionAsync(string audience, string assertion, string? codeVerifier = null)
+    private async Task<(int UserId, string ApiKey, string? DeferredScopes)?> RedeemConsentAssertionAsync(string audience, string assertion, string? codeVerifier = null)
     {
         if (string.IsNullOrEmpty(assertion)) return null;
 
@@ -121,7 +122,7 @@ public partial class AuthController
         if (pending.CodeChallenge is not null && !ConsentPkce.Matches(pending.CodeChallenge, codeVerifier)) return null;
 
         await _cache.RemoveAsync(key); // single-use: consumed on first successful (matching) exchange only
-        return (pending.UserId, pending.ApiKey);
+        return (pending.UserId, pending.ApiKey, pending.DeferredScopes);
     }
 
     /// <summary>

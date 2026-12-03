@@ -183,7 +183,10 @@ public sealed class AccountDeletionService(
                 .Select(c => c.ClientId).ToListAsync(ct);
             if (ownedClientIds.Count > 0)
             {
-                await db.ClientApiKeys.Where(k => ownedClientIds.Contains(k.ClientId)).ExecuteDeleteAsync(ct);
+                // Not the keys of a built-in client under a stale row with its reserved id: they belong
+                // to the server, other users' links among them.
+                var keyedClientIds = ownedClientIds.Where(id => !BuiltInOAuthClients.IsReserved(id)).ToList();
+                await db.ClientApiKeys.Where(k => keyedClientIds.Contains(k.ClientId)).ExecuteDeleteAsync(ct);
                 await db.OAuthClients.Where(c => c.OwnerAuthUserId == userId).ExecuteDeleteAsync(ct);
             }
 

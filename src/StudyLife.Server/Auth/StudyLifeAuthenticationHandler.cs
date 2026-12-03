@@ -81,17 +81,20 @@ public class StudyLifeAuthenticationHandler : AuthenticationHandler<StudyLifeAut
 
     private readonly StudyLifeDb _db;
     private readonly AuthSessionCache _sessionCache;
+    private readonly IBuiltInOAuthClientRegistry _builtInClients;
 
     public StudyLifeAuthenticationHandler(
         Microsoft.Extensions.Options.IOptionsMonitor<StudyLifeAuthenticationSchemeOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder,
         StudyLifeDb db,
-        AuthSessionCache sessionCache)
+        AuthSessionCache sessionCache,
+        IBuiltInOAuthClientRegistry builtInClients)
         : base(options, logger, encoder)
     {
         _db = db;
         _sessionCache = sessionCache;
+        _builtInClients = builtInClients;
     }
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -212,6 +215,14 @@ public class StudyLifeAuthenticationHandler : AuthenticationHandler<StudyLifeAut
                 .FirstOrDefaultAsync(k => k.KeyHash == keyHash);
             if (clientKey is not null)
             {
+                // A key of a BUILT-IN client the operator has switched off (Alexa__Enabled=false) is
+                // refused like an unknown key: "off" means off (voice-bridge ADR 0001, decision Q12).
+                // The row stays and the user can still list and revoke it. Switching the client back on
+                // revives only the links the bridge did not refresh meanwhile: its refresh calls whoami,
+                // gets this 401 and ends the link with invalid_grant (voice-bridge ADR section 6 step 8).
+                if (_builtInClients.IsRefused(clientKey.ClientId))
+                    return AuthenticateResult.Fail("Invalid API key.");
+
                 var clientSlot = $"client:{clientKey.ClientId}";
                 Context.Items[CurrentUserAccessor.HttpContextItemKey] = clientKey.AuthUserId;
                 Context.Items[AuthSessionService.ApiKeySlotItemKey] = clientSlot;

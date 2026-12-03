@@ -572,6 +572,14 @@ builder.Services.AddScoped<StudyLife.Server.Services.Account.IExportAboutBuilder
 builder.Services.AddScoped<ICalendarTokenService, CalendarTokenService>();
 builder.Services.AddScoped<IDeveloperClientService, DeveloperClientService>();
 builder.Services.AddScoped<IOAuthClientReviewService, OAuthClientReviewService>();
+// OAuth clients that ship with the server (the Alexa skill's), switched by their options (Alexa__Enabled).
+builder.Services.AddSingleton<IBuiltInOAuthClientRegistry, BuiltInOAuthClientRegistry>();
+builder.Services.AddSingleton<IServerTimeZone, LocalServerTimeZone>();
+builder.Services.AddHostedService<ServerTimeZoneStartupCheck>();
+// The connect flow's two collaborators: where a client comes from (built in or registered) and how its
+// key is issued (supersede or add).
+builder.Services.AddScoped<IOAuthClientCatalog, OAuthClientCatalog>();
+builder.Services.AddScoped<IClientKeyIssuer, ClientKeyIssuer>();
 builder.Services.AddScoped<IAuthInviteService, AuthInviteService>();
 builder.Services.AddScoped<IAuthRecoveryService, AuthRecoveryService>();
 builder.Services.AddScoped<IAuthAccountService, AuthAccountService>();

@@ -27,14 +27,24 @@ public partial class AuthController
     /// <summary>403 problem code of a Connect against a client the owner has not approved.</summary>
     public const string ClientNotApprovedProblem = "client-not-approved";
 
-    [Authorize(Policy = StudyLifeAuthorizationPolicies.SessionOnly)]
+    /// <summary>
+    /// Consent info of one client. A registered client's info needs a signed-in session, as it always
+    /// did (the consent screen is the only reader). A BUILT-IN client's info is public: it is the same
+    /// for every server, names no user, and the voice bridge probes it without a session to learn
+    /// that this server offers the client (voice-bridge ADR 0001, section 6 step 3). A built-in client
+    /// that is switched off answers 404 to everyone (decision Q12, section 14).
+    /// </summary>
+    [Authorize(Policy = StudyLifeAuthorizationPolicies.PublicUnlessInvalidSession)]
     [HttpGet("oauth-clients/{clientId}")]
     public async Task<ActionResult<OAuthClientInfoDto>> GetOAuthClientInfo(string clientId,
-        [FromServices] IOAuthClientReviewService reviews)
+        [FromServices] IOAuthClientCatalog catalog)
     {
+        // Every other client keeps the former SessionOnly rule: no session, no answer.
+        if (!catalog.ConsentInfoIsPublic(clientId) && HttpContext.SessionAuthUserId() is null) return Unauthorized();
+
         // Name, scopes, registrant, review state and redirect URIs (2026-11-16 audit M5): the
         // consent screen has to say who stands behind the client and where the key goes.
-        var info = await reviews.GetConsentInfoAsync(clientId);
+        var info = await catalog.GetConsentInfoAsync(clientId);
         return info is null ? NotFound() : info;
     }
 
@@ -47,17 +57,19 @@ public partial class AuthController
     /// </summary>
     [Authorize(Policy = StudyLifeAuthorizationPolicies.SessionOnly)]
     [HttpPost("connect")]
-    public async Task<ActionResult<GenericConnectResponseDto>> Connect([FromBody] GenericConnectRequestDto request)
+    public async Task<ActionResult<GenericConnectResponseDto>> Connect([FromBody] GenericConnectRequestDto request,
+        [FromServices] IOAuthClientCatalog catalog, [FromServices] IClientKeyIssuer keyIssuer)
     {
-        var client = await _db.OAuthClients.AsNoTracking().FirstOrDefaultAsync(c => c.ClientId == request.ClientId);
-        if (client is null) return NotFound();
-        // Only registrations the instance owner made or approved can receive a user's key
-        // (2026-11-16 audit M5, see OAuthClientApprovalPolicy).
-        if (client.Approval != OAuthClientApproval.Approved)
+        // Built-in or registered, approved or not, switched on or off: the catalog decides, this only
+        // maps the answer. Only registrations the instance owner made or approved can receive a
+        // user's key (2026-11-16 audit M5, see OAuthClientApprovalPolicy).
+        var resolution = await catalog.ResolveForConnectAsync(request.ClientId);
+        if (resolution.Outcome == ConnectLookup.NotFound) return NotFound();
+        if (resolution.Outcome == ConnectLookup.NotApproved)
             return ServiceResultExtensions.ProblemResult(this, ClientNotApprovedProblem);
+        var client = resolution.Client!;
 
-        var allowedUris = client.AllowedRedirectUris.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (!ConsentRedirectPolicy.MatchesRegisteredRedirectUri(allowedUris, request.RedirectUri))
+        if (!ConsentRedirectPolicy.MatchesRegisteredRedirectUri(client.RedirectUris, request.RedirectUri))
             return BadRequest("redirectUri must exactly match one of this client's registered redirect URIs.");
 
         // PKCE (2026-09-11 audit, finding 6; audit M5): the assertion travels in a redirect URL, so
@@ -79,30 +91,15 @@ public partial class AuthController
             return Conflict("This client's requested scopes changed since the consent screen was loaded - reload it and review them again.");
 
         var userId = HttpContext.SessionAuthUserId()!.Value; // guaranteed by [Authorize(SessionOnly)]
-        var key = AuthSessionService.GenerateToken();
-        // Re-consenting supersedes: one live key per (user, client), the previous one stops
-        // working the moment this one is issued - a repeated Connect click must not leave a
-        // trail of independently valid keys behind (ClientApiKeys has no query filter, hence
-        // the explicit AuthUserId predicate).
-        var superseded = await _db.ClientApiKeys
-            .Where(k => k.AuthUserId == userId && k.ClientId == client.ClientId).ToListAsync();
-        _db.ClientApiKeys.RemoveRange(superseded);
-        var entity = new ClientApiKeyEntity
-        {
-            AuthUserId = userId,
-            ClientId = client.ClientId,
-            // SNAPSHOT at this exact moment - see ClientApiKeyEntity.GrantedScopes for why this
-            // must never be re-read live from OAuthClientEntity later.
-            GrantedScopes = client.RequestedScopes,
-            KeyHash = AuthSessionService.HashToken(key),
-            CreatedAt = DateTime.UtcNow,
-        };
-        _db.ClientApiKeys.Add(entity);
-        await _db.SaveChangesAsync();
+        // What happens to the user's earlier keys, and when the key row is written, is the issuer's
+        // rule (ClientKeyIssuer): a registered client's re-consent supersedes, the Alexa skill adds
+        // one key per link and writes it only when the assertion is redeemed.
+        var issued = await keyIssuer.IssueAsync(userId, client);
 
         var audience = $"client:{client.ClientId}";
         var assertion = GenerateHandoffCode();
-        await CacheSetAsync(ConsentAssertionCacheKey(assertion), new PendingConsentAssertion(userId, audience, key, codeChallenge), McpAssertionLifetime);
+        await CacheSetAsync(ConsentAssertionCacheKey(assertion),
+            new PendingConsentAssertion(userId, audience, issued.ApiKey, codeChallenge, issued.DeferredScopes), McpAssertionLifetime);
 
         var separator = request.RedirectUri.Contains('?') ? "&" : "?";
         var redirectTo = $"{request.RedirectUri}{separator}assertion={Uri.EscapeDataString(assertion)}&state={Uri.EscapeDataString(request.State)}";
@@ -117,10 +114,18 @@ public partial class AuthController
     /// </summary>
     [AllowAnonymous]
     [HttpPost("assertion-exchange")]
-    public async Task<ActionResult<GenericAssertionExchangeResponseDto>> AssertionExchange([FromBody] GenericAssertionExchangeRequestDto request)
+    public async Task<ActionResult<GenericAssertionExchangeResponseDto>> AssertionExchange(
+        [FromBody] GenericAssertionExchangeRequestDto request, [FromServices] IClientKeyIssuer keyIssuer)
     {
         var result = await RedeemConsentAssertionAsync($"client:{request.ClientId}", request.Assertion, request.CodeVerifier);
         if (result is null) return Unauthorized();
+
+        // A deferred key (Additive client) gets its row now that the bridge holds the assertion. The
+        // cache entry is consumed first, so the row is written once; a key hash is unique, so a
+        // concurrent second redemption (the cache has no atomic get-and-remove) fails here.
+        if (result.Value.DeferredScopes is { } scopes)
+            await keyIssuer.CompleteAsync(result.Value.UserId, request.ClientId, result.Value.ApiKey, scopes);
+
         return new GenericAssertionExchangeResponseDto { UserId = result.Value.UserId, ApiKey = result.Value.ApiKey };
     }
 }

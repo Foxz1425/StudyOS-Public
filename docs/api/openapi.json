@@ -12946,7 +12946,8 @@
           "rawBackupSupported",
           "registrationMode",
           "telemetryClientSampleRatio",
-          "aiAvailable"
+          "aiAvailable",
+          "alexa"
         ],
         "type": "object",
         "properties": {
@@ -12986,6 +12987,9 @@
                 "$ref": "#/components/schemas/PushRelayCapabilityDto"
               }
             ]
+          },
+          "alexa": {
+            "type": "boolean"
           }
         }
       },
@@ -13879,6 +13883,12 @@
         "properties": {
           "version": {
             "type": "string"
+          },
+          "timeZone": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

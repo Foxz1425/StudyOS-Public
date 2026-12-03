@@ -70,6 +70,12 @@ public static class StudyLifeOptionsRegistration
         services.AddOptions<PushRelayOptions>()
             .BindConfiguration(PushRelayOptions.SectionName)
             .ValidateOnStart();
+        // Alexa skill (AlexaOptions): the built-in client is on unless Alexa:Enabled is false. The
+        // only value is a boolean, so ValidateOnStart (a value that does not bind stops the start)
+        // is the whole validation.
+        services.AddOptions<AlexaOptions>()
+            .BindConfiguration(AlexaOptions.SectionName)
+            .ValidateOnStart();
 
         // The only section with a value that can be validated unconditionally: a ReplicaCount
         // below 1 was never a workable configuration (the shard filter divides by it), so it is

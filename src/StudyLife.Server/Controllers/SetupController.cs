@@ -55,14 +55,19 @@ public class SetupController : ControllerBase
     private readonly IAiConsentService _aiConsent;
     private readonly IRegistrationGateService _registrationGate;
     private readonly IPushRelayServerInfo _pushRelay;
+    private readonly IBuiltInOAuthClientRegistry _builtInClients;
+    private readonly IServerTimeZone _serverTimeZone;
     private readonly DatabaseBackupService? _backupService;
     private readonly DatabaseRestoreService? _restoreService;
 
     public SetupController(StudyLifeDb db, IConfiguration config, IOwnershipService ownership,
         IOptionsMonitor<TelemetryOptions> telemetryOptions, IAiConsentService aiConsent,
         IRegistrationGateService registrationGate, IPushRelayServerInfo pushRelay,
+        IBuiltInOAuthClientRegistry builtInClients, IServerTimeZone serverTimeZone,
         DatabaseBackupService? backupService = null, DatabaseRestoreService? restoreService = null)
     {
+        _builtInClients = builtInClients;
+        _serverTimeZone = serverTimeZone;
         _db = db;
         _config = config;
         _ownership = ownership;
@@ -99,12 +104,8 @@ public class SetupController : ControllerBase
             Settings = SettingsService.ToDto(settingsEntity),
             Capabilities = SystemController.BuildCapabilities(
                 _telemetryOptions.CurrentValue, rawBackupSupported, await _aiConsent.GetCapabilitiesAsync(ct),
-                _registrationGate.CurrentMode, _pushRelay.Current),
-            Version = new VersionResponseDto
-            {
-                Version = Assembly.GetExecutingAssembly()
-                    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "dev",
-            },
+                _registrationGate.CurrentMode, _pushRelay.Current, SystemController.AlexaOffered(_builtInClients)),
+            Version = SystemController.BuildVersion(_serverTimeZone),
             CalendarLink = CalendarTokenService.ToStatus(user),
             StudyPrograms = await StudyProgramService.LoadSummariesAsync(_db),
             CourseGoals = await _db.CourseGoals.AsNoTracking().Select(g => CourseGoalService.ToDto(g)).ToListAsync(),

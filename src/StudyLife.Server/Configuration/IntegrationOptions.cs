@@ -126,6 +126,24 @@ public sealed class PushRelayOptions
     public string? PrivateKey { get; set; }
 }
 
+/// <summary>
+/// The Alexa skill integration (voice-bridge ADR 0001, section 14): the server ships the skill's
+/// OAuth client <c>studyatrium-alexa</c> built in (<see cref="Services.BuiltInOAuthClients.Alexa"/>),
+/// like the push relay address, so nothing is registered by hand. ON by default, on every server.
+/// <para>While on, a user can link the skill to this server (the connect flow serves the built-in
+/// client, one key per link) and <c>GET api/system/capabilities</c> reports <c>alexa: true</c>.
+/// Switched off, the client answers 404, no new link is possible and every key already issued to it
+/// is refused with 401 (decision Q12: "off" means off).</para>
+/// </summary>
+public sealed class AlexaOptions
+{
+    public const string SectionName = "Alexa";
+
+    /// <summary>The only operator setting: <c>Alexa__Enabled</c>, default true. A value that is
+    /// not a boolean stops the start (<c>ValidateOnStart</c>); there is nothing else to validate.</summary>
+    public bool Enabled { get; set; } = true;
+}
+
 /// <summary>Apple App Site Association. Without a team id the well-known endpoint 404s.</summary>
 public sealed class AppleOptions
 {

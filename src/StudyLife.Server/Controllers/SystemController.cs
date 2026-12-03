@@ -33,6 +33,8 @@ public class SystemController : ControllerBase
     private readonly IAiConsentService _aiConsent;
     private readonly IRegistrationGateService _registrationGate;
     private readonly IPushRelayServerInfo _pushRelay;
+    private readonly IBuiltInOAuthClientRegistry _builtInClients;
+    private readonly IServerTimeZone _serverTimeZone;
 
     // IConfiguration stays only for DemoModeGuard (two top-level env vars, not a section - see
     // AuthController's field comment).
@@ -42,6 +44,8 @@ public class SystemController : ControllerBase
         IAiConsentService aiConsent,
         IRegistrationGateService registrationGate,
         IPushRelayServerInfo pushRelay,
+        IBuiltInOAuthClientRegistry builtInClients,
+        IServerTimeZone serverTimeZone,
         Services.DatabaseBackupService? backupService = null,
         Services.DatabaseRestoreService? restoreService = null)
     {
@@ -50,6 +54,8 @@ public class SystemController : ControllerBase
         _aiConsent = aiConsent;
         _registrationGate = registrationGate;
         _pushRelay = pushRelay;
+        _builtInClients = builtInClients;
+        _serverTimeZone = serverTimeZone;
         // Same derivation as BackupController.IsRawBackupAvailable: both services are
         // only registered in SQLite mode (Program.cs) - on Postgres the external backup
         // path (e.g. R2) takes over, and the raw endpoints report 501.
@@ -78,14 +84,19 @@ public class SystemController : ControllerBase
         // /api fallback comment in Program.cs about NSURLCache poisoning).
         Response.Headers.CacheControl = "no-store";
         return Ok(BuildCapabilities(_telemetryOptions.CurrentValue, _rawBackupSupported,
-            await _aiConsent.GetCapabilitiesAsync(ct), _registrationGate.CurrentMode, _pushRelay.Current));
+            await _aiConsent.GetCapabilitiesAsync(ct), _registrationGate.CurrentMode, _pushRelay.Current,
+            AlexaOffered(_builtInClients)));
     }
+
+    /// <summary>Whether this server offers the Alexa skill: its built-in client is switched on.</summary>
+    internal static bool AlexaOffered(IBuiltInOAuthClientRegistry builtInClients) =>
+        builtInClients.FindActive(BuiltInOAuthClients.Alexa.ClientId) is not null;
 
     // internal instead of private: reused by SetupController (bundle endpoint) so both call
     // sites compute the exact same DTO for the same rawBackupSupported input.
     internal static SystemCapabilitiesResponseDto BuildCapabilities(
         TelemetryOptions telemetry, bool rawBackupSupported, AiCapabilities ai, RegistrationMode registrationMode,
-        PushRelayServerInfo? pushRelay)
+        PushRelayServerInfo? pushRelay, bool alexa)
     {
         var sampleRatio = telemetry.ClientSampleRatio ?? TelemetryOptions.DefaultSampleRatio;
         return new SystemCapabilitiesResponseDto
@@ -105,6 +116,7 @@ public class SystemController : ControllerBase
                 // What is actually sent through the relay today.
                 Types = [.. RelayPushTypes.SentThroughRelay],
             },
+            Alexa = alexa,
         };
     }
 
@@ -148,8 +160,12 @@ public class SystemController : ControllerBase
     /// </summary>
     [Authorize(Policy = StudyLifeAuthorizationPolicies.PublicUnlessInvalidSession)]
     [HttpGet("version")]
-    public ActionResult<VersionResponseDto> GetVersion() => new VersionResponseDto
+    public ActionResult<VersionResponseDto> GetVersion() => BuildVersion(_serverTimeZone);
+
+    // internal instead of private: reused by SetupController (bundle endpoint), like BuildCapabilities.
+    internal static VersionResponseDto BuildVersion(IServerTimeZone serverTimeZone) => new()
     {
         Version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "dev",
+        TimeZone = serverTimeZone.IanaId,
     };
 }

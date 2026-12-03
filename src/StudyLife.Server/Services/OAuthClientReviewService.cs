@@ -91,7 +91,9 @@ public class OAuthClientReviewService(StudyLifeDb db, ICurrentUserAccessor curre
         if (client is null) return ServiceResult<OAuthClientReviewDto>.NotFound();
 
         client.Approval = decision;
-        if (decision == OAuthClientApproval.Rejected)
+        // A stale row under a built-in client's reserved id (registered before the client shipped) must
+        // not take the built-in client's keys with it: they belong to the server, not to that row.
+        if (decision == OAuthClientApproval.Rejected && !BuiltInOAuthClients.IsReserved(clientId))
             await db.ClientApiKeys.Where(k => k.ClientId == clientId).ExecuteDeleteAsync();
         await db.SaveChangesAsync();
 
