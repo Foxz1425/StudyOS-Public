@@ -17,6 +17,11 @@ public sealed record LegalLinks(string AppPrivacyUrl, string? OperatorPrivacyUrl
     /// <summary>The publisher's imprint on lktec.org.</summary>
     public const string PublisherImprint = "https://lktec.org/impressum";
 
+    /// <summary>The publisher's accessibility statement for the app (on legal.lktec.org, German or
+    /// English like the privacy policy). It describes the app, not a server, so an operator's own
+    /// pages do not replace it.</summary>
+    public string AccessibilityUrl { get; init; } = AccessibilityStatementLink.English;
+
     /// <summary>True when the operator has a privacy policy of their own: then it and the app's
     /// policy are two separate links.</summary>
     public bool HasOperatorPrivacy => OperatorPrivacyUrl is not null;
@@ -35,7 +40,10 @@ public sealed record LegalLinks(string AppPrivacyUrl, string? OperatorPrivacyUrl
     public static LegalLinks Resolve(string? language, LegalLinksDto? configured) => new(
         PrivacyPolicyLink.For(language),
         LegalUrl.TryParse(configured?.PrivacyUrl, out var privacy) ? privacy!.AbsoluteUri : null,
-        LegalUrl.TryParse(configured?.ImprintUrl, out var imprint) ? imprint!.AbsoluteUri : PublisherImprint);
+        LegalUrl.TryParse(configured?.ImprintUrl, out var imprint) ? imprint!.AbsoluteUri : PublisherImprint)
+    {
+        AccessibilityUrl = AccessibilityStatementLink.For(language),
+    };
 }
 
 /// <summary>Reads the operator's legal pages from the anonymous GET api/instance the client can call

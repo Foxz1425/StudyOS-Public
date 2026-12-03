@@ -108,6 +108,7 @@ public class LegalLinksRenderingTests : BunitContext
         LicenceLabel = "Licence",
         LicenceMeaning = "m",
         PrivacyPolicy = "Privacy policy",
+        AccessibilityStatement = "Accessibility",
         Imprint = "Imprint",
         PublisherImprint = "Imprint of the app publisher",
         OperatorPrivacyPolicy = "Operator privacy policy",
@@ -176,7 +177,7 @@ public class LegalLinksRenderingTests : BunitContext
             .Add(c => c.Texts, Texts)
             .Add(c => c.Links, LegalLinks.Publisher("en")));
 
-        Assert.Equal(["Privacy policy", "Imprint of the app publisher"], cut.FindAll("a").Select(a => a.TextContent.Trim()));
+        Assert.Equal(["Privacy policy", "Imprint of the app publisher", "Accessibility"], cut.FindAll("a").Select(a => a.TextContent.Trim()));
     }
 
     [Fact]
@@ -186,7 +187,30 @@ public class LegalLinksRenderingTests : BunitContext
             .Add(c => c.Texts, Texts)
             .Add(c => c.Links, LegalLinks.Resolve("en", new LegalLinksDto { ImprintUrl = "https://op.example.org/imprint" })));
 
-        Assert.Equal(["Privacy policy", "Imprint"], cut.FindAll("a").Select(a => a.TextContent.Trim()));
+        Assert.Equal(["Privacy policy", "Imprint", "Accessibility"], cut.FindAll("a").Select(a => a.TextContent.Trim()));
+    }
+
+    [Theory]
+    [InlineData("de", "https://legal.lktec.org/studyatrium/accessibility/")]
+    [InlineData("de-AT", "https://legal.lktec.org/studyatrium/accessibility/")]
+    [InlineData("en", "https://legal.lktec.org/en/studyatrium/accessibility/")]
+    [InlineData("fr", "https://legal.lktec.org/en/studyatrium/accessibility/")]
+    [InlineData(null, "https://legal.lktec.org/en/studyatrium/accessibility/")]
+    public void The_accessibility_statement_follows_the_language_in_the_anchors(string? language, string expected)
+    {
+        var anchors = Render<LegalLinkAnchors>(p => p
+            .Add(c => c.Texts, Texts)
+            .Add(c => c.Links, LegalLinks.Resolve(language, new LegalLinksDto { PrivacyUrl = "https://op.example.org/p" })));
+        AssertExternal(anchors.FindAll("a").First(a => a.TextContent.Trim() == "Accessibility"), expected);
+    }
+
+    [Theory]
+    [InlineData("de", "https://legal.lktec.org/studyatrium/accessibility/")]
+    [InlineData("en", "https://legal.lktec.org/en/studyatrium/accessibility/")]
+    public void About_links_the_accessibility_statement(string language, string expected)
+    {
+        var about = RenderCard(LegalLinks.Publisher(language));
+        AssertExternal(about.FindAll("a").First(a => a.TextContent.Trim() == "Accessibility"), expected);
     }
 
     [Fact]

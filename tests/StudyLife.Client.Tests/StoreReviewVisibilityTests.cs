@@ -76,6 +76,7 @@ public class StoreReviewVisibilityTests : ConsentBunitTest
             var hrefs = cut.Find("footer.public-legal").QuerySelectorAll("a").Select(a => a.GetAttribute("href")).ToList();
             Assert.StartsWith("https://legal.lktec.org/", hrefs[0]);
             Assert.Equal(LegalLinks.PublisherImprint, hrefs[1]);
+            Assert.Contains(hrefs[2], new[] { AccessibilityStatementLink.German, AccessibilityStatementLink.English });
         });
     }
 
@@ -92,6 +93,7 @@ public class StoreReviewVisibilityTests : ConsentBunitTest
             var hrefs = cut.FindAll("a").Select(a => a.GetAttribute("href")).ToList();
             Assert.StartsWith("https://legal.lktec.org/", hrefs[0]);
             Assert.Equal(LegalLinks.PublisherImprint, hrefs[1]);
+            Assert.Contains(hrefs[2], new[] { AccessibilityStatementLink.German, AccessibilityStatementLink.English });
         });
     }
 
@@ -113,6 +115,7 @@ public class StoreReviewVisibilityTests : ConsentBunitTest
             Assert.Equal(["https://op.example.org/privacy"], hrefs.Take(1));
             Assert.StartsWith("https://legal.lktec.org/", hrefs[1]);
             Assert.Equal(LegalLinks.PublisherImprint, hrefs[2]);
+            Assert.Contains(hrefs[3], new[] { AccessibilityStatementLink.German, AccessibilityStatementLink.English });
         });
     }
 

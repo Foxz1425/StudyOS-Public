@@ -55,20 +55,29 @@ public class PublicPageLegalFooterTests : ConsentBunitTest
         return links;
     }
 
+    // The publisher's accessibility statement stays in place whatever the operator configured.
+    private static void AssertAccessibilityLink((string Href, string Text) link)
+    {
+        Assert.Contains(link.Href, new[] { AccessibilityStatementLink.German, AccessibilityStatementLink.English });
+        Assert.Equal("AccessibilityStatement", link.Text);
+    }
+
     private static void AssertPublisherDefaults(List<(string Href, string Text)> links)
     {
-        Assert.Equal(2, links.Count);
+        Assert.Equal(3, links.Count);
         Assert.Contains(links[0].Href, new[] { PrivacyPolicyLink.German, PrivacyPolicyLink.English });
         Assert.Equal(LegalLinks.PublisherImprint, links[1].Href);
         Assert.Equal("PublisherImprint", links[1].Text); // the publisher label, not the plain "Imprint" (text keys stand in for the table here)
+        AssertAccessibilityLink(links[2]);
     }
 
     private static void AssertOperatorLinks(List<(string Href, string Text)> links)
     {
-        Assert.Equal(3, links.Count);
+        Assert.Equal(4, links.Count);
         Assert.Equal("https://op.example.org/privacy", links[0].Href);
         Assert.Contains(links[1].Href, new[] { PrivacyPolicyLink.German, PrivacyPolicyLink.English });
         Assert.Equal("https://op.example.org/imprint", links[2].Href);
+        AssertAccessibilityLink(links[3]);
     }
 
     private static readonly LegalLinksDto Operator = new()

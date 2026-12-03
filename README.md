@@ -372,7 +372,7 @@ Server configuration is the ConfigMap/Secret pair in `k8s/01-config-and-secret.y
 
 ### Your own privacy policy and imprint
 
-The app links the publisher's privacy policy (legal.lktec.org) and imprint (lktec.org/impressum) in a footer on every page that does not need an account (sign-in, registration, shared progress links, device-connect pages, the not-found page) and under Setup, About. The publisher's policy covers the app, not your server: whoever runs a server is the controller for the data on it. If you host StudyAtrium for other people, point the links at your own pages:
+The app links the publisher's privacy policy and accessibility statement (legal.lktec.org) and imprint (lktec.org/impressum) in a footer on every page that does not need an account (sign-in, registration, shared progress links, device-connect pages, the not-found page) and under Setup, About. The publisher's policy covers the app, not your server: whoever runs a server is the controller for the data on it. If you host StudyAtrium for other people, point the links at your own pages:
 
 | Environment variable | Meaning |
 | --- | --- |

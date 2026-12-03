@@ -4,7 +4,7 @@
 *@
 @using StudyLife.Client.I18nText
 
-@* The privacy-policy and imprint links, shared by the sign-in/registration pages and the About
+@* The privacy-policy, imprint and accessibility-statement links, shared by the sign-in/registration pages and the About
    section. Without an operator policy: one "Privacy policy" link (the publisher's) and the imprint.
    With one: "Operator privacy policy", "App privacy policy" and the imprint. All open outside the
    app (target=_blank, the mechanism the native shells already handle for the privacy link). *@
@@ -27,6 +27,9 @@
     <span aria-hidden="true"> · </span>
     <a href="@Links.ImprintUrl" target="_blank" rel="noopener noreferrer"
        aria-label="@Label(ImprintText)">@ImprintText</a>
+    <span aria-hidden="true"> · </span>
+    <a href="@Links.AccessibilityUrl" target="_blank" rel="noopener noreferrer"
+       aria-label="@Label(Texts.AccessibilityStatement)">@Texts.AccessibilityStatement</a>
 }
 
 @code {
