@@ -690,7 +690,7 @@ Client-side, its own partial-class file `Calendar.SessionTemplates.razor.cs` ins
 - **Template → session:** a "From template" dropdown at the very top of the session modal (only for new sessions, only when templates exist) takes over course/topic/duration from the chosen template. The **day** the user clicked in the calendar is preserved — only the time is set to the template's `DefaultStartTime` (if present), everything remains normally editable afterward. `DefaultWeekday` is a pure display aid in the template list, not enforced when applying (a deliberate MVP decision: the user already clicks a day in the calendar anyway).
 - **Session → template:** a "Save as template" toggle in the session modal (visible for both new and existing sessions' forms alike) takes over the current form values including `DefaultWeekday`/`DefaultStartTime` automatically from `_formStart` — no separate weekday/time selection needed.
 
-A separate management modal (button next to the ICS-import button, same `.modal-overlay`/`.modal`/`.modal-footer` pattern) shows the saved templates with two-step delete confirmation (inline yes/no per row, same pattern as `_confirmingDelete` in the session modal) — no edit function, only list + delete.
+A separate management modal (button next to the ICS-import button, built on `ModalDialog`, same `.modal-footer` shell) shows the saved templates with two-step delete confirmation (inline yes/no per row, same pattern as `_confirmingDelete` in the session modal) — no edit function, only list + delete.
 
 ## Read-only progress link (`ProgressController.cs`, `Pages/SharedProgress.razor`, route `/shared/{token}`)
 

@@ -141,17 +141,6 @@ input::-webkit-date-and-time-value {
 }
 
 /* Modal */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    backdrop-filter: blur(4px);
-}
-
 .modal {
     background: var(--bg2);
     border: 1px solid var(--border2);
@@ -186,7 +175,7 @@ input::-webkit-date-and-time-value {
 /* Native modal dialog (Shared/ModalDialog.razor). The <dialog> element is only a transparent frame
    around the .modal panel, exactly its size: a click on the <dialog> itself is a click on its
    ::backdrop. The browser centres it in the top layer, above everything (no z-index needed).
-   The backdrop is the same dim and blur as .modal-overlay; ::backdrop does not inherit custom
+   The backdrop is a dim with a blur; ::backdrop does not inherit custom
    properties in every WebKit the app supports, so its colours are written out here. */
 dialog.sl-modal {
     padding: 0;

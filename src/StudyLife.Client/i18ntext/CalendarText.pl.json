@@ -55,7 +55,6 @@
   "TemplateNameRequiredError": "Podaj nazwę szablonu.",
   "TemplateSaveFailed": "Nie udało się zapisać szablonu.",
   "WeekPlanLinkButton": "Drukuj plan tygodnia",
-  "AriaCloseDialog": "Zamknij okno dialogowe",
   "AriaPreviousWeek": "Poprzedni tydzień",
   "AriaNextWeek": "Następny tydzień",
   "NavPreviousHint": "Poprzedni (←)",

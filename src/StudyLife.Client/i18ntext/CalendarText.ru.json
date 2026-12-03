@@ -55,7 +55,6 @@
   "TemplateNameRequiredError": "Введите название шаблона.",
   "TemplateSaveFailed": "Не удалось сохранить шаблон.",
   "WeekPlanLinkButton": "Распечатать план на неделю",
-  "AriaCloseDialog": "Закрыть диалог",
   "AriaPreviousWeek": "Предыдущая неделя",
   "AriaNextWeek": "Следующая неделя",
   "NavPreviousHint": "Назад (←)",

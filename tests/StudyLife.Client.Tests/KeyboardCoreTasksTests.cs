@@ -174,12 +174,12 @@ public class CalendarNewSessionFlowTests : ConsentBunitTest
     public void The_new_session_button_opens_the_create_dialog()
     {
         var cut = Arrange();
-        Assert.Empty(cut.FindAll("[role=dialog]"));
+        Assert.Empty(cut.FindAll("dialog"));
 
         cut.Find("button.cal-new-session").Click();
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[role=dialog]")));
-        Assert.Equal("NewSession", cut.Find("#calendar-session-title").TextContent);
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("dialog")));
+        Assert.Equal("NewSession", cut.Find("dialog .modal-header h3").TextContent);
     }
 }
 

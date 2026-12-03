@@ -55,7 +55,6 @@
   "TemplateNameRequiredError": "Inserisci un nome per il modello.",
   "TemplateSaveFailed": "Non è stato possibile salvare il modello.",
   "WeekPlanLinkButton": "Stampa piano settimanale",
-  "AriaCloseDialog": "Chiudi finestra di dialogo",
   "AriaPreviousWeek": "Settimana precedente",
   "AriaNextWeek": "Settimana successiva",
   "NavPreviousHint": "Precedente (←)",

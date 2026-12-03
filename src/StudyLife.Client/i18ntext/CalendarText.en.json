@@ -55,7 +55,6 @@
   "TemplateNameRequiredError": "Please enter a name for the template.",
   "TemplateSaveFailed": "The template couldn't be saved.",
   "WeekPlanLinkButton": "Print week plan",
-  "AriaCloseDialog": "Close dialog",
   "AriaPreviousWeek": "Previous week",
   "AriaNextWeek": "Next week",
   "NavPreviousHint": "Previous (←)",

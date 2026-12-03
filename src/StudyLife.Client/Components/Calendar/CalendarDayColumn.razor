@@ -18,7 +18,7 @@
         @foreach (var session in Sessions)
         {
             var s = session;
-            <CalendarSessionBlock Session="s" OnClick="ClickFor(s)" />
+            <CalendarSessionBlock @key="s.Id" Session="s" OnClick="ClickFor(s)" />
         }
         @GhostContent
     </div>

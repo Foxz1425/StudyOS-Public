@@ -137,6 +137,19 @@ public class ModalDialogTests : ConsentBunitTest
     }
 
     [Fact]
+    public void ReturnFocusFallback_IsHandedToTheInterop_AndAbsentByDefault()
+    {
+        RenderDialog();
+        var plain = Assert.Single(Ctx.JSInterop.Invocations, i => i.Identifier == OpenCall);
+        Assert.Null(plain.Arguments[2]);
+
+        RenderDialog(p => p.Add(c => c.ReturnFocusFallback, "cal-outer"));
+
+        var withFallback = Ctx.JSInterop.Invocations.Last(i => i.Identifier == OpenCall);
+        Assert.Equal("cal-outer", withFallback.Arguments[2]);
+    }
+
+    [Fact]
     public async Task Escape_RaisesOnClose()
     {
         var cut = RenderDialog();

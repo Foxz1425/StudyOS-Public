@@ -373,7 +373,7 @@
     font-style: italic;
 }
 .btn-delete-programme { flex-shrink: 0; white-space: nowrap; margin-left: auto; }
-/* Delete-confirmation dialog reuses the shared .modal-overlay/.modal/.modal-footer shell
+/* Delete-confirmation dialog is a ModalDialog with the shared .modal/.modal-footer shell
    (see shared.css) - no dedicated CSS needed here. */
 
 /* === Add-study-programme modal (AddStudyProgramModal.razor) === */

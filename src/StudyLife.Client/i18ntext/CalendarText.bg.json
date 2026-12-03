@@ -55,7 +55,6 @@
   "TemplateNameRequiredError": "Моля, въведи име за шаблона.",
   "TemplateSaveFailed": "Шаблонът не можа да бъде запазен.",
   "WeekPlanLinkButton": "Отпечатай седмичния план",
-  "AriaCloseDialog": "Затваряне на диалога",
   "AriaPreviousWeek": "Предишна седмица",
   "AriaNextWeek": "Следваща седмица",
   "NavPreviousHint": "Назад (←)",

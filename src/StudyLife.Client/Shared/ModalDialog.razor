@@ -85,6 +85,12 @@
     /// had it is gone. Left alone, it never refocuses.</summary>
     [Parameter] public object? FocusKey { get; set; }
 
+    /// <summary>The id of a stable element that takes focus on close when the element that opened the
+    /// dialog is gone by then (a grid block that the save re-rendered or removed) and no dialog
+    /// below is left to return to. Without it, or when it is gone too, focus goes to the page's main
+    /// region.</summary>
+    [Parameter] public string? ReturnFocusFallback { get; set; }
+
     /// <summary>Extra CSS classes for the panel (.modal), e.g. a width modifier.</summary>
     [Parameter] public string? Class { get; set; }
 
@@ -129,7 +135,7 @@
         var initial = InitialFocus?.Invoke();
         // An @ref that was never captured has no id and cannot cross the interop boundary.
         object? focusTarget = initial is { Id: not null } element ? element : null;
-        await JS.InvokeVoidAsync("studylifeModal.open", _id, focusTarget);
+        await JS.InvokeVoidAsync("studylifeModal.open", _id, focusTarget, ReturnFocusFallback);
     }
 
     private Task RequestCloseAsync() => OnClose.InvokeAsync();

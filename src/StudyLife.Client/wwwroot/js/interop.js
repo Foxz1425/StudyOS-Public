@@ -873,7 +873,7 @@ window.studylifeConnectivity = (function () {
 // another). Entries are keyed by the dialog's id: on close the element is usually already gone
 // (Blazor removed it), the opener is not.
 window.studylifeModal = (function () {
-    var stack = []; // { id, opener }, top-most last
+    var stack = []; // { id, opener, fallbackId }, top-most last
     var FOCUSABLE = 'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
         'select:not([disabled]), textarea:not([disabled]), iframe, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 
@@ -902,10 +902,10 @@ window.studylifeModal = (function () {
     return {
         // Also called again for a dialog that is already on the stack, when the browser closed it
         // on its own: it is shown again without losing its opener.
-        open: function (id, initialFocus) {
+        open: function (id, initialFocus, fallbackId) {
             var dialog = document.getElementById(id);
             if (!dialog) return;
-            if (indexOf(id) < 0) stack.push({ id: id, opener: document.activeElement });
+            if (indexOf(id) < 0) stack.push({ id: id, opener: document.activeElement, fallbackId: fallbackId || null });
             if (!dialog.open) {
                 if (typeof dialog.showModal === 'function') dialog.showModal();
                 else dialog.setAttribute('open', '');
@@ -927,14 +927,15 @@ window.studylifeModal = (function () {
                 return;
             }
             // The opener is gone (a list row that was removed): into the dialog below, else to the
-            // page's main region. A caller whose natural opener will be gone puts focus on a stable
-            // element before it opens the dialog (MainLayout does that for the speed dial).
+            // element the caller named as its fallback (ModalDialog ReturnFocusFallback), else to the
+            // page's main region. A caller whose natural opener will be gone before the dialog opens
+            // puts focus on a stable element first (MainLayout does that for the speed dial).
             var below = stack.length > 0 ? document.getElementById(stack[stack.length - 1].id) : null;
-            if (below) focusInside(below, null);
-            else {
-                var main = document.getElementById('main-scroll');
-                if (main) main.focus({ preventScroll: true });
-            }
+            if (below) { focusInside(below, null); return; }
+            var fallback = entry.fallbackId ? document.getElementById(entry.fallbackId) : null;
+            if (fallback && fallback.isConnected) { fallback.focus({ preventScroll: true }); return; }
+            var main = document.getElementById('main-scroll');
+            if (main) main.focus({ preventScroll: true });
         },
     };
 })();

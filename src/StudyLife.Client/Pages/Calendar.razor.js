@@ -6,7 +6,7 @@
 // (Services/CalendarNavigation.cs). Touch swiping lives in interop.js (initCalendarSwipe).
 
 const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
-const DIALOG = 'dialog[open], [role="dialog"], [aria-modal="true"], .modal-overlay';
+const DIALOG = 'dialog[open], [role="dialog"], [aria-modal="true"]';
 
 // Focus is inside the grid's own scroll container (#cal-outer, which is itself focusable: a click
 // on the grid and FocusOnNavigate's fallback both land there). The single-letter shortcut "T" is

@@ -55,7 +55,6 @@
   "TemplateNameRequiredError": "Bitte einen Namen für die Vorlage angeben.",
   "TemplateSaveFailed": "Die Vorlage konnte nicht gespeichert werden.",
   "WeekPlanLinkButton": "Wochenplan drucken",
-  "AriaCloseDialog": "Dialog schließen",
   "AriaPreviousWeek": "Vorherige Woche",
   "AriaNextWeek": "Nächste Woche",
   "NavPreviousHint": "Zurück (←)",
