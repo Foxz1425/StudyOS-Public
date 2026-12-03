@@ -39,5 +39,6 @@
   "SkipToContent": "Preskoči na glavno vsebino",
   "DemoBadgeTitle": "Predstavitev samo za branje — spremembe se ob ponovnem nalaganju ponastavijo",
   "NotFoundTitle": "Ni najdeno",
-  "NotFoundText": "Žal na tem naslovu ni ničesar."
+  "NotFoundText": "Žal na tem naslovu ni ničesar.",
+  "SearchResultCount": "Rezultatov: {0}"
 }

@@ -39,5 +39,6 @@
   "SkipToContent": "Liigu põhisisu juurde",
   "DemoBadgeTitle": "Demo ainult lugemiseks — muudatused lähtestatakse uuesti laadimisel",
   "NotFoundTitle": "Ei leitud",
-  "NotFoundText": "Vabandust, sellel aadressil pole midagi."
+  "NotFoundText": "Vabandust, sellel aadressil pole midagi.",
+  "SearchResultCount": "Tulemusi: {0}"
 }

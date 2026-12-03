@@ -38,7 +38,7 @@
         {
             @if (_error != null)
             {
-                <p class="ss-desc" style="color:var(--danger)">@_error</p>
+                <FormMessage Text="@_error" />
             }
             <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1.25rem;">
                 <label class="ss-label" for="link-code">@T.LinkCodeLabel</label>

@@ -66,5 +66,8 @@
   "AriaStartTimer": "Uruchom minutnik",
   "AriaPauseTimer": "Wstrzymaj minutnik",
   "UpNextUnderMinute": "mniej niż minutę",
-  "UpNextMinutes": "one={0} minutę|few={0} minuty|many={0} minut|other={0} minuty"
+  "UpNextMinutes": "one={0} minutę|few={0} minuty|many={0} minut|other={0} minuty",
+  "TimerAnnounceFocus": "Skupienie, runda {0} z {1}",
+  "TimerAnnounceFiveMinutes": "Zostało 5 minut",
+  "TimerAnnounceOneMinute": "Została 1 minuta"
 }

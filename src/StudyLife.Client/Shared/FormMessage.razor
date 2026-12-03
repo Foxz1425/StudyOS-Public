@@ -1,0 +1,34 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@* The one place a message about the result of something the user did is built (WCAG 1.4.1, 3.3.1,
+   4.1.3). An error is role="alert" (spoken at once), a success or an info is role="status"
+   (spoken when the screen reader is idle). The kind shows as an icon AND as text colour, so it
+   never rests on red alone. Nothing here dismisses itself: a failure stays until the user fixes
+   the cause or the owner of the message clears it; a caller may still clear a success after a
+   while. The icon is drawn by CSS (::before with empty alt text, see .form-message in shared.css), so it is decoration and not part of the text; the text carries the meaning. *@
+<p id="@Id" class="@CssClass" role="@Role" @attributes="AdditionalAttributes"><span class="form-message-text">@if (ChildContent is not null){@ChildContent}else{@Text}</span></p>
+
+@code {
+    /// <summary>What the message says about the result.</summary>
+    [Parameter] public FormMessageKind Kind { get; set; } = FormMessageKind.Error;
+
+    /// <summary>The text; use <see cref="ChildContent"/> for markup.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Optional id, so a field can point at its error with aria-describedby.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>Extra CSS classes (spacing).</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>style, data-testid ... pass-through.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string Role => Kind == FormMessageKind.Error ? "alert" : "status";
+
+    private string CssClass => $"form-message form-message-{Kind.ToString().ToLowerInvariant()} {Class}".TrimEnd();
+}

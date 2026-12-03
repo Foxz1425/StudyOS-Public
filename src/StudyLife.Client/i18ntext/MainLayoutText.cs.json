@@ -39,5 +39,6 @@
   "SkipToContent": "Přeskočit na hlavní obsah",
   "DemoBadgeTitle": "Demo jen pro čtení — změny se po opětovném načtení vrátí",
   "NotFoundTitle": "Nenalezeno",
-  "NotFoundText": "Na této adrese bohužel nic není."
+  "NotFoundText": "Na této adrese bohužel nic není.",
+  "SearchResultCount": "Výsledků: {0}"
 }

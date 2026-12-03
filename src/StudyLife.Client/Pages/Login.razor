@@ -29,7 +29,7 @@
         <p class="ss-desc">@T.LoginIntro</p>
         @if (_error != null)
         {
-            <p class="ss-desc" style="color:var(--danger)">@_error</p>
+            <FormMessage Text="@_error" />
         }
         <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1.25rem;">
             <button type="button" class="btn-primary" @onclick="SignInAsync" disabled="@_busy">
@@ -49,7 +49,7 @@
             }
             else
             {
-                <input class="input" style="text-align:center;letter-spacing:0.08em" placeholder="XXXX-XXXX-XXXX-XXXX"
+                <input class="input" style="text-align:center;letter-spacing:0.08em" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="XXXX-XXXX-XXXX-XXXX"
                        autocapitalize="characters" spellcheck="false" autocomplete="one-time-code"
                        @bind="_recoveryCode" @bind:event="oninput"
                        @onkeyup="@(e => { if (e.Key == "Enter") _ = RecoverySignInAsync(); })" />

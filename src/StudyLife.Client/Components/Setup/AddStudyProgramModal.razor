@@ -17,13 +17,10 @@
 
         <!-- Programme name -->
         <div class="field">
-            <label>@T.ProgramNameLabel</label>
-            <input class="input" maxlength="100" placeholder="@T.ProgramNamePlaceholder"
-                   @bind="_name" @bind:event="oninput" />
-            @if (_nameError)
-            {
-                <div class="apm-error">@T.ProgramErrorNameRequired</div>
-            }
+            <FormField Label="@T.ProgramNameLabel" LabelClass="" Error="@(_nameError ? T.ProgramErrorNameRequired : null)" Context="field">
+                <input class="input" maxlength="100" placeholder="@T.ProgramNamePlaceholder" @attributes="field.Attributes"
+                       @bind="_name" @bind:event="oninput" />
+            </FormField>
         </div>
 
         <!-- Elective groups -->
@@ -45,18 +42,19 @@
                 </div>
             }
             <div class="apm-add-group">
-                <input class="input" maxlength="100" placeholder="@T.ProgramGroupNamePlaceholder"
+                <input class="input" maxlength="100" placeholder="@T.ProgramGroupNamePlaceholder" aria-label="@T.ProgramGroupNamePlaceholder"
                        @bind="_newGroupName" @bind:event="oninput" />
                 <div class="field apm-quota-field">
-                    <label>@T.ProgramGroupQuotaLabel</label>
-                    <input class="input" type="number" min="1" max="300" @bind="_newGroupQuota" />
+                    <FormField Label="@T.ProgramGroupQuotaLabel" LabelClass="" Context="field">
+                        <input class="input" type="number" min="1" max="300" @attributes="field.Attributes" @bind="_newGroupQuota" />
+                    </FormField>
                 </div>
                 <button type="button" class="btn-secondary" disabled="@string.IsNullOrWhiteSpace(_newGroupName)"
                         @onclick="AddGroup">@T.ProgramAddGroupButton</button>
             </div>
             @if (_groupError != null)
             {
-                <div class="apm-error">@_groupError</div>
+                <FormMessage Class="apm-error" Text="@_groupError" />
             }
         </div>
 
@@ -102,15 +100,16 @@
 
                     <div class="apm-course-form">
                         <div class="apm-course-form-row">
-                            <input class="input" maxlength="120" placeholder="@T.ProgramCourseNamePlaceholder"
+                            <input class="input" maxlength="120" placeholder="@T.ProgramCourseNamePlaceholder" aria-label="@T.ProgramCourseNamePlaceholder"
                                    @bind="sem.Form.Name" @bind:event="oninput" />
-                            <input class="input apm-input-code" maxlength="20" placeholder="@T.ProgramCourseCodePlaceholder"
+                            <input class="input apm-input-code" maxlength="20" placeholder="@T.ProgramCourseCodePlaceholder" aria-label="@T.ProgramCourseCodePlaceholder"
                                    @bind="sem.Form.Code" />
                         </div>
                         <div class="apm-course-form-row">
                             <div class="field apm-input-ects">
-                                <label>@T.ProgramCourseEctsLabel</label>
-                                <input class="input" type="number" min="1" max="60" @bind="sem.Form.Ects" />
+                                <FormField Label="@T.ProgramCourseEctsLabel" LabelClass="" Context="field">
+                                    <input class="input" type="number" min="1" max="60" @attributes="field.Attributes" @bind="sem.Form.Ects" />
+                                </FormField>
                             </div>
                             <div class="field apm-icon-field">
                                 <label>@T.ProgramCourseIconLabel</label>
@@ -141,17 +140,18 @@
                             @if (_groups.Count > 0)
                             {
                                 <div class="field apm-input-group">
-                                    <label>@T.ProgramCourseGroupLabel</label>
-                                    <select class="select" @bind="sem.Form.Group">
-                                        <option value="">@T.ProgramCourseNoGroupOption</option>
-                                        @foreach (var group in _groups)
-                                        {
-                                            <option value="@group.Name">@group.Name</option>
-                                        }
-                                    </select>
+                                    <FormField Label="@T.ProgramCourseGroupLabel" LabelClass="" Context="field">
+                                        <select class="select" @attributes="field.Attributes" @bind="sem.Form.Group">
+                                            <option value="">@T.ProgramCourseNoGroupOption</option>
+                                            @foreach (var group in _groups)
+                                            {
+                                                <option value="@group.Name">@group.Name</option>
+                                            }
+                                        </select>
+                                    </FormField>
                                 </div>
                             }
-                            <input class="input" maxlength="300" placeholder="@T.ProgramCourseTopicsPlaceholder"
+                            <input class="input" maxlength="300" placeholder="@T.ProgramCourseTopicsPlaceholder" aria-label="@T.ProgramCourseTopicsPlaceholder"
                                    @bind="sem.Form.Topics" />
                         </div>
                         <div class="apm-course-form-actions">
@@ -164,7 +164,7 @@
             <button type="button" class="btn-secondary apm-add-semester" @onclick="AddSemester">+ @T.ProgramAddSemesterButton</button>
             @if (_coursesError)
             {
-                <div class="apm-error">@T.ProgramErrorNoCourses</div>
+                <FormMessage Class="apm-error" Text="@T.ProgramErrorNoCourses" />
             }
         </div>
 
@@ -172,7 +172,7 @@
         <div class="apm-summary">@Plural.Format(T.ProgramSummaryLabel, TotalCourseCount, TotalCreditableEcts)</div>
         @if (_submitError)
         {
-            <div class="apm-error">@T.ProgramErrorCreateFailed</div>
+            <FormMessage Class="apm-error" Text="@T.ProgramErrorCreateFailed" />
         }
     </div>
     <div class="modal-footer">

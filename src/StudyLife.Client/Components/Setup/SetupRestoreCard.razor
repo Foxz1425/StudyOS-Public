@@ -44,7 +44,7 @@
     else
     {
         <div class="toggle-row" style="gap:0.75rem;flex-wrap:wrap;align-items:center">
-            <InputFile OnChange="OnFileSelected" accept=".db" disabled="@_uploading" />
+            <InputFile OnChange="OnFileSelected" accept=".db" disabled="@_uploading" aria-label="@T.RestoreHeading" />
             <button type="button" class="btn-danger" disabled="@(_selectedFile == null || _uploading)"
                     @onclick="() => _confirming = true">
                 @T.RestoreUploadButton
@@ -54,7 +54,7 @@
 
     @if (_error != null)
     {
-        <p class="ss-desc" style="color:var(--danger)">@_error</p>
+        <FormMessage Text="@_error" />
     }
 </div>
 
@@ -69,7 +69,7 @@
             @if (_needsPassword)
             {
                 <p class="ss-desc" style="color:var(--warning)">@T.RestoreEncryptedPrompt</p>
-                <input class="input" type="password" placeholder="@T.RestorePasswordPlaceholder"
+                <input class="input" type="password" placeholder="@T.RestorePasswordPlaceholder" aria-label="@T.RestorePasswordPlaceholder"
                        @bind="_password" @bind:event="oninput" disabled="@_uploading" />
             }
         </div>

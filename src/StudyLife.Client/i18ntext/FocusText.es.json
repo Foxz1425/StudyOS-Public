@@ -66,5 +66,8 @@
   "AriaStartTimer": "Iniciar temporizador",
   "AriaPauseTimer": "Pausar temporizador",
   "UpNextUnderMinute": "menos de un minuto",
-  "UpNextMinutes": "one={0} minuto|other={0} minutos"
+  "UpNextMinutes": "one={0} minuto|other={0} minutos",
+  "TimerAnnounceFocus": "Enfoque, ronda {0} de {1}",
+  "TimerAnnounceFiveMinutes": "Quedan 5 minutos",
+  "TimerAnnounceOneMinute": "Queda 1 minuto"
 }

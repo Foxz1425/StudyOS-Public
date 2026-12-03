@@ -5,17 +5,19 @@
 <ModalDialog Open="true" Title="@string.Format(TitleFormat, CourseName)" OnClose="() => OnSkip.InvokeAsync()" CloseOnBackdrop="true">
     <div class="modal-body">
         <div class="field">
-            <label>@GradeOptionalLabel</label>
-            <input type="text" inputmode="decimal" class="input input-sm"
-                   placeholder="@LocalNumber.Localize(GradePlaceholder)" value="@LocalNumber.GradeInput(GradeDraft)"
-                   @onchange="e => GradeDraftChanged.InvokeAsync(LocalNumber.TryParseGrade(e.Value?.ToString(), out var v) ? v : (decimal?)null)" />
+            <FormField Label="@GradeOptionalLabel" LabelClass="" Context="field">
+                <input type="text" inputmode="decimal" class="input input-sm" @attributes="field.Attributes"
+                       placeholder="@LocalNumber.Localize(GradePlaceholder)" value="@LocalNumber.GradeInput(GradeDraft)"
+                       @onchange="e => GradeDraftChanged.InvokeAsync(LocalNumber.TryParseGrade(e.Value?.ToString(), out var v) ? v : (decimal?)null)" />
+            </FormField>
         </div>
         <div class="field">
-            <label>@CompletionNoteLabel</label>
-            <textarea class="input note-textarea"
-                      placeholder="@CompletionNotePlaceholder"
-                      value="@NoteDraft"
-                      @oninput='e => NoteDraftChanged.InvokeAsync(e.Value?.ToString() ?? "")'></textarea>
+            <FormField Label="@CompletionNoteLabel" LabelClass="" Context="field">
+                <textarea class="input note-textarea" @attributes="field.Attributes"
+                          placeholder="@CompletionNotePlaceholder"
+                          value="@NoteDraft"
+                          @oninput='e => NoteDraftChanged.InvokeAsync(e.Value?.ToString() ?? "")'></textarea>
+            </FormField>
         </div>
     </div>
     <div class="modal-footer">

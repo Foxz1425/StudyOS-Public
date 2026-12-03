@@ -1,0 +1,87 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@* The one place a labelled form field is built (WCAG 1.3.1, 3.3.1, 3.3.2, 4.1.2; Voice Control "Tap
+   <label>"). It owns the id, so the visible <label for> is bound to the control and a screen reader
+   names the field; a hint and an error are linked with aria-describedby, and an error also sets
+   aria-invalid and is shown by text plus an icon (FormMessage), not by colour alone.
+
+   The control itself stays the caller's (input, select, textarea, InputText ...), so every kind of
+   field and every @bind keeps working: put the field's attributes on it with
+   @attributes="field.Attributes":
+
+       <FormField Label="@T.Course" Error="@_courseError" Hint="@T.CourseHint" Context="field">
+           <select class="select" @attributes="field.Attributes" @bind="_course">...</select>
+       </FormField>
+
+   The wrapper is display:contents, so label, control, hint and error stay direct layout children
+   of the caller's flex or grid exactly like the bare label and input were. A field that has no
+   room for a visible label (the search box, the chat input) does not use this component: it gets
+   an aria-label that repeats its placeholder, so Voice Control can still target it. *@
+<div class="form-field @Class">
+    <label class="@LabelClass" for="@_id">@Label</label>
+    @ChildContent(_context)
+    @if (!string.IsNullOrEmpty(Hint))
+    {
+        <p id="@_hintId" class="ss-desc form-field-hint">@Hint</p>
+    }
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <FormMessage Id="@_errorId" Kind="FormMessageKind.Error" Class="form-field-error" Text="@Error" />
+    }
+</div>
+
+@code {
+    private static int _nextId;
+
+    private string _id = "";
+    private string _hintId = "";
+    private string _errorId = "";
+    private FormFieldContext _context = new("", null, false);
+
+    /// <summary>The visible label. Required: every field has one.</summary>
+    [Parameter, EditorRequired] public string? Label { get; set; }
+
+    /// <summary>Optional help text under the field (aria-describedby).</summary>
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>The error of this field, or empty. Sets aria-invalid and is announced as an alert.</summary>
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>Marks the field invalid (aria-invalid) without an error text of its own: for a form that
+    /// shows one summary message for several fields, like the registration form.</summary>
+    [Parameter] public bool Invalid { get; set; }
+
+    /// <summary>A fixed id, for a field that script, a test or a deep link reaches by id. Default:
+    /// generated, unique per field.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>CSS class of the label (default: the settings label).</summary>
+    [Parameter] public string LabelClass { get; set; } = "ss-label";
+
+    /// <summary>Extra class on the wrapper.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>The control, given what it must carry (id, describedby, invalid).</summary>
+    [Parameter, EditorRequired] public RenderFragment<FormFieldContext> ChildContent { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        var number = Interlocked.Increment(ref _nextId);
+        _id = $"ff-{number}";
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrEmpty(Id)) _id = Id;
+        _hintId = _id + "-hint";
+        _errorId = _id + "-error";
+        var describedBy = string.Join(' ', new[]
+        {
+            string.IsNullOrEmpty(Hint) ? null : _hintId,
+            string.IsNullOrEmpty(Error) ? null : _errorId,
+        }.Where(s => s is not null));
+        _context = new FormFieldContext(_id, describedBy.Length == 0 ? null : describedBy, Invalid || !string.IsNullOrEmpty(Error));
+    }
+}

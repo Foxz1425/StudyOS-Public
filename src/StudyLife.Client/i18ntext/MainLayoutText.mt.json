@@ -39,5 +39,6 @@
   "SkipToContent": "Aqbeż għall-kontenut ewlieni",
   "DemoBadgeTitle": "Demo għall-qari biss — il-bidliet jerġgħu jiġu rrisettjati meta terġa' tgħabbi",
   "NotFoundTitle": "Ma nstabx",
-  "NotFoundText": "Jiddispjaċina, m'hemm xejn f'dan l-indirizz."
+  "NotFoundText": "Jiddispjaċina, m'hemm xejn f'dan l-indirizz.",
+  "SearchResultCount": "Riżultati: {0}"
 }

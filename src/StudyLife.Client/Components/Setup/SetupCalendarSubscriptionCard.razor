@@ -26,7 +26,7 @@
     {
         case OneTimeLinkView.Shown:
             <div class="field-row">
-                <input class="input" readonly value="@IcsUrl" />
+                <input class="input" readonly value="@IcsUrl" aria-label="@T.CalendarSubscriptionHeading" />
                 <button type="button" class="btn-secondary" @onclick="CopyUrl" style="flex-shrink:0">
                     @(_copied ? $"✓ {T.Copied}" : T.Copy)
                 </button>
@@ -34,7 +34,7 @@
                     @(_regenerateSuccess ? $"✓ {T.CalendarRegenerateSuccess}" : T.CalendarRegenerateButton)
                 </button>
             </div>
-            <p class="ss-desc" role="status">@T.LinkShownOnceNotice</p>
+            <FormMessage Kind="FormMessageKind.Info" Text="@T.LinkShownOnceNotice" />
             break;
         case OneTimeLinkView.Hidden:
             <p class="ss-desc">@T.LinkHiddenNotice</p>

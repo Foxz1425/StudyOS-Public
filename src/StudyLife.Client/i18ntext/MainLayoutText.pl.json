@@ -39,5 +39,6 @@
   "SkipToContent": "Przejdź do głównej treści",
   "DemoBadgeTitle": "Demo tylko do odczytu — zmiany są resetowane po przeładowaniu",
   "NotFoundTitle": "Nie znaleziono",
-  "NotFoundText": "Przepraszamy, pod tym adresem nic nie ma."
+  "NotFoundText": "Przepraszamy, pod tym adresem nic nie ma.",
+  "SearchResultCount": "Wyniki: {0}"
 }

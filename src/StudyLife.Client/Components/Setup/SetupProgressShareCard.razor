@@ -27,7 +27,7 @@
     @if (View == OneTimeLinkView.Shown)
     {
         <div class="field-row" style="flex-wrap:wrap">
-            <input class="input" readonly value="@ShareUrl" />
+            <input class="input" readonly value="@ShareUrl" aria-label="@T.ProgressShareHeading" />
             <button type="button" class="btn-secondary" @onclick="CopyUrl" style="flex-shrink:0">
                 @(_copied ? $"✓ {T.Copied}" : T.Copy)
             </button>
@@ -38,7 +38,7 @@
                 @(_regenerateSuccess ? $"✓ {T.ProgressShareRegenerateSuccess}" : T.ProgressShareRegenerateButton)
             </button>
         </div>
-        <p class="ss-desc" role="status">@T.LinkShownOnceNotice</p>
+        <FormMessage Kind="FormMessageKind.Info" Text="@T.LinkShownOnceNotice" />
     }
     else if (View == OneTimeLinkView.Hidden)
     {

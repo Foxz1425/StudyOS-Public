@@ -28,11 +28,11 @@
         <h1>@T.ConnectClientHeading</h1>
         @if (_invalidRequest)
         {
-            <p class="ss-desc" style="color:var(--danger)">@T.ConnectInvalidRequest</p>
+            <FormMessage Text="@T.ConnectInvalidRequest" />
         }
         else if (_notRegistered)
         {
-            <p class="ss-desc" style="color:var(--danger)">@T.ConnectClientNotRegistered</p>
+            <FormMessage Text="@T.ConnectClientNotRegistered" />
         }
         else
         {
@@ -57,13 +57,11 @@
             }
             @if (_error != null)
             {
-                <p class="ss-desc" style="color:var(--danger)">@_error</p>
+                <FormMessage Text="@_error" />
             }
             @if (_clientInfo is not null && _clientInfo.Approval != OAuthClientApprovalStates.Approved)
             {
-                <p class="ss-desc" style="color:var(--danger)" data-testid="consent-not-approved">
-                    @(_clientInfo.Approval == OAuthClientApprovalStates.Rejected ? T.ConnectClientRejected : T.ConnectClientPendingApproval)
-                </p>
+                <FormMessage data-testid="consent-not-approved" Text="@(_clientInfo.Approval == OAuthClientApprovalStates.Rejected ? T.ConnectClientRejected : T.ConnectClientPendingApproval)" />
                 <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1.25rem;">
                     <button type="button" class="btn-secondary" @onclick="Cancel">@T.ConnectCancelButton</button>
                 </div>

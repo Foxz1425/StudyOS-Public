@@ -50,10 +50,11 @@
 
     <!-- Inactivity Threshold Days -->
     <div class="field">
-        <label>@InactivityThresholdDaysLabel</label>
-        <input class="input input-sm" type="number" value="@InactivityThresholdDays"
+        <FormField Label="@InactivityThresholdDaysLabel" LabelClass="" Context="field">
+        <input @attributes="field.Attributes" class="input input-sm" type="number" value="@InactivityThresholdDays"
                @onchange="e => InactivityThresholdDaysChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var v) ? v : InactivityThresholdDays)"
                min="1" max="30" />
+        </FormField>
     </div>
 </div>
 

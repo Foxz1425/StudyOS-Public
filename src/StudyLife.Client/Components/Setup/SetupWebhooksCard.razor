@@ -36,7 +36,7 @@
     @if (!string.IsNullOrEmpty(_generatedKey))
     {
         <div class="field-row" style="flex-wrap:wrap">
-            <input class="input" readonly value="@_generatedKey" />
+            <input class="input" readonly value="@_generatedKey" aria-label="@T.WebhooksHeading" />
             <button type="button" class="btn-secondary" style="flex-shrink:0" @onclick="CopyKey">
                 @(_copied ? $"✓ {T.Copied}" : T.Copy)
             </button>
@@ -45,7 +45,7 @@
     }
 
     <div class="field-row" style="flex-wrap:wrap">
-        <input class="input" placeholder="@T.WebhooksKeyNamePlaceholder" @bind="_newKeyName" @bind:event="oninput" disabled="@_busy" />
+        <input class="input" placeholder="@T.WebhooksKeyNamePlaceholder" aria-label="@T.WebhooksKeyNamePlaceholder" @bind="_newKeyName" @bind:event="oninput" disabled="@_busy" />
         <button type="button" class="btn-secondary" style="flex-shrink:0" @onclick="Generate" disabled="@(_busy || string.IsNullOrWhiteSpace(_newKeyName))">
             @(_busy ? "…" : T.WebhooksKeyGenerateButton)
         </button>

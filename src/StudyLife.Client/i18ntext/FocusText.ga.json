@@ -66,5 +66,8 @@
   "AriaStartTimer": "Tosaigh an t-amadóir",
   "AriaPauseTimer": "Cuir an t-amadóir ar sos",
   "UpNextUnderMinute": "níos lú ná nóiméad",
-  "UpNextMinutes": "{0} nóiméad"
+  "UpNextMinutes": "{0} nóiméad",
+  "TimerAnnounceFocus": "Fócas, babhta {0} as {1}",
+  "TimerAnnounceFiveMinutes": "5 nóiméad fágtha",
+  "TimerAnnounceOneMinute": "1 nóiméad fágtha"
 }

@@ -5,7 +5,7 @@
 @using StudyLife.Shared
 
 <div class="cal-filter-row">
-    <input class="input" type="text" placeholder="@SearchPlaceholder" value="@SearchQuery"
+    <input class="input" type="text" placeholder="@SearchPlaceholder" aria-label="@SearchPlaceholder" value="@SearchQuery"
            @oninput="e => SearchQueryChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)" />
     @if (Courses.Count > 0)
     {

@@ -39,5 +39,6 @@
   "SkipToContent": "Naar de hoofdinhoud",
   "DemoBadgeTitle": "Alleen-lezen demo — wijzigingen worden bij herladen teruggezet",
   "NotFoundTitle": "Niet gevonden",
-  "NotFoundText": "Sorry, er is niets op dit adres."
+  "NotFoundText": "Sorry, er is niets op dit adres.",
+  "SearchResultCount": "Resultaten: {0}"
 }

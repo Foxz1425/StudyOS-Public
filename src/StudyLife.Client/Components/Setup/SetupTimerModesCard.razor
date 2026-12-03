@@ -27,23 +27,26 @@
 
     @if (!string.IsNullOrEmpty(_error))
     {
-        <div style="color:var(--danger);font-size:0.8rem;margin-bottom:0.5rem">⚠️ @_error</div>
+        <FormMessage Text="@_error" style="font-size:0.8rem;margin-bottom:0.5rem" />
     }
     <div class="field" style="margin-bottom:0.75rem">
-        <input class="input input-sm" maxlength="24" placeholder="@NamePlaceholder" @bind="_name" @bind:event="oninput" @bind:after="ClearError" />
+        <input class="input input-sm" maxlength="24" placeholder="@NamePlaceholder" aria-label="@NamePlaceholder" @bind="_name" @bind:event="oninput" @bind:after="ClearError" />
     </div>
     <div class="field-row" style="margin-bottom:0.75rem">
         <div class="field">
-            <label>@FocusLabel</label>
-            <input class="input input-sm" type="number" min="@TimerModeCatalog.MinFocusMinutes" max="@TimerModeCatalog.MaxFocusMinutes" @bind="_focusMinutes" @bind:after="ClearError" />
+            <FormField Label="@FocusLabel" LabelClass="" Context="field">
+                <input @attributes="field.Attributes" class="input input-sm" type="number" min="@TimerModeCatalog.MinFocusMinutes" max="@TimerModeCatalog.MaxFocusMinutes" @bind="_focusMinutes" @bind:after="ClearError" />
+            </FormField>
         </div>
         <div class="field">
-            <label>@BreakLabel</label>
-            <input class="input input-sm" type="number" min="@TimerModeCatalog.MinBreakMinutes" max="@TimerModeCatalog.MaxBreakMinutes" @bind="_breakMinutes" @bind:after="ClearError" />
+            <FormField Label="@BreakLabel" LabelClass="" Context="field">
+                <input @attributes="field.Attributes" class="input input-sm" type="number" min="@TimerModeCatalog.MinBreakMinutes" max="@TimerModeCatalog.MaxBreakMinutes" @bind="_breakMinutes" @bind:after="ClearError" />
+            </FormField>
         </div>
         <div class="field">
-            <label>@RoundsLabel</label>
-            <input class="input input-sm" type="number" min="@TimerModeCatalog.MinRounds" max="@TimerModeCatalog.MaxRounds" @bind="_rounds" @bind:after="ClearError" />
+            <FormField Label="@RoundsLabel" LabelClass="" Context="field">
+                <input @attributes="field.Attributes" class="input input-sm" type="number" min="@TimerModeCatalog.MinRounds" max="@TimerModeCatalog.MaxRounds" @bind="_rounds" @bind:after="ClearError" />
+            </FormField>
         </div>
     </div>
     <button type="button" class="btn-secondary" disabled="@string.IsNullOrWhiteSpace(_name)" @onclick="Add">@AddButtonText</button>

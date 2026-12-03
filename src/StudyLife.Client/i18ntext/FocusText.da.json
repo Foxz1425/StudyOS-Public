@@ -66,5 +66,8 @@
   "AriaStartTimer": "Start timer",
   "AriaPauseTimer": "Sæt timer på pause",
   "UpNextUnderMinute": "mindre end et minut",
-  "UpNextMinutes": "one={0} minut|other={0} minutter"
+  "UpNextMinutes": "one={0} minut|other={0} minutter",
+  "TimerAnnounceFocus": "Fokus, runde {0} af {1}",
+  "TimerAnnounceFiveMinutes": "5 minutter tilbage",
+  "TimerAnnounceOneMinute": "1 minut tilbage"
 }

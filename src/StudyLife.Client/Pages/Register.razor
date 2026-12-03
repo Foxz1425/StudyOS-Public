@@ -35,7 +35,7 @@
         }
         @if (_error != null)
         {
-            <p class="ss-desc" role="alert" style="color:var(--danger)">@_error</p>
+            <FormMessage Text="@_error" />
         }
         <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1.25rem;">
             @if (_passwordOffered && P is not null)
@@ -54,39 +54,34 @@
                     </label>
                 </fieldset>
             }
-            <label class="ss-label" for="register-name">@T.DisplayNameLabel</label>
-            <input id="register-name" class="input" type="text" maxlength="100" autocomplete="nickname" @ref="_nameInput"
-                   aria-invalid="@AriaInvalid(RegistrationField.DisplayName)"
-                   placeholder="@T.DisplayNamePlaceholder" @bind="_displayName" @bind:event="oninput" />
+            <FormField Label="@T.DisplayNameLabel" Id="register-name" Invalid="@IsMissing(RegistrationField.DisplayName)" Context="field">
+                <input class="input" type="text" maxlength="100" autocomplete="nickname" @ref="_nameInput" @attributes="field.Attributes"
+                       placeholder="@T.DisplayNamePlaceholder" @bind="_displayName" @bind:event="oninput" />
+            </FormField>
             @if (string.IsNullOrEmpty(_inviteToken))
             {
                 @* A setup code only exists for the very first registration of an unclaimed installation;
                    whoever follows an invite link never needs it (and the page must not reveal whether the
                    installation is claimed, so there is no lookup - the invite alone decides). *@
-                <label class="ss-label" for="register-setup-secret">@T.SetupSecretLabel</label>
-                <input id="register-setup-secret" class="input" type="text" maxlength="20"
-                       placeholder="@T.SetupSecretPlaceholder" @bind="_setupSecret" @bind:event="oninput" />
-                @if (!NativeAuth.IsAvailable)
-                {
-                    @* "Find the code in the server logs" is advice for whoever runs the server in a browser. *@
-                    <p class="ss-desc" style="font-size:0.8rem; margin-top:-0.5rem;">@T.SetupSecretHint</p>
-                }
+                @* "Find the code in the server logs" is advice for whoever runs the server in a browser. *@
+                <FormField Label="@T.SetupSecretLabel" Id="register-setup-secret" Hint="@(NativeAuth.IsAvailable ? null : T.SetupSecretHint)" Context="field">
+                    <input class="input" type="text" maxlength="20" @attributes="field.Attributes"
+                           placeholder="@T.SetupSecretPlaceholder" @bind="_setupSecret" @bind:event="oninput" />
+                </FormField>
             }
             @if (_usePassword && P is not null)
             {
                 <form @onsubmit="RegisterWithPasswordAsync" style="display:flex; flex-direction:column; gap:0.5rem;">
-                    <label class="ss-label" for="register-username">@P.UsernameLabel</label>
-                    <input id="register-username" name="username" class="input" type="text" autocomplete="username"
-                           autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64"
-                           aria-describedby="register-username-hint" @ref="_usernameInput"
-                           aria-invalid="@AriaInvalid(RegistrationField.Username)" @bind="_username" @bind:event="oninput" />
-                    <p class="ss-desc" id="register-username-hint" style="font-size:0.8rem; margin-top:0">@P.UsernameHint</p>
-                    <label class="ss-label" for="register-password">@P.PasswordLabel</label>
-                    <input id="register-password" name="new-password" class="input" type="@(_showPassword ? "text" : "password")"
-                           autocomplete="new-password" maxlength="512" aria-describedby="register-password-hint" @ref="_passwordInput"
-                           aria-invalid="@AriaInvalid(RegistrationField.Password)"
-                           @bind="_password" @bind:event="oninput" />
-                    <p class="ss-desc" id="register-password-hint" style="font-size:0.8rem; margin-top:0">@P.PasswordHint</p>
+                    <FormField Label="@P.UsernameLabel" Id="register-username" Hint="@P.UsernameHint" Invalid="@IsMissing(RegistrationField.Username)" Context="field">
+                        <input name="username" class="input" type="text" autocomplete="username"
+                               autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64"
+                               @ref="_usernameInput" @attributes="field.Attributes" @bind="_username" @bind:event="oninput" />
+                    </FormField>
+                    <FormField Label="@P.PasswordLabel" Id="register-password" Hint="@P.PasswordHint" Invalid="@IsMissing(RegistrationField.Password)" Context="field">
+                        <input name="new-password" class="input" type="@(_showPassword ? "text" : "password")"
+                               autocomplete="new-password" maxlength="512" @ref="_passwordInput"
+                               @attributes="field.Attributes" @bind="_password" @bind:event="oninput" />
+                    </FormField>
                     <label class="toggle-row" style="gap:0.5rem; font-size:0.85rem;">
                         <input type="checkbox" @bind="_showPassword" />
                         <span>@P.ShowPassword</span>
@@ -168,7 +163,7 @@
         return Task.CompletedTask;
     }
 
-    private string? AriaInvalid(RegistrationField field) => _missing.Contains(field) ? "true" : null;
+    private bool IsMissing(RegistrationField field) => _missing.Contains(field);
 
     /// <summary>Checks the required fields for the chosen method (one validator for both paths).
     /// On a gap: names the missing fields inline, marks them aria-invalid and moves focus to the

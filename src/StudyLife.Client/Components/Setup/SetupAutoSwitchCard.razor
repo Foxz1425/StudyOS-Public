@@ -9,10 +9,11 @@
     @if (AutoSwitchFocus)
     {
         <div class="field" style="margin-top:1rem">
-            <label>@MinutesBeforeLabel</label>
-            <input type="number" value="@MinutesBefore"
+            <FormField Label="@MinutesBeforeLabel" LabelClass="" Context="field">
+            <input @attributes="field.Attributes" type="number" value="@MinutesBefore"
                    @onchange="e => MinutesBeforeChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var v) ? v : MinutesBefore)"
                    min="0" max="30" class="input input-sm" />
+            </FormField>
         </div>
     }
 </div>

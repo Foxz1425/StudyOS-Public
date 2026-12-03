@@ -58,7 +58,7 @@
     <div class="cal-outer fab-scroll-end" id="cal-outer" tabindex="-1">
         @if (_gridLoading)
         {
-            <div class="sl-skeleton sl-skeleton-xl" aria-hidden="true"></div>
+            <SkeletonRegion><div class="sl-skeleton sl-skeleton-xl" aria-hidden="true"></div></SkeletonRegion>
         }
         else
         {
@@ -114,46 +114,51 @@
         <div class="modal-body" @onclick="() => _confirmingDelete = false">
             @if (!string.IsNullOrEmpty(_formError))
             {
-                <div style="color:var(--danger);margin-bottom:0.75rem;font-size:0.875rem">⚠️ @_formError</div>
+                <FormMessage Text="@_formError" style="margin-bottom:0.75rem;font-size:0.875rem" />
             }
             @if (!string.IsNullOrEmpty(_formWarning))
             {
-                <div class="warning-banner">⚠️ @_formWarning</div>
+                <FormMessage Kind="FormMessageKind.Info" Class="warning-banner" Text="@_formWarning" />
             }
             @if ((_editSession == null || _editSession.Id == 0) && _templates.Count > 0)
             {
                 <div class="field">
-                    <label>@T.FromTemplateLabel</label>
-                    <select @bind="_selectedTemplateId" @bind:after="ApplyTemplate" class="select">
+                    <FormField Label="@T.FromTemplateLabel" LabelClass="" Context="field">
+                    <select @bind="_selectedTemplateId" @attributes="field.Attributes" @bind:after="ApplyTemplate" class="select">
                         <option value="0">@T.FromTemplateNoneOption</option>
                         @foreach (var t in _templates)
                         {
                             <option value="@t.Id">@t.Name</option>
                         }
                     </select>
+                    </FormField>
                 </div>
             }
             <div class="field">
-                <label>@T.Course</label>
-                <select @bind="_formCourseId" @bind:after="OnFormFieldChanged" class="select">
+                <FormField Label="@T.Course" LabelClass="" Context="field">
+                <select @bind="_formCourseId" @attributes="field.Attributes" @bind:after="OnFormFieldChanged" class="select">
                     @foreach (var c in _courses)
                     {
                         <option value="@c.Id">@c.Icon @c.Name</option>
                     }
                 </select>
+                </FormField>
             </div>
             <div class="field">
-                <label>@T.TopicOptional</label>
-                <input type="text" @bind="_formTopic" @bind:after="OnFormFieldChanged" class="input" placeholder="@T.TopicPlaceholder" />
+                <FormField Label="@T.TopicOptional" LabelClass="" Context="field">
+                <input type="text" @attributes="field.Attributes" @bind="_formTopic" @bind:after="OnFormFieldChanged" class="input" placeholder="@T.TopicPlaceholder" />
+                </FormField>
             </div>
             <div class="field-row">
                 <div class="field">
-                    <label>@T.Start</label>
-                    <input type="datetime-local" @bind="_formStart" @bind:after="OnFormFieldChanged" class="input" min="@Clock.LocalNow().ToString("yyyy-MM-ddTHH:mm")" />
+                    <FormField Label="@T.Start" LabelClass="" Context="field">
+                    <input type="datetime-local" @attributes="field.Attributes" @bind="_formStart" @bind:after="OnFormFieldChanged" class="input" min="@Clock.LocalNow().ToString("yyyy-MM-ddTHH:mm")" />
+                    </FormField>
                 </div>
                 <div class="field">
-                    <label>@T.End</label>
-                    <input type="datetime-local" @bind="_formEnd" @bind:after="OnFormFieldChanged" class="input" min="@Clock.LocalNow().ToString("yyyy-MM-ddTHH:mm")" />
+                    <FormField Label="@T.End" LabelClass="" Context="field">
+                    <input type="datetime-local" @attributes="field.Attributes" @bind="_formEnd" @bind:after="OnFormFieldChanged" class="input" min="@Clock.LocalNow().ToString("yyyy-MM-ddTHH:mm")" />
+                    </FormField>
                 </div>
             </div>
             <div class="field field-save-template">
@@ -164,13 +169,13 @@
                 else
                 {
                     <div class="save-template-form">
-                        <input type="text" @bind="_newTemplateName" class="input" placeholder="@T.TemplateNamePlaceholder" />
+                        <input type="text" @bind="_newTemplateName" class="input" placeholder="@T.TemplateNamePlaceholder" aria-label="@T.TemplateNamePlaceholder" />
                         <button type="button" class="btn-primary btn-sm" @onclick="ConfirmSaveAsTemplateAsync">@T.Save</button>
                         <button type="button" class="btn-secondary btn-sm" @onclick="ToggleSaveAsTemplateForm">@T.Cancel</button>
                     </div>
                     @if (!string.IsNullOrEmpty(_templateFormError))
                     {
-                        <div style="color:var(--danger);font-size:0.8rem;margin-top:0.35rem">⚠️ @_templateFormError</div>
+                        <FormMessage Text="@_templateFormError" style="font-size:0.8rem;margin-top:0.35rem" />
                     }
                 }
             </div>
@@ -225,10 +230,10 @@
             @if (_importStep == "upload")
             {
                 <p class="ss-desc">@T.ImportIcsDescription</p>
-                <InputFile OnChange="OnImportFileSelected" accept=".ics" disabled="@_importBusy" />
+                <InputFile OnChange="OnImportFileSelected" accept=".ics" aria-label="@T.ImportIcsTitle" disabled="@_importBusy" />
                 @if (_importError != null)
                 {
-                    <div style="color:var(--danger);font-size:0.875rem">⚠️ @_importError</div>
+                    <FormMessage Text="@_importError" style="font-size:0.875rem" />
                 }
             }
             else if (_importStep == "review")
@@ -239,7 +244,7 @@
                     {
                         var c = candidate;
                         <div class="import-review-row">
-                            <input type="checkbox" @bind="c.Selected" />
+                            <input type="checkbox" aria-label="@(string.IsNullOrWhiteSpace(c.Event.Title) ? T.ImportUntitledEvent : c.Event.Title)" @bind="c.Selected" />
                             <div class="import-review-info">
                                 <div class="import-review-title">@(string.IsNullOrWhiteSpace(c.Event.Title) ? T.ImportUntitledEvent : c.Event.Title)</div>
                                 <div class="import-review-time">@($"{LocalDate.Weekday(c.Event.StartTime, true)}, {LocalDate.DateAndTime(c.Event.StartTime)}") – @LocalDate.Time(c.Event.EndTime)</div>
@@ -248,7 +253,7 @@
                                     <div class="import-review-warning">⚠️ @T.ImportRecurrenceWarning</div>
                                 }
                             </div>
-                            <select class="select" @bind="c.CourseId" disabled="@(!c.Selected)">
+                            <select class="select" aria-label="@T.Course" @bind="c.CourseId" disabled="@(!c.Selected)">
                                 @foreach (var course in _courses)
                                 {
                                     <option value="@course.Id">@course.Icon @course.Name</option>
@@ -260,7 +265,7 @@
             }
             else if (_importStep == "done")
             {
-                <p class="ss-desc">✅ @_importSummary</p>
+                <FormMessage Kind="FormMessageKind.Success" Text="@_importSummary" />
             }
         </div>
         <div class="modal-footer">

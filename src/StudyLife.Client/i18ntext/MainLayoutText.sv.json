@@ -39,5 +39,6 @@
   "SkipToContent": "Hoppa till huvudinnehållet",
   "DemoBadgeTitle": "Skrivskyddad demo — ändringar återställs vid omladdning",
   "NotFoundTitle": "Hittades inte",
-  "NotFoundText": "Tyvärr finns det inget på den här adressen."
+  "NotFoundText": "Tyvärr finns det inget på den här adressen.",
+  "SearchResultCount": "Resultat: {0}"
 }

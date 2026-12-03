@@ -7,14 +7,16 @@
     <p class="ss-desc">@Desc</p>
     <div class="field-row">
         <div class="field">
-            <label>@MinLabel</label>
-            <input class="input input-sm" type="number" value="@MinHours" min="1" max="400"
+            <FormField Label="@MinLabel" LabelClass="" Context="field">
+            <input @attributes="field.Attributes" class="input input-sm" type="number" value="@MinHours" min="1" max="400"
                    @onchange="e => MinHoursChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var v) ? v : MinHours)" />
+            </FormField>
         </div>
         <div class="field">
-            <label>@MaxLabel</label>
-            <input class="input input-sm" type="number" value="@MaxHours" min="1" max="400"
+            <FormField Label="@MaxLabel" LabelClass="" Context="field">
+            <input @attributes="field.Attributes" class="input input-sm" type="number" value="@MaxHours" min="1" max="400"
                    @onchange="e => MaxHoursChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var v) ? v : MaxHours)" />
+            </FormField>
         </div>
     </div>
 </div>

@@ -66,5 +66,8 @@
   "AriaStartTimer": "Timer starten",
   "AriaPauseTimer": "Timer pausieren",
   "UpNextUnderMinute": "weniger als einer Minute",
-  "UpNextMinutes": "one={0} Minute|other={0} Minuten"
+  "UpNextMinutes": "one={0} Minute|other={0} Minuten",
+  "TimerAnnounceFocus": "Fokus, Runde {0} von {1}",
+  "TimerAnnounceFiveMinutes": "Noch 5 Minuten",
+  "TimerAnnounceOneMinute": "Noch 1 Minute"
 }

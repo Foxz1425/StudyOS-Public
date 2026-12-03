@@ -39,5 +39,6 @@
   "SkipToContent": "Vai al contenuto principale",
   "DemoBadgeTitle": "Demo di sola lettura: le modifiche vengono azzerate al ricaricamento",
   "NotFoundTitle": "Non trovato",
-  "NotFoundText": "Spiacenti, a questo indirizzo non c'è nulla."
+  "NotFoundText": "Spiacenti, a questo indirizzo non c'è nulla.",
+  "SearchResultCount": "Risultati: {0}"
 }

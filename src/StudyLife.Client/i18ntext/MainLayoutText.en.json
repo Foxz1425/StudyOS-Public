@@ -39,5 +39,6 @@
   "SkipToContent": "Skip to main content",
   "DemoBadgeTitle": "Read-only demo — changes reset on reload",
   "NotFoundTitle": "Not found",
-  "NotFoundText": "Sorry, there's nothing at this address."
+  "NotFoundText": "Sorry, there's nothing at this address.",
+  "SearchResultCount": "Results: {0}"
 }

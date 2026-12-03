@@ -12,24 +12,26 @@
         <div class="repeat-options">
             <div class="field-row">
                 <div class="field">
-                    <label>@RepeatIntervalLabel</label>
-                    <select value="@RepeatIntervalWeeks" @onchange="e => RepeatIntervalWeeksChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var v) ? v : RepeatIntervalWeeks)" class="select input-sm">
+                    <FormField Label="@RepeatIntervalLabel" LabelClass="" Context="field">
+                    <select value="@RepeatIntervalWeeks" @attributes="field.Attributes" @onchange="e => RepeatIntervalWeeksChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var v) ? v : RepeatIntervalWeeks)" class="select input-sm">
                         <option value="1">@RepeatIntervalWeeklyLabel</option>
                         <option value="2">@RepeatIntervalBiweeklyLabel</option>
                         <option value="3">@string.Format(RepeatIntervalEveryNWeeksFormat, 3)</option>
                         <option value="4">@string.Format(RepeatIntervalEveryNWeeksFormat, 4)</option>
                     </select>
+                    </FormField>
                 </div>
                 <div class="field">
-                    <label>@RepeatUntilLabel</label>
-                    <input type="date" value="@RepeatUntil.ToString("yyyy-MM-dd")"
+                    <FormField Label="@RepeatUntilLabel" LabelClass="" Context="field">
+                    <input type="date" @attributes="field.Attributes" value="@RepeatUntil.ToString("yyyy-MM-dd")"
                            @onchange="e => RepeatUntilChanged.InvokeAsync(DateTime.TryParse(e.Value?.ToString(), out var v) ? v : RepeatUntil)"
                            class="input" min="@FormStart.ToString("yyyy-MM-dd")" />
+                    </FormField>
                 </div>
             </div>
             <div class="field">
                 <label>@RepeatWeekdaysLabel</label>
-                <div class="weekday-picker">
+                <div class="weekday-picker" role="group" aria-label="@RepeatWeekdaysLabel">
                     @foreach (var day in WeekdayOrder)
                     {
                         var d = day;

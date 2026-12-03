@@ -21,7 +21,7 @@
         <p class="ss-desc">@T.ExplainChangeText</p>
         @if (_saveFailed)
         {
-            <p class="ss-desc" role="alert" data-testid="telemetry-consent-error">@T.ErrorText</p>
+            <FormMessage data-testid="telemetry-consent-error" Text="@T.ErrorText" />
         }
     </div>
     <div class="modal-footer">

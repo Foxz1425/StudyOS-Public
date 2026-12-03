@@ -26,7 +26,7 @@
     @if (!string.IsNullOrEmpty(_generatedKey))
     {
         <div class="field-row" style="flex-wrap:wrap">
-            <input class="input" readonly value="@_generatedKey" />
+            <input class="input" readonly value="@_generatedKey" aria-label="@T.HomeAssistantHeading" />
             <button type="button" class="btn-secondary" style="flex-shrink:0" @onclick="CopyKey">
                 @(_copied ? $"✓ {T.Copied}" : T.Copy)
             </button>

@@ -1,0 +1,34 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inject Toolbelt.Blazor.I18nText.I18nText I18nText
+
+@* The one place a loading placeholder announces itself (WCAG 4.1.3). The skeleton blocks are
+   decoration and stay aria-hidden; this wrapper is aria-busy and carries ONE visually hidden
+   "Loading..." status for the whole group, so a screen reader says it once instead of staying
+   silent (or once per block). display:contents (.sl-skeleton-region) keeps the blocks direct layout
+   children of the page's own flex or grid, as they were before. Wrap the group of .sl-skeleton
+   blocks that stand in for one section. The blocks render at once, before the text table is
+   loaded: the placeholder must paint on the very first frame. *@
+<div class="sl-skeleton-region" aria-busy="true">
+    @if (Announce && !string.IsNullOrEmpty(T.Loading))
+    {
+        <span class="visually-hidden" role="status">@T.Loading</span>
+    }
+    @ChildContent
+</div>
+
+@code {
+    private I18nText.SharedText T = new();
+
+    /// <summary>The skeleton block(s) that stand in for the section.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Speak "Loading..." for this region. A page with several regions at once (Stats) lets
+    /// only its largest one announce; the others stay aria-busy but silent.</summary>
+    [Parameter] public bool Announce { get; set; } = true;
+
+    protected override async Task OnInitializedAsync() =>
+        T = await I18nText.GetTextTableAsync<I18nText.SharedText>(this);
+}

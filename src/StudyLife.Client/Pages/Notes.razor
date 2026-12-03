@@ -79,14 +79,14 @@ else
             <div class="setup-section notes-list-section">
                 <div class="ss-label">@T.AllNotes</div>
                 <div class="notes-filter-row">
-                    <input class="input" type="text" placeholder="@T.SearchPlaceholder" @bind="_searchQuery" @bind:event="oninput" @bind:after="OnSearchQueryChanged" />
+                    <input class="input" type="text" placeholder="@T.SearchPlaceholder" aria-label="@T.SearchPlaceholder" @bind="_searchQuery" @bind:event="oninput" @bind:after="OnSearchQueryChanged" />
                     @if (_coursesLoading)
                     {
-                        <div class="sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
+                        <SkeletonRegion><div class="sl-skeleton sl-skeleton-sm" aria-hidden="true"></div></SkeletonRegion>
                     }
                     else
                     {
-                        <select class="select" @bind="_filterCourseId">
+                        <select class="select" aria-label="@T.CourseLabel" @bind="_filterCourseId">
                             <option value="0">@T.AllCoursesOption</option>
                             @foreach (var c in _courses)
                             {
@@ -97,7 +97,7 @@ else
                 </div>
                 @if (_notesLoading)
                 {
-                    <div class="notes-list-scroll sl-skeleton sl-skeleton-lg" aria-hidden="true"></div>
+                    <SkeletonRegion><div class="notes-list-scroll sl-skeleton sl-skeleton-lg" aria-hidden="true"></div></SkeletonRegion>
                 }
                 else
                 {
@@ -140,7 +140,7 @@ else
                  loaded, misleadingly implying there's nothing to select. -->
             @if (_notesLoading)
             {
-                <div class="setup-section notes-editor-section sl-skeleton sl-skeleton-xl" aria-hidden="true"></div>
+                <SkeletonRegion><div class="setup-section notes-editor-section sl-skeleton sl-skeleton-xl" aria-hidden="true"></div></SkeletonRegion>
             }
             else if (_selectedNote != null)
             {
@@ -156,11 +156,11 @@ else
                         <div style="display:flex;gap:0.75rem;align-items:center">
                             @if (_saving)
                             {
-                                <span style="color:var(--accent-text);font-size:0.75rem">@T.Saved</span>
+                                <FormMessage Kind="FormMessageKind.Success" Text="@T.Saved" style="font-size:0.75rem" />
                             }
                             @if (_saveFailed)
                             {
-                                <span style="color:var(--danger);font-size:0.75rem">⚠️ @T.SaveFailed</span>
+                                <FormMessage Text="@T.SaveFailed" style="font-size:0.75rem" />
                             }
                             @if (_confirmingDelete)
                             {
@@ -178,24 +178,26 @@ else
                     </div>
 
                     <div class="field" style="margin-bottom:0.75rem">
-                        <label style="font-size:0.75rem;color:var(--text2);margin-bottom:0.3rem;display:block">@T.TitleLabel</label>
-                        <input class="input"
+                        <FormField Label="@T.TitleLabel" Context="field">
+                        <input class="input" @attributes="field.Attributes"
                                type="text"
                                placeholder="@T.NoteTitlePlaceholder"
                                @bind="_editTitle"
                                @bind:event="oninput"
                                @bind:after="ScheduleSave" />
+                        </FormField>
                     </div>
 
                     <div class="field" style="margin-bottom:0.75rem">
-                        <label style="font-size:0.75rem;color:var(--text2);margin-bottom:0.3rem;display:block">@T.CourseLabel</label>
-                        <select @bind="_editCourseId" class="select">
+                        <FormField Label="@T.CourseLabel" Context="field">
+                        <select @bind="_editCourseId" @attributes="field.Attributes" class="select">
                             <option value="0">@T.NoCourse</option>
                             @foreach (var c in _courses)
                             {
                                 <option value="@c.Id">@c.Icon @c.Name</option>
                             }
                         </select>
+                        </FormField>
                     </div>
 
                     @if (!string.IsNullOrEmpty(_selectedNote.SourceUrl) || !string.IsNullOrEmpty(_selectedNote.Tags) || !string.IsNullOrEmpty(_selectedNote.Summary) || RelatedNotes.Count > 0)
@@ -233,7 +235,7 @@ else
 
                     <div class="field">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem">
-                            <label style="font-size:0.75rem;color:var(--text2)">@T.ContentLabel</label>
+                            <label for="note-content" style="font-size:0.75rem;color:var(--text2)">@T.ContentLabel</label>
                             <div style="display:flex;gap:0.5rem;align-items:center">
                                 <div class="notes-format-switch">
                                     <button type="button" class="notes-format-opt @(!_editIsMarkdown ? "active" : "")" @onclick="() => SetFormat(false)">@T.FormatTextOption</button>
@@ -278,7 +280,7 @@ else
                         }
                         else
                         {
-                            <textarea class="input note-textarea"
+                            <textarea id="note-content" class="input note-textarea"
                                       placeholder="@T.ContentPlaceholder"
                                       @bind="_editContent"
                                       @bind:event="oninput"
@@ -341,14 +343,15 @@ else
                 <div class="modal-body">
                     <p class="ss-desc">@T.ExportPdfModalDesc</p>
                     <div class="field">
-                        <label style="font-size:0.75rem;color:var(--text2);margin-bottom:0.3rem;display:block">@T.CourseLabel</label>
-                        <select class="select" @bind="_exportCourseId">
+                        <FormField Label="@T.CourseLabel" Context="field">
+                        <select class="select" @attributes="field.Attributes" @bind="_exportCourseId">
                             <option value="0">@T.AllCoursesOption</option>
                             @foreach (var c in _courses)
                             {
                                 <option value="@c.Id">@c.Icon @c.Name</option>
                             }
                         </select>
+                        </FormField>
                     </div>
                     <div style="font-size:0.8rem;color:var(--text3)">
                         @string.Format(T.ExportSelectionCount ?? "", PrintCandidateNotes.Count)
@@ -1002,6 +1005,7 @@ else
     private async Task SaveCurrent()
     {
         if (_selectedNote == null) return;
+        _saveFailed = false;
         _selectedNote.Title = _editTitle;
         _selectedNote.Content = _editContent;
         _selectedNote.CourseId = _editCourseId == 0 ? null : _editCourseId;
@@ -1073,10 +1077,15 @@ else
         _saving = succeeded == true;
         _saveFailed = succeeded == false;
         await InvokeAsync(StateHasChanged);
-        await Task.Delay(2000);
-        _saving = false;
-        _saveFailed = false;
-        await InvokeAsync(StateHasChanged);
+        // Only the "Saved" confirmation hides itself. A failure stays until the next save attempt
+        // starts or succeeds (see the reset at the top of this method): it must never disappear
+        // before the user has had a chance to notice it.
+        if (succeeded != false)
+        {
+            await Task.Delay(2000);
+            _saving = false;
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
     private void DeleteNote()

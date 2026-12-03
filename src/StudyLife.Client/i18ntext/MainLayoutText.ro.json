@@ -39,5 +39,6 @@
   "SkipToContent": "Sari la conținutul principal",
   "DemoBadgeTitle": "Demo numai pentru citire — modificările se resetează la reîncărcare",
   "NotFoundTitle": "Nu a fost găsit",
-  "NotFoundText": "Ne pare rău, nu există nimic la această adresă."
+  "NotFoundText": "Ne pare rău, nu există nimic la această adresă.",
+  "SearchResultCount": "Rezultate: {0}"
 }

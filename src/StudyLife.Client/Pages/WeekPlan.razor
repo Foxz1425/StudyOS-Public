@@ -28,8 +28,10 @@
     @if (!_loaded)
     {
         <div class="sl-skeleton-row">
-            <div class="sl-skeleton" aria-hidden="true"></div>
-            <div class="sl-skeleton sl-skeleton-xl" aria-hidden="true"></div>
+            <SkeletonRegion>
+                <div class="sl-skeleton" aria-hidden="true"></div>
+                <div class="sl-skeleton sl-skeleton-xl" aria-hidden="true"></div>
+            </SkeletonRegion>
         </div>
     }
     else

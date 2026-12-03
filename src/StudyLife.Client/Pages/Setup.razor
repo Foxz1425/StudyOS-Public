@@ -44,10 +44,12 @@
                  _isOwner/_rawBackupSupported, so a single placeholder stands in for all of them
                  rather than flashing each one with its zero-value defaults. -->
             <div class="sl-skeleton-row">
-                <div class="setup-section sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
-                <div class="setup-section sl-skeleton sl-skeleton-xl" aria-hidden="true"></div>
-                <div class="setup-section sl-skeleton sl-skeleton-lg" aria-hidden="true"></div>
-                <div class="setup-section sl-skeleton sl-skeleton-lg" aria-hidden="true"></div>
+                <SkeletonRegion>
+                    <div class="setup-section sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
+                    <div class="setup-section sl-skeleton sl-skeleton-xl" aria-hidden="true"></div>
+                    <div class="setup-section sl-skeleton sl-skeleton-lg" aria-hidden="true"></div>
+                    <div class="setup-section sl-skeleton sl-skeleton-lg" aria-hidden="true"></div>
+                </SkeletonRegion>
             </div>
         }
         else
@@ -60,12 +62,14 @@
             {
                 <!-- _programs (phase 2) hasn't loaded yet - the switcher needs it to render
                      any option at all, including the built-in-programme fallback. -->
-                <div class="sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
+                <SkeletonRegion>
+                    <div class="sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
+                </SkeletonRegion>
             }
             else
             {
                 <div class="programme-row">
-                    <select class="select programme-select" value="@(_settings.ActiveStudyProgramId?.ToString() ?? "")"
+                    <select class="select programme-select" aria-label="@T.ProgrammeLabel" value="@(_settings.ActiveStudyProgramId?.ToString() ?? "")"
                             @onchange="OnProgrammeChanged">
                         @foreach (var program in _programs)
                         {
@@ -132,7 +136,7 @@
                     <p>@T.ConfirmDismissBuiltInProgramQuestion</p>
                     @if (_dismissBuiltInFailed)
                     {
-                        <p style="color:var(--danger)">⚠️ @T.DismissBuiltInProgramError</p>
+                        <FormMessage Text="@T.DismissBuiltInProgramError" />
                     }
                 </div>
                 <div class="modal-footer">
@@ -301,8 +305,10 @@
         @if (_secondaryLoading)
         {
             <!-- _notifStatus (phase 2) not loaded yet. -->
-            <div class="setup-section sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
-            <div class="setup-section sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
+            <SkeletonRegion>
+                <div class="setup-section sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
+                <div class="setup-section sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
+            </SkeletonRegion>
         }
         else
         {

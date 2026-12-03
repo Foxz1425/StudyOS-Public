@@ -66,5 +66,8 @@
   "AriaStartTimer": "Avvia timer",
   "AriaPauseTimer": "Metti in pausa il timer",
   "UpNextUnderMinute": "meno di un minuto",
-  "UpNextMinutes": "one={0} minuto|other={0} minuti"
+  "UpNextMinutes": "one={0} minuto|other={0} minuti",
+  "TimerAnnounceFocus": "Focus, round {0} di {1}",
+  "TimerAnnounceFiveMinutes": "Mancano 5 minuti",
+  "TimerAnnounceOneMinute": "Manca 1 minuto"
 }

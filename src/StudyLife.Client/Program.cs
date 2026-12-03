@@ -39,6 +39,7 @@ builder.Services.AddScoped(sp =>
 builder.Services.AddScoped<IServerLinks, HttpServerLinks>();
 builder.Services.AddScoped<AppStateService>();
 builder.Services.AddScoped<TimerService>();
+builder.Services.AddScoped<LiveAnnouncer>();
 builder.Services.AddScoped<NotificationService>();
 // Telemetry phase 2 (docs/ARCHITECTURE.md "Telemetry"): AppStateService must already be
 // resolvable when TelemetryService is constructed (it reads settings/consent from it) - both

@@ -66,5 +66,8 @@
   "AriaStartTimer": "Käivita taimer",
   "AriaPauseTimer": "Peata taimer",
   "UpNextUnderMinute": "vähem kui ühe minuti",
-  "UpNextMinutes": "{0} minuti"
+  "UpNextMinutes": "{0} minuti",
+  "TimerAnnounceFocus": "Fookus, voor {0}/{1}",
+  "TimerAnnounceFiveMinutes": "Jäänud 5 minutit",
+  "TimerAnnounceOneMinute": "Jäänud 1 minut"
 }

@@ -66,5 +66,8 @@
   "AriaStartTimer": "Zaženi časovnik",
   "AriaPauseTimer": "Začasno ustavi časovnik",
   "UpNextUnderMinute": "manj kot minuto",
-  "UpNextMinutes": "one={0} minuto|two={0} minuti|few={0} minute|other={0} minut"
+  "UpNextMinutes": "one={0} minuto|two={0} minuti|few={0} minute|other={0} minut",
+  "TimerAnnounceFocus": "Fokus, krog {0} od {1}",
+  "TimerAnnounceFiveMinutes": "Preostalo je 5 minut",
+  "TimerAnnounceOneMinute": "Preostala je 1 minuta"
 }

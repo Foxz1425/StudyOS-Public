@@ -39,5 +39,6 @@
   "SkipToContent": "Léim go dtí an príomhábhar",
   "DemoBadgeTitle": "Taispeántas inléite amháin — athshocraítear athruithe nuair a athlódáiltear",
   "NotFoundTitle": "Gan aimsiú",
-  "NotFoundText": "Tá brón orainn, níl aon rud ag an seoladh seo."
+  "NotFoundText": "Tá brón orainn, níl aon rud ag an seoladh seo.",
+  "SearchResultCount": "Torthaí: {0}"
 }

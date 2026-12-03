@@ -9,6 +9,7 @@
 @inject AppStateService State
 @inject Toolbelt.Blazor.I18nText.I18nText I18nText
 @inject IJSRuntime JS
+@inject LiveAnnouncer Announcer
 
 @* AI chat/agent, opened via the fifth FAB action button (MainLayout.razor) - same modal
    structure as PasskeyDeviceManager. Two independent tabs sharing one modal: "Chat" (read-only
@@ -42,7 +43,7 @@
                 </button>
                 @if (_activateError != null)
                 {
-                    <p class="ss-desc" style="color:var(--danger)">@_activateError</p>
+                    <FormMessage Text="@_activateError" />
                 }
             </div>
         }
@@ -55,7 +56,7 @@
 
             @if (_mode == Mode.Chat)
             {
-                <div class="acm-messages" id="acm-messages">
+                <div class="acm-messages" id="acm-messages" aria-busy="@(_chatStreaming ? "true" : "false")">
                     @if (_chatMessages.Count == 0)
                     {
                         <p class="ss-desc">@T.EmptyChatHint</p>
@@ -72,12 +73,14 @@
                     }
                     @if (_chatError != null)
                     {
-                        <p class="ss-desc" style="color:var(--danger)">@_chatError</p>
+                        <FormMessage Text="@_chatError" />
                     }
                 </div>
                 <div class="acm-input-row">
+                    @* Not disabled while the answer streams: a disabled field drops the focus (the user would
+                       have to find it again), and Enter is already ignored until the answer is complete. *@
                     <input class="input" @bind="_chatInput" @bind:event="oninput" @onkeydown="OnChatKeyDown"
-                           placeholder="@T.InputPlaceholderChat" disabled="@_chatStreaming" />
+                           aria-label="@T.InputPlaceholderChat" placeholder="@T.InputPlaceholderChat" />
                     <button type="button" class="btn-primary" @onclick="SendChatAsync"
                             disabled="@(_chatStreaming || string.IsNullOrWhiteSpace(_chatInput))">
                         @(_chatStreaming ? "…" : T.Send)
@@ -86,7 +89,7 @@
             }
             else
             {
-                <div class="acm-messages" id="acm-messages">
+                <div class="acm-messages" id="acm-messages" aria-busy="@(_agentWorking ? "true" : "false")">
                     @if (_agentTurns.Count == 0)
                     {
                         <p class="ss-desc">@T.EmptyAgentHint</p>
@@ -116,12 +119,12 @@
                     }
                     @if (_agentError != null)
                     {
-                        <p class="ss-desc" style="color:var(--danger)">@_agentError</p>
+                        <FormMessage Text="@_agentError" />
                     }
                 </div>
                 <div class="acm-input-row">
                     <input class="input" @bind="_agentInput" @bind:event="oninput" @onkeydown="OnAgentKeyDown"
-                           placeholder="@T.InputPlaceholderAgent" disabled="@(_agentWorking || HasPendingTurn)" />
+                           aria-label="@T.InputPlaceholderAgent" placeholder="@T.InputPlaceholderAgent" />
                     <button type="button" class="btn-primary" @onclick="SendAgentAsync"
                             disabled="@(_agentWorking || HasPendingTurn || string.IsNullOrWhiteSpace(_agentInput))">
                         @(_agentWorking ? "…" : T.Send)
@@ -348,6 +351,8 @@
                     _chatError = error;
                 }
             }
+            // Spoken once, when the answer is complete - never token by token while it streams.
+            if (_chatError is null) Announcer.Polite(assistantMessage.Content);
         }
         catch
         {
@@ -437,11 +442,13 @@
         if (dto.PendingActions.Count > 0)
         {
             turn.PendingActions = dto.PendingActions;
+            Announcer.Polite(T.PendingActionTitle);
         }
         else
         {
             turn.PendingActions.Clear();
             turn.Answer = dto.Answer ?? "";
+            Announcer.Polite(turn.Answer);
         }
         _pendingScroll = true;
     }

@@ -66,5 +66,8 @@
   "AriaStartTimer": "Sākt taimeri",
   "AriaPauseTimer": "Apturēt taimeri",
   "UpNextUnderMinute": "mazāk nekā minūtes",
-  "UpNextMinutes": "zero={0} minūtēm|one={0} minūtes|other={0} minūtēm"
+  "UpNextMinutes": "zero={0} minūtēm|one={0} minūtes|other={0} minūtēm",
+  "TimerAnnounceFocus": "Fokuss, aplis {0} no {1}",
+  "TimerAnnounceFiveMinutes": "Atlikušas 5 minūtes",
+  "TimerAnnounceOneMinute": "Atlikusi 1 minūte"
 }

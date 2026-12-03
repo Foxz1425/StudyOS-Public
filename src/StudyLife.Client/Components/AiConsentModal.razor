@@ -56,7 +56,7 @@
             <p class="ss-desc">@t.WithdrawText</p>
             @if (_failed)
             {
-                <p class="ss-desc" role="alert" style="color:var(--danger)">@(State.AiConsent.UpdateRequired ? t.UpdateRequiredError : t.ErrorGeneric)</p>
+                <FormMessage Text="@(State.AiConsent.UpdateRequired ? t.UpdateRequiredError : t.ErrorGeneric)" />
             }
         </div>
         <div class="modal-footer">

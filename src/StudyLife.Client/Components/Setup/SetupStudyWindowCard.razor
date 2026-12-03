@@ -7,24 +7,26 @@
     <p class="ss-desc">@Desc</p>
     <div class="field-row" style="margin-bottom:0.75rem">
         <div class="field">
-            <label>@FromLabel</label>
-            <select class="select input-sm" value="@StartHour"
+            <FormField Label="@FromLabel" LabelClass="" Context="field">
+            <select @attributes="field.Attributes" class="select input-sm" value="@StartHour"
                     @onchange="e => StartHourChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var v) ? v : StartHour)">
                 @for (var h = 0; h <= 22; h++)
                 {
                     <option value="@h">@LocalDate.HourMark(h)</option>
                 }
             </select>
+            </FormField>
         </div>
         <div class="field">
-            <label>@ToLabel</label>
-            <select class="select input-sm" value="@EndHour"
+            <FormField Label="@ToLabel" LabelClass="" Context="field">
+            <select @attributes="field.Attributes" class="select input-sm" value="@EndHour"
                     @onchange="e => EndHourChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var v) ? v : EndHour)">
                 @for (var h = 1; h <= 23; h++)
                 {
                     <option value="@h">@LocalDate.HourMark(h)</option>
                 }
             </select>
+            </FormField>
         </div>
     </div>
     <div class="field">

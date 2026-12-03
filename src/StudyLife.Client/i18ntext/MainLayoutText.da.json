@@ -39,5 +39,6 @@
   "SkipToContent": "Spring til hovedindholdet",
   "DemoBadgeTitle": "Skrivebeskyttet demo — ændringer nulstilles ved genindlæsning",
   "NotFoundTitle": "Ikke fundet",
-  "NotFoundText": "Beklager, der er intet på denne adresse."
+  "NotFoundText": "Beklager, der er intet på denne adresse.",
+  "SearchResultCount": "Resultater: {0}"
 }

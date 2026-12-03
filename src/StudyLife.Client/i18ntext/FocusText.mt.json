@@ -66,5 +66,8 @@
   "AriaStartTimer": "Ibda t-timer",
   "AriaPauseTimer": "Waqqaf it-timer",
   "UpNextUnderMinute": "inqas minn minuta",
-  "UpNextMinutes": "one={0} minuta|few={0} minuti|many={0} minuta|other={0} minuta"
+  "UpNextMinutes": "one={0} minuta|few={0} minuti|many={0} minuta|other={0} minuta",
+  "TimerAnnounceFocus": "Fokus, rawnd {0} minn {1}",
+  "TimerAnnounceFiveMinutes": "Fadal 5 minuti",
+  "TimerAnnounceOneMinute": "Fadal minuta"
 }

@@ -31,7 +31,7 @@
         }
         else if (_fetchError)
         {
-            <p class="ss-desc" style="color:var(--danger)">@T.MarketplaceFetchFailed</p>
+            <FormMessage Text="@T.MarketplaceFetchFailed" />
         }
         else if (_listings.Count == 0)
         {
@@ -81,7 +81,7 @@
                 </div>
                 @if (_installError != null && _installErrorClientId == listing.Id)
                 {
-                    <p class="ss-desc" style="color:var(--danger);margin-top:-0.5rem">@_installError</p>
+                    <FormMessage style="margin-top:-0.5rem" Text="@_installError" />
                 }
                 @if (_installNotice != null && _installNoticeClientId == listing.Id)
                 {

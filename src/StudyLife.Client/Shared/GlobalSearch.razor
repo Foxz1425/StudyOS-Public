@@ -6,6 +6,7 @@
 @using StudyLife.Shared
 @inject AppStateService State
 @inject HttpClient Http
+@inject LiveAnnouncer Announcer
 @inject NavigationManager Nav
 @inject Toolbelt.Blazor.I18nText.I18nText I18nText
 @implements IDisposable
@@ -20,35 +21,46 @@
    palette close it. *@
 <ModalDialog Open="Open" Title="@T.SearchLabel" HideTitle="true" OnClose="CloseAsync" CloseOnBackdrop="true"
              Class="gs-box" InitialFocus="() => _inputRef">
+    @* The ARIA 1.2 combobox pattern, so the results are heard while arrowing: the field is the
+       combobox (it keeps focus), the results are a listbox of options, and the highlighted option is
+       aria-activedescendant. The count is spoken through LiveAnnouncer when a search finishes. The
+       label repeats the placeholder, so Voice Control can target the field by what it shows. *@
     <input @ref="_inputRef"
            class="gs-input"
            type="text"
+           role="combobox"
+           aria-autocomplete="list"
+           aria-expanded="@(Expanded ? "true" : "false")"
+           aria-controls="@(Expanded ? ListboxId : null)"
+           aria-activedescendant="@(Expanded ? OptionId(_highlight) : null)"
+           aria-label="@T.SearchPlaceholder"
+           autocomplete="off"
            value="@_query"
            placeholder="@T.SearchPlaceholder"
            @oninput="OnInput"
            @onkeydown="OnKeyDown" />
-    @if (_results.Count > 0)
+    @if (Expanded)
     {
-        <div class="gs-results">
-            @{ string? lastGroup = null; }
-            @for (var i = 0; i < _results.Count; i++)
+        <div class="gs-results" id="@ListboxId" role="listbox" aria-label="@T.SearchLabel">
+            @foreach (var group in _results.Select((result, index) => (result, index)).GroupBy(x => x.result.Group))
             {
-                var idx = i;
-                var r = _results[idx];
-                @if (r.Group != lastGroup)
-                {
-                    lastGroup = r.Group;
-                    <div class="gs-group-header">@GroupLabel(r.Group)</div>
-                }
-                <button class="gs-row @(idx == _highlight ? "highlighted" : "")"
-                        @onclick="() => SelectAsync(r)">
-                    <span class="gs-row-icon">@r.Icon</span>
-                    <span class="gs-row-title">@r.Title</span>
-                    @if (!string.IsNullOrEmpty(r.Detail))
+                <div role="group" aria-labelledby="@GroupId(group.Key)">
+                    <div class="gs-group-header" id="@GroupId(group.Key)">@GroupLabel(group.Key)</div>
+                    @foreach (var (r, idx) in group)
                     {
-                        <span class="gs-row-detail">@r.Detail</span>
+                        var result = r;
+                        <div id="@OptionId(idx)" role="option" aria-selected="@(idx == _highlight ? "true" : "false")"
+                             class="gs-row @(idx == _highlight ? "highlighted" : "")"
+                             @onclick="() => SelectAsync(result)">
+                            <span class="gs-row-icon" aria-hidden="true">@r.Icon</span>
+                            <span class="gs-row-title">@r.Title</span>
+                            @if (!string.IsNullOrEmpty(r.Detail))
+                            {
+                                <span class="gs-row-detail">@r.Detail</span>
+                            }
+                        </div>
                     }
-                </button>
+                </div>
             }
         </div>
     }
@@ -75,6 +87,14 @@
     private int _highlight;
     private System.Threading.Timer? _debounce;
     private readonly List<SearchResult> _results = new();
+
+    private const string ListboxId = "gs-listbox";
+
+    private bool Expanded => _results.Count > 0;
+
+    private static string OptionId(int index) => $"gs-option-{index}";
+
+    private static string GroupId(string group) => $"gs-group-{group}";
 
     private record SearchResult(string Group, string Icon, string Title, string? Detail, string Href);
 
@@ -192,6 +212,8 @@
         _results.AddRange(results);
         _highlight = 0;
         _searched = true;
+        // Announced before the render that shows the list, so the count never trails the list.
+        Announcer.Polite(_results.Count == 0 ? T.SearchNoResults : string.Format(T.SearchResultCount ?? "", _results.Count));
         StateHasChanged();
     }
 

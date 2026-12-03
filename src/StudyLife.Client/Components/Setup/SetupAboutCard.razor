@@ -56,11 +56,11 @@
             {
                 @if (_loading)
                 {
-                    <p class="ss-desc" role="status">@T.Loading</p>
+                    <FormMessage Kind="FormMessageKind.Info" Text="@T.Loading" />
                 }
                 else if (_notices is null)
                 {
-                    <p class="ss-desc" role="alert">@T.NoticesFailed</p>
+                    <FormMessage Text="@T.NoticesFailed" />
                 }
                 else
                 {

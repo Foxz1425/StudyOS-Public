@@ -66,5 +66,8 @@
   "AriaStartTimer": "Spustiť časovač",
   "AriaPauseTimer": "Pozastaviť časovač",
   "UpNextUnderMinute": "menej ako minútu",
-  "UpNextMinutes": "one={0} minútu|few={0} minúty|other={0} minút"
+  "UpNextMinutes": "one={0} minútu|few={0} minúty|other={0} minút",
+  "TimerAnnounceFocus": "Fokus, kolo {0} z {1}",
+  "TimerAnnounceFiveMinutes": "Zostáva 5 minút",
+  "TimerAnnounceOneMinute": "Zostáva 1 minúta"
 }

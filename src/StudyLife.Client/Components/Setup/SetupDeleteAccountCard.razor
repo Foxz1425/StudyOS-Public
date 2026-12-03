@@ -36,11 +36,11 @@
 
         @if (_loadFailed)
         {
-            <p class="ss-desc" role="alert" style="color:var(--danger)">@T.LoadFailed</p>
+            <FormMessage Text="@T.LoadFailed" />
         }
         else if (_preview is null)
         {
-            <p class="ss-desc" aria-live="polite">@T.Working</p>
+            <FormMessage Kind="FormMessageKind.Info" Text="@T.Working" />
         }
         else if (_preview.UnavailableReason == "demo")
         {
@@ -57,7 +57,7 @@
 
         @if (_status is not null)
         {
-            <p class="ss-desc" role="status">@_status</p>
+            <FormMessage Kind="FormMessageKind.Info" Text="@_status" />
         }
 
         @* The owner's only administrative action: removing another account. Runs the same
@@ -126,7 +126,7 @@
                 </label>
                 @if (_error is not null)
                 {
-                    <p class="ss-desc" role="alert" style="color:var(--danger)">@_error</p>
+                    <FormMessage Text="@_error" />
                 }
             </div>
             <div class="modal-footer">

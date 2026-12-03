@@ -10,6 +10,7 @@
 @inherits LocalizedComponentBase<I18nText.FocusText>
 @inject AppStateService State
 @inject TimerService Timer
+@inject LiveAnnouncer Announcer
 @inject NotificationService Notifications
 @inject INativeHealthData Health
 @inject IJSRuntime JS
@@ -44,7 +45,9 @@
         <!-- Sessions/remote-timer/settings/mode-selection are one phase (see OnTextLoadedAsync) -
              the timer must never render with a provisional mode, so the whole timer card +
              controls stay a skeleton until that phase is fully done. -->
-        <div class="sl-skeleton sl-skeleton-xl" aria-hidden="true"></div>
+        <SkeletonRegion>
+            <div class="sl-skeleton sl-skeleton-xl" aria-hidden="true"></div>
+        </SkeletonRegion>
     }
     else
     {
@@ -105,7 +108,9 @@
 
     @if (_modeLoading)
     {
-        <div class="sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
+        <SkeletonRegion>
+            <div class="sl-skeleton sl-skeleton-sm" aria-hidden="true"></div>
+        </SkeletonRegion>
     }
     else
     {
@@ -469,12 +474,27 @@
         StateHasChanged();
     }
 
+    /// <summary>What the timer says to a screen reader (WCAG 4.1.3): a phase or round change and the
+    /// 5- and 1-minute warnings, each once; never per second. TimerAnnouncementPolicy decides, this
+    /// page only speaks it in the active language.</summary>
+    private readonly TimerAnnouncementPolicy _announcements = new();
+
+    private string DescribeTimerAnnouncement(TimerAnnouncement a) => a.Kind switch
+    {
+        TimerAnnouncementKind.FocusStarted => string.Format(T.TimerAnnounceFocus ?? "", a.Round, a.TotalRounds),
+        TimerAnnouncementKind.BreakStarted => T.PhaseBreak ?? "",
+        TimerAnnouncementKind.FiveMinutesLeft => T.TimerAnnounceFiveMinutes ?? "",
+        _ => T.TimerAnnounceOneMinute ?? "",
+    };
+
     private async void OnTimerTick(int secondsLeft, bool isBreak, int round, bool isRunning)
     {
         _secondsLeft = secondsLeft;
         _isBreak = isBreak;
         _currentRound = round;
         _isRunning = isRunning;
+        foreach (var announcement in _announcements.Observe(secondsLeft, isBreak, round, _currentMode?.Rounds ?? 1, isRunning))
+            Announcer.Polite(DescribeTimerAnnouncement(announcement));
         if (isBreak && secondsLeft == (_currentMode?.BreakMinutes ?? 5) * 60)
         {
             _motivationText = GetRandomMotivation();

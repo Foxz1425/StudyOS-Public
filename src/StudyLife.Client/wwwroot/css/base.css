@@ -688,6 +688,8 @@ dialog.sl-modal:has(> .gs-box) { margin-top: 12vh; }
     border-radius: 6px;
     color: var(--text2);
     text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
     transition: var(--transition);
 }
 .gs-row:hover,

@@ -6,9 +6,10 @@
     <div class="ss-label">@Label</div>
     <p class="ss-desc">@Desc</p>
     <div class="field">
-        <label>@DateLabel</label>
-        <input class="input input-sm" type="date" value="@(TargetDate?.ToString("yyyy-MM-dd"))"
+        <FormField Label="@DateLabel" LabelClass="" Context="field">
+        <input @attributes="field.Attributes" class="input input-sm" type="date" value="@(TargetDate?.ToString("yyyy-MM-dd"))"
                @onchange="e => TargetDateChanged.InvokeAsync(DateTime.TryParse(e.Value?.ToString(), out var d) ? d.Date : (DateTime?)null)" />
+        </FormField>
     </div>
 </div>
 

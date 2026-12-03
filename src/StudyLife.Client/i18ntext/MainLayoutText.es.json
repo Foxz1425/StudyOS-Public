@@ -39,5 +39,6 @@
   "SkipToContent": "Saltar al contenido principal",
   "DemoBadgeTitle": "Demo de solo lectura: los cambios se restablecen al recargar",
   "NotFoundTitle": "No encontrado",
-  "NotFoundText": "Lo sentimos, no hay nada en esta dirección."
+  "NotFoundText": "Lo sentimos, no hay nada en esta dirección.",
+  "SearchResultCount": "Resultados: {0}"
 }

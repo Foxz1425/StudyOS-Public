@@ -66,5 +66,8 @@
   "AriaStartTimer": "Запустити таймер",
   "AriaPauseTimer": "Призупинити таймер",
   "UpNextUnderMinute": "менше хвилини",
-  "UpNextMinutes": "one={0} хвилину|few={0} хвилини|other={0} хвилин"
+  "UpNextMinutes": "one={0} хвилину|few={0} хвилини|other={0} хвилин",
+  "TimerAnnounceFocus": "Фокус, раунд {0} з {1}",
+  "TimerAnnounceFiveMinutes": "Залишилось 5 хвилин",
+  "TimerAnnounceOneMinute": "Залишилась 1 хвилина"
 }

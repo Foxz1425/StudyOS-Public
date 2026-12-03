@@ -25,9 +25,11 @@
     <div class="wrapped-slides">
         @if (_recapLoading)
         {
-            <div class="wrapped-slide sl-skeleton" aria-hidden="true"></div>
-            <div class="wrapped-slide sl-skeleton" aria-hidden="true"></div>
-            <div class="wrapped-slide sl-skeleton" aria-hidden="true"></div>
+            <SkeletonRegion>
+                <div class="wrapped-slide sl-skeleton" aria-hidden="true"></div>
+                <div class="wrapped-slide sl-skeleton" aria-hidden="true"></div>
+                <div class="wrapped-slide sl-skeleton" aria-hidden="true"></div>
+            </SkeletonRegion>
         }
         else
         {
@@ -60,7 +62,9 @@
 
         @if (_achievementsLoading)
         {
-            <div class="wrapped-slide sl-skeleton" aria-hidden="true"></div>
+            <SkeletonRegion>
+                <div class="wrapped-slide sl-skeleton" aria-hidden="true"></div>
+            </SkeletonRegion>
         }
         else
         {

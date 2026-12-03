@@ -30,7 +30,7 @@
              server keeps a single SQLite file (RawBackupSupported). The JSON export below is
              there for every user on every database provider. -->
         <div class="toggle-row" style="gap:0.5rem;flex-wrap:wrap;align-items:center">
-            <input class="input input-sm" type="password" placeholder="@PasswordPlaceholder"
+            <input class="input input-sm" type="password" placeholder="@PasswordPlaceholder" aria-label="@PasswordPlaceholder"
                    @bind="_password" @bind:event="oninput" />
         </div>
         <p class="ss-desc" style="font-size:0.85em">@PasswordHint</p>
@@ -50,7 +50,7 @@
 
     @if (_error != null)
     {
-        <p class="ss-desc" style="color:var(--danger)">@_error</p>
+        <FormMessage Text="@_error" />
     }
 </div>
 

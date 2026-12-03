@@ -4,7 +4,7 @@
 *@
 <div class="focus-reflection">
     <div class="focus-reflection__title">@Label</div>
-    <textarea class="input focus-reflection__textarea" placeholder="@Label" value="@ReflectionText" @oninput='e => ReflectionTextChanged.InvokeAsync(e.Value?.ToString() ?? "")'></textarea>
+    <textarea class="input focus-reflection__textarea" placeholder="@Label" aria-label="@Label" value="@ReflectionText" @oninput='e => ReflectionTextChanged.InvokeAsync(e.Value?.ToString() ?? "")'></textarea>
     <div class="focus-reflection__actions">
         <button class="btn-secondary" @onclick="() => OnSkip.InvokeAsync()">@SkipText</button>
         <button class="btn-primary" @onclick="() => OnSave.InvokeAsync()">@SaveText</button>

@@ -66,5 +66,8 @@
   "AriaStartTimer": "Starta timer",
   "AriaPauseTimer": "Pausa timer",
   "UpNextUnderMinute": "mindre än en minut",
-  "UpNextMinutes": "one={0} minut|other={0} minuter"
+  "UpNextMinutes": "one={0} minut|other={0} minuter",
+  "TimerAnnounceFocus": "Fokus, omgång {0} av {1}",
+  "TimerAnnounceFiveMinutes": "5 minuter kvar",
+  "TimerAnnounceOneMinute": "1 minut kvar"
 }

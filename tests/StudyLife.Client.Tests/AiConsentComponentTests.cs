@@ -29,7 +29,12 @@ public abstract class ConsentBunitTest : IAsyncLifetime
 
     /// <summary>The UI's clock (ClockExtensions), registered like the app's Program.cs does; a test that
     /// needs a fixed time registers its own TimeProvider afterwards (the last registration wins).</summary>
-    protected ConsentBunitTest() => Ctx.Services.AddSingleton(TimeProvider.System);
+    protected ConsentBunitTest()
+    {
+        Ctx.Services.AddSingleton(TimeProvider.System);
+        // The layouts render the live regions behind it, so every test that renders one needs it.
+        Ctx.Services.AddScoped<StudyLife.Client.Services.LiveAnnouncer>();
+    }
 
     protected IRenderedComponent<TComponent> Render<TComponent>(
         Action<ComponentParameterCollectionBuilder<TComponent>>? parameters = null)

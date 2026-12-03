@@ -39,5 +39,6 @@
   "SkipToContent": "Siirry pääsisältöön",
   "DemoBadgeTitle": "Vain luku -demo — muutokset nollautuvat uudelleenlatauksessa",
   "NotFoundTitle": "Ei löytynyt",
-  "NotFoundText": "Valitettavasti tässä osoitteessa ei ole mitään."
+  "NotFoundText": "Valitettavasti tässä osoitteessa ei ole mitään.",
+  "SearchResultCount": "Tuloksia: {0}"
 }

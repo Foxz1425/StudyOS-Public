@@ -66,5 +66,8 @@
   "AriaStartTimer": "Pokreni mjerač vremena",
   "AriaPauseTimer": "Pauziraj mjerač vremena",
   "UpNextUnderMinute": "manje od minute",
-  "UpNextMinutes": "one={0} minutu|few={0} minute|other={0} minuta"
+  "UpNextMinutes": "one={0} minutu|few={0} minute|other={0} minuta",
+  "TimerAnnounceFocus": "Fokus, krug {0} od {1}",
+  "TimerAnnounceFiveMinutes": "Preostalo 5 minuta",
+  "TimerAnnounceOneMinute": "Preostala 1 minuta"
 }

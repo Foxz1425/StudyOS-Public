@@ -39,5 +39,6 @@
   "SkipToContent": "Pāriet uz galveno saturu",
   "DemoBadgeTitle": "Demonstrācija tikai lasīšanai — izmaiņas tiek atiestatītas pēc pārlādes",
   "NotFoundTitle": "Nav atrasts",
-  "NotFoundText": "Diemžēl šajā adresē nekā nav."
+  "NotFoundText": "Diemžēl šajā adresē nekā nav.",
+  "SearchResultCount": "Rezultāti: {0}"
 }

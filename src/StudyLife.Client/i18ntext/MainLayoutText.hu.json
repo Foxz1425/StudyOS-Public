@@ -39,5 +39,6 @@
   "SkipToContent": "Ugrás a fő tartalomhoz",
   "DemoBadgeTitle": "Csak olvasható demó — a módosítások újratöltéskor visszaállnak",
   "NotFoundTitle": "Nem található",
-  "NotFoundText": "Sajnáljuk, ezen a címen nincs semmi."
+  "NotFoundText": "Sajnáljuk, ezen a címen nincs semmi.",
+  "SearchResultCount": "Találatok: {0}"
 }

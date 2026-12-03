@@ -37,7 +37,7 @@
         }
         else if (_error != null)
         {
-            <p class="ss-desc" style="color:var(--danger)">@_error</p>
+            <FormMessage Text="@_error" />
         }
         else
         {
@@ -59,7 +59,7 @@
                             <div class="pdm-row-main">
                                 @if (_editingId == d.Id)
                                 {
-                                    <input class="input" type="text" maxlength="100" @bind="_editLabel" @bind:event="oninput" />
+                                    <input class="input" type="text" maxlength="100" aria-label="@T.PasskeysRename" @bind="_editLabel" @bind:event="oninput" />
                                     <div style="display:flex; gap:0.4rem; margin-top:0.3rem;">
                                         <button type="button" class="btn-primary" @onclick="() => SaveLabelAsync(d)" disabled="@_working">@T.PasskeysSave</button>
                                         <button type="button" class="btn-secondary" @onclick="() => _editingId = null" disabled="@_working">@T.PasskeysCancel</button>

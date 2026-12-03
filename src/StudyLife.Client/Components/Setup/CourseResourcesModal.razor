@@ -17,7 +17,7 @@
     <div class="modal-body">
         @if (_error != null)
         {
-            <p class="ss-desc" style="color:var(--danger)">@_error</p>
+            <FormMessage Text="@_error" />
         }
         @if (!_loading && _resources.Count == 0)
         {
@@ -41,9 +41,9 @@
         }
 
         <div class="cr-add-form">
-            <input class="input" placeholder="@T.CourseResourcesTitlePlaceholder" maxlength="120"
+            <input class="input" placeholder="@T.CourseResourcesTitlePlaceholder" aria-label="@T.CourseResourcesTitlePlaceholder" maxlength="120"
                    @bind="_newTitle" @bind:event="oninput" disabled="@_saving" />
-            <input class="input" placeholder="@T.CourseResourcesUrlPlaceholder" maxlength="2048"
+            <input class="input" placeholder="@T.CourseResourcesUrlPlaceholder" aria-label="@T.CourseResourcesUrlPlaceholder" maxlength="2048"
                    @bind="_newUrl" @bind:event="oninput" disabled="@_saving" />
             <button type="button" class="btn-secondary" disabled="@_saving" @onclick="AddResource">
                 @T.CourseResourcesAddButton
