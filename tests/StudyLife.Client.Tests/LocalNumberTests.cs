@@ -112,11 +112,6 @@ public class LocalNumberTests : IDisposable
         Assert.Equal("", LocalNumber.GradeInput(null));
     }
 
-    // The dialog's close button fetches its label after the first render; an event sent before that has
-    // finished can hit a handler the re-render has already replaced.
-    private static void WaitForCloseLabel(IRenderedComponent<StudyLife.Client.Components.Setup.SetupCompletionModal> cut) =>
-        cut.WaitForAssertion(() => Assert.False(string.IsNullOrEmpty(cut.Find(".modal-close").GetAttribute("aria-label"))));
-
     [Theory]
     [InlineData("en", "e.g. 1.3")]
     [InlineData("de", "e.g. 1,3")]
@@ -127,9 +122,8 @@ public class LocalNumberTests : IDisposable
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.Services.AddI18nText();
 
-        var cut = ctx.Render<StudyLife.Client.Components.Setup.SetupCompletionModal>(p => p
+        var cut = ctx.RenderSettled<StudyLife.Client.Components.Setup.SetupCompletionModal>(p => p
             .Add(c => c.GradePlaceholder, "e.g. 1,3"));
-        WaitForCloseLabel(cut);
 
         Assert.Equal(expectedPlaceholder, cut.Find("input").GetAttribute("placeholder"));
     }
@@ -147,17 +141,12 @@ public class LocalNumberTests : IDisposable
         ctx.Services.AddI18nText();
         decimal? reported = null;
 
-        var cut = ctx.Render<StudyLife.Client.Components.Setup.SetupCompletionModal>(p => p
+        var cut = ctx.RenderSettled<StudyLife.Client.Components.Setup.SetupCompletionModal>(p => p
             .Add(c => c.GradeDraftChanged, Microsoft.AspNetCore.Components.EventCallback.Factory
                 .Create<decimal?>(this, v => reported = v)));
-        WaitForCloseLabel(cut);
-        // bUnit drops an event whose handler a re-render has just replaced; the change is idempotent,
-        // so it is sent again until it arrives.
-        cut.WaitForAssertion(() =>
-        {
-            cut.Find("input").Change(typed);
-            Assert.Equal(1.3m, reported);
-        });
+        cut.Find("input").Change(typed);
+
+        Assert.Equal(1.3m, reported);
     }
 
     [Theory]
@@ -245,7 +234,7 @@ public class LocalNumberTests : IDisposable
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.Services.AddI18nText();
 
-        var cut = ctx.Render<StatsCardioFitnessTrendCard>(p => p
+        var cut = ctx.RenderSettled<StatsCardioFitnessTrendCard>(p => p
             .Add(c => c.ValueFormat, "{0} ml/kg/min")
             .Add(c => c.Points, new List<StatsCardioFitnessTrendCard.CardioPoint>
             {

@@ -33,7 +33,7 @@ public abstract class ConsentBunitTest : IAsyncLifetime
 
     protected IRenderedComponent<TComponent> Render<TComponent>(
         Action<ComponentParameterCollectionBuilder<TComponent>>? parameters = null)
-        where TComponent : Microsoft.AspNetCore.Components.IComponent => Ctx.Render(parameters);
+        where TComponent : Microsoft.AspNetCore.Components.IComponent => Ctx.RenderSettled(parameters);
 
     public Task InitializeAsync() => Task.CompletedTask;
 
