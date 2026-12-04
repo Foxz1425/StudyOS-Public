@@ -76,7 +76,7 @@ public static class LocalDate
 
     // ── Numeric dates ────────────────────────────────────────────────────────
 
-    /// <summary>Full numeric date, e.g. 30.08.2026 / 30/08/2026 / 2026-08-30.</summary>
+    /// <summary>Full numeric date, e.g. 30.08.2026 / 30/08/2026 / 2026年8月30日.</summary>
     public static string Short(DateTime value) => value.ToString(PatternFor(Language), CultureInfo.InvariantCulture);
 
     /// <summary>Full numeric date with a two-digit year - for tight chart axis labels.</summary>
@@ -144,6 +144,7 @@ public static class LocalDate
 
     private static string PatternFor(string language) => TwoLetter(language) switch
     {
+        "zh" => "yyyy年M月d日",
         "en" or "ga" or "mt" or "es" or "fr" or "it" or "pt" or "el" => "dd/MM/yyyy",
         "nl" => "dd-MM-yyyy",
         "sv" or "lt" => "yyyy-MM-dd",
@@ -153,6 +154,7 @@ public static class LocalDate
 
     private static string DayMonthPatternFor(string language) => TwoLetter(language) switch
     {
+        "zh" => "M月d日",
         "en" or "ga" or "mt" or "es" or "fr" or "it" or "pt" or "el" => "dd/MM",
         "nl" => "dd-MM",
         "sv" or "lt" => "MM-dd",
@@ -162,6 +164,7 @@ public static class LocalDate
 
     private static string MonthYearPatternFor(string language) => TwoLetter(language) switch
     {
+        "zh" => "yyyy年M月",
         "en" or "ga" or "mt" or "es" or "fr" or "it" or "pt" or "el" => "MM/yy",
         "nl" => "MM-yy",
         "sv" or "lt" => "yy-MM",

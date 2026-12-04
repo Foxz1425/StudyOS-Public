@@ -44,6 +44,7 @@ public class SettingsLanguageTests : IClassFixture<CustomWebApplicationFactory>
     [InlineData("en")]
     [InlineData("pt")]
     [InlineData("ga")]
+    [InlineData("zh")]
     public async Task Supported_language_is_stored_and_shown_by_get(string language)
     {
         var response = await PutLanguageAsync(language);

@@ -23,6 +23,8 @@ public class UiLanguageTests
     [InlineData("pt_PT", "pt")]
     [InlineData("de-AT", "de")]
     [InlineData("en-GB", "en")]
+    [InlineData("zh-CN", "zh")]
+    [InlineData("zh-Hans", "zh")]
     [InlineData("ga-IE", "ga")]
     [InlineData("el-GR", "el")]
     [InlineData("uk-UA", "uk")]
@@ -35,8 +37,6 @@ public class UiLanguageTests
     [InlineData("  ")]
     [InlineData("no")]
     [InlineData("nb-NO")]
-    [InlineData("zh-Hans")]
-    [InlineData("zh-CN")]
     [InlineData("ja")]
     [InlineData("-de")]
     [InlineData("klingon")]
@@ -57,14 +57,14 @@ public class UiLanguageTests
 
     [Fact]
     public void Unsupported_languages_are_skipped_in_preference_order()
-        => Assert.Equal("pl", UiLanguage.Resolve(null, new[] { "zh-Hans-CN", "nb", "pl-PL", "en" }));
+        => Assert.Equal("pl", UiLanguage.Resolve(null, new[] { "ja-JP", "nb", "pl-PL", "en" }));
 
     [Fact]
     public void Language_only_match_is_used_when_the_region_is_unknown()
         => Assert.Equal("pt", UiLanguage.Resolve(null, new[] { "pt-BR" }));
 
     [Theory]
-    [InlineData("ja-JP", "zh-CN")]
+    [InlineData("ja-JP", "ko-KR")]
     [InlineData]
     public void No_supported_device_language_gives_english_not_german(params string[] device)
         => Assert.Equal("en", UiLanguage.Resolve(null, device));

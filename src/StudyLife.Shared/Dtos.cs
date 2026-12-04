@@ -1761,6 +1761,20 @@ public class BackupExportDto
     public List<CourseGroupExportDto> CourseGroups { get; set; } = new();
     public List<CustomCourseExportDto> CustomCourses { get; set; } = new();
     public List<SessionTemplateDto> SessionTemplates { get; set; } = new();
+    /// <summary>
+    /// StudyOS Gaokao plan content (profiles/phases/weeks/goals/subjects/curriculum/timetables/
+    /// mastery/exams/lesson progress/AI change log). Null in files written before this block
+    /// existed: the import then leaves the caller's existing plan untouched instead of wiping it.
+    /// Never contains the AI provider's encrypted API key (that lives only in AiEndpointEntity and
+    /// is not exported at all).
+    /// </summary>
+    public StudyPlanExportDto? StudyPlan { get; set; }
+    /// <summary>
+    /// V5.3 AI teaching data (sessions, raw transcript, structured summaries). Null in files
+    /// written before this block existed; the import then keeps the existing AI conversations but
+    /// clears any calendar/task anchor that no longer exists. Never contains an API key.
+    /// </summary>
+    public AiTeachingExportDto? AiTeaching { get; set; }
 }
 
 /// <summary>

@@ -32,6 +32,7 @@ public static class UiLanguage
     public static IReadOnlyList<UiLanguageInfo> All { get; } = new UiLanguageInfo[]
     {
         new("en", "🇬🇧", "English"),
+        new("zh", "🇨🇳", "简体中文"),
         new("de", "🇩🇪", "Deutsch"),
         new("fr", "🇫🇷", "Français"),
         new("es", "🇪🇸", "Español"),

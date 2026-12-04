@@ -69,5 +69,6 @@
   "UpNextMinutes": "one={0} минута|other={0} минути",
   "TimerAnnounceFocus": "Фокус, рунд {0} от {1}",
   "TimerAnnounceFiveMinutes": "Остават 5 минути",
-  "TimerAnnounceOneMinute": "Остава 1 минута"
+  "TimerAnnounceOneMinute": "Остава 1 минута",
+  "AskCoach": "Ask subject coach"
 }

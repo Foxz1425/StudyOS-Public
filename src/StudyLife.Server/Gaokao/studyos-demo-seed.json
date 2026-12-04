@@ -1,0 +1,1508 @@
+{
+  "schema": "studyos.gaokao_planning_seed",
+  "schema_version": 1,
+  "source": {
+    "filename": "studyos-demo-plan.md",
+    "title": "StudyOS 示例备考计划｜演示数据说明",
+    "version": "1.0",
+    "updated_on": "2026-12-05",
+    "sha256": "22b06bd2bb0fcc19b096afbf2c8ee4cda932d34ba18977751d34c70ba87bef29",
+    "note": "本文件是公开版内置的虚构演示计划，不是任何真实考生的备考资料。"
+  },
+  "program": {
+    "id": "gaokao-demo-2027",
+    "name": "2027 高考示例计划",
+    "timezone": "Asia/Shanghai",
+    "planned_start": "2026-12-04",
+    "provisional_exam_first_day": "2027-06-07",
+    "exam_date_status": "provisional_pending_official_notice",
+    "target_score": 620,
+    "target_kind": "stretch_not_prediction",
+    "reference_total_score_2026_09": 378,
+    "historical_recovery_target_range": [
+      430,
+      460
+    ],
+    "monthly_ideal_total_checkpoints": {
+      "2026-12-31": 400,
+      "2027-01-31": 455,
+      "2027-02-28": 495,
+      "2027-03-31": 535,
+      "2027-04-30": 570,
+      "2027-05-31": 600
+    },
+    "score_note": "以上分数全部为演示用的虚构值，不代表任何真实考生的成绩；原始分与赋分口径按实际考试要求记录。",
+    "latest_exam": null,
+    "confirmed_actual_availability": null,
+    "current_boarding_status": null,
+    "school_device_access": null,
+    "sleep_schedule": null
+  },
+  "subjects": [
+    {
+      "id": "chinese",
+      "name": "语文",
+      "teacher_selection": {
+        "main": "示例主讲",
+        "supplementary_or_specialized": "示例辅助（可选）",
+        "strategy": "以阅读与规范表达为主线，按题型诊断，不追求听课数量。",
+        "status": "tentative_pending_trial_and_assessment",
+        "catalog_status": "outer_folder_names_only"
+      },
+      "weekly_minutes": {
+        "standard": 120,
+        "low_load": 60
+      },
+      "historical_reference_score_2026_09": 96,
+      "score_targets": {
+        "2026-12-31": 100,
+        "2027-01-31": 108,
+        "2027-02-28": 112,
+        "2027-03-31": 116,
+        "2027-04-30": 120,
+        "2027-05-31": 124,
+        "gaokao_stretch": 127
+      },
+      "training": {
+        "first_round": "文言、背诵、阅读与表达",
+        "second_round": "主观题规范、文本证据、作文审题与论证",
+        "assessment": "按题干要求组织答案，避免空泛表述"
+      },
+      "actual_progress": {
+        "completed_topic_ids": [],
+        "mastery_assessments": [],
+        "actual_study_minutes": null,
+        "latest_score": null
+      }
+    },
+    {
+      "id": "math",
+      "name": "数学",
+      "teacher_selection": {
+        "main": "示例主讲",
+        "supplementary_or_specialized": "示例辅助（可选）",
+        "strategy": "以函数、三角、数列、立体几何、解析几何为主线，先诊断再做同类题复测。",
+        "status": "tentative_pending_trial_and_assessment",
+        "catalog_status": "outer_folder_names_only"
+      },
+      "weekly_minutes": {
+        "standard": 480,
+        "low_load": 300
+      },
+      "historical_reference_score_2026_09": 58,
+      "score_targets": {
+        "2026-12-31": 62,
+        "2027-01-31": 76,
+        "2027-02-28": 88,
+        "2027-03-31": 100,
+        "2027-04-30": 112,
+        "2027-05-31": 122,
+        "gaokao_stretch": 129
+      },
+      "training": {
+        "first_round": "集合、函数、三角、数列、立体几何、解析几何基础",
+        "second_round": "专题强化与限时训练，中档题稳定得分",
+        "assessment": "独立完成同类题并复述方法"
+      },
+      "actual_progress": {
+        "completed_topic_ids": [],
+        "mastery_assessments": [],
+        "actual_study_minutes": null,
+        "latest_score": null
+      }
+    },
+    {
+      "id": "english",
+      "name": "英语",
+      "teacher_selection": {
+        "main": "示例主讲",
+        "supplementary_or_specialized": "示例辅助（可选）",
+        "strategy": "词汇每天少量多次，阅读与语法交替推进。",
+        "status": "tentative_pending_trial_and_assessment",
+        "catalog_status": "outer_folder_names_only"
+      },
+      "weekly_minutes": {
+        "standard": 300,
+        "low_load": 240
+      },
+      "historical_reference_score_2026_09": 92,
+      "score_targets": {
+        "2026-12-31": 96,
+        "2027-01-31": 104,
+        "2027-02-28": 110,
+        "2027-03-31": 116,
+        "2027-04-30": 120,
+        "2027-05-31": 124,
+        "gaokao_stretch": 127
+      },
+      "training": {
+        "first_round": "词汇、句型、语法基础与阅读方法",
+        "second_round": "限时阅读、完形、语法填空与写作",
+        "assessment": "限时正确率与表达准确度"
+      },
+      "actual_progress": {
+        "completed_topic_ids": [],
+        "mastery_assessments": [],
+        "actual_study_minutes": null,
+        "latest_score": null
+      }
+    },
+    {
+      "id": "physics",
+      "name": "物理",
+      "teacher_selection": {
+        "main": "示例主讲",
+        "supplementary_or_specialized": "示例辅助（可选）",
+        "strategy": "先画图建模，再列方程、代数据、检查单位。",
+        "status": "tentative_pending_trial_and_assessment",
+        "catalog_status": "outer_folder_names_only"
+      },
+      "weekly_minutes": {
+        "standard": 360,
+        "low_load": 240
+      },
+      "historical_reference_score_2026_09": 34,
+      "score_targets": {
+        "2026-12-31": 36,
+        "2027-01-31": 44,
+        "2027-02-28": 50,
+        "2027-03-31": 56,
+        "2027-04-30": 62,
+        "2027-05-31": 68,
+        "gaokao_stretch": 72
+      },
+      "training": {
+        "first_round": "运动学、力学、电场与电路基础",
+        "second_round": "模型综合、实验设计与计算规范",
+        "assessment": "独立画图、列式、计算并检查单位"
+      },
+      "actual_progress": {
+        "completed_topic_ids": [],
+        "mastery_assessments": [],
+        "actual_study_minutes": null,
+        "latest_score": null
+      }
+    },
+    {
+      "id": "chemistry",
+      "name": "化学",
+      "teacher_selection": {
+        "main": "示例主讲",
+        "supplementary_or_specialized": "示例辅助（可选）",
+        "strategy": "方程式、守恒关系与实验现象三条线同时推进。",
+        "status": "tentative_pending_trial_and_assessment",
+        "catalog_status": "outer_folder_names_only"
+      },
+      "weekly_minutes": {
+        "standard": 360,
+        "low_load": 240
+      },
+      "historical_reference_score_2026_09": 38,
+      "score_targets": {
+        "2026-12-31": 42,
+        "2027-01-31": 52,
+        "2027-02-28": 58,
+        "2027-03-31": 64,
+        "2027-04-30": 70,
+        "2027-05-31": 74,
+        "gaokao_stretch": 76
+      },
+      "training": {
+        "first_round": "物质的量、元素化合物、反应原理基础",
+        "second_round": "平衡、电化学、有机与工艺流程",
+        "assessment": "方程式书写、守恒计算与现象解释"
+      },
+      "actual_progress": {
+        "completed_topic_ids": [],
+        "mastery_assessments": [],
+        "actual_study_minutes": null,
+        "latest_score": null
+      }
+    },
+    {
+      "id": "biology",
+      "name": "生物",
+      "teacher_selection": {
+        "main": "示例主讲",
+        "supplementary_or_specialized": "示例辅助（可选）",
+        "strategy": "以教材表述与概念图为主，先复述再做题。",
+        "status": "tentative_pending_trial_and_assessment",
+        "catalog_status": "outer_folder_names_only"
+      },
+      "weekly_minutes": {
+        "standard": 180,
+        "low_load": 120
+      },
+      "historical_reference_score_2026_09": 60,
+      "score_targets": {
+        "2026-12-31": 64,
+        "2027-01-31": 71,
+        "2027-02-28": 77,
+        "2027-03-31": 83,
+        "2027-04-30": 86,
+        "2027-05-31": 88,
+        "gaokao_stretch": 89
+      },
+      "training": {
+        "first_round": "细胞、代谢、遗传、调节与生态基础",
+        "second_round": "遗传计算、实验设计与真题训练",
+        "assessment": "用自己的话复述过程并说明理由"
+      },
+      "actual_progress": {
+        "completed_topic_ids": [],
+        "mastery_assessments": [],
+        "actual_study_minutes": null,
+        "latest_score": null
+      }
+    }
+  ],
+  "phases": [
+    {
+      "name": "I 基础重建",
+      "start": "2026-12-04",
+      "end": "2027-01-14",
+      "goal": "修复前置知识、基本运算与核心模型；建立学习闭环",
+      "status": "planned"
+    },
+    {
+      "name": "II 一轮覆盖",
+      "start": "2027-01-15",
+      "end": "2027-03-01",
+      "goal": "主要考点基础覆盖，基础题可独立完成",
+      "status": "planned"
+    },
+    {
+      "name": "III 专题强化",
+      "start": "2027-03-02",
+      "end": "2027-04-12",
+      "goal": "高频题型、中档题与综合解答题；提升限时正确率",
+      "status": "planned"
+    },
+    {
+      "name": "IV 真题实战",
+      "start": "2027-04-13",
+      "end": "2027-05-17",
+      "goal": "真题套卷、考试策略、错题回炉",
+      "status": "planned"
+    },
+    {
+      "name": "V 考前冲刺",
+      "start": "2027-05-18",
+      "end": "2027-06-06",
+      "goal": "稳定正确率、回归教材与公式、调整作息",
+      "status": "planned"
+    }
+  ],
+  "schedule": {
+    "status": "conditional_template_not_confirmed_availability",
+    "applies_to": "第一轮标准模式",
+    "standard_weekly_minutes": 1800,
+    "low_load_weekly_minutes": 1200,
+    "sunday_rest": true,
+    "evening_flexible": true,
+    "templates": [
+      {
+        "iso_weekdays": [
+          1,
+          3,
+          5
+        ],
+        "slots": [
+          {
+            "period": "早自习",
+            "start": "08:00",
+            "end": "08:20",
+            "minutes": 20,
+            "label": "英语词汇",
+            "subject_id": "english",
+            "task_type": "vocabulary",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第1节",
+            "start": "08:30",
+            "end": "09:15",
+            "minutes": 45,
+            "label": "数学网课",
+            "subject_id": "math",
+            "task_type": "video",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第2节",
+            "start": "09:25",
+            "end": "10:10",
+            "minutes": 45,
+            "label": "数学独立习题",
+            "subject_id": "math",
+            "task_type": "independent_practice",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第3节",
+            "start": "10:30",
+            "end": "11:30",
+            "minutes": 60,
+            "label": "物理网课",
+            "subject_id": "physics",
+            "task_type": "video",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "午休",
+            "start": "11:30",
+            "end": "13:30",
+            "minutes": 120,
+            "label": "午餐、休息",
+            "subject_id": null,
+            "task_type": "break",
+            "optional": false,
+            "counts_toward_standard_load": false
+          },
+          {
+            "period": "第4节",
+            "start": "13:30",
+            "end": "14:30",
+            "minutes": 60,
+            "label": "物理独立习题",
+            "subject_id": "physics",
+            "task_type": "independent_practice",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第5节",
+            "start": "14:45",
+            "end": "15:25",
+            "minutes": 40,
+            "label": "生物教材/专题",
+            "subject_id": "biology",
+            "task_type": "textbook_or_topic",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第6节",
+            "start": "15:35",
+            "end": "15:55",
+            "minutes": 20,
+            "label": "英语题型/听力/写作",
+            "subject_id": "english",
+            "task_type": "skills_rotation",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第7节",
+            "start": "16:00",
+            "end": "16:20",
+            "minutes": 20,
+            "label": "生物巩固",
+            "subject_id": "biology",
+            "task_type": "consolidation",
+            "optional": false,
+            "counts_toward_standard_load": true
+          }
+        ]
+      },
+      {
+        "iso_weekdays": [
+          2,
+          4,
+          6
+        ],
+        "slots": [
+          {
+            "period": "早自习",
+            "start": "08:00",
+            "end": "08:20",
+            "minutes": 20,
+            "label": "英语词汇",
+            "subject_id": "english",
+            "task_type": "vocabulary",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第1节",
+            "start": "08:30",
+            "end": "09:15",
+            "minutes": 45,
+            "label": "数学网课",
+            "subject_id": "math",
+            "task_type": "video",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第2节",
+            "start": "09:25",
+            "end": "10:10",
+            "minutes": 45,
+            "label": "数学独立习题",
+            "subject_id": "math",
+            "task_type": "independent_practice",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第3节",
+            "start": "10:30",
+            "end": "11:30",
+            "minutes": 60,
+            "label": "化学网课",
+            "subject_id": "chemistry",
+            "task_type": "video",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "午休",
+            "start": "11:30",
+            "end": "13:30",
+            "minutes": 120,
+            "label": "午餐、休息",
+            "subject_id": null,
+            "task_type": "break",
+            "optional": false,
+            "counts_toward_standard_load": false
+          },
+          {
+            "period": "第4节",
+            "start": "13:30",
+            "end": "14:30",
+            "minutes": 60,
+            "label": "化学独立习题",
+            "subject_id": "chemistry",
+            "task_type": "independent_practice",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第5节",
+            "start": "14:45",
+            "end": "15:25",
+            "minutes": 40,
+            "label": "语文阅读/专题",
+            "subject_id": "chinese",
+            "task_type": "reading_or_topic",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第6节",
+            "start": "15:35",
+            "end": "15:55",
+            "minutes": 20,
+            "label": "英语题型/听力/写作",
+            "subject_id": "english",
+            "task_type": "skills_rotation",
+            "optional": false,
+            "counts_toward_standard_load": true
+          },
+          {
+            "period": "第7节",
+            "start": "16:00",
+            "end": "16:20",
+            "minutes": 20,
+            "label": "机动补漏（选做，不计标准课时）",
+            "subject_id": null,
+            "task_type": "optional_catch_up",
+            "optional": true,
+            "counts_toward_standard_load": false
+          }
+        ]
+      }
+    ],
+    "low_day_fallback": [
+      {
+        "subject_id": "math",
+        "minutes": 25
+      },
+      {
+        "subject_options": [
+          "physics",
+          "chemistry"
+        ],
+        "minutes": 20
+      },
+      {
+        "subject_id": "english",
+        "minutes": 15
+      }
+    ],
+    "friday_saturday_review": "用部分原习题课替换为检测与订正，不额外加课",
+    "optional_extra_weekly_minutes": 60,
+    "generate_sessions_policy": "先预览实际可用时间，用户确认后生成；不自动补建或完成历史任务；重复导入不得创建重复任务。"
+  },
+  "first_round_weeks": [
+    {
+      "id": "W01",
+      "source_label": "W01",
+      "start": "2026-12-04",
+      "end": "2026-12-10",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "文言实词与虚词",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "集合与常用逻辑",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "句子成分与基本句型",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "运动学基础",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "物质的量",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "细胞的分子组成",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W02",
+      "source_label": "W02",
+      "start": "2026-12-11",
+      "end": "2026-12-17",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "文言文阅读",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "不等式与二次函数",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "时态与语态",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "匀变速直线运动",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "离子反应",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "细胞的基本结构",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W03",
+      "source_label": "W03",
+      "start": "2026-12-18",
+      "end": "2026-12-24",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "古代诗歌鉴赏",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "函数的概念与性质",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "非谓语动词",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "相互作用与受力分析",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "氧化还原反应",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "细胞的物质输入与输出",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W04",
+      "source_label": "W04",
+      "start": "2026-12-25",
+      "end": "2026-12-31",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "名句默写",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "指数函数与对数函数",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "定语从句",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "牛顿运动定律",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "元素化合物",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "细胞的能量供应",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W05",
+      "source_label": "W05",
+      "start": "2027-01-01",
+      "end": "2027-01-07",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "信息类文本阅读",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "三角函数",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "名词性从句",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "曲线运动与万有引力",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "化学反应速率",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "细胞的增殖与分化",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W06",
+      "source_label": "W06",
+      "start": "2027-01-08",
+      "end": "2027-01-14",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "文学类文本阅读",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "平面向量与解三角形",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "状语从句",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "机械能与动量",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "化学平衡",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "遗传的细胞基础",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W07",
+      "source_label": "W07",
+      "start": "2027-01-15",
+      "end": "2027-01-21",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "语言文字运用",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "立体几何",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "阅读细节题",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "静电场",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "水溶液中的平衡",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "遗传规律",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W08",
+      "source_label": "W08",
+      "start": "2027-01-22",
+      "end": "2027-01-28",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "作文审题立意",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "空间向量",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "阅读推断与主旨",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "恒定电流",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "电化学",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "遗传的分子基础",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W09",
+      "source_label": "W09",
+      "start": "2027-01-29",
+      "end": "2027-02-04",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "作文结构与论证",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "直线与圆",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "七选五与完形",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "磁场",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "有机化学基础",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "变异与育种",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W10",
+      "source_label": "W10",
+      "start": "2027-02-05",
+      "end": "2027-02-11",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "实用类文本阅读",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "圆锥曲线",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "语法填空",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "电磁感应",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "化学实验",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "生命活动调节",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W11",
+      "source_label": "W11",
+      "start": "2027-02-12",
+      "end": "2027-02-18",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "综合套卷训练",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "数列",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "应用文写作",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "交变电流",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "工艺流程",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "种群与群落",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "W12",
+      "source_label": "W12",
+      "start": "2027-02-19",
+      "end": "2027-02-25",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "查漏补缺",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "导数及其应用",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "读后续写",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "实验与图像",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "综合检测",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "生态系统",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    },
+    {
+      "id": "BUFFER",
+      "source_label": "BUFFER",
+      "start": "2027-02-26",
+      "end": "2027-03-01",
+      "goals": [
+        {
+          "subject_id": "chinese",
+          "topic_scope": "综合复测与错题回炉",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "math",
+          "topic_scope": "综合复测与错题回炉",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "english",
+          "topic_scope": "综合复测与错题回炉",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "physics",
+          "topic_scope": "综合复测与错题回炉",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "chemistry",
+          "topic_scope": "综合复测与错题回炉",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        },
+        {
+          "subject_id": "biology",
+          "topic_scope": "综合复测与错题回炉",
+          "status": "planned",
+          "mastery": "unassessed",
+          "verified_lesson_ids": []
+        }
+      ]
+    }
+  ],
+  "startup_week": {
+    "week_id": "W01",
+    "status": "planned",
+    "subject_tasks": [
+      {
+        "subject_id": "math",
+        "task": "集合、常用逻辑、不等式与二次函数；优先前测",
+        "assessment": "基础概念与常规运算独立完成",
+        "status": "planned",
+        "mastery": "unassessed"
+      },
+      {
+        "subject_id": "physics",
+        "task": "运动学基础：位移、速度、加速度与图像",
+        "assessment": "能选公式、读图并求运动量",
+        "status": "planned",
+        "mastery": "unassessed"
+      },
+      {
+        "subject_id": "chemistry",
+        "task": "物质的量、摩尔质量、气体摩尔体积与浓度",
+        "assessment": "常规单位换算与化学计量",
+        "status": "planned",
+        "mastery": "unassessed"
+      },
+      {
+        "subject_id": "biology",
+        "task": "细胞的分子组成与基本结构",
+        "assessment": "教材闭书回顾与基础题",
+        "status": "planned",
+        "mastery": "unassessed"
+      },
+      {
+        "subject_id": "english",
+        "task": "句子成分与基本句型；每日词汇；阅读轮换",
+        "assessment": "能识别主谓宾并积累生词",
+        "status": "planned",
+        "mastery": "unassessed"
+      },
+      {
+        "subject_id": "chinese",
+        "task": "文言实虚词与文言阅读；必背篇目复习",
+        "assessment": "用语境判断词义并完成一项阅读训练",
+        "status": "planned",
+        "mastery": "unassessed"
+      }
+    ]
+  },
+  "math_resources": {
+    "status": "folder_catalog_seen",
+    "teacher": "示例主讲",
+    "resource_path": "示例资料库 / 数学 / 一轮复习精讲",
+    "folder_count": 19,
+    "reported_file_count": 24,
+    "file_types_verified": false,
+    "typical_video_minutes_user_reported": 60,
+    "course_folders": [
+      {
+        "folder_number": "01",
+        "folder_name": "集合篇",
+        "usage": "前测后补漏",
+        "target_week": "W01",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "02",
+        "folder_name": "常用逻辑用语篇",
+        "usage": "前测后补漏",
+        "target_week": "W01",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "03",
+        "folder_name": "一元二次函数与基本不等式篇",
+        "usage": "精讲、运算训练",
+        "target_week": "W01",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "04",
+        "folder_name": "函数的概念与性质",
+        "usage": "重点精讲",
+        "target_week": "W02",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "05",
+        "folder_name": "指数函数与对数函数",
+        "usage": "重点精讲",
+        "target_week": "W02",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "06",
+        "folder_name": "三角函数",
+        "usage": "精讲、必考题型选学",
+        "target_week": "W03",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "07",
+        "folder_name": "平面向量及其应用",
+        "usage": "精讲、解三角形",
+        "target_week": "W04",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "08",
+        "folder_name": "复数",
+        "usage": "前测后补漏",
+        "target_week": "W01",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "09",
+        "folder_name": "立体几何初步",
+        "usage": "精讲",
+        "target_week": "W06",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "10",
+        "folder_name": "统计",
+        "usage": "基础题",
+        "target_week": "W09",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "11",
+        "folder_name": "概率",
+        "usage": "基础题",
+        "target_week": "W09",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "12",
+        "folder_name": "空间向量",
+        "usage": "精讲、必考题型选学",
+        "target_week": "W06",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "13",
+        "folder_name": "直线与圆的方程",
+        "usage": "精讲",
+        "target_week": "W07",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "14",
+        "folder_name": "圆锥曲线的方程",
+        "usage": "基础优先，难题后置",
+        "target_week": "W08",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "15",
+        "folder_name": "数列",
+        "usage": "精讲、必考题型选学",
+        "target_week": "W05",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "16",
+        "folder_name": "一元函数的导数及应用",
+        "usage": "基础运算、单调性、极值",
+        "target_week": "W11",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "17",
+        "folder_name": "计数原理",
+        "usage": "基础与常规题",
+        "target_week": "W09",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "18",
+        "folder_name": "随机变量及其分布",
+        "usage": "基础与常规题",
+        "target_week": "W10",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      },
+      {
+        "folder_number": "19",
+        "folder_name": "成对数据的统计分析",
+        "usage": "基础与常规题",
+        "target_week": "W10",
+        "status": "planned",
+        "actual_lesson_list": null,
+        "verified_total_duration_minutes": null
+      }
+    ],
+    "system_course": "示例数学一轮复习课程",
+    "books": [
+      "讲义册",
+      "练习册",
+      "专题册"
+    ],
+    "note": "示例目录仅用于演示资料映射，不代表任何真实课程文件或时长。"
+  },
+  "mastery_scale": [
+    {
+      "level": "unassessed",
+      "label": "未评估",
+      "definition": "尚无独立检测依据"
+    },
+    {
+      "level": "L0",
+      "label": "L0",
+      "definition": "未掌握，概念/公式存在明显缺失"
+    },
+    {
+      "level": "L1",
+      "label": "L1",
+      "definition": "听懂或能复述，但独立解题困难"
+    },
+    {
+      "level": "L2",
+      "label": "L2",
+      "definition": "常规基础题独立正确率约80%，前置知识基本掌握"
+    },
+    {
+      "level": "L3",
+      "label": "L3",
+      "definition": "常见中档题能够独立解决"
+    },
+    {
+      "level": "L4",
+      "label": "L4",
+      "definition": "限时训练和间隔复测仍稳定得分"
+    }
+  ],
+  "rules": {
+    "source_sections": [
+      {
+        "section": "接手AI指令",
+        "text": "## 0. 给接手 AI 的指令\n\n- 你的角色是长期备考规划与执行教练：维护课程进度、知识掌握、每周课表、考试成绩与计划版本。\n- 本文件是 StudyOS 公开版内置的**虚构演示计划**：人名、分数、资料目录与学习安排全部为示例，不对应任何真实考生。\n- 真实使用时，应由学生本人替换为自己的计划、目标与真实记录；不得把示例数据当作真实备考依据。\n- 区分「计划安排」「正在学习」「学生明确确认完成」「通过独立检测」。只有学生明确确认后才记录完成。\n- 每次学生询问今天学什么，优先给出当天科目、对应章节、训练内容、验收标准与时间预算。\n- 对缺失的课时、课程内容与成绩不得编造；示例中的分数与任务都不是真实学习记录。"
+      },
+      {
+        "section": "示例学生设定",
+        "text": "## 1. 示例学生设定（虚构）\n\n- 2027 年参加高考，语文、数学、英语、物理、化学、生物六科。\n- 2026 年 9 月参考总分 378；冲刺目标 620；历史最好水平按 430–460 理解。\n- 当前水平未知，必须通过独立检测判断，不能把参考分当作现在的能力。\n- 示例周内每天 240 分钟可支配学习时间，以下午与晚间为主；周日休息。"
+      },
+      {
+        "section": "资料使用原则",
+        "text": "## 2. 资料使用原则\n\n每科保持一套主线课程、一套同步讲义、一套章节练习与一个真题库。示例资料全部标记为“待绑定”，不会伪造网盘链接或本地路径。\n\n- 网课：知识输入与示范解题。\n- 教材/讲义：核对概念、公式与术语，闭书回忆。\n- 配套题：独立解题，转化为得分能力。\n- 真题/模拟：检测掌握、考试策略与薄弱点。\n- 错题：只记录代表性失误、错误原因、正确方法与复测结果。\n\n建议资料库结构：`示例资料库/01数学…06语文/01主线课程、02辅助课程、03教材讲义、04章节习题、05真题错题`。"
+      },
+      {
+        "section": "两小时网课使用规范",
+        "text": "## 3. 两小时网课的使用规范\n\n每节长课可拆成两个或多个片段，跨天完成。陌生知识不强制倍速。\n\n1. 前测：选几道代表性基础题，判断哪些知识需要重学。\n2. 网课：概念与例题分段；老师讲例题前暂停，先独立尝试。\n3. 练习：按课表中的独立习题时间完成，不得连续看视频替代做题。\n4. 订正：写下错误原因（知识、模型、计算、审题或时间）。\n5. 回顾：闭书复述，次日及第 3、7、14 天按需抽查。\n\n| 前测表现 | 处理方式 |\n| --- | --- |\n| 基本概念不清 | 观看相关基础精讲 |\n| 有概念但不会做题 | 跳过熟悉讲解，听例题与基础方法 |\n| 基础题独立正确率约 80% | 跳过重复精讲，做重点题型 |\n| 常规题稳定 | 直接专项/限时训练 |"
+      },
+      {
+        "section": "检测与复盘",
+        "text": "## 4. 掌握度、检测与复盘\n\n| 状态 | 定义 |\n| --- | --- |\n| 未评估 | 尚无独立检测依据 |\n| L0 | 未掌握，概念/公式存在明显缺失 |\n| L1 | 听懂或能复述，但独立解题困难 |\n| L2 | 常规基础题独立正确率约 80% |\n| L3 | 常见中档题能够独立解决 |\n| L4 | 限时训练与间隔复测仍稳定得分 |\n\n每周固定一次章节检测与订正。每两周检查六科覆盖率、代表题正确率与有效学习时间。每月依据学校同口径考试修正目标，并分别记录原始分、赋分与排名（如有）。阶段不达标时，先判断是课时不足、知识断层、独立练习不足还是考试失误，再调整计划。\n\n## 5. 当前状态与后续待办\n\n- [x] 建立六科示例目标与 12 周一轮复习范围。\n- [x] 建立两组固定课表模板与启动周任务。\n- [x] 建立 118 条知识点与资料标签映射（全部为待绑定占位）。\n- [ ] 由使用者替换为真实老师、真实资料与真实考试日期。\n- [ ] 绑定自己的资料入口；未绑定前不得当作可打开。\n- [ ] 建立真实学习记录：只有本人确认后才记录完成与用时。"
+      }
+    ],
+    "completion_requires_user_confirmation": true,
+    "planned_is_not_completed": true,
+    "mastery_requires_independent_assessment": true,
+    "never_invent_missing_courses_or_scores": true,
+    "preserve_confirmed_history": true,
+    "avoid_unbounded_carryover": true,
+    "replanning_requires_preview_and_confirmation": true
+  },
+  "actual_records": {
+    "confirmed_sessions": [],
+    "confirmed_completed_topics": [],
+    "mastery_tests": [],
+    "actual_study_logs": [],
+    "latest_exam_results": []
+  },
+  "pending_verification": [
+    "真实六科成绩、原始分/赋分与近期试卷分析",
+    "真实可用学习时间、设备许可与睡眠时间",
+    "真实课程目录、文件类型与课时",
+    "真实教师试听效果与独立前后测",
+    "真实已完成章节与实际检测结果"
+  ]
+}

@@ -69,5 +69,6 @@
   "UpNextMinutes": "{0} perc",
   "TimerAnnounceFocus": "Fókusz, {0}. kör, összesen {1}",
   "TimerAnnounceFiveMinutes": "5 perc van hátra",
-  "TimerAnnounceOneMinute": "1 perc van hátra"
+  "TimerAnnounceOneMinute": "1 perc van hátra",
+  "AskCoach": "Ask subject coach"
 }

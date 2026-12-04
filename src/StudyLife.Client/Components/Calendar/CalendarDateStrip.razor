@@ -1,0 +1,24 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits LocalizedComponentBase<I18nText.CalendarText>
+
+@if (IsTextLoaded)
+{
+    <nav class="cal-datestrip" aria-label="@T.DateStripLabel">
+        @foreach (var day in Days)
+        {
+            var date = day;
+            var hasTasks = TaskDays?.Contains(date.Date) == true;
+            <button type="button"
+                    class="cal-datestrip-day @(date.Date == Selected.Date ? "is-selected" : "") @(date.Date == Today.Date ? "is-today" : "")"
+                    aria-current="@(date.Date == Selected.Date ? "date" : null)"
+                    @onclick="() => OnSelect.InvokeAsync(date)">
+                <span class="cal-datestrip-wd">@LocalDate.Weekday(date, true)</span>
+                <span class="cal-datestrip-num qf-num">@date.Day</span>
+                <span class="cal-datestrip-dot @(hasTasks ? "" : "is-empty")" aria-hidden="true"></span>
+            </button>
+        }
+    </nav>
+}

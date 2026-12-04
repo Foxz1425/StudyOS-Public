@@ -69,5 +69,6 @@
   "UpNextMinutes": "one={0} minut|few={0} minute|other={0} de minute",
   "TimerAnnounceFocus": "Focus, runda {0} din {1}",
   "TimerAnnounceFiveMinutes": "Au mai rămas 5 minute",
-  "TimerAnnounceOneMinute": "A mai rămas 1 minut"
+  "TimerAnnounceOneMinute": "A mai rămas 1 minut",
+  "AskCoach": "Ask subject coach"
 }

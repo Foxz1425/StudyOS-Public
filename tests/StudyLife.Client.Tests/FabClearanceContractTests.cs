@@ -74,7 +74,10 @@ public class FabClearanceContractTests
         // The bottom clearance only protects the last chart's axis labels if the stats page
         // scrolls in .main-content itself, not in a height-capped container of its own.
         var markup = RepoFile("src", "StudyLife.Client", "Pages", "Stats.razor");
-        Assert.Contains(@"<div class=""setup-page stats-page"">", markup);
+        Assert.Contains(@"class=""setup-page stats-page", markup);
+        // V5.3 adds the stats-desktop-only marker on the same element; the page is still the
+        // scroll container (no independent overflow/height cap).
+        Assert.Contains("stats-desktop-only", markup);
         foreach (var sheet in new[] { "stats.css", "setup.css", "responsive.css" })
         {
             Assert.DoesNotMatch(new Regex(@"\.(stats-page|setup-page)[^{]*\{[^}]*(overflow|height)\s*:"), Css(sheet));

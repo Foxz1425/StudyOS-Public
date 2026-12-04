@@ -69,5 +69,6 @@
   "UpNextMinutes": "one={0} λεπτό|other={0} λεπτά",
   "TimerAnnounceFocus": "Συγκέντρωση, γύρος {0} από {1}",
   "TimerAnnounceFiveMinutes": "Απομένουν 5 λεπτά",
-  "TimerAnnounceOneMinute": "Απομένει 1 λεπτό"
+  "TimerAnnounceOneMinute": "Απομένει 1 λεπτό",
+  "AskCoach": "Ask subject coach"
 }

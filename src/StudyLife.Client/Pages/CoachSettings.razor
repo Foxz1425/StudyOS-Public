@@ -1,0 +1,130 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@page "/coach/settings"
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.CoachText>
+
+@if (IsTextLoaded)
+{
+<PageTitle>@T.PageTitleTag</PageTitle>
+
+<div class="setup-page coach-page coach-settings-page">
+    <div class="setup-header">
+        <a class="qf-back" href="/coach">← @T.BackToCoaches</a>
+        <h1>@T.SettingsHeading</h1>
+        <p>@T.SettingsDesc</p>
+    </div>
+
+    @if (!_loaded)
+    {
+        <div class="sl-skeleton-row">
+            <SkeletonRegion>
+                <div class="coach-card sl-skeleton sl-skeleton-xl" aria-hidden="true"></div>
+                <div class="coach-card sl-skeleton sl-skeleton-lg" aria-hidden="true"></div>
+            </SkeletonRegion>
+        </div>
+    }
+    else
+    {
+        <div class="coach-settings-grid">
+            <div class="coach-card">
+                <h2>@T.SettingsHeading</h2>
+                <p class="coach-hint">@T.SettingsDesc</p>
+
+                <div class="coach-field">
+                    <label for="coach-baseurl">@T.BaseUrlLabel</label>
+                    <input id="coach-baseurl" type="text" @bind="_baseUrl" placeholder="https://api.deepseek.com/v1" />
+                    <p class="coach-note">@T.BaseUrlHint</p>
+                </div>
+                <div class="coach-field">
+                    <label for="coach-model">@T.ModelLabel</label>
+                    <input id="coach-model" type="text" @bind="_model" placeholder="deepseek-chat" />
+                </div>
+                <div class="coach-field">
+                    <label for="coach-key">@T.ApiKeyLabel</label>
+                    <input id="coach-key" type="password" @bind="_apiKey" placeholder="@T.ApiKeyPlaceholder" autocomplete="off" />
+                    <p class="coach-note">
+                        @if (_settings is { HasApiKey: true })
+                        {
+                            @string.Format(T.ApiKeyHintKept, _settings.ApiKeyHint)
+                        }
+                        else
+                        {
+                            @T.ApiKeyHintNone
+                        }
+                    </p>
+                </div>
+                <div class="coach-field">
+                    <label for="coach-timeout">@T.TimeoutLabel</label>
+                    <input id="coach-timeout" type="number" min="5" max="300" @bind="_timeout" />
+                </div>
+
+                <label class="coach-row">
+                    <input type="checkbox" @bind="_consent" /> @T.ConsentLabel
+                </label>
+                <p class="coach-note">@T.ConsentDesc</p>
+                <div class="coach-note">
+                    <strong>@T.DataScopesLabel</strong>
+                    <ul class="coach-scopes">
+                        @foreach (var scope in _settings?.DataScopes ?? [])
+                        {
+                            <li>@scope</li>
+                        }
+                    </ul>
+                </div>
+                <label class="coach-row">
+                    <input type="checkbox" @bind="_enabled" /> @T.EnabledLabel
+                </label>
+
+                <div class="coach-actions">
+                    <button class="btn-primary" @onclick="SaveAsync" disabled="@_saving">
+                        @(_saving ? "…" : (_saved ? T.SavedButton : T.SaveButton))
+                    </button>
+                    <button class="btn-secondary" @onclick="TestAsync" disabled="@_testing">
+                        @(_testing ? T.Testing : T.TestButton)
+                    </button>
+                </div>
+                @if (_testMessage is not null)
+                {
+                    <div class="coach-status @(_testOk ? "ok" : "error")">
+                        @(_testOk ? T.TestOk : T.TestFail) @_testMessage
+                    </div>
+                }
+                @if (_status is not null)
+                {
+                    <div class="coach-status @(_statusIsError ? "error" : "ok")">@_status</div>
+                }
+                <p class="coach-note">@T.PrivacyNote</p>
+            </div>
+
+            <div class="coach-card">
+                <h2>@T.HistoryHeading</h2>
+                @if (_changes.Count == 0)
+                {
+                    <p class="coach-empty">@T.HistoryEmpty</p>
+                }
+                else
+                {
+                    <div class="coach-history">
+                        @foreach (var change in _changes)
+                        {
+                            <div class="coach-history-item">
+                                <div class="coach-history-head">
+                                    <span>@change.Title</span>
+                                    <span class="coach-history-status @StatusClass(change.Status)">@ChangeStatusLabel(change.Status)</span>
+                                </div>
+                                <div>
+                                    @string.Format(T.HistoryItems, change.ItemCount) · @LocalDate.DateAndTime(change.CreatedAt)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+}

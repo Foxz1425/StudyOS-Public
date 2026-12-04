@@ -1,0 +1,418 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@page "/studyplan"
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.StudyPlanText>
+
+@if (IsTextLoaded)
+{
+<PageTitle>@T.PageTitleTag</PageTitle>
+
+<div class="setup-page sp-page">
+    <div class="setup-header">
+        <h1>@T.PageHeading</h1>
+        <p>@T.PageSubtitle</p>
+    </div>
+
+    @if (!_loaded)
+    {
+        <div class="sl-skeleton-row">
+            <SkeletonRegion>
+                <div class="sp-card sl-skeleton sl-skeleton-xl" aria-hidden="true"></div>
+                <div class="sp-card sl-skeleton sl-skeleton-lg" aria-hidden="true"></div>
+            </SkeletonRegion>
+        </div>
+    }
+    else if (_overview is null)
+    {
+        <div class="sp-card">
+            <h2>@T.NoPlanHeading</h2>
+            <p class="sp-hint">@T.NoPlanDesc</p>
+            <div class="sp-actions">
+                <button class="btn-primary" @onclick="PreviewAsync" disabled="@_previewing">
+                    @(_previewing ? T.Previewing : T.PreviewButton)
+                </button>
+            </div>
+            @if (_message is not null)
+            {
+                <div class="sp-msg @(_messageIsError ? "error" : "ok")">@_message</div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="sp-hero">
+            <div>
+                <div class="sp-hero-key">@T.ExamDateLabel</div>
+                <div class="sp-hero-val">@DateText(_overview.ExamFirstDay)</div>
+                <div class="sp-hero-sub">@T.ExamDateProvisional</div>
+            </div>
+            <div>
+                <div class="sp-hero-key">@T.TargetScoreLabel</div>
+                <div class="sp-hero-val">@_overview.TargetScore</div>
+                <div class="sp-hero-sub">@string.Format(T.DaysToExam, DaysToExam)</div>
+            </div>
+            <div>
+                <div class="sp-hero-key">@T.ReferenceScoreLabel</div>
+                <div class="sp-hero-val">@_overview.ReferenceTotalScore</div>
+                <div class="sp-hero-sub">@($"{_overview.HistoricalRecoveryLow}–{_overview.HistoricalRecoveryHigh}")</div>
+            </div>
+            <div>
+                <div class="sp-hero-key">@T.CountMinutes</div>
+                <div class="sp-hero-val">@_overview.StandardWeeklyMinutes</div>
+                <div class="sp-hero-sub">@T.LowLoadLabel.Replace("{0}", _overview.LowLoadWeeklyMinutes.ToString())</div>
+            </div>
+            <div>
+                <div class="sp-hero-key">@T.PlanStartLabel</div>
+                <div class="sp-hero-val">@DateText(_overview.PlannedStart)</div>
+                <div class="sp-hero-sub">@T.ImportVersion.Replace("{0}", _overview.SourceVersion)</div>
+            </div>
+        </div>
+
+        @if (_overview.ScheduleIsTemplateOnly)
+        {
+            <div class="sp-notice">@T.TimetableTemplateOnly</div>
+        }
+
+        <div class="sp-card">
+            <div class="sp-card-head">
+                <div>
+                    <h2>@T.ImportHeading</h2>
+                    <p class="sp-hint">@T.ImportDesc</p>
+                </div>
+                <div class="sp-actions">
+                    <button class="btn-secondary" @onclick="PreviewAsync" disabled="@_previewing">
+                        @(_previewing ? T.Previewing : T.PreviewButton)
+                    </button>
+                </div>
+            </div>
+            @if (_overview.Import is not null)
+            {
+                <dl class="sp-kv">
+                    <dt>@T.ImportVersion.Replace("{0}", _overview.Import.SourceVersion)</dt>
+                    <dd>@string.Format(T.ImportedAt, LocalDate.DateAndTime(_overview.Import.AppliedAt ?? _overview.Import.CreatedAt))</dd>
+                    <dt>@T.SeedHashLabel</dt>
+                    <dd>@_overview.Import.SeedHash[..12]…</dd>
+                </dl>
+            }
+            @if (_message is not null)
+            {
+                <div class="sp-msg @(_messageIsError ? "error" : "ok")">@_message</div>
+            }
+        </div>
+
+        @if (_preview is not null)
+        {
+            <div class="sp-card">
+                <h2>@T.PreviewTitle</h2>
+                <p class="sp-hint">@T.ImportVersion.Replace("{0}", _preview.SourceVersion)</p>
+
+                <div class="sp-grid-counts">
+                    <div class="sp-count"><b>@_preview.Summary.Subjects</b><span>@T.CountSubjects</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.Phases</b><span>@T.CountPhases</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.Weeks</b><span>@T.CountWeeks</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.Goals</b><span>@T.CountGoals</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.CurriculumItems</b><span>@T.CountCurriculum</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.TimetableTemplates</b><span>@T.CountTimetables</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.TimetableSlots</b><span>@T.CountSlots</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.SessionTemplates</b><span>@T.CountTemplates</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.StandardWeeklyMinutes</b><span>@T.CountMinutes</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.TargetScore</b><span>@T.CountTarget</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.ReferenceTotalScore</b><span>@T.CountReference</span></div>
+                    <div class="sp-count"><b>@_preview.Summary.ExamResults</b><span>@T.CountExamResults</span></div>
+                </div>
+
+                @if (_preview.Issues.Count > 0)
+                {
+                    <ul class="sp-issues">
+                        @foreach (var issue in _preview.Issues)
+                        {
+                            <li class="@issue.Severity">@issue.Message</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="sp-hint">@T.PreviewClean</p>
+                }
+
+                <ul class="sp-diff">
+                    @foreach (var line in _preview.Diff)
+                    {
+                        <li>@line</li>
+                    }
+                </ul>
+
+                @if (_preview.AlreadyApplied)
+                {
+                    <div class="sp-msg ok">@T.AlreadyApplied</div>
+                }
+                else if (_preview.IsUpdate)
+                {
+                    <div class="sp-notice">@T.ConfirmReplaceWarning</div>
+                    <label class="sp-hint">
+                        <input type="checkbox" @bind="_confirmReplace" /> @T.ConfirmReplace
+                    </label>
+                }
+
+                <div class="sp-actions" style="margin-top:0.8rem">
+                    @if (_preview.CanApply)
+                    {
+                        <button class="btn-primary" @onclick="ApplyAsync" disabled="@(_applying || (_preview.IsUpdate && !_confirmReplace))">
+                            @(_applying ? T.Importing : (_preview.IsUpdate ? T.ApplyReplaceButton : T.ApplyButton))
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="sp-msg error">@(_preview.AlreadyApplied ? T.AlreadyApplied : T.CannotApply)</span>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="sp-card">
+            <h2>@T.PhasesHeading</h2>
+            <div class="sp-phases">
+                @foreach (var phase in _overview.Phases)
+                {
+                    <div class="sp-phase @(phase.IsCurrent ? "current" : "")">
+                        <div class="sp-phase-name">
+                            @phase.Name
+                            @if (phase.IsCurrent)
+                            {
+                                <span class="sp-score">@T.CurrentLabel</span>
+                            }
+                        </div>
+                        <div class="sp-phase-range">@DateText(phase.StartDate) – @DateText(phase.EndDate)</div>
+                        <div class="sp-phase-goal">@phase.Goal</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="sp-card">
+            <h2>@T.SubjectsHeading</h2>
+            <p class="sp-hint">@T.EctsNote</p>
+            <div class="sp-subjects">
+                @foreach (var subject in _overview.Subjects)
+                {
+                    <div class="sp-subject">
+                        <div class="sp-subject-head">
+                            <div class="sp-subject-icon" style="background:@subject.Color">@subject.Icon</div>
+                            <div>
+                                <div class="sp-subject-name">@subject.Name</div>
+                                <div class="sp-subject-meta">@string.Format(T.WeeklyMinutesLabel, subject.WeeklyStandardMinutes) · @string.Format(T.LowLoadLabel, subject.WeeklyLowLoadMinutes)</div>
+                            </div>
+                        </div>
+                        <dl class="sp-kv">
+                            <dt>@T.TeacherLabel</dt>
+                            <dd>@subject.TeacherMain <span class="sp-tentative">@T.TentativeTeacher</span></dd>
+                            <dt>@T.SupplementaryLabel</dt>
+                            <dd>@subject.TeacherSupplementary</dd>
+                            <dt>@T.StrategyLabel</dt>
+                            <dd>@subject.Strategy</dd>
+                            <dt>@T.FirstRoundLabel</dt>
+                            <dd>@subject.FirstRound</dd>
+                            <dt>@T.AssessmentLabel</dt>
+                            <dd>@subject.Assessment</dd>
+                        </dl>
+                        <div class="sp-scores">
+                            <span class="sp-score">@T.ReferenceColumn <b>@subject.ReferenceScore</b></span>
+                            <span class="sp-score">@T.JanuaryColumn <b>@subject.TargetJanuary</b></span>
+                            <span class="sp-score">@T.FebruaryColumn <b>@subject.TargetFebruary</b></span>
+                            <span class="sp-score">@T.AprilColumn <b>@subject.TargetApril</b></span>
+                            <span class="sp-score">@T.GaokaoColumn <b>@subject.TargetGaokao</b></span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="sp-card">
+            <h2>@T.WeeksHeading</h2>
+            <p class="sp-hint">@T.MonthlyCheckpointsLabel：@string.Join(" · ", _overview.MonthlyCheckpoints.Select(c => string.Format(T.CheckpointFormat, LocalDate.Short(c.Date), c.TargetScore)))</p>
+            <div class="sp-weeks">
+                @foreach (var week in _overview.Weeks)
+                {
+                    <div class="sp-week @(week.IsCurrent ? "current" : "") @(week.IsBuffer ? "buffer" : "")">
+                        <div class="sp-week-head">
+                            <span class="sp-week-code">@week.Label</span>
+                            <span class="sp-week-range">@LocalDate.DayMonth(week.StartDate) – @LocalDate.DayMonth(week.EndDate)</span>
+                        </div>
+                        @if (week.IsBuffer)
+                        {
+                            <div class="sp-goal"><span class="sp-goal-scope">@T.WeekBufferLabel</span></div>
+                        }
+                        @foreach (var goal in week.Goals)
+                        {
+                            <div class="sp-goal">
+                                <span class="sp-goal-subject">@goal.CourseName</span>
+                                <span class="sp-goal-scope">
+                                    @goal.TopicScope
+                                    @if (!string.IsNullOrWhiteSpace(goal.Task))
+                                    {
+                                        <span class="sp-goal-detail">@T.TaskLabel：@goal.Task</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(goal.Acceptance))
+                                    {
+                                        <span class="sp-goal-detail">@T.AcceptanceLabel：@goal.Acceptance</span>
+                                    }
+                                </span>
+                                <span class="sp-goal-mastery">@MasteryLabel(goal.Mastery)</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="sp-card">
+            <h2>@T.TimetableHeading</h2>
+            <div class="sp-tt">
+                @foreach (var timetable in _overview.Timetables)
+                {
+                    <div>
+                        <div class="sp-tt-head">
+                            <span class="sp-tt-name">@timetable.Name</span>
+                            <span class="sp-tt-day">@TimetableWeekdays(timetable.IsoWeekdays)</span>
+                            <span class="sp-tt-total">@string.Format(T.StandardLoadLabel, timetable.StandardMinutes)</span>
+                        </div>
+                        <table class="sp-table">
+                            <thead>
+                                <tr><th>@T.CountSlots</th><th></th><th>@T.GoalScopeLabel</th><th>@T.CountMinutes</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var slot in timetable.Slots)
+                                {
+                                    <tr class="@(slot.Optional ? "sp-slot-optional" : "")">
+                                        <td class="num">@LocalDate.Time(slot.StartTime)</td>
+                                        <td class="num">@LocalDate.Time(slot.EndTime)</td>
+                                        <td>
+                                            @(slot.CourseId is null ? T.BreakLabel : slot.Label)
+                                            @if (slot.Optional) { <span class="sp-tentative">@T.OptionalLabel</span> }
+                                        </td>
+                                        <td class="num">@slot.Minutes</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="sp-card">
+            <h2>@T.CurriculumHeading</h2>
+            <div class="sp-table-wrap">
+                <table class="sp-table">
+                    <thead>
+                        <tr>
+                            <th>@T.FolderColumn</th>
+                            <th>@T.NameColumn</th>
+                            <th>@T.UsageColumn</th>
+                            <th>@T.TargetWeekColumn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in _overview.Curriculum)
+                        {
+                            <tr>
+                                <td class="num">@item.FolderNumber</td>
+                                <td>@item.Name</td>
+                                <td>@item.Usage</td>
+                                <td class="num">@item.TargetWeek</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="sp-two">
+            <div class="sp-card">
+                <h2>@T.ExamResultsHeading</h2>
+                <div class="sp-table-wrap">
+                    <table class="sp-table">
+                        <thead>
+                            <tr>
+                                <th>@T.ExamNameColumn</th>
+                                <th>@T.ExamDateColumn</th>
+                                <th>@T.RawScoreColumn</th>
+                                <th>@T.ScaledScoreColumn</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var exam in _overview.ExamResults)
+                            {
+                                <tr>
+                                    <td>@exam.CourseName · @exam.Name</td>
+                                    <td class="num">@DateText(exam.ExamDate)</td>
+                                    <td class="num">@(exam.RawScore?.ToString("0.#") ?? "—")</td>
+                                    <td class="num">@(exam.ScaledScore?.ToString("0.#") ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="sp-card">
+                <h2>@T.MasteryHeading</h2>
+                @if (_overview.Mastery.Count == 0)
+                {
+                    <p class="sp-empty">@T.MasteryEmpty</p>
+                }
+                else
+                {
+                    <div class="sp-table-wrap">
+                        <table class="sp-table">
+                            <thead>
+                                <tr>
+                                    <th>@T.MasteryTopicColumn</th>
+                                    <th>@T.MasteryLevelColumn</th>
+                                    <th>@T.MasteryEvidenceColumn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var record in _overview.Mastery)
+                                {
+                                    <tr>
+                                        <td>@record.CourseName · @record.Topic</td>
+                                        <td class="num">@MasteryLabel(record.Level)</td>
+                                        <td>@record.Evidence</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="sp-two">
+            <div class="sp-card">
+                <h2>@T.RulesHeading</h2>
+                <ul class="sp-list">
+                    @foreach (var rule in _overview.Rules)
+                    {
+                        <li>@rule</li>
+                    }
+                </ul>
+            </div>
+            <div class="sp-card">
+                <h2>@T.PendingHeading</h2>
+                <ul class="sp-list">
+                    @foreach (var item in _overview.PendingVerification)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+                <p class="sp-hint">@T.ArchiveNoteLabel <a href="/notes">@T.OpenArchiveNote</a></p>
+            </div>
+        </div>
+    }
+</div>
+}

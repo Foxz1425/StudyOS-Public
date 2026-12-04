@@ -143,8 +143,10 @@ public class PersonalDataExportTests : IClassFixture<CustomWebApplicationFactory
 
     // ContentKeyId and DeviceRef of a relay registration are exported on purpose (the key id travels in the
     // clear with every alert, the device reference is the relay's pseudonym for the device); the ticket and
-    // the content key itself are not.
-    private static readonly Regex SecretName = new("Hash|Token|Secret|Plaintext|Endpoint|P256dh|PublicKey|CredentialId|^Auth$|Ticket|^ContentKey$",
+    // the content key itself are not. SeedHash is excluded from the hash rule on purpose: it is the
+    // checksum of the embedded (public) Gaokao seed document, i.e. plan versioning metadata - not a
+    // credential.
+    private static readonly Regex SecretName = new("(?<!Seed)Hash|Token|Secret|Plaintext|ProtectedApiKey|Endpoint|P256dh|PublicKey|CredentialId|^Auth$|Ticket|^ContentKey$",
         RegexOptions.CultureInvariant);
 
     /// <summary>String columns of user-data tables whose name says they hold a secret.</summary>

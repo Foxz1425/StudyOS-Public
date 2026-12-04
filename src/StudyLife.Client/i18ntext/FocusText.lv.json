@@ -69,5 +69,6 @@
   "UpNextMinutes": "zero={0} minūtēm|one={0} minūtes|other={0} minūtēm",
   "TimerAnnounceFocus": "Fokuss, aplis {0} no {1}",
   "TimerAnnounceFiveMinutes": "Atlikušas 5 minūtes",
-  "TimerAnnounceOneMinute": "Atlikusi 1 minūte"
+  "TimerAnnounceOneMinute": "Atlikusi 1 minūte",
+  "AskCoach": "Ask subject coach"
 }

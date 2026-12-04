@@ -3,16 +3,24 @@
   SPDX-License-Identifier: AGPL-3.0-only
 *@
 @using StudyLife.Client.Models
+@using StudyLife.Client.Services
+@inherits LocalizedComponentBase<I18nText.FocusText>
 
-<div class="focus-course" style="--c: @Session.CourseColor">
-    <span class="fc-icon">◉</span>
-    <span class="fc-name">@Session.CourseName</span>
-    @if (!string.IsNullOrEmpty(Session.Topic))
-    {
-        <span class="fc-sep">·</span>
-        <span class="fc-topic">@Session.Topic</span>
-    }
-</div>
+@if (IsTextLoaded)
+{
+    <div class="focus-course" style="--c: @Session.CourseColor">
+        <span class="fc-icon">◉</span>
+        <span class="fc-name">@Session.CourseName</span>
+        @if (!string.IsNullOrEmpty(Session.Topic))
+        {
+            <span class="fc-sep">·</span>
+            <span class="fc-topic">@Session.Topic</span>
+        }
+        <a class="btn-secondary fc-ask"
+           style="margin-left:auto; min-height:36px; padding:0 12px; font-size:0.78rem"
+           href="@CoachLinks.AskUrl(Session.CourseName, null)">@T.AskCoach</a>
+    </div>
+}
 
 @code {
     [Parameter, EditorRequired] public StudySession Session { get; set; } = null!;

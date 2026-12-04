@@ -1,0 +1,19 @@
+{
+  "Title": "AI 学习教练",
+  "Loading": "加载中…",
+  "NotLoggedIn": "你还未在这台设备上登录。",
+  "NoKeyDescription": "启用一次 AI 访问，就能使用对话和智能体。",
+  "NoKeyActivate": "启用",
+  "TabChat": "对话",
+  "TabAgent": "智能体",
+  "EmptyChatHint": "问一个关于你的笔记、课程或学习任务的问题。",
+  "EmptyAgentHint": "让智能体创建学习任务、保存笔记，或回答问题。",
+  "SourcesLabel": "来源",
+  "InputPlaceholderChat": "问问你的笔记、课程或学习任务…",
+  "InputPlaceholderAgent": "让智能体做点什么…",
+  "Send": "发送",
+  "ErrorGeneric": "出了点问题，请重试。",
+  "PendingActionTitle": "此操作需要你确认",
+  "Approve": "批准",
+  "Reject": "拒绝"
+}

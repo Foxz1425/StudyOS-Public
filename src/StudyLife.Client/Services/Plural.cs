@@ -67,6 +67,8 @@ public static class Plural
     /// <summary>The CLDR plural categories a language uses for whole numbers.</summary>
     public static IReadOnlyList<string> CategoriesOf(string language) => TwoLetter(language) switch
     {
+        // Chinese does not inflect nouns for number, so only the fallback category is written.
+        "zh" => ["other"],
         "cs" or "sk" or "uk" or "ru" or "hr" or "lt" or "ro" => ["one", "few", "other"],
         "pl" => ["one", "few", "many", "other"],
         "sl" => ["one", "two", "few", "other"],
@@ -82,6 +84,7 @@ public static class Plural
         long m10 = n % 10, m100 = n % 100;
         return TwoLetter(language) switch
         {
+            "zh" => "other",
             "fr" or "pt" => n <= 1 ? "one" : "other",
             "cs" or "sk" => n == 1 ? "one" : n is >= 2 and <= 4 ? "few" : "other",
             "pl" => n == 1 ? "one"

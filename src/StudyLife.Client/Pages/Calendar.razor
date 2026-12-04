@@ -12,99 +12,142 @@
 @inject HttpClient Http
 @implements IDisposable
 @inject TimeProvider Clock
+@inject NavigationManager Nav
 
 @if (IsTextLoaded)
 {
 <PageTitle>StudyAtrium — @T.PageTitle</PageTitle>
 
 <div class="calendar-page">
-    <CalendarHeader WeekLabel="@_weekLabel"
-                    TodayText="@T.Today"
-                    NewSessionText="@T.NewSession"
-                    ViewMode="@_viewMode"
-                    WeekViewText="@T.WeekViewLabel"
-                    DayViewText="@T.DayViewLabel"
-                    PrevWeekLabel="@T.AriaPreviousWeek"
-                    NextWeekLabel="@T.AriaNextWeek"
-                    PrevHint="@T.NavPreviousHint"
-                    NextHint="@T.NavNextHint"
-                    TodayHint="@($"{T.Today} (T)")"
-                    OnViewModeChanged="SetViewMode"
-                    OnPrevWeek="Prev"
-                    OnNextWeek="Next"
-                    OnToday="GoToday"
-                    OnNewSession="OnNewSessionClick"
-                    OnHeaderTouchStart="OnHeaderTouchStart"
-                    OnHeaderTouchEnd="OnHeaderTouchEnd" />
-
-    <div class="cal-import-row no-print">
-        <button type="button" class="btn-secondary" @onclick="OpenImportModal">📥 @T.ImportIcsButton</button>
-        <button type="button" class="btn-secondary" @onclick="OpenTemplatesModal">📑 @T.TemplatesButton</button>
-        <a class="btn-secondary" href="/weekplan">🖨️ @T.WeekPlanLinkButton</a>
-    </div>
-
-    <CalendarFilterRow SearchQuery="@_searchQuery"
-                        SearchQueryChanged="@(v => _searchQuery = v)"
-                        SearchPlaceholder="@T.SearchSessionsPlaceholder"
-                        Courses="_courses"
-                        HiddenCourseIds="_hiddenCourseIds"
-                        Goals="_goals"
-                        OnToggleCourseFilter="ToggleCourseFilter" />
-
-    <!-- Outer: horizontal scroll only. Keeps its id/element identity across the
-         skeleton<->grid swap below, so the JS interop attached to it (initCalendarSwipe,
-         scrollElementToMinute - see Calendar.razor.cs) never has to re-attach.
-         .fab-scroll-end: on phones the grid's last hours scroll above the action button. -->
-    <div class="cal-outer fab-scroll-end" id="cal-outer" tabindex="-1">
-        @if (_gridLoading)
-        {
-            <SkeletonRegion><div class="sl-skeleton sl-skeleton-xl" aria-hidden="true"></div></SkeletonRegion>
-        }
-        else
-        {
-        <!-- Inner: fixed minimum width, header + body rigidly together.
-             In day view (.cal-day-mode) the minimum width is dropped:
-             one column fills the full viewport width, no horizontal scroll. -->
-        <div class="cal-inner @(_viewMode == "day" ? "cal-day-mode" : "")">
-            <!-- Day-Header-Row (sticky top) -->
-            <div class="cal-header-row">
-                <div class="cal-hours-spacer"></div>
-                @foreach (var day in VisibleDays)
+    @if (_isPhone)
+    {
+        <MobileTimetable WeekStart="_weekStart"
+                         SelectedDay="_currentDay"
+                         Today="Clock.LocalToday()"
+                         IsWeekView="IsWeekMode"
+                         WeekDays="_mobileWeek"
+                         IsFiltered="HasActiveFilters"
+                         IsLoading="_gridLoading"
+                         OnSelectDay="SelectDay"
+                         OnPrevWeek="MobilePrevWeek"
+                         OnNextWeek="MobileNextWeek"
+                         OnToday="GoToday"
+                         OnWeekViewChanged="SetMobileWeekView"
+                         OnOpenManage="OpenManageSheet"
+                         OnOpenTask="OpenTaskDetail">
+            <FilterPanel>
+                @if (_mobileFiltersOpen)
                 {
-                    var dayRef = day;
-                    <CalendarDayHeaderCell Date="dayRef" />
-                }
-            </div>
-
-            <!-- Scrollable body (vertical only) -->
-            <div class="cal-scroll-body">
-                <div class="cal-grid">
-                    <!-- Hour labels -->
-                    <div class="cal-hours">
-                        @for (int h = 0; h <= 23; h++)
-                        {
-                            <div class="hour-label" style="top: @(h * 60)px">@LocalDate.HourMark(h)</div>
-                        }
-                        <!-- Closing "24:00" mark at the very bottom edge, purely to visualize where the
-                             day ends - every other label is the hour it starts, this one has no session
-                             slot below it. -->
-                        <div class="hour-label hour-label-end">@LocalDate.HourMark(24)</div>
+                    <div class="cal-m-filters">
+                        <div class="cal-m-filter-head">
+                            <span>@T.SearchAndFilter</span>
+                            <span class="cal-m-filter-actions">
+                                <button type="button" class="qf-text-btn" @onclick="ClearMobileFilters">@T.ClearFilters</button>
+                                <button type="button" class="qf-text-btn" @onclick="() => _mobileFiltersOpen = false">@T.ImportDoneCloseButton</button>
+                            </span>
+                        </div>
+                        <CalendarFilterRow SearchQuery="@_searchQuery"
+                                            SearchQueryChanged="OnSearchQueryChanged"
+                                            SearchPlaceholder="@T.SearchSessionsPlaceholder"
+                                            Courses="_courses"
+                                            HiddenCourseIds="_hiddenCourseIds"
+                                            Goals="_goals"
+                                            OnToggleCourseFilter="ToggleCourseFilter" />
                     </div>
+                }
+            </FilterPanel>
+        </MobileTimetable>
+    }
+    else
+    {
+        <CalendarHeader WeekLabel="@_weekLabel"
+                        TodayText="@T.Today"
+                        NewSessionText="@T.NewSession"
+                        ViewMode="@_viewMode"
+                        WeekViewText="@T.WeekViewLabel"
+                        DayViewText="@T.DayViewLabel"
+                        PrevWeekLabel="@T.AriaPreviousWeek"
+                        NextWeekLabel="@T.AriaNextWeek"
+                        PrevHint="@T.NavPreviousHint"
+                        NextHint="@T.NavNextHint"
+                        TodayHint="@($"{T.Today} (T)")"
+                        OnViewModeChanged="SetViewMode"
+                        OnPrevWeek="Prev"
+                        OnNextWeek="Next"
+                        OnToday="GoToday"
+                        OnNewSession="OnNewSessionClick"
+                        OnHeaderTouchStart="OnHeaderTouchStart"
+                        OnHeaderTouchEnd="OnHeaderTouchEnd" />
 
-                    <!-- Day columns (day view: only _currentDay, full width) -->
+        <div class="cal-import-row no-print">
+            <button type="button" class="btn-secondary" @onclick="OpenImportModal">📥 @T.ImportIcsButton</button>
+            <button type="button" class="btn-secondary" @onclick="OpenTemplatesModal">📑 @T.TemplatesButton</button>
+            <a class="btn-secondary" href="/weekplan">🖨️ @T.WeekPlanLinkButton</a>
+        </div>
+
+        <CalendarFilterRow SearchQuery="@_searchQuery"
+                            SearchQueryChanged="OnSearchQueryChanged"
+                            SearchPlaceholder="@T.SearchSessionsPlaceholder"
+                            Courses="_courses"
+                            HiddenCourseIds="_hiddenCourseIds"
+                            Goals="_goals"
+                            OnToggleCourseFilter="ToggleCourseFilter" />
+
+        <!-- Outer: horizontal scroll only. Keeps its id/element identity across the
+             skeleton<->grid swap below, so the JS interop attached to it (initCalendarSwipe,
+             scrollElementToMinute - see Calendar.razor.cs) never has to re-attach.
+             .fab-scroll-end: on phones the grid's last hours scroll above the action button. -->
+        <div class="cal-outer fab-scroll-end" id="cal-outer" tabindex="-1">
+            @if (_gridLoading)
+            {
+                <SkeletonRegion><div class="sl-skeleton sl-skeleton-xl" aria-hidden="true"></div></SkeletonRegion>
+            }
+            else
+            {
+            <!-- Inner: fixed minimum width, header + body rigidly together.
+                 In day view (.cal-day-mode) the minimum width is dropped:
+                 one column fills the full viewport width, no horizontal scroll. -->
+            <div class="cal-inner @(_viewMode == "day" ? "cal-day-mode" : "")">
+                <!-- Day-Header-Row (sticky top) -->
+                <div class="cal-header-row">
+                    <div class="cal-hours-spacer"></div>
                     @foreach (var day in VisibleDays)
                     {
                         var dayRef = day;
-                        <CalendarDayColumn Date="dayRef"
-                                           Sessions="SessionsForDay(dayRef)"
-                                           OnDayClick="@(e => OnDayClick(dayRef, e))"
-                                           OnSessionClick="@(s => EditSession(s))" />
+                        <CalendarDayHeaderCell Date="dayRef" />
                     }
                 </div>
+
+                <!-- Scrollable body (vertical only) -->
+                <div class="cal-scroll-body">
+                    <div class="cal-grid">
+                        <!-- Hour labels -->
+                        <div class="cal-hours">
+                            @for (int h = 0; h <= 23; h++)
+                            {
+                                <div class="hour-label" style="top: @(h * 60)px">@LocalDate.HourMark(h)</div>
+                            }
+                            <!-- Closing "24:00" mark at the very bottom edge, purely to visualize where the
+                                 day ends - every other label is the hour it starts, this one has no session
+                                 slot below it. -->
+                            <div class="hour-label hour-label-end">@LocalDate.HourMark(24)</div>
+                        </div>
+
+                        <!-- Day columns (day view: only _currentDay, full width) -->
+                        @foreach (var day in VisibleDays)
+                        {
+                            var dayRef = day;
+                            <CalendarDayColumn Date="dayRef"
+                                               Sessions="SessionsForDay(dayRef)"
+                                               OnDayClick="@(e => OnDayClick(dayRef, e))"
+                                               OnSessionClick="@(s => EditSession(s))" />
+                        }
+                    </div>
+                </div>
             </div>
+            }
         </div>
-        }
-    </div>
+    }
 </div>
 
 <!-- Session modal -->
@@ -344,6 +387,91 @@
         </div>
         <div class="modal-footer">
             <button type="button" class="btn-primary" @onclick="CloseTemplatesModal">@T.TemplatesCloseButton</button>
+        </div>
+    </ModalDialog>
+}
+
+<!-- Phone: management lives one level down. The daily timetable keeps only the title, the
+     date strip, the day's counts and the tasks; importing, templates, printing, creating a task
+     and search/filter are opened from this sheet. -->
+@if (_showManageSheet)
+{
+    <ModalDialog Open="true" Title="@T.ManageTitle" OnClose="CloseManageSheet" CloseOnBackdrop="true"
+                 Class="cal-manage-modal" ReturnFocusFallback="main-scroll">
+        <div class="modal-body cal-manage">
+            <p class="cal-manage-hint">@T.ManageHint</p>
+            <div class="cal-manage-list">
+                <button type="button" class="cal-manage-row" @onclick="ManageNewSession">
+                    <span>@T.NewSession</span><span class="cal-m-chev" aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="cal-manage-row" @onclick="ManageImport">
+                    <span>@T.ImportIcsButton</span><span class="cal-m-chev" aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="cal-manage-row" @onclick="ManageTemplates">
+                    <span>@T.TemplatesButton</span><span class="cal-m-chev" aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="cal-manage-row" @onclick="ManagePrintWeek">
+                    <span>@T.WeekPlanLinkButton</span><span class="cal-m-chev" aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="cal-manage-row" @onclick="ManageSearchFilter">
+                    <span>@T.SearchAndFilter</span><span class="cal-m-chev" aria-hidden="true">›</span>
+                </button>
+            </div>
+        </div>
+    </ModalDialog>
+}
+
+<!-- Phone: task detail. Shows the real record (state, recorded minutes, self check, next step)
+     without pretending a task is done and without a second way to write learning data. -->
+@if (_detailTask is { } detail)
+{
+    <ModalDialog Open="true" Title="@T.DetailTitle" OnClose="CloseTaskDetail" CloseOnBackdrop="true"
+                 Class="cal-detail-modal" ReturnFocusFallback="main-scroll">
+        <div class="modal-body cal-detail">
+            <div class="cal-detail-eyebrow">
+                <span class="cal-detail-subject">
+                    <span class="cal-m-subject-dot" style="--c:@detail.Session.CourseColor" aria-hidden="true"></span>@detail.Subject
+                </span>
+                <span class="cal-detail-state @TimetableText.StateClass(detail.State)">@TimetableText.State(T, detail)</span>
+            </div>
+            <p class="cal-detail-title">@detail.Title</p>
+            <p class="cal-detail-when">
+                @LocalDate.Short(detail.Session.StartTime) · @LocalDate.Time(detail.Session.StartTime)–@LocalDate.Time(detail.Session.EndTime)
+                · @string.Format(T.PlanDurationFormat, TimetableText.Duration(T, detail.PlannedMinutes))
+            </p>
+            @if (detail.Detail is { } taskRecord)
+            {
+                <dl class="cal-detail-facts">
+                    @if (taskRecord.ActualMinutes is { } actualMinutes)
+                    {
+                        <div><dt>@T.DetailActual</dt><dd>@TimetableText.Duration(T, actualMinutes)</dd></div>
+                    }
+                    @if (TimetableText.Feedback(T, taskRecord.SelfFeedback) is { Length: > 0 } feedback)
+                    {
+                        <div><dt>@T.DetailSelfCheck</dt><dd>@feedback</dd></div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(taskRecord.Blocker))
+                    {
+                        <div><dt>@T.DetailBlocker</dt><dd>@taskRecord.Blocker</dd></div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(taskRecord.FirstAction))
+                    {
+                        <div><dt>@T.DetailNextStep</dt><dd>@taskRecord.FirstAction</dd></div>
+                    }
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(taskRecord.SelfNote))
+                {
+                    <p class="cal-detail-note">@taskRecord.SelfNote</p>
+                }
+            }
+        </div>
+        <div class="modal-footer cal-detail-actions">
+            <button type="button" class="btn-secondary" @onclick="CloseTaskDetail">@T.Close</button>
+            <button type="button" class="btn-secondary" @onclick="EditFromDetail">@T.EditSession</button>
+            @if (CanOpenTodayDetail)
+            {
+                <button type="button" class="btn-primary" @onclick="OpenTodayFromDetail">@T.DetailOpenToday</button>
+            }
         </div>
     </ModalDialog>
 }

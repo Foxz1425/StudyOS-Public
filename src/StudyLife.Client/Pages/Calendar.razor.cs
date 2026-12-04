@@ -83,6 +83,10 @@ public partial class Calendar
         _gridLoading = false;
         await RenderPhaseAsync();
 
+        // Phone: the agenda needs the real record behind each entry (completion, recorded
+        // minutes, running anchor), not just the session row. Only after the week is built.
+        if (_isPhone) await LoadWeekDetailsAsync();
+
         // ── Phase 2: goals + templates. Both only feed the session dialog (topic suggestion,
         // "from template" dropdown) and the templates modal - neither is open yet at load time,
         // so nothing currently on screen needs to wait for this phase.
@@ -122,13 +126,42 @@ public partial class Calendar
             .Where(c => settings.SelectedCourseIds.Contains(c.Id) && !settings.CompletedCourseIds.Contains(c.Id))
             .ToList();
         _sessions = await sessionsTask;
+        RebuildMobileWeek();
         StateHasChanged();
+        if (_isPhone) _ = LoadWeekDetailsAsync(force: true);
     });
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
+            // The layout is chosen once from the real viewport, before any desktop-only grid
+            // interop runs: on a phone there is no #cal-outer at all. A stale cached index.html
+            // without isNarrowViewport degrades to the desktop grid, never to an error.
+            try
+            {
+                _isPhone = await JS.InvokeAsync<bool>("isNarrowViewport");
+            }
+            catch
+            {
+                // Keep the desktop layout.
+            }
+
+            if (_isPhone)
+            {
+                // The phone opens on today's complete agenda, from the first task - never
+                // scrolled to "now" (which used to hide the morning tasks above the fold).
+                if (!_userChoseMode) _viewMode = "day";
+                _currentDay = Clock.LocalToday();
+                _weekStart = MondayOf(_currentDay);
+                BuildWeek();
+                _scrollPending = false;
+                StateHasChanged();
+                // Sessions may still be loading; OnTextLoadedAsync asks again once they exist.
+                await LoadWeekDetailsAsync();
+                return;
+            }
+
             // Attach once to the stable #cal-outer element (survives re-renders,
             // since Blazor reuses the static div during diffing).
             _swipeRef = DotNetObjectReference.Create(this);
@@ -155,31 +188,30 @@ public partial class Calendar
             {
                 // Module unavailable (stale service-worker cache): the buttons and touch swipe still work.
             }
+        }
 
-            // Auto-default: switch to day view once on narrow viewports (phones).
-            // Only on the first render and only as long as the user hasn't
-            // operated the toggle themselves yet — the manual choice always wins.
-            if (!_userChoseMode)
+        if (_isPhone)
+        {
+            // Phone navigation (day tap, week paging, week toggle, "today"): start the agenda
+            // at the top - or, in the week agenda, at today's group. The list keeps its DOM
+            // identity across renders, so without this a previous scroll position would survive
+            // a date change and show the middle of the new list.
+            if (_mobileScrollTarget is { } mobileTarget)
             {
-                var narrow = false;
+                _mobileScrollTarget = null;
                 try
                 {
-                    narrow = await JS.InvokeAsync<bool>("isNarrowViewport");
+                    if (mobileTarget.Length == 0)
+                        await JS.InvokeVoidAsync("scrollElementToTop", "cal-mobile-body");
+                    else
+                        await JS.InvokeVoidAsync("scrollElementToSelectorTop", "cal-mobile-body", mobileTarget, 8);
                 }
                 catch
                 {
-                    // Stale cached index.html without isNarrowViewport: degrade
-                    // silently, week view remains the fallback.
-                }
-                if (narrow && !_userChoseMode && _viewMode != "day")
-                {
-                    _viewMode = "day";
-                    _scrollPending = true;
-                    _currentDay = Clock.LocalToday();
-                    UpdateLabel();
-                    StateHasChanged();
+                    // Stale cached index.html without the helper: the agenda is still readable.
                 }
             }
+            return;
         }
 
         // Positions the hourly view (instead of landing at midnight): the current time when today
@@ -238,6 +270,7 @@ public partial class Calendar
         try { _ = _navModule?.InvokeVoidAsync("detach"); } catch { }
         _swipeRef?.Dispose();
         _swipeRef = null;
+        _disposed = true;
     }
 
     private void BuildWeek()
@@ -246,9 +279,15 @@ public partial class Calendar
         UpdateLabel();
     }
 
-    private void UpdateLabel() => _weekLabel = _viewMode == "day"
-        ? $"{LocalDate.Weekday(_currentDay, true)}, {LocalDate.Short(_currentDay)}"
-        : LocalDate.DayRange(_weekStart, _weekStart.AddDays(6));
+    private void UpdateLabel()
+    {
+        _weekLabel = _viewMode == "day"
+            ? $"{LocalDate.Weekday(_currentDay, true)}, {LocalDate.Short(_currentDay)}"
+            : LocalDate.DayRange(_weekStart, _weekStart.AddDays(6));
+        // The phone agenda is rendered from its own week model; rebuild it with the visible
+        // week/dates so date paging and a language switch can never leave it stale.
+        RebuildMobileWeek();
+    }
 
     // In day view, only _currentDay is rendered; week view shows _days.
     private IReadOnlyList<DateTime> VisibleDays => _viewMode == "day"
@@ -280,11 +319,40 @@ public partial class Calendar
 
     private void GoToday()
     {
+        var previousWeek = _weekStart;
         _currentDay = Clock.LocalToday();
         _weekStart = MondayOf(Clock.LocalToday());
         BuildWeek();
-        // Deliberate jump to "today": re-center on the "now" line again.
-        _scrollPending = true;
+        // Deliberate jump to "today": re-center on the "now" line again (desktop only - the
+        // phone agenda always starts at the first task of the day).
+        _scrollPending = !_isPhone;
+        if (_isPhone)
+        {
+            _mobileScrollTarget = _viewMode == "week" ? TodayGroupSelector : "";
+            if (_weekStart != previousWeek) _ = LoadWeekDetailsAsync();
+        }
+    }
+
+    /// <summary>V5.3 phone week strip: switch to the single-day flow for the picked date.
+    /// Deliberately does NOT re-arm the initial scroll - the student keeps the position they
+    /// were looking at instead of being thrown back to the "now" line on every tap.</summary>
+    private void SelectDay(DateTime day)
+    {
+        _currentDay = day.Date;
+        if (_viewMode != "day")
+        {
+            _userChoseMode = true;
+            _viewMode = "day";
+        }
+
+        if (_currentDay < _weekStart || _currentDay >= _weekStart.AddDays(7))
+        {
+            _weekStart = MondayOf(_currentDay);
+            BuildWeek();
+        }
+
+        UpdateLabel();
+        if (_isPhone) _mobileScrollTarget = "";
     }
 
     private void SetViewMode(string mode)

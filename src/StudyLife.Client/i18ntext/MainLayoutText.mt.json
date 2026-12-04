@@ -6,6 +6,8 @@
   "Stats": "Statistika",
   "Setup": "Setup",
   "Planner": "Ippjanatur",
+  "StudyPlan": "Pjan ta' studju",
+  "Coach": "Coach AI",
   "SearchLabel": "Fittex",
   "SearchPlaceholder": "Fittex korsijiet, noti, sessjonijiet…",
   "SearchCourses": "Korsijiet",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Demo għall-qari biss — il-bidliet jerġgħu jiġu rrisettjati meta terġa' tgħabbi",
   "NotFoundTitle": "Ma nstabx",
   "NotFoundText": "Jiddispjaċina, m'hemm xejn f'dan l-indirizz.",
-  "SearchResultCount": "Riżultati: {0}"
+  "SearchResultCount": "Riżultati: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

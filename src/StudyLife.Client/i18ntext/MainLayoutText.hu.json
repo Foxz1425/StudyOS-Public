@@ -6,6 +6,8 @@
   "Stats": "Statisztika",
   "Setup": "Beállítások",
   "Planner": "Tervező",
+  "StudyPlan": "Tanulási terv",
+  "Coach": "AI-edző",
   "SearchLabel": "Keresés",
   "SearchPlaceholder": "Kurzusok, jegyzetek, alkalmak keresése…",
   "SearchCourses": "Kurzusok",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Csak olvasható demó — a módosítások újratöltéskor visszaállnak",
   "NotFoundTitle": "Nem található",
   "NotFoundText": "Sajnáljuk, ezen a címen nincs semmi.",
-  "SearchResultCount": "Találatok: {0}"
+  "SearchResultCount": "Találatok: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

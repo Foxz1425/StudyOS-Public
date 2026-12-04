@@ -6,6 +6,8 @@
   "Stats": "Statistika",
   "Setup": "Nustatymai",
   "Planner": "Planuotojas",
+  "StudyPlan": "Mokymosi planas",
+  "Coach": "AI treneris",
   "SearchLabel": "Paieška",
   "SearchPlaceholder": "Ieškoti kursų, užrašų, sesijų…",
   "SearchCourses": "Kursai",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Demonstracija tik skaitymui — pakeitimai atstatomi iš naujo įkėlus",
   "NotFoundTitle": "Nerasta",
   "NotFoundText": "Atsiprašome, šiuo adresu nieko nėra.",
-  "SearchResultCount": "Rezultatų: {0}"
+  "SearchResultCount": "Rezultatų: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

@@ -27,8 +27,8 @@ public static class SupportedLanguages
     /// <summary>The supported language codes in picker order (English first).</summary>
     public static IReadOnlyList<string> Codes { get; } = new[]
     {
-        "en", "de", "fr", "es", "it", "pt", "nl", "da", "sv", "fi", "el", "pl", "cs", "sk", "hu",
-        "ro", "bg", "hr", "sl", "et", "lv", "lt", "mt", "ga", "uk", "ru",
+        "en", "zh", "de", "fr", "es", "it", "pt", "nl", "da", "sv", "fi", "el", "pl", "cs", "sk",
+        "hu", "ro", "bg", "hr", "sl", "et", "lv", "lt", "mt", "ga", "uk", "ru",
     };
 
     /// <summary>True for exactly one of <see cref="Codes"/> (lower case, no region); the check
@@ -38,9 +38,9 @@ public static class SupportedLanguages
     /// <summary>
     /// Matches one BCP 47 language tag against the supported languages: the whole tag first, then
     /// its primary language subtag (<c>pt-BR</c> and <c>pt_PT</c> give <c>pt</c>, <c>de-AT</c> gives
-    /// <c>de</c>). Returns null when the language is not supported (Norwegian, Chinese, ...), so a
-    /// caller can go on with the next preference. None of the tables distinguishes regions or
-    /// scripts, so there is nothing finer to match on.
+    /// <c>de</c>, <c>zh-CN</c> and <c>zh-Hans</c> give <c>zh</c>). Returns null when the language is
+    /// not supported (Norwegian, Japanese, ...), so a caller can go on with the next preference.
+    /// None of the tables distinguishes regions or scripts, so there is nothing finer to match on.
     /// </summary>
     public static string? Match(string? tag)
     {

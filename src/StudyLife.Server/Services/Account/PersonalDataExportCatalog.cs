@@ -46,6 +46,36 @@ public static class PersonalDataExportCatalog
         [typeof(TimerStateEntity)] = "account.timerStates",
         [typeof(SentReminderEntity)] = "account.sentNotifications",
         [typeof(TelemetryConsentLogEntity)] = "account.telemetryConsent.history",
+        // StudyOS Gaokao plan: the plan itself, its progress evidence and the AI change log are
+        // all the user's own study data and are part of the export (and of the importable backup,
+        // see BackupExportDto.StudyPlan). AiEndpointEntity is exported as account.aiProvider
+        // WITHOUT the encrypted API key - see NotExported for what is left out.
+        [typeof(PlanProfileEntity)] = "studyPlan.profiles",
+        [typeof(PlanPhaseEntity)] = "studyPlan.phases",
+        [typeof(PlanWeekEntity)] = "studyPlan.weeks",
+        [typeof(PlanGoalEntity)] = "studyPlan.goals",
+        [typeof(PlanSubjectEntity)] = "studyPlan.subjects",
+        [typeof(PlanCurriculumItemEntity)] = "studyPlan.curriculumItems",
+        [typeof(PlanTimetableEntity)] = "studyPlan.timetables",
+        [typeof(PlanTimetableSlotEntity)] = "studyPlan.timetableSlots",
+        [typeof(PlanImportEntity)] = "studyPlan.imports",
+        [typeof(MasteryRecordEntity)] = "studyPlan.masteryRecords",
+        [typeof(ExamResultEntity)] = "studyPlan.examResults",
+        [typeof(LessonProgressEntity)] = "studyPlan.lessonProgress",
+        [typeof(AiChangeSetEntity)] = "studyPlan.aiChangeSets",
+        // V5.0 launch layer: the first-week tasks, the user's Netdisk resource index (links are
+        // the user's own data) and the per-day execution mode.
+        [typeof(PlanResourceRootEntity)] = "studyPlan.resourceRoots",
+        [typeof(PlanResourceAssetEntity)] = "studyPlan.resourceAssets",
+        [typeof(PlanLaunchTaskEntity)] = "studyPlan.launchTasks",
+        [typeof(PlanTaskAssetEntity)] = "studyPlan.taskAssets",
+        [typeof(PlanDayStateEntity)] = "studyPlan.dayStates",
+        [typeof(AiEndpointEntity)] = "account.aiProvider",
+        // V5.3 AI teaching core: conversations, raw transcript and summaries are the user's data
+        // and round-trip through the JSON export/import (BackupDataService remaps their ids).
+        [typeof(AiCoachSessionEntity)] = "aiTeaching.sessions",
+        [typeof(AiCoachMessageEntity)] = "aiTeaching.messages",
+        [typeof(AiTeachingSummaryEntity)] = "aiTeaching.summaries",
     };
 
     /// <summary>User data deliberately left out of the export, each with the reason.</summary>

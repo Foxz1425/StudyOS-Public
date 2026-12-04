@@ -1,0 +1,9 @@
+{
+  "Heading": "要把匿名的性能与错误数据发送给你的 StudyAtrium 服务器运营者吗？",
+  "ExplainWhatText": "这些数据会发送给运行你的 StudyAtrium 服务器的人（如果你自己托管，那就是你），用于发现缺陷和卡顿问题。它绝不包含你的笔记、学习任务或健康数据。",
+  "ExplainChangeText": "你可以随时在系统设置中更改。",
+  "AcceptButton": "允许",
+  "DeclineButton": "不用了",
+  "ErrorText": "无法保存你的选择，请检查连接。",
+  "LaterButton": "稍后再问"
+}

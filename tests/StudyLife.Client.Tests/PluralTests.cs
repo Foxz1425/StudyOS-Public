@@ -68,6 +68,8 @@ public class PluralTests
     [InlineData("hr", 22, "few")]
     [InlineData("mt", 11, "many")]
     [InlineData("ga", 7, "many")]
+    [InlineData("zh", 1, "other")]
+    [InlineData("zh", 2, "other")]
     public void Counts_fall_into_the_cldr_category_of_the_language(string language, long count, string expected) =>
         Assert.Equal(expected, Plural.Category(language, count));
 

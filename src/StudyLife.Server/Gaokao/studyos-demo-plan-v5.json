@@ -1,0 +1,4934 @@
+{
+  "schema": "studyos.study-plan-patch.v5",
+  "version": "5.0.0-demo",
+  "project": "2027 高考示例计划（虚构演示数据）",
+  "timezone": "Asia/Shanghai",
+  "scope": "示例数据：六科、五个阶段、13 个教学周、31 条首周任务与 118 条资料标签；不包含任何真实学习记录。",
+  "supersedes": [
+    "无；这是公开版内置的初始示例计划。"
+  ],
+  "baseline": {
+    "goal_score": 620,
+    "goal_is_not_prediction": true,
+    "historical_reference_only": "2026 年 9 月参考总分 378 为虚构演示值，不是任何真实考生的成绩；当前水平未知。",
+    "school_review_self_report": "示例设定：已完成学校一轮复习的前半段，具体进度需要独立检测确认。",
+    "provisional_start_topics": {
+      "math": "函数与导数",
+      "physics": "运动学基础",
+      "chem": "化学反应速率与平衡",
+      "bio": "细胞的分子组成与代谢",
+      "english": "句型、词汇与阅读方法",
+      "chinese": "文言文与阅读"
+    },
+    "mastery": "unassessed",
+    "available_time": "示例设定：下午与晚间可自主安排，每天约 240 分钟；真实可用时间需使用者自行确认。"
+  },
+  "subjects": [
+    {
+      "id": "math",
+      "name": "数学",
+      "teacher": "示例主讲",
+      "teacher_status": "proposed_config",
+      "mode": "current_topic_plus_independent_practice",
+      "auxiliary": [],
+      "launch_weekly_minutes": 380,
+      "rules": [
+        "以函数、三角、数列、立体几何、解析几何为主线，先诊断再做同类题复测。",
+        "每章先做少量基础题判断断层，再决定听讲范围。",
+        "独立练习时间不得被视频讲解挤占。",
+        "错题只记错误类型与正确方法，定期回炉。"
+      ],
+      "resources": [
+        {
+          "id": "m-main",
+          "name": "示例讲义——数学一轮复习（目录）",
+          "role": "主线",
+          "evidence": "示例资料标签",
+          "locator_root_id": "math-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "m-geo1",
+          "name": "课后检测卷——立体几何选填（一）一页一题版.pdf",
+          "role": "独立检测",
+          "evidence": "示例资料标签",
+          "locator_root_id": "math-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "m-geo2",
+          "name": "课后检测卷——立体几何选填（二）一页一题版.pdf",
+          "role": "独立检测",
+          "evidence": "示例资料标签",
+          "locator_root_id": "math-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "m-check3",
+          "name": "章节检测——综合复测.pdf",
+          "role": "综合检测",
+          "evidence": "示例资料标签",
+          "locator_root_id": "math-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "m-practice",
+          "name": "配套练习——函数与三角基础题",
+          "role": "配套练习",
+          "evidence": "示例资料标签",
+          "locator_root_id": "math-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "m-review",
+          "name": "错题复盘——数学错题本",
+          "role": "错题复盘",
+          "evidence": "示例资料标签",
+          "locator_root_id": "math-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "m-textbook",
+          "name": "教材——人教A版必修与选择性必修",
+          "role": "教材",
+          "evidence": "示例资料标签",
+          "locator_root_id": "math-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "m-unseen",
+          "name": "待确认资料——备用检测卷",
+          "role": "备用资料",
+          "evidence": "示例资料标签",
+          "locator_root_id": "math-check-root",
+          "binding_state": "unbound"
+        }
+      ],
+      "catalog": [
+        {
+          "id": "math-map-01",
+          "resource_id": "m-main",
+          "topic": "数列",
+          "locator": "数列",
+          "locator_root_id": "math-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "数列",
+            "section_or_filename_label": "数列"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "math-map-02",
+          "resource_id": "m-geo1",
+          "topic": "三角函数",
+          "locator": "三角函数",
+          "locator_root_id": "math-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "三角函数",
+            "section_or_filename_label": "三角函数"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "math-map-03",
+          "resource_id": "m-geo2",
+          "topic": "立体几何",
+          "locator": "立体几何",
+          "locator_root_id": "math-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "立体几何",
+            "section_or_filename_label": "立体几何"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "math-map-04",
+          "resource_id": "m-check3",
+          "topic": "解三角形",
+          "locator": "解三角形",
+          "locator_root_id": "math-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "解三角形",
+            "section_or_filename_label": "解三角形"
+          },
+          "role": "综合检测"
+        },
+        {
+          "id": "math-map-05",
+          "resource_id": "m-main",
+          "topic": "函数与导数",
+          "locator": "函数与导数",
+          "locator_root_id": "math-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "函数与导数",
+            "section_or_filename_label": "函数与导数"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "math-map-06",
+          "resource_id": "m-geo1",
+          "topic": "平面向量与复数",
+          "locator": "平面向量与复数",
+          "locator_root_id": "math-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "平面向量与复数",
+            "section_or_filename_label": "平面向量与复数"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "math-map-07",
+          "resource_id": "m-geo2",
+          "topic": "概率与统计",
+          "locator": "概率与统计",
+          "locator_root_id": "math-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "概率与统计",
+            "section_or_filename_label": "概率与统计"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "math-map-08",
+          "resource_id": "m-check3",
+          "topic": "不等式",
+          "locator": "不等式",
+          "locator_root_id": "math-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "不等式",
+            "section_or_filename_label": "不等式"
+          },
+          "role": "综合检测"
+        }
+      ]
+    },
+    {
+      "id": "physics",
+      "name": "物理",
+      "teacher": "示例主讲",
+      "teacher_status": "proposed_config",
+      "mode": "current_topic_plus_independent_practice",
+      "auxiliary": [],
+      "launch_weekly_minutes": 240,
+      "rules": [
+        "先画图建模，再列方程、代数据、检查单位。",
+        "力学与电磁学交替复习，避免连续多日单一模型。",
+        "实验题按目的、原理、步骤、误差分析组织。",
+        "每章至少一次独立计算训练。"
+      ],
+      "resources": [
+        {
+          "id": "p-main1",
+          "name": "示例讲义——物理力学专题（目录）",
+          "role": "主线",
+          "evidence": "示例资料标签",
+          "locator_root_id": "phy-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "p-main2",
+          "name": "示例讲义——物理电磁学专题（目录）",
+          "role": "主线",
+          "evidence": "示例资料标签",
+          "locator_root_id": "phy-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "p-check",
+          "name": "章节检测——力学与运动学.pdf",
+          "role": "独立检测",
+          "evidence": "示例资料标签",
+          "locator_root_id": "phy-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "p-practice",
+          "name": "配套练习——物理基础计算",
+          "role": "配套练习",
+          "evidence": "示例资料标签",
+          "locator_root_id": "phy-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "p-review",
+          "name": "错题复盘——物理错题本",
+          "role": "错题复盘",
+          "evidence": "示例资料标签",
+          "locator_root_id": "phy-review-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "p-textbook",
+          "name": "教材——高中物理必修与选择性必修",
+          "role": "教材",
+          "evidence": "示例资料标签",
+          "locator_root_id": "phy-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "p-j04-video",
+          "name": "视频——物理专题第4讲",
+          "role": "视频讲解",
+          "evidence": "示例资料标签",
+          "locator_root_id": "phy-main-root",
+          "binding_state": "unbound"
+        }
+      ],
+      "catalog": [
+        {
+          "id": "physics-map-01",
+          "resource_id": "p-check",
+          "topic": "运动学、刹车、追及相遇、平均速度与图像",
+          "locator": "运动学、刹车、追及相遇、平均速度与图像",
+          "locator_root_id": "phy-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "运动学、刹车、追及相遇、平均速度与图像",
+            "section_or_filename_label": "运动学、刹车、追及相遇、平均速度与图像"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "physics-map-02",
+          "resource_id": "p-main1",
+          "topic": "受力分析、摩擦力、静态及动态平衡",
+          "locator": "受力分析、摩擦力、静态及动态平衡",
+          "locator_root_id": "phy-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "受力分析、摩擦力、静态及动态平衡",
+            "section_or_filename_label": "受力分析、摩擦力、静态及动态平衡"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "physics-map-03",
+          "resource_id": "p-j04-video",
+          "topic": "瞬时加速度、连接体、传送带",
+          "locator": "瞬时加速度、连接体、传送带",
+          "locator_root_id": "phy-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "瞬时加速度、连接体、传送带",
+            "section_or_filename_label": "瞬时加速度、连接体、传送带"
+          },
+          "role": "视频讲解"
+        },
+        {
+          "id": "physics-map-04",
+          "resource_id": "p-practice",
+          "topic": "运动合成分解、抛体、圆周运动",
+          "locator": "运动合成分解、抛体、圆周运动",
+          "locator_root_id": "phy-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "运动合成分解、抛体、圆周运动",
+            "section_or_filename_label": "运动合成分解、抛体、圆周运动"
+          },
+          "role": "配套练习"
+        },
+        {
+          "id": "physics-map-05",
+          "resource_id": "p-check",
+          "topic": "动能定理与机车启动",
+          "locator": "动能定理与机车启动",
+          "locator_root_id": "phy-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "动能定理与机车启动",
+            "section_or_filename_label": "动能定理与机车启动"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "physics-map-06",
+          "resource_id": "p-main1",
+          "topic": "万有引力、开普勒定律、宇宙速度",
+          "locator": "万有引力、开普勒定律、宇宙速度",
+          "locator_root_id": "phy-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "万有引力、开普勒定律、宇宙速度",
+            "section_or_filename_label": "万有引力、开普勒定律、宇宙速度"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "physics-map-07",
+          "resource_id": "p-j04-video",
+          "topic": "动量定理、动量守恒及碰撞",
+          "locator": "动量定理、动量守恒及碰撞",
+          "locator_root_id": "phy-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "动量定理、动量守恒及碰撞",
+            "section_or_filename_label": "动量定理、动量守恒及碰撞"
+          },
+          "role": "视频讲解"
+        },
+        {
+          "id": "physics-map-08",
+          "resource_id": "p-practice",
+          "topic": "力学综合计算",
+          "locator": "力学综合计算",
+          "locator_root_id": "phy-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "力学综合计算",
+            "section_or_filename_label": "力学综合计算"
+          },
+          "role": "配套练习"
+        },
+        {
+          "id": "physics-map-09",
+          "resource_id": "p-check",
+          "topic": "高一力学知识复习汇总",
+          "locator": "高一力学知识复习汇总",
+          "locator_root_id": "phy-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "高一力学知识复习汇总",
+            "section_or_filename_label": "高一力学知识复习汇总"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "physics-map-10",
+          "resource_id": "p-main1",
+          "topic": "电荷、库仑定律、电场强度、电势与电势能",
+          "locator": "电荷、库仑定律、电场强度、电势与电势能",
+          "locator_root_id": "phy-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "电荷、库仑定律、电场强度、电势与电势能",
+            "section_or_filename_label": "电荷、库仑定律、电场强度、电势与电势能"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "physics-map-11",
+          "resource_id": "p-j04-video",
+          "topic": "加速偏转、示波器、电容器、复合场",
+          "locator": "加速偏转、示波器、电容器、复合场",
+          "locator_root_id": "phy-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "加速偏转、示波器、电容器、复合场",
+            "section_or_filename_label": "加速偏转、示波器、电容器、复合场"
+          },
+          "role": "视频讲解"
+        },
+        {
+          "id": "physics-map-12",
+          "resource_id": "p-practice",
+          "topic": "电路基础、电阻率、串并联、欧姆定律",
+          "locator": "电路基础、电阻率、串并联、欧姆定律",
+          "locator_root_id": "phy-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "电路基础、电阻率、串并联、欧姆定律",
+            "section_or_filename_label": "电路基础、电阻率、串并联、欧姆定律"
+          },
+          "role": "配套练习"
+        },
+        {
+          "id": "physics-map-13",
+          "resource_id": "p-check",
+          "topic": "磁场初步",
+          "locator": "磁场初步",
+          "locator_root_id": "phy-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "磁场初步",
+            "section_or_filename_label": "磁场初步"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "physics-map-14",
+          "resource_id": "p-main1",
+          "topic": "电磁感应与电磁波初步",
+          "locator": "电磁感应与电磁波初步",
+          "locator_root_id": "phy-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "电磁感应与电磁波初步",
+            "section_or_filename_label": "电磁感应与电磁波初步"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "physics-map-15",
+          "resource_id": "p-j04-video",
+          "topic": "库仑定律、电场线、等势线",
+          "locator": "库仑定律、电场线、等势线",
+          "locator_root_id": "phy-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "库仑定律、电场线、等势线",
+            "section_or_filename_label": "库仑定律、电场线、等势线"
+          },
+          "role": "视频讲解"
+        },
+        {
+          "id": "physics-map-16",
+          "resource_id": "p-practice",
+          "topic": "电场计算综合",
+          "locator": "电场计算综合",
+          "locator_root_id": "phy-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "电场计算综合",
+            "section_or_filename_label": "电场计算综合"
+          },
+          "role": "配套练习"
+        },
+        {
+          "id": "physics-map-17",
+          "resource_id": "p-check",
+          "topic": "动态电路与复杂电路化简",
+          "locator": "动态电路与复杂电路化简",
+          "locator_root_id": "phy-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "动态电路与复杂电路化简",
+            "section_or_filename_label": "动态电路与复杂电路化简"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "physics-map-18",
+          "resource_id": "p-main1",
+          "topic": "电路实验",
+          "locator": "电路实验",
+          "locator_root_id": "phy-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "电路实验",
+            "section_or_filename_label": "电路实验"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "physics-map-19",
+          "resource_id": "p-j04-video",
+          "topic": "安培力与左手定则",
+          "locator": "安培力与左手定则",
+          "locator_root_id": "phy-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "安培力与左手定则",
+            "section_or_filename_label": "安培力与左手定则"
+          },
+          "role": "视频讲解"
+        },
+        {
+          "id": "physics-map-20",
+          "resource_id": "p-practice",
+          "topic": "洛伦兹力与带电粒子运动",
+          "locator": "洛伦兹力与带电粒子运动",
+          "locator_root_id": "phy-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "洛伦兹力与带电粒子运动",
+            "section_or_filename_label": "洛伦兹力与带电粒子运动"
+          },
+          "role": "配套练习"
+        }
+      ]
+    },
+    {
+      "id": "chem",
+      "name": "化学",
+      "teacher": "示例主讲",
+      "teacher_status": "proposed_config",
+      "mode": "current_topic_plus_independent_practice",
+      "auxiliary": [],
+      "launch_weekly_minutes": 300,
+      "rules": [
+        "方程式、守恒关系与实验现象三条线同时推进。",
+        "反应原理优先理解图像与平衡移动，再做计算。",
+        "有机部分强调官能团与反应类型对应。",
+        "每周一次陌生方程式与实验分析训练。"
+      ],
+      "resources": [
+        {
+          "id": "c-main1",
+          "name": "示例讲义——化学反应原理（目录）",
+          "role": "主线",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chem-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "c-main2",
+          "name": "示例讲义——元素与有机化学（目录）",
+          "role": "主线",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chem-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "c-check",
+          "name": "章节检测——速率与平衡.pdf",
+          "role": "独立检测",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chem-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "c-practice",
+          "name": "配套练习——化学基础题",
+          "role": "配套练习",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chem-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "c-review",
+          "name": "错题复盘——化学错题本",
+          "role": "错题复盘",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chem-review-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "c-textbook",
+          "name": "教材——高中化学必修与选择性必修",
+          "role": "教材",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chem-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "c-rate78",
+          "name": "速率与平衡第7-8节讲义",
+          "role": "同步讲义",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chem-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "c-rate910",
+          "name": "速率与平衡第9-10节讲义",
+          "role": "同步讲义",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chem-check-root",
+          "binding_state": "unbound"
+        }
+      ],
+      "catalog": [
+        {
+          "id": "chem-map-01",
+          "resource_id": "c-main1",
+          "topic": "电化学",
+          "locator": "电化学",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "电化学",
+            "section_or_filename_label": "电化学"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chem-map-02",
+          "resource_id": "c-check",
+          "topic": "电化学问题综合分析",
+          "locator": "电化学问题综合分析",
+          "locator_root_id": "chem-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "电化学问题综合分析",
+            "section_or_filename_label": "电化学问题综合分析"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "chem-map-03",
+          "resource_id": "c-rate78",
+          "topic": "反应速率与气体平衡",
+          "locator": "反应速率与气体平衡 第7-8节",
+          "locator_root_id": "chem-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "反应速率与气体平衡",
+            "section_or_filename_label": "第7-8节"
+          },
+          "role": "同步讲义"
+        },
+        {
+          "id": "chem-map-04",
+          "resource_id": "c-main2",
+          "topic": "速率平衡综合图像",
+          "locator": "速率平衡综合图像",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "速率平衡综合图像",
+            "section_or_filename_label": "速率平衡综合图像"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chem-map-05",
+          "resource_id": "c-main1",
+          "topic": "电解质溶液的平衡",
+          "locator": "电解质溶液的平衡",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "电解质溶液的平衡",
+            "section_or_filename_label": "电解质溶液的平衡"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chem-map-06",
+          "resource_id": "c-check",
+          "topic": "氧化还原及陌生方程式",
+          "locator": "氧化还原及陌生方程式",
+          "locator_root_id": "chem-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "氧化还原及陌生方程式",
+            "section_or_filename_label": "氧化还原及陌生方程式"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "chem-map-07",
+          "resource_id": "c-rate78",
+          "topic": "离子共存与离子反应",
+          "locator": "离子共存与离子反应",
+          "locator_root_id": "chem-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "离子共存与离子反应",
+            "section_or_filename_label": "离子共存与离子反应"
+          },
+          "role": "同步讲义"
+        },
+        {
+          "id": "chem-map-08",
+          "resource_id": "c-main2",
+          "topic": "元素化学",
+          "locator": "元素化学",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "元素化学",
+            "section_or_filename_label": "元素化学"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chem-map-09",
+          "resource_id": "c-main1",
+          "topic": "周期律、周期表、结构化学",
+          "locator": "周期律、周期表、结构化学",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "周期律、周期表、结构化学",
+            "section_or_filename_label": "周期律、周期表、结构化学"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chem-map-10",
+          "resource_id": "c-check",
+          "topic": "阿伏伽德罗常数",
+          "locator": "阿伏伽德罗常数",
+          "locator_root_id": "chem-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "阿伏伽德罗常数",
+            "section_or_filename_label": "阿伏伽德罗常数"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "chem-map-11",
+          "resource_id": "c-rate78",
+          "topic": "基础无机课本实验",
+          "locator": "基础无机课本实验",
+          "locator_root_id": "chem-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "基础无机课本实验",
+            "section_or_filename_label": "基础无机课本实验"
+          },
+          "role": "同步讲义"
+        },
+        {
+          "id": "chem-map-12",
+          "resource_id": "c-main2",
+          "topic": "陌生方程式书写",
+          "locator": "陌生方程式书写",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "陌生方程式书写",
+            "section_or_filename_label": "陌生方程式书写"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chem-map-13",
+          "resource_id": "c-main1",
+          "topic": "氧化还原选择题",
+          "locator": "氧化还原选择题",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "氧化还原选择题",
+            "section_or_filename_label": "氧化还原选择题"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chem-map-14",
+          "resource_id": "c-check",
+          "topic": "离子反应选择题",
+          "locator": "离子反应选择题",
+          "locator_root_id": "chem-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "离子反应选择题",
+            "section_or_filename_label": "离子反应选择题"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "chem-map-15",
+          "resource_id": "c-rate78",
+          "topic": "元素性质选择题",
+          "locator": "元素性质选择题",
+          "locator_root_id": "chem-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "元素性质选择题",
+            "section_or_filename_label": "元素性质选择题"
+          },
+          "role": "同步讲义"
+        },
+        {
+          "id": "chem-map-16",
+          "resource_id": "c-main2",
+          "topic": "工业流程初探",
+          "locator": "工业流程初探",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "工业流程初探",
+            "section_or_filename_label": "工业流程初探"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chem-map-17",
+          "resource_id": "c-main1",
+          "topic": "化学实验初探",
+          "locator": "化学实验初探",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "化学实验初探",
+            "section_or_filename_label": "化学实验初探"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chem-map-18",
+          "resource_id": "c-check",
+          "topic": "文字类推断",
+          "locator": "文字类推断",
+          "locator_root_id": "chem-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "文字类推断",
+            "section_or_filename_label": "文字类推断"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "chem-map-19",
+          "resource_id": "c-rate78",
+          "topic": "结构化学基础",
+          "locator": "结构化学基础",
+          "locator_root_id": "chem-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "结构化学基础",
+            "section_or_filename_label": "结构化学基础"
+          },
+          "role": "同步讲义"
+        },
+        {
+          "id": "chem-map-20",
+          "resource_id": "c-main2",
+          "topic": "结构类、框图类推断",
+          "locator": "结构类、框图类推断",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "结构类、框图类推断",
+            "section_or_filename_label": "结构类、框图类推断"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chem-map-21",
+          "resource_id": "c-main1",
+          "topic": "NA 选择训练",
+          "locator": "NA 选择训练",
+          "locator_root_id": "chem-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "NA 选择训练",
+            "section_or_filename_label": "NA 选择训练"
+          },
+          "role": "主线"
+        }
+      ]
+    },
+    {
+      "id": "english",
+      "name": "英语",
+      "teacher": "示例主讲",
+      "teacher_status": "proposed_config",
+      "mode": "current_topic_plus_independent_practice",
+      "auxiliary": [],
+      "launch_weekly_minutes": 220,
+      "rules": [
+        "词汇每天少量多次，阅读与语法交替推进。",
+        "阅读题先限时独立完成，再逐句订正。",
+        "写作给提纲、句型升级与修改建议，不代写全文。"
+      ],
+      "resources": [
+        {
+          "id": "e-main",
+          "name": "示例讲义——英语一轮复习（目录）",
+          "role": "主线",
+          "evidence": "示例资料标签",
+          "locator_root_id": "eng-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "e-read",
+          "name": "阅读训练——限时阅读材料",
+          "role": "独立练习",
+          "evidence": "示例资料标签",
+          "locator_root_id": "eng-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "e-grammar",
+          "name": "语法讲义——从句与非谓语",
+          "role": "语法讲义",
+          "evidence": "示例资料标签",
+          "locator_root_id": "eng-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "e-vocab",
+          "name": "词汇表——高频词与生词清单",
+          "role": "词汇",
+          "evidence": "示例资料标签",
+          "locator_root_id": "eng-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "e-paper",
+          "name": "试卷——英语模拟卷",
+          "role": "综合试卷",
+          "evidence": "示例资料标签",
+          "locator_root_id": "eng-check-root",
+          "binding_state": "unbound"
+        }
+      ],
+      "catalog": [
+        {
+          "id": "english-map-01",
+          "resource_id": "e-read",
+          "topic": "应用文阅读专项训练",
+          "locator": "应用文阅读专项训练",
+          "locator_root_id": "eng-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "应用文阅读专项训练",
+            "section_or_filename_label": "应用文阅读专项训练"
+          },
+          "role": "独立练习"
+        },
+        {
+          "id": "english-map-02",
+          "resource_id": "e-main",
+          "topic": "记叙文阅读基础训练",
+          "locator": "记叙文阅读基础训练",
+          "locator_root_id": "eng-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "记叙文阅读基础训练",
+            "section_or_filename_label": "记叙文阅读基础训练"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "english-map-03",
+          "resource_id": "e-grammar",
+          "topic": "七选五：结构一致",
+          "locator": "七选五：结构一致",
+          "locator_root_id": "eng-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "七选五：结构一致",
+            "section_or_filename_label": "七选五：结构一致"
+          },
+          "role": "语法讲义"
+        },
+        {
+          "id": "english-map-04",
+          "resource_id": "e-paper",
+          "topic": "阅读理解解题技巧（一）",
+          "locator": "阅读理解解题技巧（一）",
+          "locator_root_id": "eng-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "阅读理解解题技巧（一）",
+            "section_or_filename_label": "阅读理解解题技巧（一）"
+          },
+          "role": "综合试卷"
+        },
+        {
+          "id": "english-map-05",
+          "resource_id": "e-read",
+          "topic": "语法填空无提示词专项",
+          "locator": "语法填空无提示词专项",
+          "locator_root_id": "eng-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "语法填空无提示词专项",
+            "section_or_filename_label": "语法填空无提示词专项"
+          },
+          "role": "独立练习"
+        },
+        {
+          "id": "english-map-06",
+          "resource_id": "e-main",
+          "topic": "完形填空：名词",
+          "locator": "完形填空：名词",
+          "locator_root_id": "eng-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "完形填空：名词",
+            "section_or_filename_label": "完形填空：名词"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "english-map-07",
+          "resource_id": "e-grammar",
+          "topic": "阅读理解解题技巧（二）",
+          "locator": "阅读理解解题技巧（二）",
+          "locator_root_id": "eng-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "阅读理解解题技巧（二）",
+            "section_or_filename_label": "阅读理解解题技巧（二）"
+          },
+          "role": "语法讲义"
+        },
+        {
+          "id": "english-map-08",
+          "resource_id": "e-paper",
+          "topic": "应用文书信写作",
+          "locator": "应用文书信写作",
+          "locator_root_id": "eng-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "应用文书信写作",
+            "section_or_filename_label": "应用文书信写作"
+          },
+          "role": "综合试卷"
+        },
+        {
+          "id": "english-map-09",
+          "resource_id": "e-read",
+          "topic": "完形填空：动词",
+          "locator": "完形填空：动词",
+          "locator_root_id": "eng-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "完形填空：动词",
+            "section_or_filename_label": "完形填空：动词"
+          },
+          "role": "独立练习"
+        },
+        {
+          "id": "english-map-10",
+          "resource_id": "e-main",
+          "topic": "听力场景词汇",
+          "locator": "听力场景词汇",
+          "locator_root_id": "eng-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "听力场景词汇",
+            "section_or_filename_label": "听力场景词汇"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "english-map-11",
+          "resource_id": "e-grammar",
+          "topic": "模拟试题综合训练（一）",
+          "locator": "模拟试题综合训练（一）",
+          "locator_root_id": "eng-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "模拟试题综合训练（一）",
+            "section_or_filename_label": "模拟试题综合训练（一）"
+          },
+          "role": "语法讲义"
+        },
+        {
+          "id": "english-map-12",
+          "resource_id": "e-paper",
+          "topic": "模拟试题综合训练（二）",
+          "locator": "模拟试题综合训练（二）",
+          "locator_root_id": "eng-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "模拟试题综合训练（二）",
+            "section_or_filename_label": "模拟试题综合训练（二）"
+          },
+          "role": "综合试卷"
+        }
+      ]
+    },
+    {
+      "id": "bio",
+      "name": "生物",
+      "teacher": "示例主讲",
+      "teacher_status": "proposed_config",
+      "mode": "papers_first_no_fixed_lectures",
+      "auxiliary": [],
+      "launch_weekly_minutes": 140,
+      "rules": [
+        "以教材表述与概念图为主，先复述再做题。",
+        "遗传题先写基因型与配子，再算概率。",
+        "真题按专题拆分使用，不整卷刷完再订正。",
+        "实验设计题要求写出变量、对照与结论。",
+        "每周一次闭书回顾，检验概念记忆。"
+      ],
+      "resources": [
+        {
+          "id": "b-main",
+          "name": "示例讲义——生物一轮复习（目录）",
+          "role": "主线",
+          "evidence": "示例资料标签",
+          "locator_root_id": "bio-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "b-paper1",
+          "name": "试卷——生物专题卷（示例）",
+          "role": "综合试卷",
+          "evidence": "示例资料标签",
+          "locator_root_id": "bio-paper-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "b-review",
+          "name": "错题复盘——生物错题本",
+          "role": "错题复盘",
+          "evidence": "示例资料标签",
+          "locator_root_id": "bio-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "b-textbook",
+          "name": "教材——高中生物必修与选择性必修",
+          "role": "教材",
+          "evidence": "示例资料标签",
+          "locator_root_id": "bio-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "b-video1",
+          "name": "视频讲解——生物专题卷错题",
+          "role": "视频讲解",
+          "evidence": "示例资料标签",
+          "locator_root_id": "bio-paper-root",
+          "binding_state": "unbound"
+        }
+      ],
+      "catalog": [
+        {
+          "id": "bio-map-01",
+          "resource_id": "b-main",
+          "topic": "组成细胞的分子",
+          "locator": "组成细胞的分子",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "组成细胞的分子",
+            "section_or_filename_label": "组成细胞的分子"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-02",
+          "resource_id": "b-main",
+          "topic": "细胞的基本结构",
+          "locator": "细胞的基本结构",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "细胞的基本结构",
+            "section_or_filename_label": "细胞的基本结构"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-03",
+          "resource_id": "b-main",
+          "topic": "细胞的物质输入与输出",
+          "locator": "细胞的物质输入与输出",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "细胞的物质输入与输出",
+            "section_or_filename_label": "细胞的物质输入与输出"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-04",
+          "resource_id": "b-main",
+          "topic": "细胞的能量供应和利用",
+          "locator": "细胞的能量供应和利用",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "细胞的能量供应和利用",
+            "section_or_filename_label": "细胞的能量供应和利用"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-05",
+          "resource_id": "b-main",
+          "topic": "细胞的生命历程",
+          "locator": "细胞的生命历程",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "细胞的生命历程",
+            "section_or_filename_label": "细胞的生命历程"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-06",
+          "resource_id": "b-main",
+          "topic": "细胞的增殖",
+          "locator": "细胞的增殖",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "细胞的增殖",
+            "section_or_filename_label": "细胞的增殖"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-07",
+          "resource_id": "b-main",
+          "topic": "细胞的分化与衰老",
+          "locator": "细胞的分化与衰老",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "细胞的分化与衰老",
+            "section_or_filename_label": "细胞的分化与衰老"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-08",
+          "resource_id": "b-main",
+          "topic": "细胞凋亡与癌变",
+          "locator": "细胞凋亡与癌变",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "细胞凋亡与癌变",
+            "section_or_filename_label": "细胞凋亡与癌变"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-09",
+          "resource_id": "b-main",
+          "topic": "遗传的细胞基础",
+          "locator": "遗传的细胞基础",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "遗传的细胞基础",
+            "section_or_filename_label": "遗传的细胞基础"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-10",
+          "resource_id": "b-main",
+          "topic": "孟德尔遗传规律",
+          "locator": "孟德尔遗传规律",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "孟德尔遗传规律",
+            "section_or_filename_label": "孟德尔遗传规律"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-11",
+          "resource_id": "b-main",
+          "topic": "伴性遗传",
+          "locator": "伴性遗传",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "伴性遗传",
+            "section_or_filename_label": "伴性遗传"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-12",
+          "resource_id": "b-main",
+          "topic": "遗传的分子基础",
+          "locator": "遗传的分子基础",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "遗传的分子基础",
+            "section_or_filename_label": "遗传的分子基础"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-13",
+          "resource_id": "b-main",
+          "topic": "DNA 的结构与复制",
+          "locator": "DNA 的结构与复制",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "DNA 的结构与复制",
+            "section_or_filename_label": "DNA 的结构与复制"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-14",
+          "resource_id": "b-main",
+          "topic": "基因的表达",
+          "locator": "基因的表达",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "基因的表达",
+            "section_or_filename_label": "基因的表达"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-15",
+          "resource_id": "b-main",
+          "topic": "基因突变与基因重组",
+          "locator": "基因突变与基因重组",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "基因突变与基因重组",
+            "section_or_filename_label": "基因突变与基因重组"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-16",
+          "resource_id": "b-main",
+          "topic": "染色体变异",
+          "locator": "染色体变异",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "染色体变异",
+            "section_or_filename_label": "染色体变异"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-17",
+          "resource_id": "b-main",
+          "topic": "生物的育种",
+          "locator": "生物的育种",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "生物的育种",
+            "section_or_filename_label": "生物的育种"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-18",
+          "resource_id": "b-main",
+          "topic": "生物的进化",
+          "locator": "生物的进化",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "生物的进化",
+            "section_or_filename_label": "生物的进化"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-19",
+          "resource_id": "b-main",
+          "topic": "内环境与稳态",
+          "locator": "内环境与稳态",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "内环境与稳态",
+            "section_or_filename_label": "内环境与稳态"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-20",
+          "resource_id": "b-main",
+          "topic": "神经调节",
+          "locator": "神经调节",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "神经调节",
+            "section_or_filename_label": "神经调节"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-21",
+          "resource_id": "b-main",
+          "topic": "体液调节",
+          "locator": "体液调节",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "体液调节",
+            "section_or_filename_label": "体液调节"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-22",
+          "resource_id": "b-main",
+          "topic": "免疫调节",
+          "locator": "免疫调节",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "免疫调节",
+            "section_or_filename_label": "免疫调节"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-23",
+          "resource_id": "b-main",
+          "topic": "植物激素调节",
+          "locator": "植物激素调节",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "植物激素调节",
+            "section_or_filename_label": "植物激素调节"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-24",
+          "resource_id": "b-main",
+          "topic": "种群的特征与数量变化",
+          "locator": "种群的特征与数量变化",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "种群的特征与数量变化",
+            "section_or_filename_label": "种群的特征与数量变化"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-25",
+          "resource_id": "b-main",
+          "topic": "群落的结构与演替",
+          "locator": "群落的结构与演替",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "群落的结构与演替",
+            "section_or_filename_label": "群落的结构与演替"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-26",
+          "resource_id": "b-main",
+          "topic": "生态系统的结构",
+          "locator": "生态系统的结构",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "生态系统的结构",
+            "section_or_filename_label": "生态系统的结构"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-27",
+          "resource_id": "b-main",
+          "topic": "生态系统的能量流动",
+          "locator": "生态系统的能量流动",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "生态系统的能量流动",
+            "section_or_filename_label": "生态系统的能量流动"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-28",
+          "resource_id": "b-main",
+          "topic": "生态系统的物质循环与信息传递",
+          "locator": "生态系统的物质循环与信息传递",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "生态系统的物质循环与信息传递",
+            "section_or_filename_label": "生态系统的物质循环与信息传递"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-29",
+          "resource_id": "b-main",
+          "topic": "生态环境的保护",
+          "locator": "生态环境的保护",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "生态环境的保护",
+            "section_or_filename_label": "生态环境的保护"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-30",
+          "resource_id": "b-main",
+          "topic": "生物技术实践",
+          "locator": "生物技术实践",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "生物技术实践",
+            "section_or_filename_label": "生物技术实践"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-31",
+          "resource_id": "b-main",
+          "topic": "现代生物科技专题",
+          "locator": "现代生物科技专题",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "现代生物科技专题",
+            "section_or_filename_label": "现代生物科技专题"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "bio-map-32",
+          "resource_id": "b-paper1",
+          "topic": "教材基础实验",
+          "locator": "教材基础实验",
+          "locator_root_id": "bio-paper-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "教材基础实验",
+            "section_or_filename_label": "教材基础实验"
+          },
+          "role": "综合试卷"
+        },
+        {
+          "id": "bio-map-33",
+          "resource_id": "b-main",
+          "topic": "探究性实验",
+          "locator": "探究性实验",
+          "locator_root_id": "bio-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "探究性实验",
+            "section_or_filename_label": "探究性实验"
+          },
+          "role": "主线"
+        }
+      ]
+    },
+    {
+      "id": "chinese",
+      "name": "语文",
+      "teacher": "示例主讲",
+      "teacher_status": "proposed_config",
+      "mode": "current_topic_plus_independent_practice",
+      "auxiliary": [],
+      "launch_weekly_minutes": 160,
+      "rules": [
+        "以阅读与规范表达为主线，按题型诊断，不追求听课数量。",
+        "古诗文先确认背诵与逐句翻译的真实进度，再安排鉴赏训练。",
+        "作文只给审题、结构与修改建议，不代写整篇。",
+        "每周至少一次限时阅读训练，用独立作答检验掌握。"
+      ],
+      "resources": [
+        {
+          "id": "chi-main",
+          "name": "示例讲义——语文一轮复习（目录）",
+          "role": "主线",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chi-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "chi-read",
+          "name": "阅读训练——文言与现代文",
+          "role": "独立练习",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chi-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "chi-write",
+          "name": "写作讲义——审题与结构",
+          "role": "写作讲义",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chi-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "chi-memo",
+          "name": "默写清单——必背篇目",
+          "role": "默写",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chi-main-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "chi-check",
+          "name": "章节检测——文言与阅读.pdf",
+          "role": "独立检测",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chi-check-root",
+          "binding_state": "unbound"
+        },
+        {
+          "id": "chi-paper",
+          "name": "试卷——语文模拟卷",
+          "role": "综合试卷",
+          "evidence": "示例资料标签",
+          "locator_root_id": "chi-check-root",
+          "binding_state": "unbound"
+        }
+      ],
+      "catalog": [
+        {
+          "id": "chinese-map-01",
+          "resource_id": "chi-read",
+          "topic": "修辞与语言运用",
+          "locator": "修辞与语言运用",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "修辞与语言运用",
+            "section_or_filename_label": "修辞与语言运用"
+          },
+          "role": "独立练习"
+        },
+        {
+          "id": "chinese-map-02",
+          "resource_id": "chi-main",
+          "topic": "论述与说明类文本",
+          "locator": "论述与说明类文本",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "论述与说明类文本",
+            "section_or_filename_label": "论述与说明类文本"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chinese-map-03",
+          "resource_id": "chi-write",
+          "topic": "描写、抒情、叙事",
+          "locator": "描写、抒情、叙事",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "描写、抒情、叙事",
+            "section_or_filename_label": "描写、抒情、叙事"
+          },
+          "role": "写作讲义"
+        },
+        {
+          "id": "chinese-map-04",
+          "resource_id": "chi-check",
+          "topic": "人称与结构",
+          "locator": "人称与结构",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "人称与结构",
+            "section_or_filename_label": "人称与结构"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "chinese-map-05",
+          "resource_id": "chi-read",
+          "topic": "艺术表现手法",
+          "locator": "艺术表现手法",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "艺术表现手法",
+            "section_or_filename_label": "艺术表现手法"
+          },
+          "role": "独立练习"
+        },
+        {
+          "id": "chinese-map-06",
+          "resource_id": "chi-main",
+          "topic": "现代文文体原理",
+          "locator": "现代文文体原理",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "现代文文体原理",
+            "section_or_filename_label": "现代文文体原理"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chinese-map-07",
+          "resource_id": "chi-write",
+          "topic": "中国古代文化常识",
+          "locator": "中国古代文化常识",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "中国古代文化常识",
+            "section_or_filename_label": "中国古代文化常识"
+          },
+          "role": "写作讲义"
+        },
+        {
+          "id": "chinese-map-08",
+          "resource_id": "chi-check",
+          "topic": "古代汉语词句原理",
+          "locator": "古代汉语词句原理",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "古代汉语词句原理",
+            "section_or_filename_label": "古代汉语词句原理"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "chinese-map-09",
+          "resource_id": "chi-read",
+          "topic": "现代汉语词句原理",
+          "locator": "现代汉语词句原理",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "现代汉语词句原理",
+            "section_or_filename_label": "现代汉语词句原理"
+          },
+          "role": "独立练习"
+        },
+        {
+          "id": "chinese-map-10",
+          "resource_id": "chi-main",
+          "topic": "矛盾思维基本原理",
+          "locator": "矛盾思维基本原理",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "矛盾思维基本原理",
+            "section_or_filename_label": "矛盾思维基本原理"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chinese-map-11",
+          "resource_id": "chi-write",
+          "topic": "选择题解题实战",
+          "locator": "选择题解题实战",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "选择题解题实战",
+            "section_or_filename_label": "选择题解题实战"
+          },
+          "role": "写作讲义"
+        },
+        {
+          "id": "chinese-map-12",
+          "resource_id": "chi-check",
+          "topic": "信息类文本阅读",
+          "locator": "信息类文本阅读",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "信息类文本阅读",
+            "section_or_filename_label": "信息类文本阅读"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "chinese-map-13",
+          "resource_id": "chi-read",
+          "topic": "文学类文本阅读",
+          "locator": "文学类文本阅读",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "文学类文本阅读",
+            "section_or_filename_label": "文学类文本阅读"
+          },
+          "role": "独立练习"
+        },
+        {
+          "id": "chinese-map-14",
+          "resource_id": "chi-main",
+          "topic": "文言文阅读",
+          "locator": "文言文阅读",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "文言文阅读",
+            "section_or_filename_label": "文言文阅读"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chinese-map-15",
+          "resource_id": "chi-write",
+          "topic": "古代诗歌阅读",
+          "locator": "古代诗歌阅读",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "古代诗歌阅读",
+            "section_or_filename_label": "古代诗歌阅读"
+          },
+          "role": "写作讲义"
+        },
+        {
+          "id": "chinese-map-16",
+          "resource_id": "chi-check",
+          "topic": "中国古代诗歌简史",
+          "locator": "中国古代诗歌简史",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "中国古代诗歌简史",
+            "section_or_filename_label": "中国古代诗歌简史"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "chinese-map-17",
+          "resource_id": "chi-read",
+          "topic": "语言文字运用考法",
+          "locator": "语言文字运用考法",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "语言文字运用考法",
+            "section_or_filename_label": "语言文字运用考法"
+          },
+          "role": "独立练习"
+        },
+        {
+          "id": "chinese-map-18",
+          "resource_id": "chi-main",
+          "topic": "真题精讲（一）",
+          "locator": "真题精讲（一）",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "真题精讲（一）",
+            "section_or_filename_label": "真题精讲（一）"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chinese-map-19",
+          "resource_id": "chi-write",
+          "topic": "真题精讲（二）",
+          "locator": "真题精讲（二）",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "真题精讲（二）",
+            "section_or_filename_label": "真题精讲（二）"
+          },
+          "role": "写作讲义"
+        },
+        {
+          "id": "chinese-map-20",
+          "resource_id": "chi-check",
+          "topic": "真题选讲",
+          "locator": "真题选讲",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "真题选讲",
+            "section_or_filename_label": "真题选讲"
+          },
+          "role": "独立检测"
+        },
+        {
+          "id": "chinese-map-21",
+          "resource_id": "chi-read",
+          "topic": "作文审题立意",
+          "locator": "作文审题立意",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "作文审题立意",
+            "section_or_filename_label": "作文审题立意"
+          },
+          "role": "独立练习"
+        },
+        {
+          "id": "chinese-map-22",
+          "resource_id": "chi-main",
+          "topic": "作文结构与行文",
+          "locator": "作文结构与行文",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "作文结构与行文",
+            "section_or_filename_label": "作文结构与行文"
+          },
+          "role": "主线"
+        },
+        {
+          "id": "chinese-map-23",
+          "resource_id": "chi-write",
+          "topic": "作文素材与写法",
+          "locator": "作文素材与写法",
+          "locator_root_id": "chi-main-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "作文素材与写法",
+            "section_or_filename_label": "作文素材与写法"
+          },
+          "role": "写作讲义"
+        },
+        {
+          "id": "chinese-map-24",
+          "resource_id": "chi-check",
+          "topic": "作文母题入门",
+          "locator": "作文母题入门",
+          "locator_root_id": "chi-check-root",
+          "duration_minutes": null,
+          "resource_locator_type": "filename_or_directory_label_not_verified_link",
+          "binding_state": "unbound",
+          "lookup_hint": {
+            "topic": "作文母题入门",
+            "section_or_filename_label": "作文母题入门"
+          },
+          "role": "独立检测"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "start": "2026-12-04",
+      "end": "2027-01-14",
+      "name": "I 基础重建",
+      "goal": "修复前置知识、基本运算与核心模型；建立学习闭环",
+      "status": "planned"
+    },
+    {
+      "start": "2027-01-15",
+      "end": "2027-03-01",
+      "name": "II 一轮覆盖",
+      "goal": "主要考点基础覆盖，基础题可独立完成",
+      "status": "planned"
+    },
+    {
+      "start": "2027-03-02",
+      "end": "2027-04-12",
+      "name": "III 专题强化",
+      "goal": "高频题型、中档题与综合解答题；提升限时正确率",
+      "status": "planned"
+    },
+    {
+      "start": "2027-04-13",
+      "end": "2027-05-17",
+      "name": "IV 真题实战",
+      "goal": "真题套卷、考试策略、错题回炉",
+      "status": "planned"
+    },
+    {
+      "start": "2027-05-18",
+      "end": "2027-06-06",
+      "name": "V 考前冲刺",
+      "goal": "稳定正确率、回归教材与公式、调整作息",
+      "status": "planned"
+    }
+  ],
+  "rolling_december_targets": [
+    {
+      "start": "2026-12-04",
+      "end": "2026-12-10",
+      "topics": {
+        "math": "立体几何选填与证明",
+        "physics": "匀变速直线运动",
+        "chem": "化学反应速率与平衡",
+        "english": "词汇与阅读细节题",
+        "bio": "细胞代谢",
+        "chinese": "文言文与诗歌鉴赏"
+      },
+      "status": "provisional_rolling_targets"
+    },
+    {
+      "start": "2026-12-11",
+      "end": "2026-12-17",
+      "topics": {
+        "math": "三角函数图像与性质",
+        "physics": "牛顿运动定律",
+        "chem": "化学平衡移动",
+        "english": "阅读推断与完形",
+        "bio": "细胞增殖与分化",
+        "chinese": "信息类文本与作文"
+      },
+      "status": "provisional_rolling_targets"
+    },
+    {
+      "start": "2026-12-18",
+      "end": "2026-12-24",
+      "topics": {
+        "math": "数列基础",
+        "physics": "曲线运动与万有引力",
+        "chem": "水溶液中的平衡",
+        "english": "语法填空与写作",
+        "bio": "遗传规律",
+        "chinese": "文学类文本与默写"
+      },
+      "status": "provisional_rolling_targets"
+    },
+    {
+      "start": "2026-12-25",
+      "end": "2026-12-31",
+      "topics": {
+        "math": "立体几何初步",
+        "physics": "机械能与动量",
+        "chem": "电化学",
+        "english": "七选五与读后续写",
+        "bio": "遗传的分子基础",
+        "chinese": "古诗鉴赏与完整作文"
+      },
+      "status": "provisional_rolling_targets"
+    }
+  ],
+  "modes": [
+    {
+      "id": "launch24",
+      "name": "启动模式",
+      "weekly_minutes": 1440,
+      "subject_minutes": {
+        "chinese": 160,
+        "math": 380,
+        "english": 220,
+        "physics": 240,
+        "chem": 300,
+        "bio": 140
+      },
+      "auto_activate": false
+    },
+    {
+      "id": "steady30",
+      "name": "稳定模式",
+      "weekly_minutes": 1800,
+      "subject_minutes": {
+        "chinese": 200,
+        "math": 475,
+        "english": 275,
+        "physics": 300,
+        "chem": 375,
+        "bio": 175
+      },
+      "auto_activate": false
+    },
+    {
+      "id": "normal36",
+      "name": "常规模式",
+      "weekly_minutes": 2160,
+      "subject_minutes": {
+        "chinese": 240,
+        "math": 570,
+        "english": 330,
+        "physics": 360,
+        "chem": 450,
+        "bio": 210
+      },
+      "auto_activate": false
+    },
+    {
+      "id": "intensive42",
+      "name": "强化模式",
+      "weekly_minutes": 2520,
+      "subject_minutes": {
+        "chinese": 280,
+        "math": 665,
+        "english": 385,
+        "physics": 420,
+        "chem": 525,
+        "bio": 245
+      },
+      "auto_activate": false
+    }
+  ],
+  "default_mode": "launch24",
+  "launch_week": {
+    "start": "2026-12-04",
+    "end": "2026-12-10",
+    "rest_dates": [
+      "2026-12-06"
+    ],
+    "total_minutes": 1440,
+    "tasks": [
+      {
+        "id": "demo-launch-2026-12-04-01",
+        "date": "2026-12-04",
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "duration_minutes": 20,
+        "subject_id": "english",
+        "title": "词汇与句型复习",
+        "type": "recall",
+        "resource_refs": [
+          "vocab"
+        ],
+        "instructions": "先复习昨日词汇，再学 20 个新词；遮住释义自测。",
+        "completion_evidence": "记录新学数量与不熟悉词；不以浏览量计掌握。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "vocab"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-04-02",
+        "date": "2026-12-04",
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "duration_minutes": 90,
+        "subject_id": "math",
+        "title": "立体几何选填：诊断与定向补课",
+        "type": "diagnose_then_learn",
+        "resource_refs": [
+          "m-main",
+          "m-geo1",
+          "m-textbook"
+        ],
+        "instructions": "先用 5 道基础题判断空间想象缺口，再按讲义学习线面关系判断。",
+        "completion_evidence": "独立完成 5 道诊断题，记录正确数与卡点。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "m-main",
+            "m-geo1",
+            "m-textbook"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [
+            "m-geo-video"
+          ],
+          "fallback": [
+            "m-unseen"
+          ],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-04-03",
+        "date": "2026-12-04",
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "duration_minutes": 30,
+        "subject_id": "math",
+        "title": "立体几何选填：独立训练",
+        "type": "practice",
+        "resource_refs": [
+          "m-geo1",
+          "m-practice"
+        ],
+        "instructions": "闭书完成检测卷对应题型，不先看解析。",
+        "completion_evidence": "独立完成题目并标注错误类型。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "m-geo1",
+            "m-practice"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [
+            "m-unseen"
+          ],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-04-04",
+        "date": "2026-12-04",
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "duration_minutes": 60,
+        "subject_id": "bio",
+        "title": "细胞代谢专题卷",
+        "type": "paper",
+        "resource_refs": [
+          "b-paper1"
+        ],
+        "instructions": "限时完成专题卷选择与填空，不确定的题做标记。",
+        "completion_evidence": "记录得分与不确定题号。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "b-paper1"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-04-05",
+        "date": "2026-12-04",
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "duration_minutes": 40,
+        "subject_id": "bio",
+        "title": "专题卷批改与错题标记",
+        "type": "review",
+        "resource_refs": [
+          "b-paper1",
+          "b-answer1"
+        ],
+        "instructions": "逐题订正，只记录代表性错误与正确思路。",
+        "completion_evidence": "整理 3–5 条错题原因。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "b-paper1",
+            "b-answer1"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [
+            "b-review"
+          ],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-05-06",
+        "date": "2026-12-05",
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "duration_minutes": 20,
+        "subject_id": "english",
+        "title": "词汇与句型复习",
+        "type": "recall",
+        "resource_refs": [
+          "vocab"
+        ],
+        "instructions": "复习昨日词汇并学习 20 个新词；遮住释义自测。",
+        "completion_evidence": "记录新学数量与不熟悉词。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "vocab"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-05-07",
+        "date": "2026-12-05",
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "duration_minutes": 90,
+        "subject_id": "chem",
+        "title": "化学反应速率：概念与图像",
+        "type": "diagnose_then_learn",
+        "resource_refs": [
+          "c-main1",
+          "c-check",
+          "c-textbook"
+        ],
+        "instructions": "先做 5 道速率基础题，再按讲义学习速率计算与图像。",
+        "completion_evidence": "能独立完成速率计算并解释图像含义。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "c-main1",
+            "c-check",
+            "c-textbook"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [
+            "c-rate78-video"
+          ],
+          "fallback": [
+            "c-rate910"
+          ],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-05-08",
+        "date": "2026-12-05",
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "duration_minutes": 30,
+        "subject_id": "chem",
+        "title": "速率基础题独立训练",
+        "type": "practice",
+        "resource_refs": [
+          "c-check",
+          "c-practice"
+        ],
+        "instructions": "闭书完成速率基础题，写出计算过程。",
+        "completion_evidence": "独立完成并核对单位。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "c-check",
+            "c-practice"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-05-09",
+        "date": "2026-12-05",
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "duration_minutes": 60,
+        "subject_id": "chinese",
+        "title": "文言文阅读：实词与句式",
+        "type": "practice_then_learn",
+        "resource_refs": [
+          "chi-read",
+          "chi-main"
+        ],
+        "instructions": "先独立完成一篇文言阅读，再对照讲义整理实词与句式。",
+        "completion_evidence": "翻译准确率与实词积累数量。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "chi-read",
+            "chi-main"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-05-10",
+        "date": "2026-12-05",
+        "start_local": "20:15",
+        "end_local": "20:35",
+        "duration_minutes": 20,
+        "subject_id": "math",
+        "title": "立体几何：旧知识抽检",
+        "type": "review",
+        "resource_refs": [
+          "m-geo1",
+          "m-review"
+        ],
+        "instructions": "从旧检测卷中抽 8 道立体几何基础题限时完成。",
+        "completion_evidence": "记录正确数与错误类型。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "m-geo1",
+            "m-review"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [
+            "m-unseen"
+          ],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-05-11",
+        "date": "2026-12-05",
+        "start_local": "20:40",
+        "end_local": "21:00",
+        "duration_minutes": 20,
+        "subject_id": "english",
+        "title": "阅读理解：细节题",
+        "type": "practice_then_learn",
+        "resource_refs": [
+          "e-read",
+          "e-main"
+        ],
+        "instructions": "限时 12 分钟完成一篇阅读，逐句翻译错题。",
+        "completion_evidence": "限时正确率与错因。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "e-read",
+            "e-main"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-07-12",
+        "date": "2026-12-07",
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "duration_minutes": 20,
+        "subject_id": "english",
+        "title": "词汇与句型复习",
+        "type": "recall",
+        "resource_refs": [
+          "vocab"
+        ],
+        "instructions": "复习昨日词汇并学习 20 个新词。",
+        "completion_evidence": "记录新学数量与不熟悉词。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "vocab"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-07-13",
+        "date": "2026-12-07",
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "duration_minutes": 90,
+        "subject_id": "physics",
+        "title": "匀变速直线运动：图像与公式",
+        "type": "diagnose_then_learn",
+        "resource_refs": [
+          "p-main1",
+          "p-check",
+          "p-textbook"
+        ],
+        "instructions": "先做 4 道运动学基础题，再按讲义梳理公式与图像。",
+        "completion_evidence": "能独立选公式、读图并求运动量。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "p-main1",
+            "p-check",
+            "p-textbook"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [
+            "p-j04-video"
+          ],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-07-14",
+        "date": "2026-12-07",
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "duration_minutes": 30,
+        "subject_id": "physics",
+        "title": "运动学基础题独立训练",
+        "type": "practice",
+        "resource_refs": [
+          "p-check",
+          "p-practice"
+        ],
+        "instructions": "完成配套基础题，写出已知、公式与结果。",
+        "completion_evidence": "独立完成并检查单位。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "p-check",
+            "p-practice"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-07-15",
+        "date": "2026-12-07",
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "duration_minutes": 60,
+        "subject_id": "math",
+        "title": "立体几何：证明与计算",
+        "type": "practice",
+        "resource_refs": [
+          "m-practice",
+          "m-geo2"
+        ],
+        "instructions": "完成立体几何证明与计算题，重点练习空间向量方法。",
+        "completion_evidence": "独立完成并复述证明步骤。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "m-practice",
+            "m-geo2"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-07-16",
+        "date": "2026-12-07",
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "duration_minutes": 40,
+        "subject_id": "english",
+        "title": "阅读理解：推断与主旨",
+        "type": "practice_then_learn",
+        "resource_refs": [
+          "e-read",
+          "e-main",
+          "e-paper"
+        ],
+        "instructions": "限时 15 分钟完成两篇阅读，标出依据句。",
+        "completion_evidence": "正确率与依据句标注完整度。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "e-read",
+            "e-main",
+            "e-paper"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-08-17",
+        "date": "2026-12-08",
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "duration_minutes": 20,
+        "subject_id": "english",
+        "title": "词汇与句型复习",
+        "type": "recall",
+        "resource_refs": [
+          "vocab"
+        ],
+        "instructions": "复习昨日词汇并学习 20 个新词。",
+        "completion_evidence": "记录新学数量与不熟悉词。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "vocab"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-08-18",
+        "date": "2026-12-08",
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "duration_minutes": 90,
+        "subject_id": "math",
+        "title": "三角函数：图像与性质",
+        "type": "diagnose_then_learn",
+        "resource_refs": [
+          "m-main",
+          "m-geo2",
+          "m-textbook"
+        ],
+        "instructions": "先做 5 道三角基础题，再按讲义学习图像与性质。",
+        "completion_evidence": "能独立写出周期、最值与单调区间。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "m-main",
+            "m-geo2",
+            "m-textbook"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [
+            "m-unseen"
+          ],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-08-19",
+        "date": "2026-12-08",
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "duration_minutes": 30,
+        "subject_id": "math",
+        "title": "三角函数基础题独立训练",
+        "type": "practice",
+        "resource_refs": [
+          "m-geo2",
+          "m-practice"
+        ],
+        "instructions": "闭书完成三角基础题。",
+        "completion_evidence": "独立完成并核对答案。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "m-geo2",
+            "m-practice"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-08-20",
+        "date": "2026-12-08",
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "duration_minutes": 60,
+        "subject_id": "chem",
+        "title": "化学平衡：移动与计算",
+        "type": "practice_then_learn",
+        "resource_refs": [
+          "c-main2",
+          "c-check",
+          "c-rate78"
+        ],
+        "instructions": "先独立完成平衡移动判断题，再看讲义订正。",
+        "completion_evidence": "能解释浓度、温度、压强对平衡的影响。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "c-main2",
+            "c-check",
+            "c-rate78"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-08-21",
+        "date": "2026-12-08",
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "duration_minutes": 40,
+        "subject_id": "bio",
+        "title": "细胞代谢错题复测",
+        "type": "review",
+        "resource_refs": [
+          "b-paper1",
+          "b-answer1"
+        ],
+        "instructions": "重做上次错题，检查是否真正掌握。",
+        "completion_evidence": "复测正确率与仍存在的卡点。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "b-paper1",
+            "b-answer1"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-09-22",
+        "date": "2026-12-09",
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "duration_minutes": 20,
+        "subject_id": "english",
+        "title": "词汇与句型复习",
+        "type": "recall",
+        "resource_refs": [
+          "vocab"
+        ],
+        "instructions": "复习昨日词汇并学习 20 个新词。",
+        "completion_evidence": "记录新学数量与不熟悉词。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "vocab"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-09-23",
+        "date": "2026-12-09",
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "duration_minutes": 90,
+        "subject_id": "physics",
+        "title": "牛顿运动定律：连接体",
+        "type": "diagnose_then_learn",
+        "resource_refs": [
+          "p-main2",
+          "p-check",
+          "p-textbook"
+        ],
+        "instructions": "先做 4 道受力分析题，再按讲义学习连接体问题。",
+        "completion_evidence": "能独立画出受力图并列出方程。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "p-main2",
+            "p-check",
+            "p-textbook"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [
+            "p-j04-video"
+          ],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-09-24",
+        "date": "2026-12-09",
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "duration_minutes": 30,
+        "subject_id": "physics",
+        "title": "牛顿定律基础题独立训练",
+        "type": "practice",
+        "resource_refs": [
+          "p-check",
+          "p-practice"
+        ],
+        "instructions": "完成配套题，检查受力图与方程。",
+        "completion_evidence": "独立完成并检查单位。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "p-check",
+            "p-practice"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-09-25",
+        "date": "2026-12-09",
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "duration_minutes": 60,
+        "subject_id": "chinese",
+        "title": "古代诗歌鉴赏",
+        "type": "practice_then_learn",
+        "resource_refs": [
+          "chi-read",
+          "chi-main"
+        ],
+        "instructions": "先独立完成一首古诗鉴赏，再对照讲义整理答题角度。",
+        "completion_evidence": "能写出情感与手法的证据句。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "chi-read",
+            "chi-main"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-09-26",
+        "date": "2026-12-09",
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "duration_minutes": 40,
+        "subject_id": "english",
+        "title": "完形填空：语境与搭配",
+        "type": "practice_then_learn",
+        "resource_refs": [
+          "e-read",
+          "e-main"
+        ],
+        "instructions": "限时 15 分钟完成一篇完形，订正时标出上下文依据。",
+        "completion_evidence": "正确率与依据标注。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "e-read",
+            "e-main"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-10-27",
+        "date": "2026-12-10",
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "duration_minutes": 20,
+        "subject_id": "english",
+        "title": "词汇与句型复习",
+        "type": "recall",
+        "resource_refs": [
+          "vocab"
+        ],
+        "instructions": "复习本周词汇并做一次小测。",
+        "completion_evidence": "记录小测正确率。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "vocab"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-10-28",
+        "date": "2026-12-10",
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "duration_minutes": 90,
+        "subject_id": "chem",
+        "title": "化学平衡：图像与综合",
+        "type": "diagnose_then_learn",
+        "resource_refs": [
+          "c-main2",
+          "c-check",
+          "c-rate910"
+        ],
+        "instructions": "先做平衡图像题，再按讲义梳理综合题步骤。",
+        "completion_evidence": "能独立读图并写出计算过程。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "c-main2",
+            "c-check",
+            "c-rate910"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-10-29",
+        "date": "2026-12-10",
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "duration_minutes": 30,
+        "subject_id": "chem",
+        "title": "平衡综合题独立训练",
+        "type": "practice",
+        "resource_refs": [
+          "c-check",
+          "c-practice"
+        ],
+        "instructions": "完成平衡综合题，写出守恒关系。",
+        "completion_evidence": "独立完成并检查计算。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "c-check",
+            "c-practice"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-10-30",
+        "date": "2026-12-10",
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "duration_minutes": 60,
+        "subject_id": "math",
+        "title": "错题回炉与限时训练",
+        "type": "review",
+        "resource_refs": [
+          "m-review",
+          "m-geo1"
+        ],
+        "instructions": "从本周错题中选 10 题限时重做。",
+        "completion_evidence": "记录复测正确率。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "m-review",
+            "m-geo1"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [
+            "m-unseen"
+          ],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      },
+      {
+        "id": "demo-launch-2026-12-10-31",
+        "date": "2026-12-10",
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "duration_minutes": 40,
+        "subject_id": "chinese",
+        "title": "作文审题与提纲",
+        "type": "practice_then_learn",
+        "resource_refs": [
+          "chi-write",
+          "chi-main"
+        ],
+        "instructions": "完成一道作文题的审题与提纲，不写整篇。",
+        "completion_evidence": "提纲包含立意、结构与素材。",
+        "status": "planned",
+        "actual_minutes": null,
+        "actual_result": null,
+        "source_status": "catalog_or_proposed_topic_not_verified_interior",
+        "video_duration_minutes": null,
+        "video_resume_timestamp": null,
+        "resource_actions": {
+          "primary": [
+            "chi-write",
+            "chi-main"
+          ],
+          "first_action": "从当前任务打开第一个已确认入口；没有绑定则直接开始独立作答。",
+          "after_attempt": [],
+          "fallback": [],
+          "unlock_rule": "独立作答并记录结果后，再看解析或其他资料；未绑定资料不生成链接。",
+          "binding_required_for_one_click": true
+        },
+        "actual_resource_binding_id": null,
+        "entry_state": "pending_binding_or_confirmed_fallback",
+        "starter_minutes": 5,
+        "resource_preparation": "在前一天结束时确认资料入口；找不到资料最多 3 分钟，改用同科替代或已有复测任务。"
+      }
+    ]
+  },
+  "template": {
+    "id": "studyos-demo-launch24",
+    "iso_rest_days": [
+      7
+    ],
+    "weekly_minutes": 1440,
+    "slots": [
+      {
+        "id": "demo-slot-1-01",
+        "iso_weekday": 1,
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "subject_id": "english",
+        "duration_minutes": 20,
+        "role": "recall"
+      },
+      {
+        "id": "demo-slot-1-02",
+        "iso_weekday": 1,
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "subject_id": "math",
+        "duration_minutes": 90,
+        "role": "diagnose_then_learn"
+      },
+      {
+        "id": "demo-slot-1-03",
+        "iso_weekday": 1,
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "subject_id": "math",
+        "duration_minutes": 30,
+        "role": "practice"
+      },
+      {
+        "id": "demo-slot-1-04",
+        "iso_weekday": 1,
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "subject_id": "physics",
+        "duration_minutes": 60,
+        "role": "practice_then_learn"
+      },
+      {
+        "id": "demo-slot-1-05",
+        "iso_weekday": 1,
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "subject_id": "chemistry",
+        "duration_minutes": 40,
+        "role": "review"
+      },
+      {
+        "id": "demo-slot-2-01",
+        "iso_weekday": 2,
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "subject_id": "english",
+        "duration_minutes": 20,
+        "role": "recall"
+      },
+      {
+        "id": "demo-slot-2-02",
+        "iso_weekday": 2,
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "subject_id": "physics",
+        "duration_minutes": 90,
+        "role": "diagnose_then_learn"
+      },
+      {
+        "id": "demo-slot-2-03",
+        "iso_weekday": 2,
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "subject_id": "physics",
+        "duration_minutes": 30,
+        "role": "practice"
+      },
+      {
+        "id": "demo-slot-2-04",
+        "iso_weekday": 2,
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "subject_id": "chinese",
+        "duration_minutes": 60,
+        "role": "practice_then_learn"
+      },
+      {
+        "id": "demo-slot-2-05",
+        "iso_weekday": 2,
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "subject_id": "english",
+        "duration_minutes": 40,
+        "role": "practice_then_learn"
+      },
+      {
+        "id": "demo-slot-3-01",
+        "iso_weekday": 3,
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "subject_id": "english",
+        "duration_minutes": 20,
+        "role": "recall"
+      },
+      {
+        "id": "demo-slot-3-02",
+        "iso_weekday": 3,
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "subject_id": "chemistry",
+        "duration_minutes": 90,
+        "role": "diagnose_then_learn"
+      },
+      {
+        "id": "demo-slot-3-03",
+        "iso_weekday": 3,
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "subject_id": "chemistry",
+        "duration_minutes": 30,
+        "role": "practice"
+      },
+      {
+        "id": "demo-slot-3-04",
+        "iso_weekday": 3,
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "subject_id": "math",
+        "duration_minutes": 60,
+        "role": "review"
+      },
+      {
+        "id": "demo-slot-3-05",
+        "iso_weekday": 3,
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "subject_id": "biology",
+        "duration_minutes": 40,
+        "role": "review"
+      },
+      {
+        "id": "demo-slot-4-01",
+        "iso_weekday": 4,
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "subject_id": "english",
+        "duration_minutes": 20,
+        "role": "recall"
+      },
+      {
+        "id": "demo-slot-4-02",
+        "iso_weekday": 4,
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "subject_id": "math",
+        "duration_minutes": 90,
+        "role": "diagnose_then_learn"
+      },
+      {
+        "id": "demo-slot-4-03",
+        "iso_weekday": 4,
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "subject_id": "math",
+        "duration_minutes": 30,
+        "role": "practice"
+      },
+      {
+        "id": "demo-slot-4-04",
+        "iso_weekday": 4,
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "subject_id": "physics",
+        "duration_minutes": 60,
+        "role": "practice_then_learn"
+      },
+      {
+        "id": "demo-slot-4-05",
+        "iso_weekday": 4,
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "subject_id": "chinese",
+        "duration_minutes": 40,
+        "role": "practice_then_learn"
+      },
+      {
+        "id": "demo-slot-5-01",
+        "iso_weekday": 5,
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "subject_id": "english",
+        "duration_minutes": 20,
+        "role": "recall"
+      },
+      {
+        "id": "demo-slot-5-02",
+        "iso_weekday": 5,
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "subject_id": "math",
+        "duration_minutes": 90,
+        "role": "diagnose_then_learn"
+      },
+      {
+        "id": "demo-slot-5-03",
+        "iso_weekday": 5,
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "subject_id": "math",
+        "duration_minutes": 30,
+        "role": "practice"
+      },
+      {
+        "id": "demo-slot-5-04",
+        "iso_weekday": 5,
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "subject_id": "english",
+        "duration_minutes": 60,
+        "role": "practice_then_learn"
+      },
+      {
+        "id": "demo-slot-5-05",
+        "iso_weekday": 5,
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "subject_id": "biology",
+        "duration_minutes": 40,
+        "role": "review"
+      },
+      {
+        "id": "demo-slot-6-01",
+        "iso_weekday": 6,
+        "start_local": "15:00",
+        "end_local": "15:20",
+        "subject_id": "english",
+        "duration_minutes": 20,
+        "role": "recall"
+      },
+      {
+        "id": "demo-slot-6-02",
+        "iso_weekday": 6,
+        "start_local": "15:30",
+        "end_local": "17:00",
+        "subject_id": "chemistry",
+        "duration_minutes": 90,
+        "role": "diagnose_then_learn"
+      },
+      {
+        "id": "demo-slot-6-03",
+        "iso_weekday": 6,
+        "start_local": "17:15",
+        "end_local": "17:45",
+        "subject_id": "chemistry",
+        "duration_minutes": 30,
+        "role": "practice"
+      },
+      {
+        "id": "demo-slot-6-04",
+        "iso_weekday": 6,
+        "start_local": "19:00",
+        "end_local": "20:00",
+        "subject_id": "math",
+        "duration_minutes": 60,
+        "role": "review"
+      },
+      {
+        "id": "demo-slot-6-05",
+        "iso_weekday": 6,
+        "start_local": "20:15",
+        "end_local": "20:55",
+        "subject_id": "chinese",
+        "duration_minutes": 40,
+        "role": "practice_then_learn"
+      }
+    ]
+  },
+  "execution_policy": {
+    "start_anchor_time": "15:00",
+    "start_anchor": "默认 15:00；起床、吃饭、洗漱后开始，不要求早起；课程安排在下午至晚间。",
+    "normal_day_minutes": 240,
+    "rest_day_iso_weekday": 7,
+    "late_start": "15:00 不是硬截止。若仍有 240 分钟有效容量，可预览整体后移；可用时间不足时优先 2 小时降档；任何调整不挤占睡眠、吃饭、固定事项或 22:30 之后的时间。",
+    "day_modes": [
+      {
+        "id": "normal",
+        "minutes": 240,
+        "rule": "按计划学习，不因晚起判失败。"
+      },
+      {
+        "id": "reduced",
+        "minutes": 120,
+        "rule": "20 分钟英语词汇 + 70 分钟当天核心专题 + 30 分钟独立练习；取消或重排晚间低优先级任务。"
+      },
+      {
+        "id": "minimum",
+        "minutes": 60,
+        "rule": "15 分钟英语 + 30 分钟当天核心专题或 3–5 道独立题 + 15 分钟订正；完成保底不记为完成原 4 小时计划。"
+      },
+      {
+        "id": "rest",
+        "minutes": 0,
+        "rule": "生病、极度疲劳或确实无可用时间可休息；不强制补课、不生成双倍债务。"
+      }
+    ],
+    "promotion": "每 7 天复盘：若至少 5 个计划日能启动、实际有效学习达到计划约 80%、睡眠与正常生活未受损，可由使用者确认升级一档；否则维持或降档。",
+    "expanded_modes": "更高档位（30/36/42 小时）必须先确认可用时段，不得在现有 4 小时日程后硬塞。",
+    "friction": "首页当前任务优先；开始按钮从已确认入口打开资料并启动计时，5 分钟先做题的启动时间计入原预算。",
+    "missed_tasks": "未完成不等于失败，不累积为无限债务；高优先级任务替换下一次同科低优先级内容，真实记录永远保留。",
+    "checkin": "每日只填实际学了什么、有效分钟、独立题对/总数、最主要卡点、视频续播位置（如有）；允许空值，不编造成绩。",
+    "sleep": "保证充足睡眠，不以缩短睡眠或通宵追进度；22:30 后不排强制学习。",
+    "school_days": "本模板以自主可用的下午与晚上为前提；如果当天仍有校内课程、作业或通勤，按实际可用容量重排，不重复计时。",
+    "mastery": "每个旧章节先做少量独立检测。基础正确率约 80% 仅为初始参考；无检测不能标记已掌握，听课进度与掌握度分开。",
+    "resources": "只用已确认的资料入口；找不到独立题时使用已拥有的同科练习，禁止先看答案。",
+    "resource_preparation": {
+      "daily_review_minutes": 3,
+      "counted_within_existing_review_budget": false,
+      "before_session": "前一天结束时确认下一学习日资料是否可打开；首日先完成最小绑定。",
+      "search_limit_minutes": 3,
+      "if_missing": "使用事先确认的同科替代资料；没有替代则标记缺资料并切换已有复测任务，不强制翻找。",
+      "completion": "资料准备与真正学习分钟分开；允许不填题数或得分，但不得伪造。",
+      "time_note": "最多 3 分钟的资料准备单独计为行政时间，不计入有效学科预算。"
+    },
+    "progress_rules": "首周保持 24 小时不额外加负荷；每周复盘后由使用者确认升档。已复习的章节先测；独立作答、观看时长、订正与掌握证据分别记录。"
+  },
+  "import_contract": {
+    "requires_ai_api": false,
+    "confirm_before_write": true,
+    "idempotency": "复用学科、资源、目录与首周任务的稳定 ID；绑定按用户与资源 ID 保存，重复导入同一版本不复制。",
+    "preserve": [
+      "真实成绩和赋分",
+      "已完成任务",
+      "实际计时",
+      "手工任务",
+      "知识点掌握证据",
+      "旧计划版本和备份",
+      "API 设置及密钥"
+    ],
+    "replace": "只在预览并确认后替换未来未开始的冲突任务；保持已开始、已完成、已计时或手工调整的任务及记录。",
+    "write": "通过现有授权业务服务生成学习任务并关联资源、打开顺序、验收与实际记录；不直接向数据库注入任意文件路径。",
+    "ui": "首页当前任务、一键启动、打开练习/视频/解析、续播、真实进度、降档与复盘；资源绑定入口仅在需要时出现。",
+    "validation": "首周 31 任务 / 1440 分钟 / 六个学习日各 240 分钟 / 周日 0；所有资源引用、时间窗口、重复导入与真实记录保护。",
+    "private": "先备份数据库；不把真实成绩、账号、API 密钥或私有资源链接写入公开仓库或导出文件。",
+    "limitations": "示例数据未访问任何真实磁盘或网盘；不包含真实文件路径与私有链接。"
+  },
+  "resource_access": {
+    "roots": [
+      {
+        "id": "math-main-root",
+        "subject_id": "math",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "数学",
+          "一轮复习",
+          "主线课程"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "math-check-root",
+        "subject_id": "math",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "数学",
+          "一轮复习",
+          "章节检测"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "math-bridge-root",
+        "subject_id": "math",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "数学",
+          "一轮复习",
+          "专题补充"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "phy-main-root",
+        "subject_id": "physics",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "物理",
+          "一轮复习",
+          "主线课程"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "phy-check-root",
+        "subject_id": "physics",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "物理",
+          "一轮复习",
+          "章节检测"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "phy-review-root",
+        "subject_id": "physics",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "物理",
+          "一轮复习",
+          "错题复盘"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chem-main-root",
+        "subject_id": "chem",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "化学",
+          "一轮复习",
+          "主线课程"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chem-check-root",
+        "subject_id": "chem",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "化学",
+          "一轮复习",
+          "章节检测"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chem-review-root",
+        "subject_id": "chem",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "化学",
+          "一轮复习",
+          "错题复盘"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "eng-main-root",
+        "subject_id": "english",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "英语",
+          "一轮复习",
+          "主线课程"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "eng-check-root",
+        "subject_id": "english",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "英语",
+          "一轮复习",
+          "练习与真题"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "bio-main-root",
+        "subject_id": "bio",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "生物",
+          "一轮复习",
+          "主线课程"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "bio-paper-root",
+        "subject_id": "bio",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "生物",
+          "一轮复习",
+          "真题试卷"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chi-main-root",
+        "subject_id": "chinese",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "语文",
+          "一轮复习",
+          "主线课程"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chi-check-root",
+        "subject_id": "chinese",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "语文",
+          "一轮复习",
+          "练习与试卷"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "external-root",
+        "subject_id": null,
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "外部资料"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "vocab-root",
+        "subject_id": "english",
+        "cloud_breadcrumb_segments": [
+          "示例资料库",
+          "英语",
+          "词汇"
+        ],
+        "breadcrumb_status": "visible",
+        "note": "示例目录，仅用于演示资料结构。",
+        "verified_local_directory": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      }
+    ],
+    "launch_asset_locators": [
+      {
+        "id": "m-main",
+        "root_id": "math-main-root",
+        "subject_id": "math",
+        "display_name": "示例讲义——数学一轮复习（目录）",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "示例讲义",
+          "数学"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "课程目录入口；具体文件以实际资料为准。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "m-textbook",
+        "root_id": "math-main-root",
+        "subject_id": "math",
+        "display_name": "教材——人教A版必修与选择性必修",
+        "media_kind": "pdf",
+        "match_all_keywords": [
+          "教材",
+          "人教A版"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例教材标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "m-review",
+        "root_id": "math-main-root",
+        "subject_id": "math",
+        "display_name": "错题复盘——数学错题本",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "错题",
+          "复盘"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例错题目录。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "m-geo-video",
+        "root_id": "math-main-root",
+        "subject_id": "math",
+        "display_name": "视频讲解——立体几何选填（一）",
+        "media_kind": "video",
+        "match_all_keywords": [
+          "视频",
+          "立体几何"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例视频标签；确认尝试后才解锁。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "m-geo1",
+        "root_id": "math-check-root",
+        "subject_id": "math",
+        "display_name": "课后检测卷——立体几何选填（一）一页一题版.pdf",
+        "media_kind": "pdf",
+        "match_all_keywords": [
+          "课后检测卷",
+          "立体几何选填",
+          "一"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例文件名；用于演示待绑定状态。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "m-geo2",
+        "root_id": "math-check-root",
+        "subject_id": "math",
+        "display_name": "课后检测卷——立体几何选填（二）一页一题版.pdf",
+        "media_kind": "pdf",
+        "match_all_keywords": [
+          "课后检测卷",
+          "立体几何选填",
+          "二"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例文件名。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "m-check3",
+        "root_id": "math-check-root",
+        "subject_id": "math",
+        "display_name": "章节检测——综合复测.pdf",
+        "media_kind": "pdf",
+        "match_all_keywords": [
+          "章节检测",
+          "综合"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例文件名。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "m-practice",
+        "root_id": "math-check-root",
+        "subject_id": "math",
+        "display_name": "配套练习——函数与三角基础题",
+        "media_kind": "practice",
+        "match_all_keywords": [
+          "配套练习",
+          "基础题"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例练习册标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "m-unseen",
+        "root_id": "math-check-root",
+        "subject_id": "math",
+        "display_name": "待确认资料——备用检测卷",
+        "media_kind": "practice",
+        "match_all_keywords": [
+          "备用",
+          "检测卷"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "topic_only",
+        "note": "示例备用资料；未确认前不作为主入口。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "p-main1",
+        "root_id": "phy-main-root",
+        "subject_id": "physics",
+        "display_name": "示例讲义——物理力学专题（目录）",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "示例讲义",
+          "力学"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "课程目录入口。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "p-main2",
+        "root_id": "phy-main-root",
+        "subject_id": "physics",
+        "display_name": "示例讲义——物理电磁学专题（目录）",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "示例讲义",
+          "电磁学"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "课程目录入口。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "p-textbook",
+        "root_id": "phy-main-root",
+        "subject_id": "physics",
+        "display_name": "教材——高中物理必修与选择性必修",
+        "media_kind": "pdf",
+        "match_all_keywords": [
+          "教材",
+          "物理"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例教材标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "p-j04-video",
+        "root_id": "phy-main-root",
+        "subject_id": "physics",
+        "display_name": "视频——物理专题第4讲",
+        "media_kind": "video",
+        "match_all_keywords": [
+          "视频",
+          "物理"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例视频标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "p-check",
+        "root_id": "phy-check-root",
+        "subject_id": "physics",
+        "display_name": "章节检测——力学与运动学.pdf",
+        "media_kind": "pdf",
+        "match_all_keywords": [
+          "章节检测",
+          "力学"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例文件名。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "p-practice",
+        "root_id": "phy-check-root",
+        "subject_id": "physics",
+        "display_name": "配套练习——物理基础计算",
+        "media_kind": "practice",
+        "match_all_keywords": [
+          "配套练习",
+          "计算"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例练习册标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "p-review",
+        "root_id": "phy-review-root",
+        "subject_id": "physics",
+        "display_name": "错题复盘——物理错题本",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "错题",
+          "复盘"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例错题目录。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "c-main1",
+        "root_id": "chem-main-root",
+        "subject_id": "chem",
+        "display_name": "示例讲义——化学反应原理（目录）",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "示例讲义",
+          "反应原理"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "课程目录入口。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "c-main2",
+        "root_id": "chem-main-root",
+        "subject_id": "chem",
+        "display_name": "示例讲义——元素与有机化学（目录）",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "示例讲义",
+          "元素化学"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "课程目录入口。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "c-textbook",
+        "root_id": "chem-main-root",
+        "subject_id": "chem",
+        "display_name": "教材——高中化学必修与选择性必修",
+        "media_kind": "pdf",
+        "match_all_keywords": [
+          "教材",
+          "化学"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例教材标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "c-check",
+        "root_id": "chem-check-root",
+        "subject_id": "chem",
+        "display_name": "章节检测——速率与平衡.pdf",
+        "media_kind": "pdf",
+        "match_all_keywords": [
+          "章节检测",
+          "化学平衡"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例文件名。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "c-practice",
+        "root_id": "chem-check-root",
+        "subject_id": "chem",
+        "display_name": "配套练习——化学基础题",
+        "media_kind": "practice",
+        "match_all_keywords": [
+          "配套练习",
+          "基础题"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例练习册标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "c-rate78",
+        "root_id": "chem-check-root",
+        "subject_id": "chem",
+        "display_name": "速率与平衡第7-8节讲义",
+        "media_kind": "study_material",
+        "match_all_keywords": [
+          "速率",
+          "第7-8节"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例讲义标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "c-rate78-video",
+        "root_id": "chem-check-root",
+        "subject_id": "chem",
+        "display_name": "速率与平衡第7-8节视频",
+        "media_kind": "video",
+        "match_all_keywords": [
+          "视频",
+          "第7-8节"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例视频标签；确认尝试后才解锁。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "c-rate910",
+        "root_id": "chem-check-root",
+        "subject_id": "chem",
+        "display_name": "速率与平衡第9-10节讲义",
+        "media_kind": "study_material",
+        "match_all_keywords": [
+          "速率",
+          "第9-10节"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例讲义标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "c-review",
+        "root_id": "chem-review-root",
+        "subject_id": "chem",
+        "display_name": "错题复盘——化学错题本",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "错题",
+          "复盘"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例错题目录。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "e-main",
+        "root_id": "eng-main-root",
+        "subject_id": "english",
+        "display_name": "示例讲义——英语一轮复习（目录）",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "示例讲义",
+          "英语"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "课程目录入口。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "e-grammar",
+        "root_id": "eng-main-root",
+        "subject_id": "english",
+        "display_name": "语法讲义——从句与非谓语",
+        "media_kind": "study_material",
+        "match_all_keywords": [
+          "语法",
+          "从句"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例语法讲义。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "e-vocab",
+        "root_id": "eng-main-root",
+        "subject_id": "english",
+        "display_name": "词汇表——高频词与生词清单",
+        "media_kind": "study_material",
+        "match_all_keywords": [
+          "词汇",
+          "高频词"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例词汇表。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "e-read",
+        "root_id": "eng-check-root",
+        "subject_id": "english",
+        "display_name": "阅读训练——限时阅读材料",
+        "media_kind": "practice",
+        "match_all_keywords": [
+          "阅读",
+          "限时"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例阅读材料标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "e-paper",
+        "root_id": "eng-check-root",
+        "subject_id": "english",
+        "display_name": "试卷——英语模拟卷",
+        "media_kind": "paper",
+        "match_all_keywords": [
+          "模拟卷",
+          "英语"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例试卷标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "b-main",
+        "root_id": "bio-main-root",
+        "subject_id": "bio",
+        "display_name": "示例讲义——生物一轮复习（目录）",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "示例讲义",
+          "生物"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "课程目录入口。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "b-textbook",
+        "root_id": "bio-main-root",
+        "subject_id": "bio",
+        "display_name": "教材——高中生物必修与选择性必修",
+        "media_kind": "pdf",
+        "match_all_keywords": [
+          "教材",
+          "生物"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例教材标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "b-review",
+        "root_id": "bio-main-root",
+        "subject_id": "bio",
+        "display_name": "错题复盘——生物错题本",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "错题",
+          "复盘"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例错题目录；确认尝试后才解锁。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "b-paper1",
+        "root_id": "bio-paper-root",
+        "subject_id": "bio",
+        "display_name": "试卷——生物专题卷（示例）",
+        "media_kind": "paper",
+        "match_all_keywords": [
+          "专题卷",
+          "生物"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例试卷标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "b-answer1",
+        "root_id": "bio-paper-root",
+        "subject_id": "bio",
+        "display_name": "答案——生物专题卷（示例解析）",
+        "media_kind": "answer",
+        "match_all_keywords": [
+          "答案",
+          "解析"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例答案标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "b-video1",
+        "root_id": "bio-paper-root",
+        "subject_id": "bio",
+        "display_name": "视频讲解——生物专题卷错题",
+        "media_kind": "video",
+        "match_all_keywords": [
+          "视频",
+          "错题"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例视频标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chi-main",
+        "root_id": "chi-main-root",
+        "subject_id": "chinese",
+        "display_name": "示例讲义——语文一轮复习（目录）",
+        "media_kind": "folder",
+        "match_all_keywords": [
+          "示例讲义",
+          "语文"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "课程目录入口。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chi-write",
+        "root_id": "chi-main-root",
+        "subject_id": "chinese",
+        "display_name": "写作讲义——审题与结构",
+        "media_kind": "study_material",
+        "match_all_keywords": [
+          "写作",
+          "审题"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例写作讲义。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chi-memo",
+        "root_id": "chi-main-root",
+        "subject_id": "chinese",
+        "display_name": "默写清单——必背篇目",
+        "media_kind": "study_material",
+        "match_all_keywords": [
+          "默写",
+          "必背"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例默写清单。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chi-read",
+        "root_id": "chi-check-root",
+        "subject_id": "chinese",
+        "display_name": "阅读训练——文言与现代文",
+        "media_kind": "practice",
+        "match_all_keywords": [
+          "阅读",
+          "文言"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例阅读材料标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chi-check",
+        "root_id": "chi-check-root",
+        "subject_id": "chinese",
+        "display_name": "章节检测——文言与阅读.pdf",
+        "media_kind": "pdf",
+        "match_all_keywords": [
+          "章节检测",
+          "文言"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例文件名。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "chi-paper",
+        "root_id": "chi-check-root",
+        "subject_id": "chinese",
+        "display_name": "试卷——语文模拟卷",
+        "media_kind": "paper",
+        "match_all_keywords": [
+          "模拟卷",
+          "语文"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例试卷标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "vocab",
+        "root_id": "vocab-root",
+        "subject_id": "english",
+        "display_name": "词汇表——当天待复习生词",
+        "media_kind": "study_material",
+        "match_all_keywords": [
+          "词汇"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例生词清单入口。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      },
+      {
+        "id": "x-exam",
+        "root_id": "external-root",
+        "subject_id": null,
+        "display_name": "外部资料——历年真题选",
+        "media_kind": "paper",
+        "match_all_keywords": [
+          "真题"
+        ],
+        "relative_folder_hint": [],
+        "evidence_state": "visible_label",
+        "note": "示例真题标签。",
+        "verified_local_path": null,
+        "verified_private_url": null,
+        "binding_state": "unbound"
+      }
+    ],
+    "preferred_local_root": ""
+  },
+  "validation_summary": {
+    "launch_tasks": 31,
+    "launch_minutes": 1440,
+    "subject_minutes": {
+      "english": 220,
+      "math": 380,
+      "bio": 140,
+      "chem": 300,
+      "chinese": 160,
+      "physics": 240
+    },
+    "daily_minutes": {
+      "2026-12-04": 240,
+      "2026-12-05": 240,
+      "2026-12-07": 240,
+      "2026-12-08": 240,
+      "2026-12-09": 240,
+      "2026-12-10": 240
+    },
+    "catalog_mappings": 118,
+    "locator_roots": 17,
+    "launch_asset_locators": 44,
+    "verified_actual_addresses": 0,
+    "scope": "示例数据静态校验；不是真实运行验收"
+  }
+}

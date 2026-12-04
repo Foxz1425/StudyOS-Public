@@ -90,7 +90,7 @@ internal static class AiConsentFixtures
     /// an AppStateService on it, and the I18nText loader. I18nText fetches its tables through the
     /// browser (JS interop), which bUnit answers with nothing, so components render their text
     /// KEYS here ("LocalRunsHere", ...) - the generated table types make a wrong key a compile
-    /// error, and the key sets of all 26 languages are checked by tools/check-i18n.py.</summary>
+    /// error, and the key sets of all 27 languages are checked by tools/check-i18n.py.</summary>
     public static AppStateService Register(BunitContext ctx, ScriptedServer server)
     {
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;

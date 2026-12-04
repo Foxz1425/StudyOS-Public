@@ -6,6 +6,8 @@
   "Stats": "Statistika",
   "Setup": "Nastavitve",
   "Planner": "Načrtovalnik",
+  "StudyPlan": "Učni načrt",
+  "Coach": "AI trener",
   "SearchLabel": "Iskanje",
   "SearchPlaceholder": "Išči po predmetih, zapiskih, sejah…",
   "SearchCourses": "Predmeti",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Predstavitev samo za branje — spremembe se ob ponovnem nalaganju ponastavijo",
   "NotFoundTitle": "Ni najdeno",
   "NotFoundText": "Žal na tem naslovu ni ničesar.",
-  "SearchResultCount": "Rezultatov: {0}"
+  "SearchResultCount": "Rezultatov: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

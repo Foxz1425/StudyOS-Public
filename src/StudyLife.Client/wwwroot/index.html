@@ -7,7 +7,6 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>StudyAtrium</title>
     <base href="/" />
     <!-- Self-hosted fonts (see base.css): preloading the two latin faces every page renders with
          lets the browser fetch them in parallel with the CSS instead of after it. -->
@@ -20,17 +19,21 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/shared.css" />
     <link rel="stylesheet" href="css/responsive.css" />
+    <!-- Quiet Focus: the StudyOS mobile design system (tokens live in base.css). Loaded after
+         responsive.css so the four-tab bar and the app bar win over the generic mobile block. -->
+    <link rel="stylesheet" href="css/quietfocus.css" />
     <link rel="stylesheet" href="css/print.css" media="print" />
     <link rel="manifest" href="manifest.json" />
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-512.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
-    <meta name="theme-color" content="#0e0e0f" />
+    <meta name="theme-color" content="#161918" />
     <meta name="color-scheme" content="dark light" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="StudyAtrium" />
+    <meta name="apple-mobile-web-app-title" content="StudyOS" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <title>StudyOS</title>
 </head>
 <body>
     <div id="app">
@@ -39,7 +42,7 @@
         <div class="boot-screen">
             <div class="boot-screen-inner">
                 <div class="boot-screen-mark">✦</div>
-                <div id="boot-loading-text" class="boot-screen-text" role="status">Loading StudyAtrium</div>
+                <div id="boot-loading-text" class="boot-screen-text" role="status">正在加载 StudyOS</div>
             </div>
         </div>
     </div>

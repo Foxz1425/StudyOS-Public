@@ -1,0 +1,391 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.TodayText>
+@implements IDisposable
+
+@* Quiet Focus home for a phone: brand/app bar comes from MainLayout, this block is the reading
+   order from the brief - date + "今日学习", today's effective minutes, the current task as the one
+   focal surface, then the day as a simple timeline. The desktop keeps the existing dashboard
+   (.dashboard in Index.razor); both are rendered and CSS decides which one a viewport sees. *@
+@if (IsTextLoaded)
+{
+<div class="qf-home">
+    <header class="qf-home-head">
+        <span class="qf-home-date">@LocalDate.Short(DateTime.Today) · @LocalDate.Weekday(DateTime.Today, false)</span>
+        <p class="qf-home-title" role="heading" aria-level="1">@T.PageHeading</p>
+        @if (!string.IsNullOrWhiteSpace(SubLabel))
+        {
+            <p class="qf-home-sub">@SubLabel</p>
+        }
+    </header>
+
+    @if (!_loaded)
+    {
+        <div class="qf-progress"><div class="qf-progress-label">@T.Loading</div></div>
+    }
+    else if (_day is null)
+    {
+        <div class="qf-task-card is-empty">
+            <div class="qf-task-eyebrow">@T.LoadError</div>
+            <div class="qf-task-actions" style="margin-top:14px">
+                <button type="button" class="qf-btn qf-btn-ghost" @onclick="LoadAsync">@T.ResumeStudy</button>
+            </div>
+        </div>
+    }
+    else if (!_day.HasLaunchPlan)
+    {
+        <div class="qf-task-card is-empty">
+            <div class="qf-task-eyebrow">@T.CardNotImported</div>
+            <p class="qf-task-hint">@T.NoLaunchDesc</p>
+            <div class="qf-task-actions" style="margin-top:14px">
+                <a class="qf-btn qf-btn-primary" href="/today">@T.CardOpenToday</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <section class="qf-progress" aria-label="@T.HomeEffectiveLabel">
+            <div>
+                <span class="qf-progress-label">@T.HomeEffectiveLabel</span>
+                <div class="qf-progress-value">
+                    <span class="qf-num">@_day.RecordedMinutes</span>
+                    <span class="qf-unit">/ @_day.PlannedMinutes min</span>
+                </div>
+            </div>
+            <div class="qf-ring" aria-hidden="true">
+                <svg viewBox="0 0 44 44">
+                    <circle class="qf-ring-track" cx="22" cy="22" r="19"></circle>
+                    <circle class="qf-ring-fill" cx="22" cy="22" r="19"
+                            stroke-dasharray="@LocalNumber.Number(RingCircumference, "0.##")"
+                            stroke-dashoffset="@LocalNumber.Number(RingOffset, "0.##")"></circle>
+                </svg>
+            </div>
+        </section>
+
+        @if (_day.Mode == "rest")
+        {
+            <div class="qf-task-card is-empty">
+                <div class="qf-task-eyebrow">@T.RestDay</div>
+                <p class="qf-task-hint">@T.ModeRestText</p>
+            </div>
+        }
+        else if (Current is null)
+        {
+            <div class="qf-task-card is-empty">
+                <div class="qf-task-eyebrow">@T.CardTitle</div>
+                <p class="qf-task-hint">@T.HomeNoTasks</p>
+                <div class="qf-task-actions" style="margin-top:14px">
+                    <a class="qf-btn qf-btn-primary" href="/today">@T.CardOpenToday</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <section class="qf-task-card" aria-label="@T.CurrentTask">
+                <div class="qf-task-eyebrow">
+                    <span>@T.CurrentTask</span>
+                    <span class="qf-task-status">
+                        <span class="qf-task-status-dot" aria-hidden="true"></span>
+                        @(IsRunning ? T.TaskDoing : TaskStateText(Current))
+                    </span>
+                </div>
+                <div class="qf-task-subject">@SubjectLine(Current)</div>
+                <h2 class="qf-task-title" role="heading" aria-level="2">@Current.Title</h2>
+                <div class="qf-task-meta">
+                    <span class="qf-num">@LocalDate.Time(Current.Start)–@LocalDate.Time(Current.End)</span>
+                    <span>@Current.PlannedMinutes min</span>
+                    @if (ElapsedSeconds > 0)
+                    {
+                        <span class="qf-task-elapsed qf-num">@FormatClock(ElapsedSeconds)</span>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Current.FirstAction))
+                {
+                    <p class="qf-task-next">
+                        <b>@T.HomeNextStepLabel</b>
+                        <span>@Current.FirstAction</span>
+                    </p>
+                }
+                <div class="qf-task-actions">
+                    @if (IsRunning)
+                    {
+                        <button type="button" class="qf-btn qf-btn-primary" @onclick="ToggleTimerAsync">@T.TimerPause</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="qf-btn qf-btn-primary" @onclick="ToggleTimerAsync">
+                            @(ElapsedSeconds > 0 ? T.ResumeStudy : T.StartStudy)
+                        </button>
+                    }
+                    <button type="button" class="qf-text-btn" @onclick="FinishAsync">@T.HomeFinishRecord</button>
+                </div>
+                <div class="qf-task-links">
+                    <a class="qf-text-btn" href="@CoachLinks.AskUrl(Current.SubjectName, Current.TaskKey)">@T.AskCoach</a>
+                    <a class="qf-text-btn" href="@CoachLinks.PanUrl(Current)" target="_blank" rel="noopener">@T.OpenPan</a>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(_message))
+                {
+                    <p class="qf-task-hint @(_messageIsError ? "is-error" : "")">@_message</p>
+                }
+            </section>
+        }
+
+        <section class="qf-timeline" aria-label="@T.HomeTodayPlan">
+            <h2 class="qf-section-title">
+                <span>@T.HomeTodayPlan</span>
+                <span class="qf-section-note">@string.Format(T.CardProgress, DoneCount, _day.Tasks.Count)</span>
+            </h2>
+            <ol>
+                @foreach (var task in _day.Tasks)
+                {
+                    <li>
+                        <button type="button" class="qf-tl-row @RowClass(task)" @onclick="() => OpenTaskAsync(task)">
+                            <span class="qf-tl-time qf-num">@LocalDate.Time(task.Start)</span>
+                            <span class="qf-tl-dot" aria-hidden="true"></span>
+                            <span class="qf-tl-body">
+                                <span class="qf-tl-subject">@task.SubjectName</span>
+                                <span class="qf-tl-title">@task.Title</span>
+                            </span>
+                            <span class="qf-tl-min">@RowFlag(task)</span>
+                        </button>
+                    </li>
+                }
+            </ol>
+        </section>
+
+        <nav class="qf-more" aria-label="@T.HomeMoreLinks">
+            <a href="/today">@T.CardOpenToday</a>
+            <a href="/prepare">@TM.Prepare</a>
+            <a href="/notes">@TM.Notes</a>
+            <a href="/planner">@TM.Planner</a>
+            <a href="/studyplan">@TM.StudyPlan</a>
+            <a href="/focus">@TM.Focus</a>
+        </nav>
+    }
+</div>
+}
+
+@code {
+    [Inject] private HttpClient Http { get; set; } = default!;
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private I18nText.MainLayoutText TM = new();
+    private StudyDayDto? _day;
+    private StudyPlanOverviewDto? _plan;
+    private bool _loaded;
+    private string? _message;
+    private bool _messageIsError;
+    private PeriodicTimer? _ticker;
+    private CancellationTokenSource? _tickerCts;
+
+    private const double RingCircumference = 2 * Math.PI * 19;
+
+    private StudyDayTaskDto? Current =>
+        _day?.Tasks.FirstOrDefault(t => t.SessionId == _day.CurrentTaskSessionId && !t.IsCompleted)
+        ?? _day?.Tasks.FirstOrDefault(t => t.SessionId == _day.CurrentTaskSessionId)
+        ?? _day?.Tasks.FirstOrDefault(t => !t.IsCompleted);
+
+    private bool IsRunning => Current?.RunStartedAt is not null;
+
+    /// <summary>Elapsed study time of the current task from the SERVER anchor: the number is
+    /// right even after the app went to the background, was reloaded or killed.</summary>
+    private int ElapsedSeconds
+    {
+        get
+        {
+            if (Current is not { } task) return 0;
+            var banked = task.AccumulatedSeconds;
+            if (task.RunStartedAt is not { } anchor) return banked;
+            return banked + (int)Math.Max(0, (DateTime.Now - anchor).TotalSeconds);
+        }
+    }
+
+    private int DoneCount => _day?.Tasks.Count(t => t.IsCompleted) ?? 0;
+
+    private double ProgressPercent
+    {
+        get
+        {
+            if (_day is null || _day.PlannedMinutes <= 0) return 0;
+            return Math.Clamp(_day.RecordedMinutes * 100.0 / _day.PlannedMinutes, 0, 100);
+        }
+    }
+
+    private double RingOffset => RingCircumference * (1 - ProgressPercent / 100.0);
+
+    private string SubLabel
+    {
+        get
+        {
+            if (_plan is null) return "";
+            var phase = _plan.Phases.FirstOrDefault(p => p.IsCurrent)?.Name;
+            var days = _plan.ExamFirstDay is { } exam ? Math.Max(0, (exam.Date - DateTime.Today).Days) : (int?)null;
+            if (phase is null && days is null) return "";
+            if (days is { } d && phase is not null) return string.Format(T.FocusPhaseCountdown, phase, d);
+            return phase ?? string.Format(T.FocusPhaseCountdown, "", days);
+        }
+    }
+
+    private string SubjectLine(StudyDayTaskDto task)
+    {
+        var teacher = _plan?.Subjects.FirstOrDefault(s => s.Name == task.SubjectName)?.TeacherMain;
+        return string.IsNullOrWhiteSpace(teacher) ? task.SubjectName : $"{task.SubjectName} / {teacher}";
+    }
+
+    protected override async Task OnTextLoadedAsync()
+    {
+        TM = await I18nText.GetTextTableAsync<I18nText.MainLayoutText>(this);
+        _tickerCts = new CancellationTokenSource();
+        _ticker = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        _ = RunTickerAsync(_ticker, _tickerCts.Token);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loaded = false;
+        try
+        {
+            _day = await Http.GetFromJsonAsync<StudyDayDto>(
+                $"api/studyplan/day?date={DateTime.Today:yyyy-MM-dd}", StudyLifeJson.Options);
+        }
+        catch (HttpRequestException)
+        {
+            _day = null;
+        }
+        try
+        {
+            _plan = await Http.GetFromJsonAsync<StudyPlanOverviewDto>("api/studyplan", StudyLifeJson.Options);
+        }
+        catch (HttpRequestException)
+        {
+            _plan = null;
+        }
+        _loaded = true;
+    }
+
+    private async Task RunTickerAsync(PeriodicTimer timer, CancellationToken token)
+    {
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                if (!IsRunning) continue;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Disposed with the page.
+        }
+    }
+
+    private async Task ToggleTimerAsync()
+    {
+        if (Current is not { } task) return;
+        if (IsRunning)
+        {
+            await SetRunAsync(task, false);
+            SetMessage(null, false);
+            return;
+        }
+
+        await SetRunAsync(task, true);
+        var opened = await OpenPrimaryAsync(task);
+        SetMessage(opened ? T.CardStarted : T.NoResourceHint, !opened);
+    }
+
+    private async Task SetRunAsync(StudyDayTaskDto task, bool running)
+    {
+        try
+        {
+            var response = await Http.PostAsJsonAsync($"api/studyplan/tasks/{task.SessionId}/run",
+                new StudyTaskRunRequestDto { Running = running });
+            if (response.IsSuccessStatusCode)
+            {
+                _day = await response.Content.ReadFromJsonAsync<StudyDayDto>(StudyLifeJson.Options);
+            }
+            else
+            {
+                SetMessage(T.LoadError, true);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            SetMessage(T.LoadError, true);
+        }
+        StateHasChanged();
+    }
+
+    private async Task<bool> OpenPrimaryAsync(StudyDayTaskDto task)
+    {
+        var asset = task.Primary.FirstOrDefault(a => !string.IsNullOrEmpty(a.OpenUrl));
+        if (asset?.OpenUrl is null) return false;
+        try
+        {
+            await JS.InvokeVoidAsync("studylifeOpenUrl", asset.OpenUrl);
+            return true;
+        }
+        catch (JSException)
+        {
+            return false;
+        }
+    }
+
+    private void FinishAsync()
+    {
+        if (Current is not { } task) return;
+        var minutes = Math.Max(1, (int)Math.Round(ElapsedSeconds / 60.0, MidpointRounding.AwayFromZero));
+        Nav.NavigateTo($"/today?session={task.SessionId}&record=1&minutes={minutes}");
+    }
+
+    private Task OpenTaskAsync(StudyDayTaskDto task)
+    {
+        Nav.NavigateTo($"/today?session={task.SessionId}");
+        return Task.CompletedTask;
+    }
+
+    private string RowClass(StudyDayTaskDto task)
+    {
+        if (task.IsCompleted) return "is-done";
+        if (task.SessionId == _day?.CurrentTaskSessionId) return "is-current";
+        if (task.ActualMinutes is not null) return "is-partial";
+        return task.InScope ? "" : "is-skipped";
+    }
+
+    private string RowFlag(StudyDayTaskDto task)
+    {
+        if (task.IsCompleted) return "✓";
+        if (task.ActualMinutes is { } minutes) return $"{minutes} min";
+        return task.InScope ? $"{task.PlannedMinutes} min" : T.HomePartial;
+    }
+
+    private string TaskStateText(StudyDayTaskDto task)
+    {
+        if (task.IsCompleted) return T.TaskDone;
+        if (task.RunStartedAt is not null) return T.TaskDoing;
+        if (task.ActualMinutes is not null) return T.HomePartial;
+        return task.InScope ? T.TaskPlanned : T.TaskSkipped;
+    }
+
+    private static string FormatClock(int seconds) =>
+        seconds >= 3600 ? $"{seconds / 3600}:{seconds % 3600 / 60:00}:{seconds % 60:00}" : $"{seconds / 60}:{seconds % 60:00}";
+
+    private void SetMessage(string? text, bool isError)
+    {
+        _message = text;
+        _messageIsError = isError;
+    }
+
+    public void Dispose()
+    {
+        _tickerCts?.Cancel();
+        _tickerCts?.Dispose();
+        _ticker?.Dispose();
+    }
+}

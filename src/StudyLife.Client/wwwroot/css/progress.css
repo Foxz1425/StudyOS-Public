@@ -1,0 +1,54 @@
+/* SPDX-FileCopyrightText: 2026 Lukas Körber
+   SPDX-License-Identifier: AGPL-3.0-only */
+
+/* V5.3: on a phone the progress tab answers three questions (actual time / mastery / goal gap)
+   in a compact Quiet Focus page instead of the desktop statistics dashboard. */
+.stats-mobile-only { display: none; }
+
+@media (max-width: 768px) {
+    .stats-mobile-only { display: block; }
+    .stats-desktop-only { display: none; }
+}
+
+.qf-progress-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px var(--space-page) calc(96px + var(--safe-bottom));
+}
+.qf-progress-page .qf-home-head { padding: 4px 0 10px; }
+.qf-progress-figures { display: flex; gap: 10px; flex-wrap: wrap; }
+.qf-figure {
+    flex: 1 1 0;
+    min-width: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg2);
+}
+.qf-figure span { font-size: 12px; color: var(--text3); }
+.qf-figure b { font-size: 26px; font-weight: 600; line-height: 1.15; }
+.qf-figure small { font-size: 11.5px; color: var(--text3); }
+
+.qf-progress-days { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.qf-progress-days li { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text2); }
+.qf-progress-day-label { width: 48px; white-space: nowrap; color: var(--text3); }
+.qf-progress-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--bg3); overflow: hidden; }
+.qf-progress-bar i { display: block; height: 100%; border-radius: 99px; background: var(--brand); }
+.qf-progress-day-min { width: 42px; text-align: right; color: var(--text2); }
+
+.qf-progress-subtitle { font-size: 12.5px; color: var(--text3); margin: 16px 0 6px; font-weight: 600; }
+.qf-progress-topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.qf-progress-topics li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+}
+.qf-progress-topics li:first-child { border-top: 0; }
+.qf-progress-topic-subject { color: var(--text3); font-size: 12px; min-width: 34px; }
+.qf-progress-line { margin: 6px 0; font-size: 13.5px; color: var(--text2); line-height: 1.55; }

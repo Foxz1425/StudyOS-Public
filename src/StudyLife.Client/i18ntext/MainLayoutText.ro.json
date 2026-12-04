@@ -6,6 +6,8 @@
   "Stats": "Statistici",
   "Setup": "Configurare",
   "Planner": "Planificator",
+  "StudyPlan": "Plan de studiu",
+  "Coach": "Coach AI",
   "SearchLabel": "Căutare",
   "SearchPlaceholder": "Caută cursuri, notițe, sesiuni…",
   "SearchCourses": "Cursuri",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Demo numai pentru citire — modificările se resetează la reîncărcare",
   "NotFoundTitle": "Nu a fost găsit",
   "NotFoundText": "Ne pare rău, nu există nimic la această adresă.",
-  "SearchResultCount": "Rezultate: {0}"
+  "SearchResultCount": "Rezultate: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

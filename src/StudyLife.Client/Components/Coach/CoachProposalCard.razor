@@ -1,0 +1,121 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.CoachText>
+
+@if (IsTextLoaded && Proposal is { } proposal)
+{
+    <div class="coach-proposal">
+        <h3>@T.ProposalHeading</h3>
+        @if (!string.IsNullOrWhiteSpace(proposal.RequestText))
+        {
+            <div class="coach-proposal-summary">@T.ProposalRequest：@proposal.RequestText</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(proposal.Summary))
+        {
+            <div class="coach-proposal-summary">@proposal.Summary</div>
+        }
+        @if (proposal.DayLoads.Count > 0)
+        {
+            <div class="coach-status @(proposal.DayLoads.Any(d => d.OverBudget) ? "error" : "warn")">
+                <div>@T.ProposalDayLoadHeading</div>
+                @foreach (var day in proposal.DayLoads)
+                {
+                    <div>@string.Format(T.ProposalDayLoad, LocalDate.Short(day.Date), day.Weekday,
+                        day.ExistingMinutes, day.PlannedMinutes, day.TotalMinutes, day.BudgetMinutes, day.RemainingMinutes)</div>
+                }
+            </div>
+        }
+        @if (proposal.Conflicts.Count > 0)
+        {
+            <div class="coach-status error">@T.ProposalConflicts：@string.Join("；", proposal.Conflicts)</div>
+        }
+        @if (proposal.Warnings.Count > 0)
+        {
+            <div class="coach-status warn">@T.ProposalWarnings：@string.Join("；", proposal.Warnings)</div>
+        }
+        @if (proposal.WeeklyBudgets.Count > 0)
+        {
+            @foreach (var week in proposal.WeeklyBudgets)
+            {
+                <div class="coach-status @(week.RequiresConfirmation ? "error" : "warn")">
+                    @string.Format(T.ProposalWeeklyBudget, LocalDate.Short(week.WeekStart.Date),
+                        week.PlannedMinutes, week.TargetMinutes, week.GapMinutes, week.CoveredStudyDays)
+                </div>
+            }
+        }
+        @if (proposal.RequiresBudgetConfirmation)
+        {
+            <label class="coach-note" style="display:flex; gap:0.4rem; align-items:flex-start; cursor:pointer">
+                <input type="checkbox" @bind="_confirmShortWeek" />
+                <span>@T.ProposalConfirmShort</span>
+            </label>
+        }
+        @foreach (var item in proposal.Items)
+        {
+            <div class="coach-item @(item.Valid ? "" : "invalid")">
+                <div class="coach-item-head">
+                    <span class="coach-dot" style="background:@item.CourseColor"></span>
+                    <span class="coach-item-course">@item.CourseName</span>
+                    <span class="coach-item-time">@ItemTime(item)</span>
+                    <span class="badge">@item.Minutes min</span>
+                    @if (!item.Valid)
+                    {
+                        <span class="badge">@T.ProposalInvalid</span>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(item.Topic))
+                {
+                    <div class="coach-item-topic">@item.Topic</div>
+                }
+                @if (item.Changes.Count > 0)
+                {
+                    <div class="coach-item-topic">@T.ProposalBeforeAfter：@string.Join("；", item.Changes)</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(item.Reason))
+                {
+                    <div class="coach-item-topic">@T.ProposalReason：@item.Reason</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(item.Acceptance))
+                {
+                    <div class="coach-item-topic">@T.AcceptanceLabel：@item.Acceptance</div>
+                }
+                @if (item.Errors.Count > 0)
+                {
+                    <div class="coach-item-errors">@string.Join("；", item.Errors)</div>
+                }
+                @if (item.Warnings.Count > 0)
+                {
+                    <div class="coach-item-warnings">@string.Join("；", item.Warnings)</div>
+                }
+            </div>
+        }
+        <p class="coach-note">@T.ProposalReviewNote</p>
+        <div class="coach-actions">
+            @if (!_proposalApplied && !_proposalRolledBack)
+            {
+                <button class="btn-primary" @onclick="ApplyAsync" disabled="@(_applying || !proposal.CanApply || (proposal.RequiresBudgetConfirmation && !_confirmShortWeek))">
+                    @(_applying ? "…" : T.ProposalApply)
+                </button>
+            }
+            @if (_proposalApplied && !_proposalRolledBack)
+            {
+                <button class="btn-secondary" @onclick="RollbackAsync" disabled="@_rollingBack">
+                    @(_rollingBack ? "…" : T.ProposalRollback)
+                </button>
+            }
+            <button class="btn-secondary" @onclick="Discard">@T.ProposalDiscard</button>
+        </div>
+        @if (!proposal.CanApply)
+        {
+            <div class="coach-status error">@T.ProposalNoValid</div>
+        }
+        @if (_actionMessage is not null)
+        {
+            <div class="coach-status @(_actionIsError ? "error" : "ok")" style="white-space:pre-wrap">@_actionMessage</div>
+        }
+    </div>
+}

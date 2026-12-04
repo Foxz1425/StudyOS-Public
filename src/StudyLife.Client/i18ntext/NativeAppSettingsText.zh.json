@@ -1,0 +1,17 @@
+{
+  "ServerConnectedTo": "已连接到 {0}",
+  "ServerAddressLabel": "服务器：{0}",
+  "ChangeServerButton": "更改服务器",
+  "ChangeServerConfirmTitle": "要更改服务器吗？",
+  "ChangeServerConfirmBody": "你将退出 {0}，StudyAtrium 在此设备上保留的副本（小组件、Apple Watch、搜索）也会被移除。你在服务器上的账号和数据保持不变。",
+  "ChangeServerConfirmButton": "退出并更改",
+  "Cancel": "取消",
+  "ChangeServerWorking": "正在退出…",
+  "HealthHeading": "Apple 健康",
+  "HealthDesc": "StudyAtrium 可以把完成的专注时段保存为正念分钟，并读取睡眠、心率变异性、步数和心肺适能（VO2max），与你的学习时长一起显示。这些数据只留在此设备上。",
+  "HealthConnectButton": "连接 Apple 健康",
+  "HealthConnected": "已连接。你可以在「健康」应用中更改 StudyAtrium 可以读取或写入的内容。",
+  "HealthDeclined": "对 Apple 健康的访问权限已关闭。要开启，请打开「健康」应用，点按你的头像，选择「App」，然后选择 StudyAtrium。",
+  "LanguageFromSystemHint": "StudyAtrium 使用你在系统设置中为它设定的语言。",
+  "OpenLanguageSettingsButton": "打开设置"
+}

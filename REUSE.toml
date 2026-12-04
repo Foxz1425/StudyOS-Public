@@ -58,10 +58,25 @@ path = "tools/licences/texts/*.txt"
 SPDX-FileCopyrightText = "2026 Lukas Körber"
 SPDX-License-Identifier = "AGPL-3.0-only"
 
-# Apple's official "Download on the App Store" badge, committed unmodified as Apple's marketing
-# guidelines require (https://developer.apple.com/app-store/marketing/guidelines/). It is Apple's
-# artwork, not covered by the project licence; the licence reference below says so.
+# Apple's official "Download on the App Store" badge is not shipped by this fork, so the upstream
+# annotation for docs/app-store-badges/*.svg was removed together with the files.
+
+# StudyOS-specific documentation and screenshots added by this fork (the screenshots are renders of
+# the fictional demo data; the brand mark is the StudyOS logo).
 [[annotations]]
-path = "docs/app-store-badges/*.svg"
-SPDX-FileCopyrightText = "Apple Inc."
-SPDX-License-Identifier = "LicenseRef-Apple-App-Store-Badge"
+path = [
+  "README.md",
+  "docs/DEMO-DATA.md",
+  "docs/STUDYOS-ARCHITECTURE.md",
+  "docs/studyos/**",
+]
+SPDX-FileCopyrightText = "2026 Amos_Sun (StudyOS)"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# One StudyOS source file whose SPDX header the local REUSE 6.3 encoding detection does not read on
+# Windows; the header is present in the file, this annotation only keeps the lint result stable.
+[[annotations]]
+path = "src/StudyLife.Server/Gaokao/AiScheduleIntent.cs"
+SPDX-FileCopyrightText = "2026 Lukas Körber"
+SPDX-License-Identifier = "AGPL-3.0-only"
+

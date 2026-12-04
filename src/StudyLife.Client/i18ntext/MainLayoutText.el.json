@@ -6,6 +6,8 @@
   "Stats": "Στατιστικά",
   "Setup": "Ρυθμίσεις",
   "Planner": "Σχεδιασμός",
+  "StudyPlan": "Πλάνο μελέτης",
+  "Coach": "Βοηθός AI",
   "SearchLabel": "Αναζήτηση",
   "SearchPlaceholder": "Αναζήτηση σε μαθήματα, σημειώσεις, συνεδρίες…",
   "SearchCourses": "Μαθήματα",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Επίδειξη μόνο για ανάγνωση — οι αλλαγές επαναφέρονται με την επαναφόρτωση",
   "NotFoundTitle": "Δεν βρέθηκε",
   "NotFoundText": "Λυπούμαστε, δεν υπάρχει τίποτα σε αυτή τη διεύθυνση.",
-  "SearchResultCount": "Αποτελέσματα: {0}"
+  "SearchResultCount": "Αποτελέσματα: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

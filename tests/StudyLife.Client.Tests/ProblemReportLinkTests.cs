@@ -23,11 +23,11 @@ public class ProblemReportLinkTests
     {
         var url = ProblemReportLink.Build(Release);
 
-        Assert.StartsWith("https://github.com/lukislp/studylife/issues/new?template=bug_report.yml&", url);
+        Assert.StartsWith("https://github.com/Foxz1425/StudyOS-Public/issues/new?template=bug_report.yml&", url);
         Assert.Equal("3.26.5", Decoded(url, "version"));
         Assert.Equal(
             "App: 3.26.5\nPlatform: web, Chrome 142 on Windows\nLocale: de\nDemo: no\n"
-            + "Reproduce in Codespaces: https://codespaces.new/lukislp/studylife?ref=v3.26.5&quickstart=1",
+            + "Reproduce in Codespaces: https://codespaces.new/Foxz1425/StudyOS-Public?ref=v3.26.5&quickstart=1",
             Decoded(url, "environment"));
     }
 

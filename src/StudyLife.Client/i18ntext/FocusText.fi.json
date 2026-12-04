@@ -69,5 +69,6 @@
   "UpNextMinutes": "{0} minuutin",
   "TimerAnnounceFocus": "Fokus, kierros {0}/{1}",
   "TimerAnnounceFiveMinutes": "5 minuuttia jäljellä",
-  "TimerAnnounceOneMinute": "1 minuutti jäljellä"
+  "TimerAnnounceOneMinute": "1 minuutti jäljellä",
+  "AskCoach": "Ask subject coach"
 }

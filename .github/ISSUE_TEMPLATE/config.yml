@@ -1,8 +1,0 @@
-# SPDX-FileCopyrightText: 2026 Lukas Körber
-# SPDX-License-Identifier: AGPL-3.0-only
-
-blank_issues_enabled: true
-contact_links:
-  - name: Security vulnerability
-    url: https://github.com/lukislp/studylife/security/advisories/new
-    about: Please report security problems privately here, not as a public issue.

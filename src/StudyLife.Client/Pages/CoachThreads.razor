@@ -1,0 +1,88 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@page "/coach/{CoachKey}"
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.CoachText>
+
+@if (IsTextLoaded)
+{
+<PageTitle>@_coach?.Name</PageTitle>
+
+<div class="qf-threads-page">
+    <header class="qf-threads-head">
+        <a class="qf-back" href="/coach">← @T.BackToCoaches</a>
+        <p class="qf-home-title" role="heading" aria-level="1">@_coach?.Name</p>
+        <p class="qf-home-sub">@_coach?.Description</p>
+    </header>
+
+    @if (!_loaded)
+    {
+        <div class="qf-progress"><div class="qf-progress-label">@T.Loading</div></div>
+    }
+    else if (_error)
+    {
+        <div class="qf-task-card is-empty">
+            <div class="qf-task-eyebrow">@T.ThreadLoadError</div>
+            <div class="qf-task-actions" style="margin-top:14px">
+                <button type="button" class="qf-btn qf-btn-ghost" @onclick="LoadAsync">@T.RefreshButton</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrWhiteSpace(_notice))
+        {
+            <div class="qf-chat-notice">@_notice</div>
+        }
+
+        <button type="button" class="qf-btn qf-btn-primary qf-btn-block qf-btn-lg" @onclick="NewThreadAsync" disabled="@_creating">
+            @(_creating ? "…" : T.NewConversation)
+        </button>
+
+        @if (_sessions.Count == 0)
+        {
+            <div class="qf-task-card is-empty" style="margin-top:18px">
+                <div class="qf-task-eyebrow">@T.NoThreads</div>
+                <p class="qf-task-hint">@T.EmptyCoachHint</p>
+            </div>
+        }
+        else
+        {
+            <section class="qf-section" aria-label="@T.ConversationsHeading">
+                <h2 class="qf-section-title">
+                    <span>@T.ConversationsHeading</span>
+                    <span class="qf-section-note">@string.Format(T.Messages, _sessions.Sum(t => t.MessageCount))</span>
+                </h2>
+                <ol class="qf-thread-list">
+                    @foreach (var session in _sessions)
+                    {
+                        <li>
+                            <a class="qf-thread-row" href="@ChatUrl(session.Id)">
+                                <span class="qf-thread-body">
+                                    <span class="qf-thread-title">@SessionTitle(session)</span>
+                                    @if (!string.IsNullOrWhiteSpace(session.Topic))
+                                    {
+                                        <span class="qf-thread-preview">@session.Topic</span>
+                                    }
+                                    <span class="qf-thread-meta">
+                                        @LocalDate.DateAndTime(SessionStamp(session))
+                                        · @string.Format(T.Messages, session.MessageCount)
+                                        @if (session.HasSummary)
+                                        {
+                                            <text> · @T.HasSummary</text>
+                                        }
+                                    </span>
+                                </span>
+                                <span class="qf-coach-chev" aria-hidden="true">›</span>
+                            </a>
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
+    }
+</div>
+}

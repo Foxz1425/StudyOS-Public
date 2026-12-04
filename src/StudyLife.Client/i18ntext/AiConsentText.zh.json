@@ -1,0 +1,23 @@
+{
+  "Heading": "允许 AI 功能使用你的学习数据吗？",
+  "WhatText": "为了回答与你笔记相关的问题，AI 学习教练会读取并索引你的全部笔记、课程、学习任务和目标（包括成绩）。你的提问和匹配的片段会随每次请求一并发送。",
+  "WhomHeading": "这些数据由谁接收：",
+  "WhomUnknown": "由这台服务器的运营者配置的 AI 服务商。",
+  "LeavesServerText": "这些数据会离开这台服务器，并由上述服务商处理。",
+  "ThirdCountryText": "处理可能发生在欧盟/欧洲经济区（EU/EEA）以外（向第三国传输）。服务商即这台服务器的运营者所配置的 AI 服务商。",
+  "CheckpointText": "与 AI 智能体的对话在最后一次活动后会保存 30 天，以便稍后确认它提出的操作。",
+  "EnrichmentText": "你抓取的网页会由 AI 补充信息：网页的标题、正文和 URL 会发送到 AI 服务，由它建议所属课程、标签和摘要。",
+  "OptionalText": "这是可选项。即使不用 AI，StudyAtrium 也能完整运行。",
+  "WithdrawText": "你可以随时在系统设置 → AI 中撤回同意。你的 AI 数据随后会被删除。",
+  "ExistingUserText": "你已经在使用 AI 学习教练。现在需要你的明确同意。如果选择「暂不」，AI 会被关闭，你的 AI 数据也会被删除。",
+  "AgreeButton": "同意",
+  "DeclineButton": "暂不",
+  "ProviderChangedNotice": "此对话框打开期间，AI 服务商发生了变更。请重新查看。",
+  "ErrorGeneric": "出了点问题，请重试。",
+  "ConsentRequiredError": "继续之前，需要你同意使用 AI。",
+  "LocalRunsHere": "AI 运行在这台服务器自己的硬件上。你的数据不会发送给外部 AI 服务商。",
+  "ConsentGivenOn": "已于 {0} 同意使用 AI。",
+  "WithdrawButton": "撤回同意并关闭 AI",
+  "WithdrawConfirmWarning": "撤回会关闭 AI，并从 AI 服务中删除你已索引的笔记和对话数据。此操作无法撤销。",
+  "UpdateRequiredError": "此版本的应用无法显示最新的同意文本。请更新应用后重试。"
+}

@@ -1,11 +1,11 @@
 {
-  "name": "StudyAtrium",
-  "short_name": "StudyAtrium",
-  "description": "Deine persönliche Lern-App",
+  "name": "StudyOS",
+  "short_name": "StudyOS",
+  "description": "个人长期智能学习系统：今日任务、专注计时、课表与进度",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0e0e0f",
-  "theme_color": "#0e0e0f",
+  "background_color": "#161918",
+  "theme_color": "#161918",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -23,23 +23,23 @@
   ],
   "shortcuts": [
     {
-      "name": "Fokus starten",
-      "short_name": "Fokus",
-      "description": "Direkt in den Fokus-Timer springen",
+      "name": "开始今天的学习",
+      "short_name": "今日学习",
+      "description": "直接进入今天的任务执行页",
+      "url": "/today",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "专注计时",
+      "short_name": "专注",
+      "description": "进入专注计时页",
       "url": "/focus",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Neue Notiz",
-      "short_name": "Notiz",
-      "description": "Sofort eine neue Notiz anlegen",
-      "url": "/notes?new=1",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "Kalender",
-      "short_name": "Kalender",
-      "description": "Zur Wochenansicht",
+      "name": "我的课表",
+      "short_name": "课表",
+      "description": "查看本周课表",
       "url": "/calendar",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }

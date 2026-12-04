@@ -1,0 +1,41 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Client.Models
+@inherits LocalizedComponentBase<I18nText.CalendarText>
+
+@* One scheduled study task in the phone timetable. The whole row is the button that opens the
+   task detail; the text is phrasing content only, so the row stays keyboard/reader operable.
+   The title wraps freely - a short slot must never hide what the task actually is. *@
+@if (IsTextLoaded && Entry is not null)
+{
+    var entry = Entry;
+    var stateClass = TimetableText.StateClass(entry.State);
+    <button type="button"
+            class="cal-m-task @stateClass @(Compact ? "is-compact" : "")"
+            aria-label="@TimetableText.AriaLabel(T, entry)"
+            @onclick="() => OnOpen.InvokeAsync(entry)">
+        <span class="cal-m-task-time qf-num">@LocalDate.Time(entry.Session.StartTime)</span>
+        <span class="cal-m-task-body">
+            <span class="cal-m-task-meta">
+                <span class="cal-m-subject">
+                    <span class="cal-m-subject-dot" style="--c:@entry.Session.CourseColor" aria-hidden="true"></span>@entry.Subject
+                </span>
+                <span class="cal-m-task-state">@TimetableText.State(T, entry)</span>
+            </span>
+            <span class="cal-m-task-title">@entry.Title</span>
+            <span class="cal-m-task-duration">@TimetableText.Duration(T, entry.PlannedMinutes)</span>
+        </span>
+        @if (!Compact)
+        {
+            <span class="cal-m-chev" aria-hidden="true">›</span>
+        }
+    </button>
+}
+
+@code {
+    [Parameter, EditorRequired] public TimetableTaskView? Entry { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public EventCallback<TimetableTaskView> OnOpen { get; set; }
+}

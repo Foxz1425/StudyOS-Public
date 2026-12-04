@@ -55,6 +55,32 @@ public class AccountExportDto
     public List<TimerStateExportDto> TimerStates { get; set; } = new();
     /// <summary>Notifications already sent, kept so none is sent twice.</summary>
     public List<SentNotificationExportDto> SentNotifications { get; set; } = new();
+    /// <summary>The AI 学习教练 provider configuration without the API key; null when never set up.</summary>
+    public AiProviderExportDto? AiProvider { get; set; }
+}
+
+/// <summary>
+/// The per-user OpenAI-compatible endpoint as far as it is safe to export: provider, model,
+/// timeout, consent state and token counters. The API key itself is only stored AES-GCM-encrypted
+/// (<c>SecretBox</c>) and is deliberately never exported - not even the masked hint (the hint is
+/// shown in the app, but an export file is a different, downloadable artifact). HasApiKey tells
+/// the data subject that one exists.
+/// </summary>
+public class AiProviderExportDto
+{
+    public string BaseUrl { get; set; } = "";
+    public string Model { get; set; } = "";
+    public bool HasApiKey { get; set; }
+    public bool Enabled { get; set; }
+    public int TimeoutSeconds { get; set; }
+    public DateTime? ConsentGivenAt { get; set; }
+    public DateTime? LastTestAt { get; set; }
+    public string? LastTestStatus { get; set; }
+    public string? LastTestMessage { get; set; }
+    public long TotalPromptTokens { get; set; }
+    public long TotalCompletionTokens { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
 }
 
 public class PasswordSignInExportDto

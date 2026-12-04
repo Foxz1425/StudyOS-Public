@@ -6,6 +6,8 @@
   "Stats": "Статистика",
   "Setup": "Налаштування",
   "Planner": "Планувальник",
+  "StudyPlan": "План навчання",
+  "Coach": "AI-тренер",
   "SearchLabel": "Пошук",
   "SearchPlaceholder": "Пошук курсів, нотаток, сесій…",
   "SearchCourses": "Курси",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Демо лише для читання — зміни скидаються після перезавантаження",
   "NotFoundTitle": "Не знайдено",
   "NotFoundText": "На жаль, за цією адресою нічого немає.",
-  "SearchResultCount": "Результатів: {0}"
+  "SearchResultCount": "Результатів: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

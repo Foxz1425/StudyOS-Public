@@ -1,0 +1,19 @@
+{
+  "PageTitleTag": "StudyAtrium — 学习进度",
+  "Heading": "学习进度",
+  "SubHeading": "共享的只读快照 — 自动更新。",
+  "EctsLabel": "已获 ECTS",
+  "EctsFormat": "{0} / {1} ECTS",
+  "AverageGradeLabel": "平均成绩",
+  "NoGradeYet": "还没有成绩",
+  "CoursesCompletedFormat": "已完成 {0} / {1} 门学科",
+  "ActiveCoursesHeading": "进行中的学科",
+  "NoActiveCourses": "目前没有进行中的学科。",
+  "TopicProgressFormat": "知识点完成 {0}%",
+  "InvalidLinkHeading": "链接不可用",
+  "InvalidLinkMessage": "这个进度链接无效、已过期，或已被创建者停用。",
+  "TemporaryErrorHeading": "暂时不可用",
+  "TemporaryErrorMessage": "加载这个页面时出错了，请稍后再试。",
+  "GeneratedAtFormat": "最后更新：{0}",
+  "PoweredByLabel": "通过 StudyAtrium 共享"
+}

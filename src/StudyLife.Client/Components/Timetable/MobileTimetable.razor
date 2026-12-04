@@ -1,0 +1,120 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Client.Models
+@inherits LocalizedComponentBase<I18nText.CalendarText>
+
+@* The phone timetable: one day as a chronological list (or the week as seven day groups),
+   never the desktop time grid squeezed onto a phone. Header, date bar and week strip stay put;
+   only the agenda scrolls, so opening the page always starts at the first task of the day. *@
+@if (IsTextLoaded)
+{
+    var dayPressed = (!IsWeekView).ToString().ToLowerInvariant();
+    var weekPressed = IsWeekView.ToString().ToLowerInvariant();
+
+    <div class="cal-mobile @(IsWeekView ? "is-week" : "")">
+        <header class="cal-m-head">
+            <div class="cal-m-head-top">
+                <h1 class="cal-m-title">@T.TimetableHeading</h1>
+                <div class="cal-m-head-actions">
+                    <div class="cal-m-seg" role="group" aria-label="@T.ViewModeGroupLabel">
+                        <button type="button" class="cal-m-seg-opt @(IsWeekView ? "" : "is-active")"
+                                aria-pressed="@dayPressed" @onclick="() => OnWeekViewChanged.InvokeAsync(false)">@T.DayViewLabel</button>
+                        <button type="button" class="cal-m-seg-opt @(IsWeekView ? "is-active" : "")"
+                                aria-pressed="@weekPressed" @onclick="() => OnWeekViewChanged.InvokeAsync(true)">@T.WeekViewLabel</button>
+                    </div>
+                    <button type="button" class="cal-m-more" aria-label="@T.ManageButton" title="@T.ManageButton"
+                            @onclick="() => OnOpenManage.InvokeAsync()">⋯</button>
+                </div>
+            </div>
+
+            <div class="cal-m-datebar">
+                <button type="button" class="cal-m-nav" aria-label="@T.AriaPreviousWeek" @onclick="() => OnPrevWeek.InvokeAsync()">‹</button>
+                <div class="cal-m-dateblock">
+                    <span class="cal-m-date" aria-live="polite" aria-atomic="true">@DateLabel</span>
+                    @if (ShowBackToToday)
+                    {
+                        <button type="button" class="cal-m-today" @onclick="() => OnToday.InvokeAsync()">@T.BackToToday</button>
+                    }
+                </div>
+                <button type="button" class="cal-m-nav" aria-label="@T.AriaNextWeek" @onclick="() => OnNextWeek.InvokeAsync()">›</button>
+            </div>
+
+            @if (!IsWeekView)
+            {
+                <CalendarDateStrip Days="Days" Selected="SelectedDay" Today="Today"
+                                   TaskDays="TaskDays" OnSelect="OnSelectDay" />
+            }
+        </header>
+
+        <div class="cal-mobile-body" id="cal-mobile-body">
+            @if (FilterPanel is not null)
+            {
+                @FilterPanel
+            }
+
+            @if (IsLoading)
+            {
+                <SkeletonRegion>
+                    <div class="cal-m-skeleton" aria-hidden="true">
+                        <div class="sl-skeleton"></div>
+                        <div class="sl-skeleton"></div>
+                        <div class="sl-skeleton"></div>
+                    </div>
+                </SkeletonRegion>
+            }
+            else if (IsWeekView)
+            {
+                <div class="cal-m-week">
+                    @foreach (var day in WeekDays)
+                    {
+                        var d = day;
+                        <section class="cal-m-daygroup @(d.Date.Date == Today.Date ? "is-today" : "")">
+                            <button type="button" class="cal-m-dayhead" aria-label="@DayAria(d)"
+                                    @onclick="() => OnSelectDay.InvokeAsync(d.Date)">
+                                <span class="cal-m-dayhead-date">@LocalDate.DayMonth(d.Date) · @LocalDate.Weekday(d.Date, false)</span>
+                                <span class="cal-m-dayhead-meta">@(d.IsEmpty ? T.WeekEmptyDay : Plural.Format(T.WeekDayMetaFormat, d.Tasks.Count, TimetableText.Duration(T, d.PlannedMinutes)))</span>
+                                <span class="cal-m-chev" aria-hidden="true">›</span>
+                            </button>
+                            @if (!d.IsEmpty)
+                            {
+                                <ol class="cal-m-daytasks">
+                                    @foreach (var task in d.Tasks)
+                                    {
+                                        var entry = task;
+                                        <li><TimetableTaskRow Entry="entry" Compact="true" OnOpen="OnOpenTask" /></li>
+                                    }
+                                </ol>
+                            }
+                        </section>
+                    }
+                </div>
+            }
+            else if (SelectedTasks.Count == 0)
+            {
+                <div class="cal-m-empty">
+                    <p class="cal-m-empty-title">@(IsFiltered ? T.NoMatchingTasks : T.EmptyDayTitle)</p>
+                    @if (!IsFiltered)
+                    {
+                        <p class="cal-m-empty-hint">@T.EmptyDayHint</p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="cal-m-summary">
+                    <span>@Plural.Format(T.TaskCountFormat, SelectedTasks.Count)</span>
+                    <span>@string.Format(T.PlanDurationFormat, TimetableText.Duration(T, SelectedTasks.Sum(t => t.PlannedMinutes)))</span>
+                </div>
+                <ol class="cal-m-list">
+                    @foreach (var task in SelectedTasks)
+                    {
+                        var entry = task;
+                        <li><TimetableTaskRow Entry="entry" OnOpen="OnOpenTask" /></li>
+                    }
+                </ol>
+            }
+        </div>
+    </div>
+}

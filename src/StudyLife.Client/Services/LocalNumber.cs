@@ -13,7 +13,7 @@ namespace StudyLife.Client.Services;
 /// <see cref="LocalDate.Language"/> and builds its separator from a bare NumberFormatInfo (no
 /// CultureInfo construction, which would throw without ICU).
 ///
-/// English, Irish and Maltese write a decimal point, every other supported UI language a comma.
+/// English, Irish, Maltese and Chinese write a decimal point, every other supported UI language a comma.
 /// Only for text a person reads: CSS values and other machine formats stay on InvariantCulture.
 /// </summary>
 public static class LocalNumber
@@ -61,6 +61,6 @@ public static class LocalNumber
     private static bool UsesPoint(string language)
     {
         var code = (language.Length >= 2 ? language[..2] : language).ToLowerInvariant();
-        return code is "en" or "ga" or "mt";
+        return code is "en" or "zh" or "ga" or "mt";
     }
 }

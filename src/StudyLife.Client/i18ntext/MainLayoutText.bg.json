@@ -6,6 +6,8 @@
   "Stats": "Статистика",
   "Setup": "Настройки",
   "Planner": "Планировчик",
+  "StudyPlan": "Учебен план",
+  "Coach": "AI треньор",
   "SearchLabel": "Търсене",
   "SearchPlaceholder": "Търсене в курсове, бележки, сесии…",
   "SearchCourses": "Курсове",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Демо само за четене — промените се нулират при презареждане",
   "NotFoundTitle": "Не е намерено",
   "NotFoundText": "Съжаляваме, на този адрес няма нищо.",
-  "SearchResultCount": "Резултати: {0}"
+  "SearchResultCount": "Резултати: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

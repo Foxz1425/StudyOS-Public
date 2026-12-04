@@ -19,7 +19,7 @@ from collections import defaultdict
 
 EXPECTED_LANGUAGES = {"bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr",
                       "ga", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt",
-                      "ro", "ru", "sk", "sl", "sv", "uk"}
+                      "ro", "ru", "sk", "sl", "sv", "uk", "zh"}
 I18N_DIR = Path("src/StudyLife.Client/i18ntext")
 SERVER_TEXT_DIR = Path("src/StudyLife.Server/Texts")
 PLACEHOLDER = re.compile(r"\{[^{}]*\}")

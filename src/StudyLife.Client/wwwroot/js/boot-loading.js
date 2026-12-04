@@ -28,7 +28,7 @@ fetch('api/auth/demo').then(function (r) { return r.json(); }).then(function (d)
 // page is fully styled. Order preserved as in the former <link> list so cascade precedence is
 // unchanged.
 (function () {
-    var sheets = ['dashboard', 'stats', 'calendar', 'focus', 'setup', 'notes', 'planner', 'progressshare'];
+    var sheets = ['dashboard', 'stats', 'calendar', 'focus', 'setup', 'notes', 'planner', 'progressshare', 'studyplan', 'coach', 'today', 'prepare', 'progress', 'datestrip', 'timetable'];
     var head = document.head;
     // The page sheets must sit BEFORE responsive.css/print.css in the cascade, exactly where the
     // former <link> list had them: responsive.css overrides page rules of equal specificity

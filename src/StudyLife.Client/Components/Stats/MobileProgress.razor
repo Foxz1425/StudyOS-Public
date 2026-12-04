@@ -1,0 +1,109 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.StatsText>
+
+@if (IsTextLoaded)
+{
+<div class="qf-progress-page">
+    <header class="qf-home-head">
+        <p class="qf-home-title" role="heading" aria-level="1">@T.Stats</p>
+        <p class="qf-home-sub">@T.Subtitle</p>
+    </header>
+
+    @if (!_loaded)
+    {
+        <div class="qf-progress"><div class="qf-progress-label">@T.ProgressLoading</div></div>
+    }
+    else if (_plan is null)
+    {
+        <div class="qf-task-card is-empty">
+            <div class="qf-task-eyebrow">@T.ProgressNoPlan</div>
+        </div>
+    }
+    else
+    {
+        <section class="qf-section" style="border-top:0;margin-top:4px;padding-top:0" aria-label="@T.ProgressActualTime">
+            <h2 class="qf-section-title"><span>@T.ProgressActualTime</span></h2>
+            <div class="qf-progress-figures">
+                <div class="qf-figure">
+                    <span>@T.ProgressToday</span>
+                    <b class="qf-num">@_todayRecorded</b>
+                    <small>/ @_todayPlanned min</small>
+                </div>
+                <div class="qf-figure">
+                    <span>@T.ProgressLast7Days</span>
+                    <b class="qf-num">@_weekRecorded</b>
+                    <small>min</small>
+                </div>
+            </div>
+            <ol class="qf-progress-days">
+                @foreach (var day in _days)
+                {
+                    <li>
+                        <span class="qf-progress-day-label">@LocalDate.Weekday(day.Date, false)</span>
+                        <span class="qf-progress-bar"><i style="width:@BarWidth(day.Recorded)"></i></span>
+                        <span class="qf-progress-day-min qf-num">@day.Recorded</span>
+                    </li>
+                }
+            </ol>
+        </section>
+
+        <section class="qf-section" aria-label="@T.ProgressMasteryHeading">
+            <h2 class="qf-section-title"><span>@T.ProgressMasteryHeading</span></h2>
+            @if (_mastery.Count == 0)
+            {
+                <p class="qf-steps-note">@T.ProgressNoMasteryData</p>
+            }
+            else
+            {
+                <div class="qf-progress-figures">
+                    <div class="qf-figure">
+                        <span>@T.ProgressMastered</span>
+                        <b class="qf-num">@_masteredCount</b>
+                    </div>
+                    <div class="qf-figure">
+                        <span>@T.ProgressWeak</span>
+                        <b class="qf-num">@_weakCount</b>
+                    </div>
+                    <div class="qf-figure">
+                        <span>@T.ProgressUnassessed</span>
+                        <b class="qf-num">@_unassessedCount</b>
+                    </div>
+                </div>
+                @if (_weakTopics.Count > 0)
+                {
+                    <h3 class="qf-progress-subtitle">@T.ProgressWeakTopics</h3>
+                    <ul class="qf-progress-topics">
+                        @foreach (var topic in _weakTopics)
+                        {
+                            <li>
+                                <span class="qf-progress-topic-subject">@topic.CourseName</span>
+                                <span>@topic.Topic</span>
+                                <span class="qf-chip">@LevelLabel(topic.Level)</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+        </section>
+
+        <section class="qf-section" aria-label="@T.ProgressGapHeading">
+            <h2 class="qf-section-title"><span>@T.ProgressGapHeading</span></h2>
+            <p class="qf-progress-line">@string.Format(T.ProgressTargetScore, _plan.TargetScore, _plan.ReferenceTotalScore)</p>
+            @if (_daysToExam is { } days)
+            {
+                <p class="qf-progress-line">@string.Format(T.ProgressDaysToExam, days)</p>
+            }
+            @if (_currentPhase is { } phase)
+            {
+                <p class="qf-progress-line">@T.ProgressCurrentPhase：@phase.Name@(string.IsNullOrWhiteSpace(phase.Goal) ? "" : " · " + phase.Goal)</p>
+            }
+            <p class="qf-progress-line">@string.Format(T.ProgressWeeklyMinutes, _plan.StandardWeeklyMinutes)</p>
+        </section>
+    }
+</div>
+}

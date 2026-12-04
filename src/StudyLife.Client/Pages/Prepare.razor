@@ -1,0 +1,273 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@page "/prepare"
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.PrepareText>
+
+@* V5.1 material preparation: only today and the next study day, merged by resource. The page
+   answers one question - "can I start with a real entry?" - and gives the missing folder-level
+   binding entrance. It never invents a link: unbound entries show the folder chain and the exact
+   filename to look for. Answer resources stay locked until the task's attempt is confirmed. *@
+@if (IsTextLoaded)
+{
+<PageTitle>@T.PageTitleTag</PageTitle>
+
+<div class="prep-page">
+    <header class="prep-head">
+        <a class="qf-back" href="/">← @T.Back</a>
+        <h1 role="heading" aria-level="1">@T.PageHeading</h1>
+        <p class="prep-sub">@T.PageSubtitle</p>
+    </header>
+
+    @if (!_loaded)
+    {
+        <p class="prep-hint">@T.Loading</p>
+    }
+    else if (_prep is null)
+    {
+        <div class="prep-empty">
+            <h2>@T.LoadError</h2>
+            <button type="button" class="qf-btn qf-btn-primary" @onclick="LoadAsync">@T.Retry</button>
+        </div>
+    }
+    else if (!_prep.Days.Any(d => d.TaskCount > 0))
+    {
+        <div class="prep-empty">
+            <h2>@T.NoPlanHeading</h2>
+            <p class="prep-hint">@T.NoPlanDesc</p>
+            <a class="qf-btn qf-btn-primary" href="/today">@T.Back</a>
+        </div>
+    }
+    else
+    {
+        <p class="prep-counts">@string.Format(T.CountSummary, _prep.Entries.Count, _prep.ReadyEntries, _prep.UnboundEntries, _prep.LockedEntries)</p>
+
+        @if (_message is not null)
+        {
+            <p class="prep-msg @(_messageIsError ? "is-error" : "is-ok")">@_message</p>
+        }
+
+        <section class="prep-days" aria-label="@T.DayToday">
+            @for (var i = 0; i < _prep.Days.Count; i++)
+            {
+                var day = _prep.Days[i];
+                <div class="prep-day">
+                    <div class="prep-day-top">
+                        <span class="prep-day-label">@(i == 0 ? T.DayToday : T.DayNext)</span>
+                        <span class="prep-day-date">@LocalDate.DayMonth(day.Date) · @LocalDate.Weekday(day.Date, true)</span>
+                    </div>
+                    <div class="prep-day-meta">@string.Format(T.TasksCount, day.TaskCount, day.PlannedMinutes)</div>
+                    @if (day.TaskCount == 0)
+                    {
+                        <p class="prep-hint">@(day.IsRestDay ? T.RestDay + " · " + T.DayEmpty : T.DayEmpty)</p>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="prep-section" aria-label="@T.RootsHeading">
+            <h2 class="prep-title">@T.RootsHeading</h2>
+            <p class="prep-hint">@T.RootsNote</p>
+            @foreach (var root in _prep.Roots)
+            {
+                @RootRow(root)
+            }
+            @if (_allRoots.Count > _prep.Roots.Count)
+            {
+                <details class="prep-details">
+                    <summary>@T.AllRootsHeading (@_allRoots.Count)</summary>
+                    @foreach (var root in _allRoots.Where(r => !_usedRootKeys.Contains(r.Key)))
+                    {
+                        @RootRow(root)
+                    }
+                </details>
+            }
+        </section>
+
+        @if (PrimaryEntries.Any())
+        {
+            <section class="prep-section" aria-label="@T.PrimaryHeading">
+                <h2 class="prep-title">@T.PrimaryHeading</h2>
+                @foreach (var entry in PrimaryEntries)
+                {
+                    @EntryRow(entry)
+                }
+            </section>
+        }
+
+        @if (LockedEntries.Any())
+        {
+            <section class="prep-section" aria-label="@T.LockedHeading">
+                <h2 class="prep-title">@T.LockedHeading</h2>
+                @foreach (var entry in LockedEntries)
+                {
+                    @EntryRow(entry)
+                }
+            </section>
+        }
+
+        @if (ExtraEntries.Any())
+        {
+            <details class="prep-details prep-extras">
+                <summary>@T.ExtrasHeading (@ExtraEntries.Count())</summary>
+                @foreach (var entry in ExtraEntries)
+                {
+                    @EntryRow(entry)
+                }
+            </details>
+        }
+
+        <p class="prep-foot">@T.FooterHint</p>
+        <p class="prep-foot">@T.FooterHint2</p>
+    }
+</div>
+}
+
+@code {
+    private RenderFragment RootRow(StudyResourceRootDto root) => @<div class="prep-root">
+        <div class="prep-root-main">
+            <div class="prep-root-head">
+                <span class="prep-root-name">@root.DisplayName</span>
+                <span class="prep-root-subject">@root.SubjectName</span>
+                <span class="qf-chip @(root.BindingState == "verified" ? "is-ok" : "is-warn")">
+                    @(root.BindingState == "verified" ? T.RootFolderBound : T.RootFolderUnbound)
+                </span>
+            </div>
+            <div class="prep-root-chain">@string.Join(" / ", root.Breadcrumb)</div>
+            <div class="prep-root-meta">
+                <span>@string.Format(T.RootInherited, root.InheritedCount)</span>
+                <span>@string.Format(T.RootBoundCount, root.BoundCount, root.AssetCount)</span>
+                @if (root.ContainsAnswers)
+                {
+                    <span class="qf-chip is-warn">@T.AnswerWarningShort</span>
+                }
+            </div>
+            @if (root.ContainsAnswers)
+            {
+                <p class="prep-warn">@T.RootAnswerWarning</p>
+            }
+        </div>
+        <div class="prep-root-actions">
+            <button type="button" class="qf-btn qf-btn-ghost" @onclick="() => BeginRootBind(root)">
+                @(root.BindingState == "verified" ? T.RebindFolder : T.BindFolder)
+            </button>
+            @if (root.BindingState == "verified")
+            {
+                <button type="button" class="qf-text-btn" @onclick="() => UnbindRootAsync(root.Key)" disabled="@_busy">@T.UnbindFolder</button>
+            }
+        </div>
+        @if (_rootBindKey == root.Key)
+        {
+            <div class="prep-bind">
+                <input type="text" @bind="_rootUrl" placeholder="@T.FolderUrlPlaceholder" aria-label="@T.BindFolder" />
+                <button type="button" class="qf-btn qf-btn-primary" @onclick="SaveRootAsync" disabled="@_busy">@T.SaveRoot</button>
+            </div>
+        }
+    </div>;
+
+    private RenderFragment EntryRow(StudyPrepEntryDto entry) => @<div class="prep-entry">
+        <div class="prep-entry-main">
+            <span class="prep-entry-icon" aria-hidden="true">@MediaIcon(entry.MediaKind)</span>
+            <div class="prep-entry-body">
+                <div class="prep-entry-name">@entry.DisplayName</div>
+                <div class="prep-entry-meta">
+                    <span>@entry.SubjectName@(string.IsNullOrWhiteSpace(entry.Teacher) ? "" : " · " + entry.Teacher)</span>
+                    <span>· @MediaLabel(entry.MediaKind)</span>
+                    @if (entry.RootContainsAnswers)
+                    {
+                        <span class="qf-chip is-warn">@T.AnswerWarningShort</span>
+                    }
+                </div>
+                <div class="prep-entry-path">@T.FolderChain：@RootChain(entry)</div>
+                <div class="prep-entry-file">
+                    <span>@T.FileToFind：<strong>@entry.FileNameToFind</strong></span>
+                    <button type="button" class="qf-text-btn" @onclick="() => CopyAsync(entry.FileNameToFind)">@T.CopyFileName</button>
+                </div>
+                @if (entry.InheritsRootFolder)
+                {
+                    <p class="prep-hint">@T.InheritanceNote</p>
+                }
+                @if (entry.Locked)
+                {
+                    <p class="prep-lock">@T.LockedNote</p>
+                }
+                <div class="prep-entry-used">
+                    <span>@T.UsedByHeading：</span>
+                    @foreach (var usage in entry.UsedBy)
+                    {
+                        <span class="prep-used">@LocalDate.DayMonth(usage.Date) @usage.TaskTitle</span>
+                    }
+                </div>
+                @if (entry.Alternatives.Count > 0)
+                {
+                    <details class="prep-alt">
+                        <summary>@T.AlternativesHeading (@entry.Alternatives.Count)</summary>
+                        @foreach (var alt in entry.Alternatives)
+                        {
+                            <div class="prep-alt-row">
+                                <span class="prep-alt-icon" aria-hidden="true">@MediaIcon(alt.MediaKind)</span>
+                                <span class="prep-alt-body">
+                                    <span class="prep-alt-name">@alt.DisplayName</span>
+                                    <span class="prep-alt-meta">@MediaLabel(alt.MediaKind) · @alt.RootDisplayName@(alt.InheritsRootFolder ? " · " + T.StateFolderOnly : "")</span>
+                                </span>
+                                @if (alt.Locked)
+                                {
+                                    <span class="qf-chip is-brand">@T.StateLocked</span>
+                                }
+                                else if (!string.IsNullOrWhiteSpace(alt.OpenUrl))
+                                {
+                                    <button type="button" class="qf-asset-action" @onclick="() => OpenAsync(alt.OpenUrl)">@(alt.LinkKind == "file" ? T.OpenFile : T.OpenFolder)</button>
+                                }
+                                <button type="button" class="qf-text-btn" @onclick="() => BeginBind(alt.Key, alt.OpenUrl, alt.LinkKind, alt.MediaKind, alt.FileNameToFind)">@T.BindLink</button>
+                            </div>
+                        }
+                    </details>
+                }
+            </div>
+            <div class="prep-entry-side">
+                <span class="qf-chip @StateClass(entry)">@StateText(entry)</span>
+                @if (!entry.Locked && !string.IsNullOrWhiteSpace(entry.OpenUrl))
+                {
+                    <button type="button" class="qf-btn qf-btn-primary" @onclick="() => OpenAsync(entry.OpenUrl)">
+                        @(entry.LinkKind == "file" ? T.OpenFile : T.OpenFolder)
+                    </button>
+                }
+                <button type="button" class="qf-text-btn" @onclick="() => BeginBind(entry.Key, entry.OpenUrl, entry.LinkKind, entry.MediaKind, entry.FileNameToFind)">
+                    @(entry.BindingState == "unbound" ? T.BindLink : T.Rebind)
+                </button>
+                @if (entry.BindingState != "unbound")
+                {
+                    <button type="button" class="qf-text-btn" @onclick="() => UnbindAssetAsync(entry.Key)" disabled="@_busy">@T.UnbindAsset</button>
+                }
+                <div class="prep-mark-row">
+                    <button type="button" class="qf-text-btn" @onclick='() => MarkStateAsync(entry.Key, "missing")' disabled="@_busy">@T.MarkMissing</button>
+                    <button type="button" class="qf-text-btn" @onclick='() => MarkStateAsync(entry.Key, "ambiguous")' disabled="@_busy">@T.MarkAmbiguous</button>
+                    @if (entry.BindingState is "missing" or "ambiguous")
+                    {
+                        <button type="button" class="qf-text-btn" @onclick='() => MarkStateAsync(entry.Key, "unbound")' disabled="@_busy">@T.ClearState</button>
+                    }
+                </div>
+            </div>
+        </div>
+        @if (_bindingKey == entry.Key)
+        {
+            <div class="prep-bind">
+                <input type="text" @bind="_bindUrl" placeholder="@T.FolderUrlPlaceholder" aria-label="@T.BindLink" />
+                <select @bind="_bindKind" aria-label="@T.LinkKind">
+                    <option value="file">@T.KindFile</option>
+                    <option value="folder">@T.KindFolder</option>
+                </select>
+                <input type="text" @bind="_bindFile" placeholder="@T.FileNameOptional" aria-label="@T.FileNameOptional" />
+                <button type="button" class="qf-btn qf-btn-primary" @onclick="() => SaveBindingAsync(entry.Key)" disabled="@_busy">@T.SaveBinding</button>
+                <p class="prep-hint">@T.BindHint</p>
+                @if (entry.Locked)
+                {
+                    <p class="prep-hint">@T.LockedBindNote</p>
+                }
+            </div>
+        }
+    </div>;
+}

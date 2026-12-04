@@ -6,6 +6,8 @@
   "Stats": "Auswertung",
   "Setup": "Setup",
   "Planner": "Planer",
+  "StudyPlan": "Lernplan",
+  "Coach": "KI-Coach",
   "SearchLabel": "Suche",
   "SearchPlaceholder": "Kurse, Notizen, Termine durchsuchen…",
   "SearchCourses": "Kurse",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Schreibgeschützte Demo — Änderungen werden beim Neuladen zurückgesetzt",
   "NotFoundTitle": "Nicht gefunden",
   "NotFoundText": "Hier gibt es leider nichts.",
-  "SearchResultCount": "Ergebnisse: {0}"
+  "SearchResultCount": "Ergebnisse: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

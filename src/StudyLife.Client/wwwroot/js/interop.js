@@ -480,6 +480,25 @@ function scrollElementToSelector(scrollContainerId, targetSelector) {
     container.scrollTop = Math.max(0, Math.min(scrollTo, maxScroll));
 }
 
+// Opens a scrollable list at a matching element instead of at another position - the phone
+// timetable's week agenda starts at today's group, not at Monday when the plan starts later.
+// offsetPx leaves a small gap under the page's sticky header. A no-op if either the container
+// or a matching element isn't in the DOM.
+function scrollElementToSelectorTop(scrollContainerId, targetSelector, offsetPx) {
+    var container = document.getElementById(scrollContainerId);
+    if (!container) return;
+    var target = container.querySelector(targetSelector);
+    if (!target) return;
+
+    var containerRect = container.getBoundingClientRect();
+    var targetRect = target.getBoundingClientRect();
+    var targetOffsetInContent = (targetRect.top - containerRect.top) + container.scrollTop;
+
+    var scrollTo = targetOffsetInContent - (offsetPx || 0);
+    var maxScroll = container.scrollHeight - container.clientHeight;
+    container.scrollTop = Math.max(0, Math.min(scrollTo, maxScroll));
+}
+
 // "Read note aloud" fallback for languages without a server-side Piper voice: the
 // browser's own built-in synthesis, so the feature still works everywhere, just with
 // whatever voice quality the OS/browser ships - no server round-trip, no audio bytes.
@@ -939,3 +958,22 @@ window.studylifeModal = (function () {
         },
     };
 })();
+
+// StudyOS V5.0: open a user-bound study resource (usually a Baidu Netdisk link) in a new tab.
+// Called from a click handler, so the popup blocker accepts it; noopener drops the reference back
+// to this app. The URL is the user's own stored link - the app never fetches or proxies it.
+function studylifeOpenUrl(url) {
+    if (!url) return false;
+    var opened = window.open(url, '_blank', 'noopener');
+    return !!opened;
+}
+
+// StudyOS V5.0: copy a filename/folder path so the user can paste it into the Netdisk search box.
+function studylifeCopyText(text) {
+    if (!text) return false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text);
+        return true;
+    }
+    return false;
+}

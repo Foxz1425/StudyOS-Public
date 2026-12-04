@@ -1,0 +1,22 @@
+{
+  "Description": "这个应用要连接哪台 StudyAtrium 服务器？",
+  "ServerUrlLabel": "服务器 URL",
+  "CheckingConnection": "正在检查连接…",
+  "UseAnyway": "仍然使用",
+  "Connect": "连接",
+  "InvalidUrl": "这不是有效的 URL。",
+  "UnexpectedResponse": "服务器有响应，但不符合预期（HTTP {0}）。要仍然使用，请再点一次。",
+  "ServerUnreachable": "无法连接服务器。要仍然使用这个 URL，请再点一次。",
+  "Intro": "StudyAtrium 是自托管的：没有中心服务。要使用这个应用，你需要自己的 StudyAtrium 服务器地址，或者你的学校、大学或所在机构所运行的服务器地址。",
+  "SetupGuideLink": "如何搭建自己的服务器",
+  "EmptyUrl": "请先输入你的 StudyAtrium 服务器地址。",
+  "NotStudyLifeServer": "该地址有响应，但看起来不像 StudyAtrium 服务器。请检查地址，或再点一次，仍然使用。",
+  "UntrustedCertificate": "这台服务器的证书不受信任（例如来自你自己的证书颁发机构）。请在此设备上安装该证书颁发机构的描述文件，或使用服务器的公网地址。",
+  "SignedOutUnreachable": "目前无法访问 {0}。如果地址有误，请更改服务器。",
+  "SignedOutNotStudyLife": "{0} 的响应不像 StudyAtrium 服务器。如果地址有误，请更改服务器。",
+  "SignedOutNoNetwork": "没有网络连接：Wi-Fi 和移动数据均已关闭。",
+  "PasskeyDomainHint": "通行密钥仅在 {0} 可用。",
+  "UsePasskeyAddress": "使用此地址",
+  "CleartextServer": "此地址未加密（http://）。你的登录信息和数据会以明文传输。请改用 https://，或再点一次，仍然使用。",
+  "SharedTextConfirm": "将分享的文本保存为新笔记？"
+}

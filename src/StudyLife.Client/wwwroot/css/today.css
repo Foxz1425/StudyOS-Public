@@ -1,0 +1,271 @@
+/*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*/
+
+/* V5.0 "today" execution page + the dashboard card. One task at a time: the hero shows what to
+   do NOW, the resource rows show what to open (Netdisk link or the folder + filename), and the
+   record form stays deliberately empty-able ("did not do it" is not a failure). */
+
+.today-page { max-width: 1080px; }
+
+.today-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.today-head h1 { margin: 0 0 4px; font-size: 1.6rem; }
+
+.today-head p {
+    margin: 0;
+    color: var(--text2);
+    font-size: 0.92rem;
+    max-width: 62ch;
+}
+
+.today-date { color: var(--text3); font-size: 0.85rem; font-family: var(--font-mono); }
+
+.today-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+}
+
+.today-card h2 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: 600;
+}
+
+.today-hero { border-left: 4px solid var(--c, var(--accent)); }
+
+.today-hero-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text2);
+    font-size: 0.86rem;
+    flex-wrap: wrap;
+}
+
+.today-hero h3 { margin: 6px 0 10px; font-size: 1.35rem; line-height: 1.35; }
+
+.today-hero-meta { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 12px; }
+
+.today-meta-item { display: flex; flex-direction: column; gap: 2px; }
+.today-meta-key { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); }
+.today-meta-val { font-size: 1.05rem; font-family: var(--font-mono); }
+
+.today-first-step {
+    background: var(--tint-muted);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.today-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.today-actions .btn-primary,
+.today-actions .btn-secondary,
+.today-actions .btn-danger { padding: 9px 16px; border-radius: 8px; cursor: pointer; font-size: 0.92rem; }
+
+.today-timer {
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    letter-spacing: 0.04em;
+    margin-left: auto;
+}
+
+.today-timer.running { color: var(--success); }
+
+.today-mode-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.today-mode-bar select,
+.today-mode-bar input {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--control-border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.9rem;
+}
+
+.today-mode-bar input { width: 84px; }
+
+.today-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    white-space: nowrap;
+}
+
+.today-chip.ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+.today-chip.warn { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 40%, transparent); }
+.today-chip.info { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent-text) 40%, transparent); }
+.today-chip.muted { color: var(--text3); }
+
+.today-tasks { display: flex; flex-direction: column; gap: 8px; }
+
+.today-task-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+}
+
+.today-task-row:hover { border-color: var(--text3); }
+.today-task-row.selected { border-color: var(--accent-text); background: var(--tint-muted); }
+.today-task-row.done .t-time, .today-task-row.done .t-title { opacity: 0.55; text-decoration: line-through; }
+.today-task-row.out { opacity: 0.55; }
+
+.today-task-row .t-time { font-family: var(--font-mono); font-size: 0.82rem; color: var(--text2); min-width: 96px; }
+.today-task-row .t-title { flex: 1; font-size: 0.95rem; }
+.today-task-row .t-subject { color: var(--text3); font-size: 0.8rem; min-width: 40px; }
+
+.today-asset {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+}
+
+.today-asset-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+.today-asset-name { font-size: 0.94rem; flex: 1; min-width: 200px; }
+.today-asset-path { color: var(--text3); font-size: 0.78rem; line-height: 1.45; word-break: break-all; }
+.today-asset-file { color: var(--text2); font-size: 0.85rem; margin-top: 4px; }
+.today-asset-file strong { color: var(--text); }
+.today-asset-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.today-asset-actions button { font-size: 0.82rem; }
+
+.today-lock {
+    border: 1px dashed var(--control-border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--text2);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.today-bind-form {
+    display: grid;
+    grid-template-columns: 2fr 140px auto;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.today-bind-form input,
+.today-bind-form select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--control-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    min-width: 0;
+}
+
+.today-bind-form .wide { grid-column: 1 / -1; }
+
+.today-record-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.today-field { display: flex; flex-direction: column; gap: 4px; }
+.today-field label { font-size: 0.78rem; color: var(--text3); letter-spacing: 0.04em; }
+.today-field input,
+.today-field textarea {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--control-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.today-field textarea { min-height: 64px; resize: vertical; }
+.today-field.wide { grid-column: 1 / -1; }
+.today-hint { color: var(--text3); font-size: 0.78rem; margin-top: 6px; }
+
+.today-msg { font-size: 0.86rem; margin-top: 10px; }
+.today-msg.ok { color: var(--success); }
+.today-msg.error { color: var(--danger); }
+
+.today-materials { display: flex; flex-direction: column; gap: 6px; }
+.today-material-row {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    flex-wrap: wrap;
+}
+.today-material-row:last-child { border-bottom: none; }
+.today-material-date { font-family: var(--font-mono); color: var(--text3); font-size: 0.78rem; min-width: 84px; }
+.today-material-task { color: var(--text2); font-size: 0.8rem; }
+
+/* Dashboard card ---------------------------------------------------------- */
+
+/* The card is rendered above .dash-grid (dashboard.css pins every card to an explicit
+   grid-row), so it only needs its own spacing there. */
+.today-dash-card { margin-bottom: 16px; }
+.today-dash-hero { border-left: 4px solid var(--c, var(--accent)); }
+.today-dash-times { display: flex; gap: 14px; color: var(--text2); font-size: 0.82rem; font-family: var(--font-mono); flex-wrap: wrap; }
+.today-dash-title { font-size: 1.1rem; margin: 6px 0 8px; line-height: 1.35; }
+.today-dash-first { color: var(--text2); font-size: 0.86rem; line-height: 1.5; margin-bottom: 12px; }
+.today-dash-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.today-dash-actions button { padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+.today-dash-timer { font-family: var(--font-mono); color: var(--success); margin-left: auto; }
+.today-dash-empty { color: var(--text2); font-size: 0.9rem; }
+
+@media (max-width: 720px) {
+    .today-bind-form { grid-template-columns: 1fr; }
+    .today-timer { margin-left: 0; }
+    .today-head { align-items: flex-start; }
+}

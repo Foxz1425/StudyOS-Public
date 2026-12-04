@@ -34,7 +34,10 @@ public partial class Calendar
     /// start the page proposes (<see cref="NewSessionSlot"/>) instead of one read off the
     /// pointer position, so a session can be created without a pointer.</summary>
     private void OnNewSessionClick() =>
-        OpenNewSession(NewSessionSlot.Default(Clock.LocalNow(), VisibleDays, _sessions));
+        OpenNewSession(NewSessionSlot.Default(
+            Clock.LocalNow(),
+            _isPhone ? new List<DateTime> { _currentDay } : VisibleDays,
+            _sessions));
 
     /// <summary>Opens the create dialog for a session starting at <paramref name="start"/>.</summary>
     private void OpenNewSession(DateTime start)

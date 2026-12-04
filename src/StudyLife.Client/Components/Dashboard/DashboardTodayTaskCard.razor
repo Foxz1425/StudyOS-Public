@@ -1,0 +1,188 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.TodayText>
+@implements IDisposable
+
+@if (IsTextLoaded)
+{
+<div class="dash-card today-dash-hero today-dash-card">
+    <div class="card-label">@T.CardTitle</div>
+    @if (!_loaded)
+    {
+        <div class="today-dash-empty">@T.Loading</div>
+    }
+    else if (_day is null)
+    {
+        <div class="today-dash-empty">@T.LoadError</div>
+    }
+    else if (!_day.HasLaunchPlan)
+    {
+        <div class="today-dash-empty">@T.CardNotImported</div>
+        <div class="today-dash-actions">
+            <a class="btn-primary" href="/today">@T.CardOpenToday</a>
+        </div>
+    }
+    else if (Current is null)
+    {
+        <div class="today-dash-empty">@T.CardNoTask</div>
+        <div class="today-dash-actions">
+            <span class="today-chip ok">@string.Format(T.CardProgress, _day.Tasks.Count(t => t.IsCompleted), _day.Tasks.Count)</span>
+            <a class="btn-secondary" href="/today">@T.CardOpenToday</a>
+        </div>
+    }
+    else
+    {
+        <div class="today-dash-times">
+            <span>@Current.SubjectName</span>
+            <span>@LocalDate.Time(Current.Start)–@LocalDate.Time(Current.End)</span>
+            <span>@Current.PlannedMinutes min</span>
+            <span class="today-chip @(Current.AnswerUnlocked ? "ok" : "muted")">@string.Format(T.CardProgress, _day.Tasks.Count(t => t.IsCompleted), _day.Tasks.Count)</span>
+        </div>
+        <div class="today-dash-title">@Current.Title</div>
+        @if (!string.IsNullOrWhiteSpace(Current.FirstAction))
+        {
+            <div class="today-dash-first">@T.FirstStep：@Current.FirstAction</div>
+        }
+        <div class="today-dash-actions">
+            @if (_timerRunning)
+            {
+                <button class="btn-secondary" @onclick="PauseTimer">@T.TimerPause</button>
+            }
+            else
+            {
+                <button class="btn-primary" @onclick="StartStudyAsync">@(_elapsedSeconds > 0 ? T.ResumeStudy : T.StartStudy)</button>
+            }
+            <button class="btn-secondary" @onclick="FinishAsync">@T.TimerStop</button>
+            <a class="btn-secondary" href="@("/today?session=" + Current.SessionId)">@T.CardOpenToday</a>
+            @if (_elapsedSeconds > 0)
+            {
+                <span class="today-dash-timer">@T.Elapsed @FormatDuration(_elapsedSeconds)</span>
+            }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(_message))
+        {
+            <div class="today-hint">@_message</div>
+        }
+    }
+</div>
+}
+
+@code {
+    [Inject] private HttpClient Http { get; set; } = default!;
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private StudyDayDto? _day;
+    private bool _loaded;
+    private string? _message;
+
+    private bool _timerRunning;
+    private DateTime? _timerStartedAt;
+    private int _timerBaseSeconds;
+    private int _elapsedSeconds;
+    private PeriodicTimer? _ticker;
+    private CancellationTokenSource? _tickerCts;
+
+    private StudyDayTaskDto? Current =>
+        _day?.Tasks.FirstOrDefault(t => t.SessionId == _day.CurrentTaskSessionId);
+
+    protected override async Task OnTextLoadedAsync()
+    {
+        _tickerCts = new CancellationTokenSource();
+        _ticker = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        _ = RunTickerAsync(_ticker, _tickerCts.Token);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var response = await Http.GetAsync($"api/studyplan/day?date={DateTime.Today:yyyy-MM-dd}");
+            _day = response.IsSuccessStatusCode
+                ? await response.Content.ReadFromJsonAsync<StudyDayDto>(StudyLifeJson.Options)
+                : null;
+        }
+        catch (HttpRequestException)
+        {
+            _day = null;
+        }
+        _loaded = true;
+    }
+
+    private async Task RunTickerAsync(PeriodicTimer timer, CancellationToken token)
+    {
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                if (!_timerRunning || _timerStartedAt is null) continue;
+                _elapsedSeconds = _timerBaseSeconds + (int)Math.Max(0, (DateTime.Now - _timerStartedAt.Value).TotalSeconds);
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Disposed with the page.
+        }
+    }
+
+    /// <summary>The one-click start: timer on, then the bound Netdisk resource opens in a new tab.</summary>
+    private async Task StartStudyAsync()
+    {
+        if (_timerRunning) return;
+        _timerBaseSeconds = _elapsedSeconds;
+        _timerStartedAt = DateTime.Now;
+        _timerRunning = true;
+
+        var asset = Current?.Primary.FirstOrDefault(a => !string.IsNullOrEmpty(a.OpenUrl));
+        if (asset?.OpenUrl is not null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("studylifeOpenUrl", asset.OpenUrl);
+                _message = T.CardStarted;
+            }
+            catch (JSException)
+            {
+                _message = asset.OpenUrl;
+            }
+        }
+        else
+        {
+            _message = T.NoResourceHint;
+        }
+        StateHasChanged();
+    }
+
+    private void PauseTimer()
+    {
+        if (!_timerRunning) return;
+        _elapsedSeconds = _timerBaseSeconds + (int)Math.Max(0, (DateTime.Now - (_timerStartedAt ?? DateTime.Now)).TotalSeconds);
+        _timerRunning = false;
+        _timerStartedAt = null;
+        StateHasChanged();
+    }
+
+    private void FinishAsync()
+    {
+        PauseTimer();
+        var minutes = Math.Max(1, (int)Math.Round(_elapsedSeconds / 60.0));
+        var session = Current?.SessionId;
+        Nav.NavigateTo(session is null ? "/today" : $"/today?session={session}&minutes={minutes}");
+    }
+
+    private static string FormatDuration(int seconds) =>
+        seconds >= 3600 ? $"{seconds / 3600}:{(seconds % 3600) / 60:00}:{seconds % 60:00}" : $"{seconds / 60}:{seconds % 60:00}";
+
+    public void Dispose()
+    {
+        _tickerCts?.Cancel();
+        _tickerCts?.Dispose();
+        _ticker?.Dispose();
+    }
+}

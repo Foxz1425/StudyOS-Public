@@ -6,6 +6,8 @@
   "Stats": "Statistik",
   "Setup": "Inställningar",
   "Planner": "Planerare",
+  "StudyPlan": "Studieplan",
+  "Coach": "AI-coach",
   "SearchLabel": "Sök",
   "SearchPlaceholder": "Sök kurser, anteckningar, sessioner…",
   "SearchCourses": "Kurser",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Skrivskyddad demo — ändringar återställs vid omladdning",
   "NotFoundTitle": "Hittades inte",
   "NotFoundText": "Tyvärr finns det inget på den här adressen.",
-  "SearchResultCount": "Resultat: {0}"
+  "SearchResultCount": "Resultat: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

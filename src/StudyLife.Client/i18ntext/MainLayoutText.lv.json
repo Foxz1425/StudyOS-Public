@@ -6,6 +6,8 @@
   "Stats": "Statistika",
   "Setup": "Iestatījumi",
   "Planner": "Plānotājs",
+  "StudyPlan": "Mācību plāns",
+  "Coach": "AI treneris",
   "SearchLabel": "Meklēt",
   "SearchPlaceholder": "Meklēt kursus, piezīmes, sesijas…",
   "SearchCourses": "Kursi",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Demonstrācija tikai lasīšanai — izmaiņas tiek atiestatītas pēc pārlādes",
   "NotFoundTitle": "Nav atrasts",
   "NotFoundText": "Diemžēl šajā adresē nekā nav.",
-  "SearchResultCount": "Rezultāti: {0}"
+  "SearchResultCount": "Rezultāti: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

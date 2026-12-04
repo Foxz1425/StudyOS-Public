@@ -250,6 +250,9 @@
         // Built-in + user-defined modes (from settings) in the same switcher
         var settings = await _settingsTask!;
         _allModes = CustomTimerModes.Combined(settings.CustomTimerModes);
+        // The mode switcher and the server-anchored timer both index this list; a settings row
+        // with an empty/unknown custom-mode list must never crash the focus page.
+        if (_allModes.Count == 0) _allModes = DefaultData.TimerModes;
         RefreshLocalizedModeNames();
 
         var random = new Random();
@@ -275,6 +278,9 @@
                 modeIndex = ((_activeSession.TimerModeId - 1) % _allModes.Count);
             else
                 modeIndex = random.Next(_allModes.Count);
+            // TimerModeId 0 (legacy/calendar-imported session) yields -1 above - clamp instead of
+            // letting the timer page crash with an index-out-of-range.
+            if (modeIndex < 0 || modeIndex >= _allModes.Count) modeIndex = 0;
             _currentMode = _allModes[modeIndex];
             LoadMode(_currentMode);
         }

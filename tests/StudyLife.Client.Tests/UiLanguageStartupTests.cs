@@ -61,7 +61,9 @@ public class UiLanguageStartupTests
     [Fact]
     public async Task First_start_in_an_unsupported_language_falls_back_to_english()
     {
-        var (language, stored) = await RunAsync(new(null, "ja-JP,zh-CN"));
+        // Neither Japanese nor Korean is supported; Chinese (zh-CN) would now be a match, so it
+        // must not appear here - this test is about the fallback when nothing matches.
+        var (language, stored) = await RunAsync(new(null, "ja-JP,ko-KR"));
         Assert.Equal("en", language);
         Assert.Equal(new[] { "en" }, stored);
     }

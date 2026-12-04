@@ -1,0 +1,62 @@
+/* SPDX-FileCopyrightText: 2026 Lukas Körber
+   SPDX-License-Identifier: AGPL-3.0-only */
+
+/* V5.3: phone week strip for the schedule. Desktop keeps the full month/week header. */
+.cal-datestrip { display: none; }
+
+@media (max-width: 768px) {
+    .cal-datestrip {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 6px 14px 10px;
+        scrollbar-width: none;
+        border-bottom: 1px solid var(--border);
+    }
+    .cal-datestrip::-webkit-scrollbar { display: none; }
+
+    .cal-datestrip-day {
+        flex: 1 0 44px;
+        min-height: 52px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        padding: 5px 4px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--bg2);
+        color: var(--text2);
+        font: inherit;
+    }
+    .cal-datestrip-day.is-today { border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
+    .cal-datestrip-day.is-selected { background: var(--brand); color: var(--on-brand); border-color: transparent; }
+    .cal-datestrip-wd { font-size: 10.5px; line-height: 1; }
+    .cal-datestrip-num { font-size: 16px; font-weight: 600; line-height: 1.2; }
+    /* One quiet dot marks a day with a study entry; an empty day keeps the dot as a spacer so
+       every cell stays exactly as tall as its neighbours. */
+    .cal-datestrip-dot {
+        width: 4px;
+        height: 4px;
+        margin-top: 2px;
+        border-radius: 50%;
+        background: var(--text3);
+    }
+    .cal-datestrip-dot.is-empty { background: transparent; }
+    .cal-datestrip-day.is-selected .cal-datestrip-dot { background: var(--on-brand); }
+
+    /* Inside the mobile timetable the strip sits in the page's own 20px gutter and shares the
+       width evenly (the page must not scroll sideways at 360px). */
+    .cal-mobile .cal-datestrip {
+        gap: 4px;
+        padding: 8px 0 12px;
+        border-bottom: 0;
+        overflow: visible;
+    }
+    .cal-mobile .cal-datestrip-day {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 5px 2px;
+    }
+}

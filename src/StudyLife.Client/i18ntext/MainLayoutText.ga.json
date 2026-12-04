@@ -6,6 +6,8 @@
   "Stats": "Staitisticí",
   "Setup": "Socrú",
   "Planner": "Pleanálaí",
+  "StudyPlan": "Plean staidéir",
+  "Coach": "Cóiste AI",
   "SearchLabel": "Cuardach",
   "SearchPlaceholder": "Cuardaigh cúrsaí, nótaí, seisiúin…",
   "SearchCourses": "Cúrsaí",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Taispeántas inléite amháin — athshocraítear athruithe nuair a athlódáiltear",
   "NotFoundTitle": "Gan aimsiú",
   "NotFoundText": "Tá brón orainn, níl aon rud ag an seoladh seo.",
-  "SearchResultCount": "Torthaí: {0}"
+  "SearchResultCount": "Torthaí: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

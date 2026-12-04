@@ -6,6 +6,8 @@
   "Stats": "Estadísticas",
   "Setup": "Configuración",
   "Planner": "Planificador",
+  "StudyPlan": "Plan de estudio",
+  "Coach": "Coach IA",
   "SearchLabel": "Buscar",
   "SearchPlaceholder": "Buscar cursos, notas, sesiones…",
   "SearchCourses": "Cursos",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Demo de solo lectura: los cambios se restablecen al recargar",
   "NotFoundTitle": "No encontrado",
   "NotFoundText": "Lo sentimos, no hay nada en esta dirección.",
-  "SearchResultCount": "Resultados: {0}"
+  "SearchResultCount": "Resultados: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

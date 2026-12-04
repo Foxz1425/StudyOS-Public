@@ -64,7 +64,7 @@
     <nav class="sidebar">
         <div class="brand">
             <span class="brand-icon">✦</span>
-            <span class="brand-name">StudyAtrium</span>
+            <span class="brand-name">StudyOS</span>
             @if (_demoMode)
             {
                 <!-- Public demo instance (DEMO_MODE=true): a persistent, unobtrusive marker so
@@ -76,15 +76,36 @@
             }
         </div>
         <div class="nav-links">
-            <NavLink href="/" Match="NavLinkMatch.All" class="nav-item">
+            @* Quiet Focus: four primary tabs on a phone (今日/课表/进度/教练); the desktop sidebar
+               keeps the original nine entries in their original order (CSS `order` above the phone
+               breakpoint) and their original wording (the two label spans). Everything that is not
+               a tab stays reachable through the "more" row of the home page. *@
+            <NavLink href="/" Match="NavLinkMatch.All" class="nav-item nav-primary nav-dash">
                 <span class="nav-icon">◈</span>
-                <span class="nav-label">@T.Dashboard</span>
+                <span class="nav-label nav-label-page">@T.Dashboard</span>
+                <span class="nav-label nav-label-tab">@T.TabToday</span>
+                @if (_hasActive)
+                {
+                    <span class="nav-badge">●</span>
+                }
             </NavLink>
-            <NavLink href="/calendar" class="nav-item">
+            <NavLink href="/calendar" class="nav-item nav-primary nav-cal">
                 <span class="nav-icon">◫</span>
-                <span class="nav-label">@T.Calendar</span>
+                <span class="nav-label nav-label-page">@T.Calendar</span>
+                <span class="nav-label nav-label-tab">@T.TabCalendar</span>
             </NavLink>
-            <NavLink href="/focus" class="nav-item nav-focus">
+            <NavLink href="/auswertung" class="nav-item nav-primary nav-stats">
+                <span class="nav-icon">▦</span>
+                <span class="nav-label nav-label-page">@T.Stats</span>
+                <span class="nav-label nav-label-tab">@T.TabProgress</span>
+            </NavLink>
+            <NavLink href="/coach" class="nav-item nav-primary nav-coach">
+                <span class="nav-icon">✦</span>
+                <span class="nav-label nav-label-page">@T.Coach</span>
+                <span class="nav-label nav-label-tab">@T.TabCoach</span>
+            </NavLink>
+            @* Desktop-only entries (hidden on a phone by .nav-secondary). *@
+            <NavLink href="/focus" class="nav-item nav-secondary nav-focus">
                 <span class="nav-icon">◉</span>
                 <span class="nav-label">@T.Focus</span>
                 @if (_hasActive)
@@ -92,19 +113,23 @@
                     <span class="nav-badge">●</span>
                 }
             </NavLink>
-            <NavLink href="/notes" class="nav-item">
+            <NavLink href="/notes" class="nav-item nav-secondary nav-notes">
                 <span class="nav-icon">◪</span>
                 <span class="nav-label">@T.Notes</span>
             </NavLink>
-            <NavLink href="/planner" class="nav-item">
+            <NavLink href="/planner" class="nav-item nav-secondary nav-planner">
                 <span class="nav-icon">⌘</span>
                 <span class="nav-label">@T.Planner</span>
             </NavLink>
-            <NavLink href="/auswertung" class="nav-item">
-                <span class="nav-icon">▦</span>
-                <span class="nav-label">@T.Stats</span>
+            <NavLink href="/studyplan" class="nav-item nav-secondary nav-studyplan">
+                <span class="nav-icon">◍</span>
+                <span class="nav-label">@T.StudyPlan</span>
             </NavLink>
-            <NavLink href="/setup" class="nav-item">
+            <NavLink href="/prepare" class="nav-item nav-secondary nav-prepare">
+                <span class="nav-icon">▤</span>
+                <span class="nav-label">@T.Prepare</span>
+            </NavLink>
+            <NavLink href="/setup" class="nav-item nav-secondary nav-setup">
                 <span class="nav-icon">◧</span>
                 <span class="nav-label">@T.Setup</span>
             </NavLink>
@@ -191,6 +216,16 @@
     <AiConsentModal />
 
     <main class="main-content" id="main-scroll" tabindex="-1">
+        @* Quiet Focus app bar (phone only): brand on the left, the one settings entry on the
+           right - the four-tab bottom bar has no room for it. Sticky so it stays at hand on
+           every page; hidden by CSS above the phone breakpoint. *@
+        <header class="qf-appbar">
+            <a class="qf-appbar-brand" href="/" aria-label="StudyOS">
+                <span class="qf-brand-mark" aria-hidden="true">学</span>
+                <span class="qf-wordmark">StudyOS</span>
+            </a>
+            <NavLink href="/setup" class="qf-icon-btn" aria-label="@T.Setup" title="@T.Setup">⚙</NavLink>
+        </header>
         @* Catches rendering exceptions of individual pages instead of crashing the whole WASM app
            - mainly for the 401 race on session expiry: SessionHandler discards the token and
            OnSessionInvalidated above redirects to /login via forceLoad at almost the same time,
@@ -740,6 +775,8 @@
         else if (uri.Contains("/notes")) _currentPage = "page-notes";
         else if (uri.Contains("/planner")) _currentPage = "page-planner";
         else if (uri.Contains("/auswertung")) _currentPage = "page-auswertung";
+        else if (uri.Contains("/coach")) _currentPage = "page-coach";
+        else if (uri.Contains("/today")) _currentPage = "page-focus";
         else if (uri.Contains("/setup")) _currentPage = "page-setup";
         else _currentPage = "page-dashboard";
     }

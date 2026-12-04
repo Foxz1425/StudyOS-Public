@@ -549,6 +549,27 @@ builder.Services.AddScoped<ICourseGoalService, CourseGoalService>();
 builder.Services.AddScoped<ICourseResourceService, CourseResourceService>();
 builder.Services.AddScoped<IStudyProgramService, StudyProgramService>();
 builder.Services.AddScoped<IExamPlanService, ExamPlanService>();
+// StudyOS Gaokao 2027 plan: seed import + long-term plan data (Data/PlanEntities.cs).
+builder.Services.AddScoped<StudyLife.Server.Gaokao.IStudyPlanService, StudyLife.Server.Gaokao.StudyPlanService>();
+// StudyOS V5.0 launch layer: the 31 concrete first-week tasks plus the cloud (Baidu Netdisk)
+// resource index - Data/LaunchEntities.cs, Gaokao/StudyLaunchService.cs, StudyResourceService.cs.
+builder.Services.AddScoped<StudyLife.Server.Gaokao.IStudyLaunchService, StudyLife.Server.Gaokao.StudyLaunchService>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.IStudyResourceService, StudyLife.Server.Gaokao.StudyResourceService>();
+// StudyOS AI 学习教练: OpenAI-compatible endpoint per user, AES-GCM key store, deterministic
+// schedule validation before any write. The named HttpClient is only used for provider calls.
+builder.Services.AddHttpClient(StudyLife.Server.Gaokao.AiProviderClient.HttpClientName);
+builder.Services.AddScoped<StudyLife.Server.Gaokao.SecretBox>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.AiProviderClient>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.AiScheduleValidator>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.IAiCoachService, StudyLife.Server.Gaokao.AiCoachService>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.IAiCoachService, StudyLife.Server.Gaokao.AiCoachService>();
+// V5.3 AI teaching core: seven roles, per-role conversations and budgeted context. Its own
+// options section keeps the token budget configurable without touching the provider settings
+// the consent card shows.
+builder.Services.Configure<StudyLife.Server.Gaokao.AiContextOptions>(
+    builder.Configuration.GetSection(StudyLife.Server.Gaokao.AiContextOptions.SectionName));
+builder.Services.AddScoped<StudyLife.Server.Gaokao.AiTeachingContextBuilder>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.IAiTeachingService, StudyLife.Server.Gaokao.AiTeachingService>();
 builder.Services.AddScoped<ITimerStateService, TimerStateService>();
 builder.Services.AddScoped<ILiveActivityTokenService, LiveActivityTokenService>();
 builder.Services.AddScoped<ISettingsService, SettingsService>();

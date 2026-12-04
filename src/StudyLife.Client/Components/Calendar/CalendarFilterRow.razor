@@ -17,7 +17,7 @@
                 var tag = Goals.FirstOrDefault(g => g.CourseId == course.Id)?.Tag;
                 <button class="course-pill cal-filter-pill @(hidden ? "dimmed" : "")" style="--c: @course.Color" @onclick="() => OnToggleCourseFilter.InvokeAsync(course.Id)">
                     <span class="cp-icon">@course.Icon</span>
-                    <span class="cp-name">@course.Code</span>
+                    <span class="cp-name">@(string.IsNullOrWhiteSpace(course.Name) ? course.Code : course.Name)</span>
                     @if (!string.IsNullOrWhiteSpace(tag))
                     {
                         <span class="pill-tag">@tag</span>

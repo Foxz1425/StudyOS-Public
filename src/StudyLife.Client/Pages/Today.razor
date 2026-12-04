@@ -1,0 +1,468 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@page "/today"
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.TodayText>
+@implements IDisposable
+
+@* Quiet Focus focus page: one task, its subject/teacher and the concrete next step, a thin-line
+   focus timer, the steps the task itself describes, the Netdisk resources (with the honest
+   answer gate) and - at the bottom - the one primary action "结束学习并记录". Nothing here is
+   decorative: every number comes from the server record. *@
+@if (IsTextLoaded)
+{
+<PageTitle>@T.PageTitleTag</PageTitle>
+
+<div class="qf-focus-page">
+    @if (!_loaded)
+    {
+        <div class="qf-timer"><div class="qf-timer-value"><span class="qf-timer-caption">@T.Loading</span></div></div>
+    }
+    else if (_day is null)
+    {
+        <div class="qf-focus-title">
+            <h1 role="heading" aria-level="1">@T.LoadError</h1>
+        </div>
+        <button type="button" class="qf-btn qf-btn-primary qf-btn-block" @onclick="LoadAsync">@T.ResumeStudy</button>
+    }
+    else if (!_day.HasLaunchPlan)
+    {
+        <div class="qf-focus-head">
+            <a class="qf-back" href="/">← @T.FocusBack</a>
+        </div>
+        <div class="qf-focus-title">
+            <span class="qf-eyebrow">StudyOS</span>
+            <h1 role="heading" aria-level="1">@T.NoLaunchHeading</h1>
+            <p class="qf-focus-meta">@T.NoLaunchDesc</p>
+        </div>
+        <div class="qf-section">
+            @if (_preview is null)
+            {
+                <button type="button" class="qf-btn qf-btn-primary qf-btn-block" @onclick="PreviewLaunchAsync" disabled="@_previewing">
+                    @(_previewing ? T.Loading : T.LaunchPreview)
+                </button>
+            }
+            else if (_preview.CanApply)
+            {
+                <button type="button" class="qf-btn qf-btn-primary qf-btn-block" @onclick="ApplyLaunchAsync" disabled="@_applying">
+                    @(_applying ? T.Launching : T.LaunchApply)
+                </button>
+            }
+            else
+            {
+                <span class="qf-chip is-warn">@(_preview.Message ?? T.LaunchError)</span>
+            }
+            @if (_preview is not null)
+            {
+                <p class="qf-steps-note">@string.Format(T.LaunchPreviewDays, _preview.Days.Count, _preview.TotalMinutes, _preview.TaskCount)</p>
+            }
+            @if (_message is not null)
+            {
+                <p class="qf-msg @(_messageIsError ? "is-error" : "is-ok")">@_message</p>
+            }
+        </div>
+    }
+    else
+    {
+        <header class="qf-focus-head">
+            <a class="qf-back" href="/">← @T.FocusBack</a>
+            <div style="display:flex;align-items:center;gap:10px">
+                <a class="qf-text-btn" href="/prepare">@T.PrepareLink</a>
+                @if (Selected is { } headTask)
+                {
+                    <span class="qf-chip @TaskStateChipClass(headTask)">@TaskStateText(headTask)</span>
+                }
+            </div>
+        </header>
+
+        @if (_day.Mode == "rest")
+        {
+            <div class="qf-focus-title">
+                <span class="qf-eyebrow">@T.RestDay</span>
+                <h1 role="heading" aria-level="1">@T.ModeRestText</h1>
+            </div>
+        }
+        else if (Selected is not { } task)
+        {
+            <div class="qf-focus-title">
+                <h1 role="heading" aria-level="1">@T.NoTaskLeft</h1>
+            </div>
+            <a class="qf-btn qf-btn-ghost qf-btn-block" href="/">@T.FocusBack</a>
+        }
+        else
+        {
+            <div class="qf-focus-title">
+                <span class="qf-eyebrow">@SubjectLine(task)</span>
+                <h1 role="heading" aria-level="1">@task.Title</h1>
+                <p class="qf-focus-meta">
+                    <span class="qf-num">@LocalDate.Time(task.Start)–@LocalDate.Time(task.End)</span>
+                    <span>@T.Planned @task.PlannedMinutes min</span>
+                    <span>@string.Format(T.FocusRemainingMinutes, RemainingMinutes(task))</span>
+                </p>
+            </div>
+
+            <div class="qf-timer @(IsRunning ? "" : "qf-timer-paused")">
+                <div class="qf-timer-ticks" aria-hidden="true"></div>
+                <svg class="qf-timer-progress" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="qf-timer-track" cx="60" cy="60" r="57"></circle>
+                    <circle class="qf-timer-fill" cx="60" cy="60" r="57"
+                            stroke-dasharray="@LocalNumber.Number(TimerCircumference, "0.##")"
+                            stroke-dashoffset="@LocalNumber.Number(TimerOffset, "0.##")"></circle>
+                </svg>
+                <div class="qf-timer-value">
+                    <span class="qf-timer-digits">@ElapsedLabel</span>
+                    <span class="qf-timer-caption">@TimerCaption(task)</span>
+                </div>
+            </div>
+
+            <div class="qf-focus-controls">
+                @if (IsRunning)
+                {
+                    <button type="button" class="qf-btn qf-btn-ghost qf-btn-block qf-btn-lg" @onclick="PauseRunAsync" disabled="@_busy">@T.TimerPause</button>
+                }
+                else
+                {
+                    <button type="button" class="qf-btn qf-btn-primary qf-btn-block qf-btn-lg" @onclick="StartRunAsync" disabled="@_busy">
+                        @(ElapsedSeconds > 0 ? T.ResumeStudy : T.StartStudy)
+                    </button>
+                }
+            </div>
+
+            @if (_message is not null)
+            {
+                <p class="qf-msg @(_messageIsError ? "is-error" : "is-ok")">@_message</p>
+            }
+
+            @* Learning steps: split from the task's own instructions - guidance, no invented
+               completion state (the task model has no per-step rows, and this page does not add
+               any just for decoration). *@
+            <section class="qf-section" aria-label="@T.FocusStepsHeading">
+                <h2 class="qf-section-title">
+                    <span>@T.FocusStepsHeading</span>
+                    @if (!string.IsNullOrWhiteSpace(task.CompletionEvidence))
+                    {
+                        <span class="qf-section-note">@T.Acceptance</span>
+                    }
+                </h2>
+                <ol class="qf-steps">
+                    @foreach (var step in Steps(task))
+                    {
+                        <li class="qf-step @(step.Index == 0 ? "is-first" : "")">
+                            <span class="qf-step-no" aria-hidden="true">@(step.Index + 1)</span>
+                            <span>@step.Text</span>
+                        </li>
+                    }
+                </ol>
+                @if (!string.IsNullOrWhiteSpace(task.CompletionEvidence))
+                {
+                    <p class="qf-steps-note">@T.Acceptance：@task.CompletionEvidence</p>
+                }
+                <p class="qf-steps-note">@T.FocusStepsNote</p>
+            </section>
+
+            <section class="qf-section" aria-label="@T.FocusMaterialsHeading">
+                <h2 class="qf-section-title">
+                    <span>@T.FocusMaterialsHeading</span>
+                    <span class="qf-section-note">@T.OpenMaterial</span>
+                </h2>
+
+                <div class="qf-task-links">
+                    <a class="qf-btn qf-btn-ghost" href="@CoachLinks.PanUrl(task)" target="_blank" rel="noopener">
+                        @T.OpenPan
+                    </a>
+                    <a class="qf-btn qf-btn-ghost" href="@CoachLinks.AskUrl(task.SubjectName, task.TaskKey)">
+                        @T.AskCoach
+                    </a>
+                </div>
+                @if (!CoachLinks.HasBoundLocation(task))
+                {
+                    <p class="qf-steps-note">@T.OpenPanFallback</p>
+                }
+
+                @if (task.Primary.Count == 0)
+                {
+                    <p class="qf-steps-note">@T.NoResourceHint</p>
+                }
+                @foreach (var asset in task.Primary)
+                {
+                    @AssetRow(asset)
+                }
+
+                @if (task.AfterAttempt.Count > 0)
+                {
+                    <h2 class="qf-section-title" style="margin-top:18px">
+                        <span>@T.LockedHeading</span>
+                    </h2>
+                    @if (!task.AnswerUnlocked)
+                    {
+                        <div class="qf-locked">
+                            <span>@T.LockedText</span>
+                            <button type="button" class="qf-btn qf-btn-ghost" @onclick="() => MarkAttemptAsync(true)" disabled="@_busy">@T.UnlockNow</button>
+                        </div>
+                        <p class="qf-steps-note">@T.UnlockRule</p>
+                    }
+                    else
+                    {
+                        @foreach (var asset in task.AfterAttempt)
+                        {
+                            @AssetRow(asset)
+                        }
+                        <button type="button" class="qf-btn qf-btn-ghost qf-btn-block" @onclick="() => MarkAttemptAsync(false)" disabled="@_busy">@T.Relock</button>
+                    }
+                }
+
+                @if (task.Fallback.Count > 0)
+                {
+                    <h2 class="qf-section-title" style="margin-top:18px">
+                        <span>@T.BackupHeading</span>
+                    </h2>
+                    @foreach (var asset in task.Fallback)
+                    {
+                        @AssetRow(asset)
+                    }
+                }
+            </section>
+
+            <section class="qf-section" aria-label="@T.FocusOtherTasks">
+                <h2 class="qf-section-title">
+                    <span>@T.FocusOtherTasks</span>
+                    <span class="qf-section-note">@string.Format(T.CardProgress, DoneCount, _day.Tasks.Count)</span>
+                </h2>
+                <ol class="qf-timeline" style="margin:0">
+                    @foreach (var other in _day.Tasks)
+                    {
+                        <li>
+                            <button type="button" class="qf-tl-row @RowClass(other)" @onclick="() => Select(other)">
+                                <span class="qf-tl-time qf-num">@LocalDate.Time(other.Start)</span>
+                                <span class="qf-tl-dot" aria-hidden="true"></span>
+                                <span class="qf-tl-body">
+                                    <span class="qf-tl-subject">@other.SubjectName</span>
+                                    <span class="qf-tl-title">@other.Title</span>
+                                </span>
+                                <span class="qf-tl-min">@other.PlannedMinutes min</span>
+                            </button>
+                        </li>
+                    }
+                </ol>
+            </section>
+
+            <section class="qf-section" aria-label="@T.FocusModeHeading">
+                <h2 class="qf-section-title">
+                    <span>@T.FocusModeHeading</span>
+                    <span class="qf-section-note">@T.ModePlanHeading</span>
+                </h2>
+                <div class="qf-mode-row">
+                    <button type="button" class="qf-mode-opt @ModeChip("normal")" @onclick='() => PickModeAsync("normal")' disabled="@_busy">@T.ModeNormal</button>
+                    <button type="button" class="qf-mode-opt @ModeChip("reduced")" @onclick='() => PickModeAsync("reduced")' disabled="@_busy">@T.ModeReduced</button>
+                    <button type="button" class="qf-mode-opt @ModeChip("minimum")" @onclick='() => PickModeAsync("minimum")' disabled="@_busy">@T.ModeMinimum</button>
+                    <button type="button" class="qf-mode-opt @ModeChip("shift")" @onclick='() => PickModeAsync("shift")' disabled="@_busy">@T.ModeShift</button>
+                    <button type="button" class="qf-mode-opt @ModeChip("rest")" @onclick='() => PickModeAsync("rest")' disabled="@_busy">@T.ModeRest</button>
+                </div>
+                @if (_modeDraft == "shift")
+                {
+                    <div class="qf-mode-shift">
+                        <input type="text" inputmode="numeric" aria-label="@T.ShiftMinutes" @bind="_shiftDraft" />
+                        <span class="qf-eyebrow">@T.ShiftMinutes</span>
+                        <button type="button" class="qf-btn qf-btn-ghost" @onclick="ApplyModeAsync" disabled="@_busy">@T.ApplyMode</button>
+                    </div>
+                }
+                @if (_day.ModePlan.Count > 0)
+                {
+                    <ul class="qf-steps">
+                        @foreach (var item in _day.ModePlan)
+                        {
+                            <li class="qf-step">
+                                <span class="qf-step-no" aria-hidden="true">·</span>
+                                <span>@item.Label · @item.Minutes min</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="qf-section" aria-label="@T.MaterialsHeading">
+                <h2 class="qf-section-title">
+                    <span>@T.MaterialsHeading</span>
+                    <span class="qf-section-note">@T.MaterialsSubtitle</span>
+                </h2>
+                @if (_materials.Count == 0)
+                {
+                    <p class="qf-steps-note">@T.MaterialsEmpty</p>
+                }
+                else
+                {
+                    @foreach (var item in _materials)
+                    {
+                        <div class="qf-asset @(item.Asset.OpenUrl is null ? "is-unbound" : "")">
+                            <span class="qf-asset-icon" aria-hidden="true">@MediaIcon(item.Asset.MediaKind)</span>
+                            <span class="qf-asset-body">
+                                <span class="qf-asset-name">@item.Asset.DisplayName</span>
+                                <span class="qf-asset-meta">@LocalDate.DayMonth(item.Date) · @item.TaskTitle · @BindingStateText(item.Asset)</span>
+                            </span>
+                            @if (item.Asset.Locked)
+                            {
+                                <span class="qf-chip is-brand">@T.LockedHeading</span>
+                            }
+                            else if (item.Asset.OpenUrl is not null)
+                            {
+                                <button type="button" class="qf-asset-action" @onclick="() => OpenUrlAsync(item.Asset.OpenUrl)">
+                                    @(item.Asset.LinkKind == "file" ? T.OpenMaterial : T.OpenFolder)
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="qf-chip is-warn">@BindingStateText(item.Asset)</span>
+                            }
+                        </div>
+                    }
+                }
+            </section>
+
+            <div style="margin: 26px 0 8px">
+                <button type="button" class="qf-btn qf-btn-primary qf-btn-block qf-btn-lg" @onclick="OpenRecordSheetAsync">
+                    @T.FocusEndRecord
+                </button>
+            </div>
+        }
+    }
+</div>
+
+@if (_sheetOpen && Selected is { } recordTask)
+{
+    <div class="qf-sheet-backdrop" @onclick="CloseRecordSheet"></div>
+    <section class="qf-sheet" role="dialog" aria-modal="true" aria-labelledby="qf-sheet-title">
+        <div class="qf-sheet-body">
+            <div class="qf-sheet-head">
+                <h2 class="qf-sheet-title" id="qf-sheet-title">@T.FocusRecordTitle</h2>
+                <button type="button" class="qf-text-btn" @onclick="CloseRecordSheet">@T.Cancel</button>
+            </div>
+            <p class="qf-sheet-hint">
+                @if (_timerMinutes > 0)
+                {
+                    @string.Format(T.FocusRecordTimerHint, _timerMinutes)
+                }
+                else
+                {
+                    @T.RecordHint
+                }
+            </p>
+            <div class="qf-field-grid">
+                <div class="qf-field">
+                    <label for="qf-minutes">@T.ActualMinutes</label>
+                    <input id="qf-minutes" type="text" inputmode="numeric" @bind="_minutes" />
+                </div>
+                <div class="qf-field">
+                    <label for="qf-correct">@T.CorrectCount</label>
+                    <input id="qf-correct" type="text" inputmode="numeric" @bind="_correct" />
+                </div>
+                <div class="qf-field">
+                    <label for="qf-total">@T.TotalCount</label>
+                    <input id="qf-total" type="text" inputmode="numeric" @bind="_total" />
+                </div>
+                <div class="qf-field">
+                    <label for="qf-score">@T.RawScore</label>
+                    <input id="qf-score" type="text" inputmode="decimal" @bind="_score" />
+                </div>
+                <div class="qf-field">
+                    <label for="qf-resume">@T.ResumePoint</label>
+                    <input id="qf-resume" type="text" @bind="_resume" placeholder="12:30" />
+                </div>
+                <div class="qf-field wide">
+                    <label for="qf-blocker">@T.Blocker</label>
+                    <textarea id="qf-blocker" @bind="_blocker" placeholder="@T.BlockerPlaceholder"></textarea>
+                </div>
+                <div class="qf-field wide">
+                    <label>@T.SelfFeedbackLabel</label>
+                    <div class="qf-feedback-choice">
+                        <button type="button"
+                                class="qf-btn @(_selfFeedback == AiTeachingFeedback.Mastered ? "qf-btn-primary" : "qf-btn-ghost")"
+                                @onclick='() => PickFeedback(AiTeachingFeedback.Mastered)'>@T.SelfFeedbackMastered</button>
+                        <button type="button"
+                                class="qf-btn @(_selfFeedback == AiTeachingFeedback.Shaky ? "qf-btn-primary" : "qf-btn-ghost")"
+                                @onclick='() => PickFeedback(AiTeachingFeedback.Shaky)'>@T.SelfFeedbackShaky</button>
+                        <button type="button"
+                                class="qf-btn @(_selfFeedback == AiTeachingFeedback.NotUnderstood ? "qf-btn-primary" : "qf-btn-ghost")"
+                                @onclick='() => PickFeedback(AiTeachingFeedback.NotUnderstood)'>@T.SelfFeedbackNotUnderstood</button>
+                    </div>
+                    <p class="qf-steps-note">@T.SelfFeedbackHint</p>
+                </div>
+                <div class="qf-field wide">
+                    <label for="qf-self-note">@T.SelfFeedbackNoteLabel</label>
+                    <textarea id="qf-self-note" @bind="_selfNote" placeholder="@T.SelfFeedbackNotePlaceholder"></textarea>
+                </div>
+            </div>
+            @if (_message is not null)
+            {
+                <p class="qf-msg @(_messageIsError ? "is-error" : "is-ok")">@_message</p>
+            }
+        </div>
+        <div class="qf-sheet-actions">
+            @if (recordTask.IsCompleted)
+            {
+                <button type="button" class="qf-btn qf-btn-ghost" @onclick="() => SaveRecordAsync(false, true)" disabled="@_busy">@T.MarkUndone</button>
+            }
+            else
+            {
+                <button type="button" class="qf-btn qf-btn-primary" @onclick="() => SaveRecordAsync(true, true)" disabled="@_busy">@T.FocusRecordSaveDone</button>
+            }
+            <button type="button" class="qf-btn qf-btn-ghost" @onclick="() => SaveRecordAsync(null, true)" disabled="@_busy">@T.SaveRecord</button>
+        </div>
+    </section>
+}
+}
+
+@code {
+    /// <summary>One resource row: type, what it is, where it comes from, the real binding state,
+    /// and the open/bind actions. A locked row never receives a link (server-side). A row that
+    /// only inherits the locator root's folder link says so - a folder entry is not a verified
+    /// file, and a known answer-containing folder keeps its honest warning.</summary>
+    private RenderFragment AssetRow(StudyTaskAssetDto asset) => @<div class="qf-asset @(asset.OpenUrl is null ? "is-unbound" : "")">
+        <span class="qf-asset-icon" aria-hidden="true">@MediaIcon(asset.MediaKind)</span>
+        <span class="qf-asset-body">
+            <span class="qf-asset-name">@asset.DisplayName</span>
+            <span class="qf-asset-meta">@AssetMeta(asset)</span>
+        </span>
+        <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            @if (asset.Locked)
+            {
+                <span class="qf-chip is-brand">@T.LockedHeading</span>
+            }
+            else if (asset.OpenUrl is not null)
+            {
+                <button type="button" class="qf-asset-action" @onclick="() => OpenUrlAsync(asset.OpenUrl)">
+                    @(asset.LinkKind == "file" ? T.OpenMaterial : T.OpenFolder)
+                </button>
+            }
+            else
+            {
+                <span class="qf-chip is-warn">@BindingStateText(asset)</span>
+            }
+            <button type="button" class="qf-text-btn" style="min-height:32px" @onclick="() => BeginBinding(asset)">@T.BindLink</button>
+        </span>
+        <span class="qf-asset-meta" style="grid-column:1/-1">@T.FileNameToFind：@asset.FileNameToFind</span>
+        @if (asset.InheritsRootFolder)
+        {
+            <span class="qf-asset-meta" style="grid-column:1/-1">@T.RootFolderOnly</span>
+        }
+        @if (asset.RootContainsAnswers)
+        {
+            <span class="qf-asset-meta" style="grid-column:1/-1;color:var(--warning)">@T.RootAnswerWarning</span>
+        }
+        @if (_bindingKey == asset.Key)
+        {
+            <div class="qf-asset-bind">
+                <input type="text" @bind="_bindUrl" placeholder="@T.LinkPlaceholder" aria-label="@T.BindLink" />
+                <select @bind="_bindKind" aria-label="@T.LinkKind">
+                    <option value="file">@T.KindFile</option>
+                    <option value="folder">@T.KindFolder</option>
+                </select>
+                <input type="text" @bind="_bindFile" placeholder="@T.FileNameOptional" aria-label="@T.FileNameOptional" />
+                <button type="button" class="qf-btn qf-btn-primary" @onclick="() => SaveBindingAsync(asset.Key)" disabled="@_busy">@T.SaveBinding</button>
+                <p class="qf-steps-note">@T.BindingHint</p>
+            </div>
+        }
+    </div>;
+}

@@ -9,7 +9,7 @@ namespace StudyLife.Shared.Tests;
 /// LocalDate (src/StudyLife.Client/Services/LocalDate.cs, compiled into this project via a
 /// &lt;Compile Include&gt; link). The client runs with InvariantGlobalization, so these patterns and
 /// the invariant fallback names are the ONLY thing standing between the user and US-formatted
-/// dates in all 26 languages - hence tested here rather than left to manual clicking.
+/// dates in all 27 languages - hence tested here rather than left to manual clicking.
 /// Static state is reset in the constructor: xunit runs the methods of one class sequentially,
 /// and no other test class touches LocalDate.
 /// </summary>
@@ -30,6 +30,7 @@ public class LocalDateTests
     [InlineData("sv", "2026-08-30")]
     [InlineData("hu", "2026. 08. 30.")]
     [InlineData("ru", "30.08.2026")]
+    [InlineData("zh", "2026年8月30日")]
     public void Short_UsesThePatternOfTheActiveLanguage(string language, string expected)
     {
         LocalDate.Language = language;
@@ -47,6 +48,7 @@ public class LocalDateTests
     [InlineData("de", "30.08.26")]
     [InlineData("en", "30/08/26")]
     [InlineData("sv", "26-08-30")]
+    [InlineData("zh", "26年8月30日")]
     public void ShortYear_ShortensTheYearInPlace(string language, string expected)
     {
         LocalDate.Language = language;
@@ -59,6 +61,7 @@ public class LocalDateTests
     [InlineData("nl", "30-08")]
     [InlineData("sv", "08-30")]
     [InlineData("hu", "08. 30.")]
+    [InlineData("zh", "8月30日")]
     public void DayMonth_DropsTheYear(string language, string expected)
     {
         LocalDate.Language = language;
@@ -97,6 +100,7 @@ public class LocalDateTests
     [InlineData("en", "08/26")]
     [InlineData("nl", "08-26")]
     [InlineData("sv", "26-08")]
+    [InlineData("zh", "2026年8月")]
     public void MonthYear_FollowsTheLanguagesDateFamily(string language, string expected)
     {
         LocalDate.Language = language;

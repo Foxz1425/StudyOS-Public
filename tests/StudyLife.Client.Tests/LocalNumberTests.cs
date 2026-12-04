@@ -21,6 +21,7 @@ public class LocalNumberTests : IDisposable
     [InlineData("en", "1.66")]
     [InlineData("en-GB", "1.66")]
     [InlineData("ga", "1.66")]
+    [InlineData("zh", "1.66")]
     [InlineData("de", "1,66")]
     [InlineData("fr", "1,66")]
     public void Grades_use_the_decimal_separator_of_the_ui_language(string language, string expected)

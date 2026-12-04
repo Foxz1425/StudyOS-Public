@@ -62,8 +62,9 @@ public class CalendarInitialScrollDecisionTests
     }
 }
 
-/// <summary>Calendar.razor hands the decision to the JS helper once the real grid exists, and again
-/// after each navigation. Texts render as their keys (see AiConsentFixtures.Register).</summary>
+/// <summary>Calendar.razor: the desktop grid opens at "now"; the phone agenda does not scroll the
+/// grid at all (there is no grid) and starts at the first task of the day. Texts render as their
+/// keys (see AiConsentFixtures.Register).</summary>
 public class CalendarInitialScrollPageTests : ConsentBunitTest
 {
     private const string ScrollCall = "scrollElementToMinute";
@@ -78,7 +79,8 @@ public class CalendarInitialScrollPageTests : ConsentBunitTest
         Services.AddSingleton<INativeIcsIntake>(new NoNativeIcsIntake());
         Ctx.JSInterop.Setup<bool>("isNarrowViewport").SetResult(narrow);
         var cut = Render<Calendar>();
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".day-body")), ChainTimeout);
+        var expected = narrow ? ".cal-mobile" : ".day-body";
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(expected)), ChainTimeout);
         return cut;
     }
 
@@ -87,11 +89,20 @@ public class CalendarInitialScrollPageTests : ConsentBunitTest
     private Bunit.JSRuntimeInvocation LastScrollCall() => Ctx.JSInterop.Invocations.Last(i => i.Identifier == ScrollCall);
 
     [Fact]
-    public void Day_view_on_a_narrow_screen_scrolls_to_now_once_the_grid_is_rendered()
+    public void The_phone_agenda_replaces_the_grid_and_never_auto_scrolls()
     {
         var cut = Arrange(narrow: true);
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".cal-day-mode")), ChainTimeout);
+        Assert.NotEmpty(cut.FindAll(".cal-mobile"));
+        Assert.Empty(cut.FindAll(".cal-grid"));
+        Assert.Equal(0, ScrollCalls());
+    }
+
+    [Fact]
+    public void Desktop_week_view_scrolls_to_now_once_the_grid_is_rendered()
+    {
+        var cut = Arrange(narrow: false);
+
         cut.WaitForAssertion(() => Assert.True(ScrollCalls() >= 1), ChainTimeout);
         var last = LastScrollCall();
         Assert.Equal(CalendarInitialScroll.ContextFraction, last.Arguments[2]);
@@ -101,34 +112,18 @@ public class CalendarInitialScrollPageTests : ConsentBunitTest
     }
 
     [Fact]
-    public async Task Paging_scrolls_again_but_a_plain_render_does_not()
+    public async Task Desktop_paging_scrolls_again_but_a_plain_render_does_not()
     {
-        var cut = Arrange(narrow: true);
+        var cut = Arrange(narrow: false);
         cut.WaitForAssertion(() => Assert.True(ScrollCalls() >= 1), ChainTimeout);
         var settled = ScrollCalls();
 
         await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false, inGrid: true));
 
         cut.WaitForAssertion(() => Assert.Equal(settled + 1, ScrollCalls()), ChainTimeout);
-        // Another day without sessions: the morning default at the top of the view.
         Assert.Equal(CalendarInitialScroll.DefaultMinute, LastScrollCall().Arguments[1]);
 
         await cut.InvokeAsync(() => cut.Render());
         Assert.Equal(settled + 1, ScrollCalls());
-    }
-
-    [Fact]
-    public async Task The_first_session_of_another_day_is_the_target()
-    {
-        var tomorrow = DateTime.Today.AddDays(1);
-        var cut = Arrange(narrow: true,
-            new StudySession { Id = 1, StartTime = tomorrow.AddHours(10).AddMinutes(15), EndTime = tomorrow.AddHours(11) });
-        cut.WaitForAssertion(() => Assert.True(ScrollCalls() >= 1), ChainTimeout);
-        var before = ScrollCalls();
-
-        await cut.InvokeAsync(() => cut.Instance.OnShortcutKey("ArrowRight", false, false, false, false, false, inGrid: true));
-
-        cut.WaitForAssertion(() => Assert.Equal(before + 1, ScrollCalls()), ChainTimeout);
-        Assert.Equal(10 * 60 + 15, LastScrollCall().Arguments[1]);
     }
 }

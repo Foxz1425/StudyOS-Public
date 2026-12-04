@@ -6,6 +6,8 @@
   "Stats": "Štatistiky",
   "Setup": "Nastavenia",
   "Planner": "Plánovač",
+  "StudyPlan": "Študijný plán",
+  "Coach": "AI kouč",
   "SearchLabel": "Hľadať",
   "SearchPlaceholder": "Hľadať kurzy, poznámky, sedenia…",
   "SearchCourses": "Kurzy",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Demo len na čítanie — zmeny sa po opätovnom načítaní vrátia",
   "NotFoundTitle": "Nenájdené",
   "NotFoundText": "Ľutujeme, na tejto adrese nič nie je.",
-  "SearchResultCount": "Výsledkov: {0}"
+  "SearchResultCount": "Výsledkov: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

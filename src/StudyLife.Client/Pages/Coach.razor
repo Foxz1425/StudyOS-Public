@@ -1,0 +1,76 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@page "/coach"
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.CoachText>
+
+@if (IsTextLoaded)
+{
+<PageTitle>@T.PageTitleTag</PageTitle>
+
+<div class="qf-coach-home">
+    <header class="qf-home-head">
+        <span class="qf-eyebrow">StudyOS</span>
+        <p class="qf-home-title" role="heading" aria-level="1">@T.CoachesHeading</p>
+        <p class="qf-home-sub">@T.CoachesSubtitle</p>
+    </header>
+
+    @if (_configured is false)
+    {
+        <div class="qf-task-card is-empty">
+            <div class="qf-task-eyebrow">@T.NotConfigured</div>
+            <p class="qf-task-hint">@T.ConfigureFirst</p>
+            <div class="qf-task-actions" style="margin-top:14px">
+                <a class="qf-btn qf-btn-primary" href="/coach/settings">@T.ConfigureNow</a>
+            </div>
+        </div>
+    }
+
+    @if (!_loaded)
+    {
+        <div class="qf-progress"><div class="qf-progress-label">@T.Loading</div></div>
+    }
+    else if (_error)
+    {
+        <div class="qf-task-card is-empty">
+            <div class="qf-task-eyebrow">@T.LoadError</div>
+            <div class="qf-task-actions" style="margin-top:14px">
+                <button type="button" class="qf-btn qf-btn-ghost" @onclick="LoadAsync">@T.RefreshButton</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <section class="qf-section" style="border-top:0;margin-top:6px;padding-top:0">
+            @foreach (var coach in _coaches)
+            {
+                <a class="qf-coach-card @(coach.Kind == "head" ? "is-head" : "")" href="@ThreadsUrl(coach.Id)">
+                    <span class="qf-coach-glyph" aria-hidden="true">@Glyph(coach.Id)</span>
+                    <span class="qf-coach-body">
+                        <span class="qf-coach-name">
+                            @coach.Name
+                            @if (RecentCount(coach.Id) > 0)
+                            {
+                                <span class="qf-chip">@RecentCount(coach.Id)</span>
+                            }
+                        </span>
+                        <span class="qf-coach-desc">@coach.Description</span>
+                        @if (RecentTitle(coach.Id) is { } last)
+                        {
+                            <span class="qf-coach-preview">@last</span>
+                        }
+                    </span>
+                    <span class="qf-coach-chev" aria-hidden="true">›</span>
+                </a>
+            }
+        </section>
+
+        <p class="qf-section-note" style="margin-top:18px">
+            <a href="/coach/settings">@T.SettingsLink</a>
+        </p>
+    }
+</div>
+}

@@ -69,5 +69,6 @@
   "UpNextMinutes": "one={0} Minute|other={0} Minuten",
   "TimerAnnounceFocus": "Fokus, Runde {0} von {1}",
   "TimerAnnounceFiveMinutes": "Noch 5 Minuten",
-  "TimerAnnounceOneMinute": "Noch 1 Minute"
+  "TimerAnnounceOneMinute": "Noch 1 Minute",
+  "AskCoach": "Ask subject coach"
 }

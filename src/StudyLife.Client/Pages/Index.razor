@@ -17,6 +17,10 @@
 {
 <PageTitle>@T.DashboardPageTitle</PageTitle>
 
+@* Quiet Focus home (phone): date, today's effective minutes, the current task, the day as a
+   timeline. On a desktop this block is display:none and the dashboard below is unchanged. *@
+<MobileTodayHome />
+
 <div class="dashboard">
     <div class="dash-header">
         <div class="dash-greeting">
@@ -45,6 +49,11 @@
             💾 @(_backupNeverDownloaded ? (T.BackupNeverDownloadedText ?? "") : string.Format(T.BackupStaleText ?? "", _daysSinceLastBackup)) <a href="/setup">@T.BackupDownloadLink</a>
         </div>
     }
+
+    @* V5.0: the one-step "today" card - current task, study timer, direct Netdisk resource. It sits
+       above the fixed-row dashboard grid (dashboard.css gives every card an explicit grid-row), so
+       it needs no row juggling there. *@
+    <DashboardTodayTaskCard />
 
     <div class="dash-grid">
         @if (_sessionsLoading)
@@ -113,7 +122,7 @@
                 {
                     <div class="course-pill" style="--c: @c.Color">
                         <span class="cp-icon">@c.Icon</span>
-                        <span class="cp-name">@c.Code</span>
+                        <span class="cp-name">@(string.IsNullOrWhiteSpace(c.Name) ? c.Code : c.Name)</span>
                         @if (_courseTags.TryGetValue(c.Id, out var tag) && !string.IsNullOrWhiteSpace(tag))
                         {
                             <span class="pill-tag">@tag</span>
@@ -159,7 +168,12 @@
             <!-- EctsEarned/EctsTotal/AverageGrade are ready as soon as the goals group (phase 3)
                  completes; ForecastText additionally guards phase 5 (achievements/heavy history) -
                  see the ForecastText property. -->
-            <DashboardProgressCard Label="@T.StudyProgress" EctsEarned="@_ectsEarned" EctsTotal="@_ectsTotal" EctsPercent="@_ectsPercent" AvgGradeWeightedLabel="@T.AvgGradeWeighted" AverageGradeLabel="@_averageGradeLabel" ForecastLabel="@T.ForecastLabel" ForecastText="@ForecastText" />
+            <!-- StudyOS: a high-school plan intentionally has 0 ECTS, so the university-credit
+                 progress card is hidden instead of showing a meaningless "0 / 0 ECTS". -->
+            @if (_ectsTotal > 0)
+            {
+                <DashboardProgressCard Label="@T.StudyProgress" EctsEarned="@_ectsEarned" EctsTotal="@_ectsTotal" EctsPercent="@_ectsPercent" AvgGradeWeightedLabel="@T.AvgGradeWeighted" AverageGradeLabel="@_averageGradeLabel" ForecastLabel="@T.ForecastLabel" ForecastText="@ForecastText" />
+            }
         }
 
         @if (_gradGoalVisible)

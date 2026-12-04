@@ -8,7 +8,7 @@ namespace StudyLife.Client.Tests;
 /// <summary>
 /// Texts that used to assume a platform: "allow them in Safari's settings" (also shown in Chrome)
 /// and "open /link in a browser" (the sign-in screen of every platform, the iOS app included, offers
-/// "Link a device with a code"). Read from the shipped tables, in all 26 languages.
+/// "Link a device with a code"). Read from the shipped tables, in all 27 languages.
 /// </summary>
 public class PlatformNeutralTextsTests
 {
@@ -18,7 +18,7 @@ public class PlatformNeutralTextsTests
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "StudyLife.sln"))) dir = dir.Parent;
         Assert.NotNull(dir);
         var files = Directory.GetFiles(Path.Combine(dir!.FullName, "src", "StudyLife.Client", "i18ntext"), $"{table}.*.json");
-        Assert.Equal(26, files.Length);
+        Assert.Equal(27, files.Length);
         foreach (var file in files)
         {
             var lang = Path.GetFileNameWithoutExtension(file).Split('.')[1];

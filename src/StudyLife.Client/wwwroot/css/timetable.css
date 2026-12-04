@@ -1,0 +1,647 @@
+/*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*/
+
+/* ============================================================================
+   V5.3 phone timetable (Personal School).
+
+   The phone gets its own layout instead of the compressed desktop time grid: a
+   chronological agenda for the selected day, a seven-day agenda for the week,
+   and the management actions one level down. Everything below is phone-only;
+   above 768px the existing calendar grid remains untouched.
+   ========================================================================== */
+
+@media (min-width: 769px) {
+    /* The phone shell is only rendered on a phone, but a stale bundle must not leak it. */
+    .cal-mobile { display: none; }
+}
+
+@media (max-width: 768px) {
+    /* The calendar shell is height-capped and does not scroll (base/responsive.css); the
+       agenda page fills the space below the app bar and scrolls its own list. */
+    .app-shell.page-calendar .calendar-page {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    /* The speed dial is shell chrome with the same "⋯" as the timetable's own management
+       entry; on this page it would duplicate the action and cover the last task. */
+    .app-shell.page-calendar .fab-dial { display: none; }
+
+    .cal-mobile {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        min-width: 0;
+    }
+
+    /* ── Header: title, day/week choice, management ─────────────────────── */
+    .cal-m-head {
+        flex: 0 0 auto;
+        padding: 2px 20px 0;
+    }
+
+    .cal-m-head-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 46px;
+    }
+
+    .cal-m-title {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--text);
+    }
+
+    .cal-m-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .cal-m-seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--bg3);
+    }
+
+    .cal-m-seg-opt {
+        min-height: 32px;
+        padding: 0 11px;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text2);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        line-height: 1;
+    }
+
+    .cal-m-seg-opt.is-active {
+        background: var(--bg2);
+        color: var(--text);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    .cal-m-more {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        margin-right: -8px;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text2);
+        font-size: 21px;
+        line-height: 1;
+    }
+
+    .cal-m-more:hover,
+    .cal-m-more:focus-visible { color: var(--text); }
+
+    /* ── Date bar (day: date + weekday; week: range) ────────────────────── */
+    .cal-m-datebar {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        align-items: center;
+        gap: 2px;
+        min-height: 44px;
+    }
+
+    .cal-m-nav {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text3);
+        font-size: 22px;
+        line-height: 1;
+    }
+
+    .cal-m-nav:hover,
+    .cal-m-nav:focus-visible {
+        color: var(--text);
+        background: var(--bg3);
+    }
+
+    .cal-m-dateblock {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 4px 10px;
+        min-width: 0;
+    }
+
+    .cal-m-date {
+        min-width: 0;
+        font-size: 17px;
+        line-height: 1.3;
+        font-weight: 600;
+        color: var(--text);
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .cal-mobile.is-week .cal-m-date {
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    .cal-m-today {
+        min-height: 34px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--bg2);
+        color: var(--brand-text);
+        font: inherit;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    /* ── Scrolling agenda body ──────────────────────────────────────────── */
+    .cal-mobile-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 0 20px calc(20px + var(--safe-bottom));
+        scroll-padding-bottom: calc(20px + var(--safe-bottom));
+    }
+
+    /* ── Search / subject filter (opened from the management sheet) ─────── */
+    .cal-m-filters {
+        margin-bottom: 12px;
+        padding: 4px 0 14px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .cal-m-filter-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .cal-m-filter-head > span {
+        font-size: 12.5px;
+        color: var(--text3);
+    }
+
+    .cal-m-filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .cal-m-filter-actions .qf-text-btn {
+        font-size: 12.5px;
+        color: var(--brand-text);
+    }
+
+    .cal-m-filters .cal-filter-row {
+        margin: 2px 0 0;
+        padding: 0;
+        gap: 8px;
+    }
+
+    .cal-m-filters .cal-filter-row .input {
+        width: 100%;
+        max-width: none;
+    }
+
+    .cal-m-filters .cal-filter-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+    }
+
+    .cal-m-filters .cal-filter-pills::-webkit-scrollbar { display: none; }
+
+    /* First load: quiet blocks where the tasks will appear (never "no tasks" for a second). */
+    .cal-m-skeleton {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        padding-top: 14px;
+    }
+
+    .cal-m-skeleton .sl-skeleton { min-height: 74px; border-radius: 16px; }
+
+    /* ── Day summary + agenda list ──────────────────────────────────────── */
+    .cal-m-summary {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 2px 10px;
+        font-size: 12.5px;
+        color: var(--text3);
+    }
+
+    .cal-m-summary span:first-child { color: var(--text2); }
+
+    .cal-m-list,
+    .cal-m-daytasks {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .cal-m-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    /* One task = time | subject/status + full title + minutes | chevron. The title is allowed to
+       wrap: a 20-minute task keeps exactly the same complete name as a 90-minute one. */
+    .cal-m-task {
+        display: grid;
+        grid-template-columns: minmax(42px, auto) minmax(0, 1fr) 14px;
+        align-items: start;
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--bg2);
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        transition: var(--transition);
+    }
+
+    .cal-m-task:hover { border-color: var(--border2); }
+    .cal-m-task:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+    .cal-m-task-time {
+        padding-top: 1px;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: var(--text2);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .cal-m-task-body {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .cal-m-task-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .cal-m-subject {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--text3);
+        font-size: 11.5px;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .cal-m-subject-dot {
+        flex: 0 0 auto;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--c, var(--text3));
+    }
+
+    .cal-m-task-state {
+        flex: 0 0 auto;
+        color: var(--text3);
+        font-size: 11.5px;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    .cal-m-task-title {
+        display: block;
+        color: var(--text);
+        font-size: 14.5px;
+        line-height: 1.4;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .cal-m-task-duration {
+        display: block;
+        color: var(--text3);
+        font-size: 11.5px;
+        line-height: 1.3;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .cal-m-chev {
+        align-self: center;
+        color: var(--text3);
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    /* Real state, never a decoration: done (completed), running (server anchor active),
+       partial (minutes recorded but not finished), past (slot over, no record). */
+    .cal-m-task.is-done .cal-m-task-state { color: var(--success); }
+    .cal-m-task.is-done .cal-m-task-title { color: var(--muted-text); }
+    .cal-m-task.is-running {
+        border-color: color-mix(in srgb, var(--brand-text) 45%, var(--border));
+    }
+    .cal-m-task.is-running .cal-m-task-state {
+        color: var(--brand-text);
+        font-weight: 600;
+    }
+    .cal-m-task.is-partial .cal-m-task-state { color: var(--warning); }
+    .cal-m-task.is-past .cal-m-task-state { color: var(--text3); }
+
+    /* ── Week agenda: seven day groups, never a seven-column grid ───────── */
+    .cal-m-week {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 12px;
+    }
+
+    .cal-m-daygroup {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--bg2);
+    }
+
+    .cal-m-daygroup.is-today {
+        border-color: color-mix(in srgb, var(--brand-text) 40%, var(--border));
+    }
+
+    .cal-m-dayhead {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+    }
+
+    /* An empty day keeps a single compact row, so the week stays scannable. */
+    .cal-m-dayhead:last-child { border-bottom: 0; }
+
+    .cal-m-daygroup.is-today .cal-m-dayhead-date { color: var(--brand-text); }
+
+    .cal-m-dayhead-date {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+    }
+
+    .cal-m-dayhead-meta {
+        margin-left: auto;
+        color: var(--text3);
+        font-size: 11.5px;
+        line-height: 1.3;
+        white-space: nowrap;
+    }
+
+    .cal-m-dayhead .cal-m-chev { font-size: 17px; }
+
+    .cal-m-task.is-compact {
+        grid-template-columns: minmax(40px, auto) minmax(0, 1fr);
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .cal-m-daytasks li + li .cal-m-task { border-top: 1px solid var(--border); }
+
+    .cal-m-task.is-compact .cal-m-task-title { font-size: 14px; }
+
+    /* ── Empty state ────────────────────────────────────────────────────── */
+    .cal-m-empty {
+        margin-top: 18px;
+        padding: 28px 20px;
+        border: 1px dashed var(--border2);
+        border-radius: 18px;
+        text-align: center;
+    }
+
+    .cal-m-empty-title {
+        margin: 0;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .cal-m-empty-hint {
+        margin: 8px 0 0;
+        color: var(--text3);
+        font-size: 12.5px;
+        line-height: 1.55;
+    }
+
+    /* ── Task detail sheet (native dialog, bottom-anchored) ─────────────── */
+    dialog.sl-modal:has(> .modal.cal-detail-modal),
+    dialog.sl-modal:has(> .modal.cal-manage-modal) {
+        width: 100%;
+        max-width: 100%;
+        margin: auto auto 0;
+    }
+
+    .cal-detail-modal,
+    .cal-manage-modal {
+        width: 100%;
+        max-width: 100%;
+        max-height: 88dvh;
+        border-right: 0;
+        border-bottom: 0;
+        border-left: 0;
+        border-radius: 22px 22px 0 0;
+    }
+
+    .cal-detail-modal .modal-body,
+    .cal-manage-modal .modal-body {
+        padding: 18px 20px;
+    }
+
+    .cal-detail-modal .modal-footer {
+        flex-wrap: wrap;
+        padding: 12px 20px calc(14px + var(--safe-bottom));
+    }
+
+    .cal-detail-modal .modal-footer .btn-secondary,
+    .cal-detail-modal .modal-footer .btn-primary {
+        flex: 1 1 auto;
+        min-height: 44px;
+    }
+
+    .cal-manage-modal .modal-header { padding-bottom: 0.9rem; }
+
+    .cal-detail-eyebrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .cal-detail-subject {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--text2);
+        font-size: 12.5px;
+    }
+
+    .cal-detail-state {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 0 10px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--text3);
+        font-size: 11.5px;
+        white-space: nowrap;
+    }
+
+    .cal-detail-state.is-done {
+        color: var(--success);
+        border-color: color-mix(in srgb, var(--success) 42%, transparent);
+    }
+
+    .cal-detail-state.is-running {
+        color: var(--brand-text);
+        border-color: color-mix(in srgb, var(--brand-text) 42%, transparent);
+    }
+
+    .cal-detail-state.is-partial {
+        color: var(--warning);
+        border-color: color-mix(in srgb, var(--warning) 42%, transparent);
+    }
+
+    .cal-detail-title {
+        margin: 10px 0 6px;
+        color: var(--text);
+        font-size: 19px;
+        line-height: 1.4;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .cal-detail-when {
+        margin: 0;
+        color: var(--text3);
+        font-size: 12.5px;
+        line-height: 1.5;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .cal-detail-facts {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 14px 0 0;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+    }
+
+    .cal-detail-facts > div {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .cal-detail-facts dt {
+        color: var(--text3);
+        font-size: 12px;
+        line-height: 1.55;
+    }
+
+    .cal-detail-facts dd {
+        margin: 0;
+        color: var(--text);
+        font-size: 14px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+    }
+
+    .cal-detail-note {
+        margin: 14px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        color: var(--text2);
+        font-size: 13px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+    }
+
+    /* ── Management sheet ───────────────────────────────────────────────── */
+    .cal-manage-hint {
+        margin: 0 0 6px;
+        color: var(--text3);
+        font-size: 12.5px;
+        line-height: 1.55;
+    }
+
+    .cal-manage-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .cal-manage-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        min-height: 54px;
+        padding: 0 2px;
+        border-bottom: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        font-size: 15px;
+        text-align: left;
+    }
+
+    .cal-manage-row:last-child { border-bottom: 0; }
+    .cal-manage-row:hover { color: var(--brand-text); }
+    .cal-manage-row .cal-m-chev { font-size: 17px; }
+}

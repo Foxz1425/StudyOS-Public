@@ -1,4 +1,4 @@
-﻿<!--
+<!--
   SPDX-FileCopyrightText: 2026 Lukas Körber
   SPDX-License-Identifier: AGPL-3.0-only
 -->
@@ -122,6 +122,18 @@
          ".en"/".de" in the file name is a language code of OUR table, not a .NET resource culture
          (MSBuild would otherwise route each file into a satellite assembly). -->
     <EmbeddedResource Include="Texts\ServerText.*.json" LogicalName="StudyLife.Server.Texts.%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- StudyOS import contract: the embedded demo planning seed and the demo plan document
+         it was built from. Every value in them is fictional (see docs/DEMO-DATA.md), so an
+         import needs no external path and a build always ships one reviewed, self-consistent
+         dataset instead of a client-supplied document. -->
+    <EmbeddedResource Include="Gaokao\studyos-demo-seed.json" LogicalName="StudyLife.Server.Gaokao.studyos-demo-seed.json" />
+    <EmbeddedResource Include="Gaokao\studyos-demo-plan.md" LogicalName="StudyLife.Server.Gaokao.studyos-demo-plan.md" />
+    <!-- Demo launch data: the 31 concrete first-week tasks plus the resource locators
+         (subject/course/filename index) that the launch importer binds into real tasks.
+         Embedded for the same reason as the seed. -->
+    <EmbeddedResource Include="Gaokao\studyos-demo-plan-v5.json" LogicalName="StudyLife.Server.Gaokao.studyos-demo-plan-v5.json" />
   </ItemGroup>
   <ItemGroup>
     <!-- Exposes BackgroundTaskService's internal-marked Run*Async methods to tests

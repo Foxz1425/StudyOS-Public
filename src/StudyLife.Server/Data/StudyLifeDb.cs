@@ -55,6 +55,30 @@ public class StudyLifeDb : DbContext
     public DbSet<CustomCourseEntity> CustomCourses => Set<CustomCourseEntity>();
     public DbSet<SessionTemplateEntity> SessionTemplates => Set<SessionTemplateEntity>();
     public DbSet<CourseResourceEntity> CourseResources => Set<CourseResourceEntity>();
+    public DbSet<PlanProfileEntity> PlanProfiles => Set<PlanProfileEntity>();
+    public DbSet<PlanPhaseEntity> PlanPhases => Set<PlanPhaseEntity>();
+    public DbSet<PlanWeekEntity> PlanWeeks => Set<PlanWeekEntity>();
+    public DbSet<PlanGoalEntity> PlanGoals => Set<PlanGoalEntity>();
+    public DbSet<PlanSubjectEntity> PlanSubjects => Set<PlanSubjectEntity>();
+    public DbSet<PlanCurriculumItemEntity> PlanCurriculumItems => Set<PlanCurriculumItemEntity>();
+    public DbSet<PlanTimetableEntity> PlanTimetables => Set<PlanTimetableEntity>();
+    public DbSet<PlanTimetableSlotEntity> PlanTimetableSlots => Set<PlanTimetableSlotEntity>();
+    public DbSet<PlanImportEntity> PlanImports => Set<PlanImportEntity>();
+    public DbSet<MasteryRecordEntity> MasteryRecords => Set<MasteryRecordEntity>();
+    public DbSet<ExamResultEntity> ExamResults => Set<ExamResultEntity>();
+    public DbSet<LessonProgressEntity> LessonProgress => Set<LessonProgressEntity>();
+    public DbSet<AiEndpointEntity> AiEndpoints => Set<AiEndpointEntity>();
+    public DbSet<AiChangeSetEntity> AiChangeSets => Set<AiChangeSetEntity>();
+    // V5.0 launch layer: the first-week tasks and their cloud (Baidu Netdisk) resource index.
+    public DbSet<PlanResourceRootEntity> PlanResourceRoots => Set<PlanResourceRootEntity>();
+    public DbSet<PlanResourceAssetEntity> PlanResourceAssets => Set<PlanResourceAssetEntity>();
+    public DbSet<PlanLaunchTaskEntity> PlanLaunchTasks => Set<PlanLaunchTaskEntity>();
+    public DbSet<PlanTaskAssetEntity> PlanTaskAssets => Set<PlanTaskAssetEntity>();
+    public DbSet<PlanDayStateEntity> PlanDayStates => Set<PlanDayStateEntity>();
+    // V5.3 AI teaching core: seven-role conversations, raw transcript, structured summaries.
+    public DbSet<AiCoachSessionEntity> AiCoachSessions => Set<AiCoachSessionEntity>();
+    public DbSet<AiCoachMessageEntity> AiCoachMessages => Set<AiCoachMessageEntity>();
+    public DbSet<AiTeachingSummaryEntity> AiTeachingSummaries => Set<AiTeachingSummaryEntity>();
 
     // SQLite stores DateTime as plain ISO-8601 text and ignores DateTimeKind entirely -
     // Npgsql, on the other hand, is strict (throws on write/read if Kind doesn't match the
@@ -240,6 +264,69 @@ public class StudyLifeDb : DbContext
         modelBuilder.Entity<CustomCourseEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<SessionTemplateEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<CourseResourceEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        // StudyOS long-term study plan (Gaokao 2027) and its AI change log: every table is
+        // user-owned like the rows above.
+        modelBuilder.Entity<PlanProfileEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanPhaseEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanWeekEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanGoalEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanSubjectEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanCurriculumItemEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanTimetableEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanTimetableSlotEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanImportEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<MasteryRecordEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<ExamResultEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<LessonProgressEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<AiEndpointEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<AiChangeSetEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        // V5.0 launch layer - user-owned like the plan tables above.
+        modelBuilder.Entity<PlanResourceRootEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanResourceAssetEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanLaunchTaskEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanTaskAssetEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanDayStateEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        // V5.3 AI teaching core - user-owned conversations and summaries.
+        modelBuilder.Entity<AiCoachSessionEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<AiCoachMessageEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<AiTeachingSummaryEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+
+        // One active plan per user (same shape as the per-user unique rows above): importing a
+        // new version keeps the old profile row as history but only one may be active.
+        modelBuilder.Entity<PlanProfileEntity>().HasIndex(p => new { p.AuthUserId, p.Status });
+        modelBuilder.Entity<PlanProfileEntity>().HasIndex(p => new { p.AuthUserId, p.SeedHash });
+        modelBuilder.Entity<PlanPhaseEntity>().HasIndex(p => new { p.AuthUserId, p.PlanProfileId, p.Order });
+        modelBuilder.Entity<PlanWeekEntity>().HasIndex(w => new { w.AuthUserId, w.PlanProfileId, w.Order });
+        modelBuilder.Entity<PlanGoalEntity>().HasIndex(g => new { g.AuthUserId, g.PlanWeekId, g.CourseId }).IsUnique();
+        modelBuilder.Entity<PlanSubjectEntity>().HasIndex(s => new { s.AuthUserId, s.PlanProfileId, s.CourseId }).IsUnique();
+        modelBuilder.Entity<PlanCurriculumItemEntity>().HasIndex(c => new { c.AuthUserId, c.PlanProfileId, c.ExternalId });
+        modelBuilder.Entity<PlanTimetableEntity>().HasIndex(t => new { t.AuthUserId, t.PlanProfileId });
+        modelBuilder.Entity<PlanTimetableSlotEntity>().HasIndex(s => new { s.AuthUserId, s.PlanTimetableId, s.Order });
+        // Same duplicate-import protection as a unique request id: a second import of the exact
+        // same seed version for the same user cannot create a second row (and therefore cannot
+        // duplicate tasks), even if two requests race.
+        modelBuilder.Entity<PlanImportEntity>().HasIndex(i => new { i.AuthUserId, i.SeedHash }).IsUnique();
+        modelBuilder.Entity<MasteryRecordEntity>().HasIndex(m => new { m.AuthUserId, m.CourseId, m.Topic }).IsUnique();
+        modelBuilder.Entity<ExamResultEntity>().HasIndex(e => new { e.AuthUserId, e.ExamDate });
+        modelBuilder.Entity<LessonProgressEntity>().HasIndex(l => new { l.AuthUserId, l.CourseId, l.CurriculumItemId });
+        modelBuilder.Entity<AiEndpointEntity>().HasIndex(e => e.AuthUserId).IsUnique();
+        modelBuilder.Entity<AiChangeSetEntity>().HasIndex(c => new { c.AuthUserId, c.Status, c.CreatedAt });
+        // V5.0 launch layer: stable seed keys are the idempotency anchors, exactly like
+        // PlanImport.SeedHash above - two concurrent imports cannot duplicate a task or asset.
+        modelBuilder.Entity<PlanResourceRootEntity>().HasIndex(r => new { r.AuthUserId, r.Key }).IsUnique();
+        modelBuilder.Entity<PlanResourceAssetEntity>().HasIndex(a => new { a.AuthUserId, a.Key }).IsUnique();
+        modelBuilder.Entity<PlanLaunchTaskEntity>().HasIndex(t => new { t.AuthUserId, t.TaskKey }).IsUnique();
+        modelBuilder.Entity<PlanLaunchTaskEntity>().HasIndex(t => new { t.AuthUserId, t.SessionId });
+        modelBuilder.Entity<PlanTaskAssetEntity>().HasIndex(l => new { l.AuthUserId, l.TaskKey, l.AssetKey, l.Role }).IsUnique();
+        modelBuilder.Entity<PlanDayStateEntity>().HasIndex(d => new { d.AuthUserId, d.Date }).IsUnique();
+        // V5.3 AI teaching core: one transcript, one summary per session+task; the session list
+        // reads by user+role+recency, and a client retry id cannot duplicate a message.
+        modelBuilder.Entity<AiCoachSessionEntity>().HasIndex(s => new { s.AuthUserId, s.RoleId, s.LastMessageAt });
+        modelBuilder.Entity<AiCoachSessionEntity>().HasIndex(s => new { s.AuthUserId, s.ArchivedAt });
+        modelBuilder.Entity<AiCoachMessageEntity>().HasIndex(m => new { m.AuthUserId, m.AiCoachSessionId, m.Sequence }).IsUnique();
+        modelBuilder.Entity<AiCoachMessageEntity>().HasIndex(m => new { m.AuthUserId, m.AiCoachSessionId, m.ClientMessageId }).IsUnique();
+        modelBuilder.Entity<AiTeachingSummaryEntity>().HasIndex(s => new { s.AuthUserId, s.IdempotencyKey }).IsUnique();
+        modelBuilder.Entity<AiTeachingSummaryEntity>().HasIndex(s => new { s.AuthUserId, s.SubjectId, s.CreatedAt });
 
         // PasskeyCredentialEntity, AuthSessionEntity, and RecoveryCodeEntity deliberately get
         // NO query filter: login/session validation necessarily run BEFORE a user

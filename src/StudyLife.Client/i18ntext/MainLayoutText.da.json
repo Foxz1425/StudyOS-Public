@@ -6,6 +6,8 @@
   "Stats": "Statistik",
   "Setup": "Opsætning",
   "Planner": "Planlægger",
+  "StudyPlan": "Studieplan",
+  "Coach": "AI-coach",
   "SearchLabel": "Søg",
   "SearchPlaceholder": "Søg i kurser, noter, sessioner…",
   "SearchCourses": "Kurser",
@@ -40,5 +42,11 @@
   "DemoBadgeTitle": "Skrivebeskyttet demo — ændringer nulstilles ved genindlæsning",
   "NotFoundTitle": "Ikke fundet",
   "NotFoundText": "Beklager, der er intet på denne adresse.",
-  "SearchResultCount": "Resultater: {0}"
+  "SearchResultCount": "Resultater: {0}",
+  "TabToday": "Today",
+  "TabCalendar": "Calendar",
+  "TabProgress": "Progress",
+  "TabCoach": "Coach",
+  "TodayPage": "Today's page",
+  "Prepare": "Resource prep"
 }

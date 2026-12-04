@@ -85,16 +85,8 @@ internal sealed class GoneEndpoint : IDisposable
 
     public GoneEndpoint()
     {
-        int port;
-        using (var probe = new TcpListener(IPAddress.Loopback, 0))
-        {
-            probe.Start();
-            port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        }
-        Url = $"http://127.0.0.1:{port}/";
-        _listener = new HttpListener();
-        _listener.Prefixes.Add(Url);
-        _listener.Start();
+        _listener = LoopbackHttp.Bind(out var prefix);
+        Url = prefix;
         _ = ServeLoopAsync();
     }
 

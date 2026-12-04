@@ -1,0 +1,176 @@
+@*
+  SPDX-FileCopyrightText: 2026 Lukas Körber
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@page "/coach/{CoachKey}/{ThreadId:int}"
+@using StudyLife.Client.Components.Coach
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@inherits LocalizedComponentBase<I18nText.CoachText>
+
+@if (IsTextLoaded)
+{
+<PageTitle>@(_session?.Title ?? _coachName)</PageTitle>
+
+<div class="qf-chat-page">
+    <header class="qf-chat-head">
+        <a class="qf-back" href="@ThreadsUrl">← @_coachName</a>
+        <span class="qf-chat-head-space" aria-hidden="true"></span>
+        @if (_session is { Archived: false })
+        {
+            <button type="button" class="qf-text-btn" @onclick="ArchiveAsync">@T.ArchiveButton</button>
+        }
+    </header>
+
+    @if (!_loaded)
+    {
+        <div class="qf-chat-scroll"><div class="qf-progress"><div class="qf-progress-label">@T.LoadingThread</div></div></div>
+    }
+    else if (_error || _session is null)
+    {
+        <div class="qf-chat-scroll">
+            <div class="qf-task-card is-empty">
+                <div class="qf-task-eyebrow">@T.ThreadLoadError</div>
+                <div class="qf-task-actions" style="margin-top:14px">
+                    <button type="button" class="qf-btn qf-btn-ghost" @onclick="LoadAsync">@T.RefreshButton</button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="qf-chat-scroll" id="qf-chat-scroll">
+            @if (_session.Archived)
+            {
+                <div class="qf-chat-notice is-error">@T.ArchivedNotice</div>
+            }
+
+            @if (_hasMore)
+            {
+                <button type="button" class="qf-btn qf-btn-ghost qf-btn-block" @onclick="LoadOlderAsync" disabled="@_loadingOlder">
+                    @(_loadingOlder ? "…" : T.LoadOlder)
+                </button>
+            }
+
+            @if (_messages.Count == 0)
+            {
+                <div class="qf-chat-empty">
+                    <p class="qf-eyebrow">@_coachName</p>
+                    <p>@T.EmptyCoachHint</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var message in _messages)
+                {
+                    <div class="qf-msg @(message.Author == "user" ? "is-user" : "is-assistant")">
+                        <div class="qf-msg-body">@message.Content</div>
+                        <div class="qf-msg-time">@LocalDate.Time(message.CreatedAt)</div>
+                        @if (message.Author == "user" && message.Status == "failed")
+                        {
+                            <div class="qf-chat-notice is-error">
+                                @T.MessageFailed
+                                <button type="button" class="qf-text-btn" @onclick="() => RetryAsync(message)" disabled="@_sending">@T.RetryButton</button>
+                            </div>
+                        }
+                        else if (message.Author == "user" && message.Status == "processing")
+                        {
+                            <div class="qf-chat-notice">@T.MessageProcessing</div>
+                        }
+                    </div>
+                }
+            }
+
+            @if (_sending)
+            {
+                <div class="qf-msg is-assistant is-typing">
+                    <div class="qf-msg-body">@T.Thinking</div>
+                </div>
+            }
+
+            @if (_proposal is not null)
+            {
+                <CoachProposalCard Proposal="@_proposal" />
+            }
+
+            @if (_notice is not null)
+            {
+                <div class="qf-chat-notice @(_noticeIsError ? "is-error" : "")">@_notice</div>
+            }
+
+            @if (_summary is not null)
+            {
+                <div class="qf-task-card">
+                    <div class="qf-task-eyebrow">@T.SummaryTitle</div>
+                    <p class="qf-steps-note">
+                        @T.SummaryFeedback：@FeedbackText(_summary.StudentFeedback)
+                    </p>
+                    @if (_summary.AiWeakPoints.Count > 0)
+                    {
+                        <p class="qf-steps-note">@T.SummaryWeakPoints：@string.Join("；", _summary.AiWeakPoints)</p>
+                    }
+                    @if (_summary.AiRecommendations.Count > 0)
+                    {
+                        <p class="qf-steps-note">@T.SummaryRecommendations：@string.Join("；", _summary.AiRecommendations)</p>
+                    }
+                    @if (_summary.Source == "fallback")
+                    {
+                        <p class="qf-steps-note">@T.SummaryFallback</p>
+                    }
+                </div>
+            }
+
+            @if (_showFinish)
+            {
+                <div class="qf-task-card">
+                    <div class="qf-task-eyebrow">@T.FinishTitle</div>
+                    <div class="qf-feedback-row">
+                        <button type="button" class="qf-btn qf-btn-ghost" @onclick="() => FinishAsync(AiTeachingFeedback.Mastered)" disabled="@_finishing">@T.FeedbackMastered</button>
+                        <button type="button" class="qf-btn qf-btn-ghost" @onclick="() => FinishAsync(AiTeachingFeedback.Shaky)" disabled="@_finishing">@T.FeedbackShaky</button>
+                        <button type="button" class="qf-btn qf-btn-ghost" @onclick="() => FinishAsync(AiTeachingFeedback.NotUnderstood)" disabled="@_finishing">@T.FeedbackNotUnderstood</button>
+                    </div>
+                    <textarea class="qf-feedback-note" rows="2" @bind="_feedbackNote" placeholder="@T.FeedbackNotePlaceholder" disabled="@_finishing"></textarea>
+                    <button type="button" class="qf-text-btn" @onclick="() => _showFinish = false">@T.Cancel</button>
+                </div>
+            }
+
+            @if (_contextTruncated)
+            {
+                <div class="qf-chat-notice">@T.HistoryTruncated</div>
+            }
+        </div>
+
+        @if (CanSend)
+        {
+            <div class="qf-chat-composer">
+                @if (IsHead)
+                {
+                    <label class="qf-chat-toggle">
+                        <input type="checkbox" @bind="_requestSchedule" />
+                        <span>@T.RequestScheduleLabel</span>
+                    </label>
+                }
+                @if (!_finishing && !_showFinish)
+                {
+                    <button type="button" class="qf-text-btn" @onclick="() => _showFinish = true">@T.FinishButton</button>
+                }
+                <div class="qf-chat-input-row">
+                    <textarea @bind="_draft" @bind:event="oninput" placeholder="@T.ChatInputHint"
+                              rows="2" disabled="@_sending"
+                              @onkeydown="OnComposerKeyDown"></textarea>
+                    <button type="button" class="qf-btn qf-btn-primary" @onclick="SendAsync"
+                            disabled="@(_sending || string.IsNullOrWhiteSpace(_draft))">
+                        @(_sending ? "…" : T.SendButton)
+                    </button>
+                </div>
+                @if (_notice is not null && _noticeIsError)
+                {
+                    <p class="qf-chat-hint">
+                        <a href="/coach/settings">@T.SettingsLink</a>
+                    </p>
+                }
+            </div>
+        }
+    }
+</div>
+}

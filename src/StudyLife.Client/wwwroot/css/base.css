@@ -112,8 +112,10 @@
        Android Chrome's "Auto Dark Theme" force-inverts page colors at the rendering layer
        for any site that doesn't declare it, completely ignoring the data-theme CSS below. */
     color-scheme: dark light;
-    --font: 'DM Sans', sans-serif;
-    --font-mono: 'DM Mono', monospace;
+    /* Latin from the bundled faces, CJK from the device: a Chinese page must not wait for a
+       web font that does not even contain the glyphs (Quiet Focus uses the system CJK face). */
+    --font: 'DM Sans', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+    --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
     /* === Colour tokens ===
        This file is the only place that holds colour values. Components reference the role tokens
@@ -149,36 +151,48 @@
        Wrapped (year in review) slides sit on decorative gradients in both themes:
          --wrapped-scrim           the dark layer between gradient and text
          --on-wrapped              the text colour on it, >= 4.5:1 on every gradient stop */
-    --bg: #0e0e0f;
-    --bg2: #161618;
-    --bg3: #1e1e21;
-    --border: rgba(255,255,255,0.07);
-    --border2: rgba(255,255,255,0.12);
-    --text: #e8e6e0;
-    --text2: #9d9b93;
-    --text3: #8a8883; /* 4.7:1 on --bg3, WCAG AA (was #6b6965, 3.3:1) */
+    --bg: #161918;
+    --bg2: #222624;
+    --bg3: #1c211f;
+    --border: #353c36;
+    --border2: #454e46;
+    --text: #eceee8;
+    --text2: #a8b2aa;
+    --text3: #9ba69e; /* >= 4.5:1 on --bg3, WCAG AA */
     --success: #00b894;
     --success-bg: rgba(0,184,148,0.12);
     --warning: #fdcb6e;
     --warning-bg: rgba(253,203,110,0.14);
-    --danger: #ea705b;
+    --danger: #eb7864;
     --danger-bg: rgba(234,112,91,0.12);
-    --control-border: #727277;
+    --control-border: #77857c;
     --focus-ring: var(--text);
     --muted-text: var(--text2);
     --disabled-text: var(--text3);
+    /* Quiet Focus product identity. Deliberately NOT derived from the user accent preset: the
+       deep forest surface, the thin ring and the tab bar are the same on every install, while
+       the accent stays the personal colour of charts, course tints and highlights. */
+    --brand: #2d473a;
+    --brand-hover: #355b45;
+    --on-brand: #eef1e9;
+    --on-brand-accent: #b6ceb8;
+    --brand-card: #2d473a;
+    --brand-text: #b6ceb8;
+    --brand-soft: color-mix(in srgb, #b6ceb8 16%, transparent);
+    --ring-track: #353c36;
+    --ring-fill: #b6ceb8;
     /* Course tint per theme and contrast mode: the highest whole percent at which --text (every line on a
        tinted item is --text) stays >= 4.5:1 (7:1 under Increase Contrast) on every course colour and
        surface. --tint-muted is half of it, capped so the muted name (--muted-text = --text2) still passes
        on it. check-contrast.py computes both and fails when a value here is not it. */
     --tint-dark: 32%;
-    --tint-muted-dark: 9%;
-    --tint-light: 44%;
-    --tint-muted-light: 11%;
+    --tint-muted-dark: 13%;
+    --tint-light: 39%;
+    --tint-muted-light: 5%;
     --tint-more-dark: 19%;
     --tint-muted-more-dark: 9%;
-    --tint-more-light: 29%;
-    --tint-muted-more-light: 14%;
+    --tint-more-light: 23%;
+    --tint-muted-more-light: 11%;
     --tint: var(--tint-dark);
     --tint-muted: var(--tint-muted-dark);
     --tint-more: var(--tint-more-dark);
@@ -203,6 +217,10 @@
     --focus-r: #E17055;
     --focus-b: #74B9FF;
     --radius: 12px;
+    /* Quiet Focus layout scale: cards are quieter with a larger radius, controls stay tight. */
+    --radius-card: 20px;
+    --radius-btn: 14px;
+    --space-page: 20px;
     --sidebar-w: 200px;
     --transition: 0.2s ease;
     /* MainPage.xaml no longer reserves native safe-area insets (SafeAreaEdges="None") - the
@@ -220,21 +238,30 @@
 @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
         color-scheme: light;
-        --bg: #f4f2ee;
+        --bg: #f5f5f0;
         --bg2: #ffffff;
-        --bg3: #ebe8e2;
-        --border: rgba(0,0,0,0.06);
-        --border2: rgba(0,0,0,0.12);
-        --text: #1a1916;
-        --text2: #5a5752;
-        --text3: #6a6863; /* 4.5:1 on --bg3, WCAG AA (was #9a9892, 2.5:1) */
+        --bg3: #ecede5;
+        --border: #e3e7df;
+        --border2: #d2d8cd;
+        --text: #202c26;
+        --text2: #5b665e;
+        --text3: #626c65; /* >= 4.5:1 on --bg3, WCAG AA */
         --success: #006954;
         --success-bg: rgba(0,184,148,0.14);
         --warning: #75581f;
         --warning-bg: rgba(225,169,60,0.22);
         --danger: #a03d2c;
         --danger-bg: rgba(231,76,60,0.12);
-        --control-border: #7d7b76;
+        --control-border: #7a857c;
+        --brand: #284536;
+        --brand-hover: #355b45;
+        --on-brand: #f2f4ee;
+        --on-brand-accent: #cfe3cf;
+        --brand-card: #284536;
+        --brand-text: #34503f;
+        --brand-soft: color-mix(in srgb, #284536 8%, transparent);
+        --ring-track: #e3e7df;
+        --ring-fill: #284536;
         --accent2: var(--accent2-l);
         --accent-text: var(--accent-text-l);
         --tint: var(--tint-light);
@@ -246,21 +273,30 @@
 
 :root[data-theme="light"] {
     color-scheme: light;
-    --bg: #f4f2ee;
+    --bg: #f5f5f0;
     --bg2: #ffffff;
-    --bg3: #ebe8e2;
-    --border: rgba(0,0,0,0.06);
-    --border2: rgba(0,0,0,0.12);
-    --text: #1a1916;
-    --text2: #5a5752;
-    --text3: #6a6863; /* 4.5:1 on --bg3, WCAG AA (was #9a9892, 2.5:1) */
+    --bg3: #ecede5;
+    --border: #e3e7df;
+    --border2: #d2d8cd;
+    --text: #202c26;
+    --text2: #5b665e;
+    --text3: #626c65; /* >= 4.5:1 on --bg3, WCAG AA */
     --success: #006954;
     --success-bg: rgba(0,184,148,0.14);
     --warning: #75581f;
     --warning-bg: rgba(225,169,60,0.22);
     --danger: #a03d2c;
     --danger-bg: rgba(231,76,60,0.12);
-    --control-border: #7d7b76;
+    --control-border: #7a857c;
+    --brand: #284536;
+    --brand-hover: #355b45;
+    --on-brand: #f2f4ee;
+    --on-brand-accent: #cfe3cf;
+    --brand-card: #284536;
+    --brand-text: #34503f;
+    --brand-soft: color-mix(in srgb, #284536 8%, transparent);
+    --ring-track: #e3e7df;
+    --ring-fill: #284536;
     --accent2: var(--accent2-l);
     --accent-text: var(--accent-text-l);
     --tint: var(--tint-light);
@@ -281,12 +317,12 @@
    for solid fills with text on them, and --on-accent, the white text on it); --accent2 (hover/secondary tone) and --accent-text (the accent as text) come as a
    dark and a light value and the theme blocks above pick one. Applied via wwwroot/js/accent.js
    (AppStateService). --accent-fill is the preset hue darkened just enough for white text (4.5:1). */
-:root[data-accent="blue"] { --accent: #4C86E0; --on-accent: #ffffff; --accent-fill: #4275C3; --accent2-d: #92B5EC; --accent2-l: #2261C3; --accent-text-d: #4E87E0; --accent-text-l: #3B67AC; }
-:root[data-accent="green"] { --accent: #3C8F40; --on-accent: #ffffff; --accent-fill: #37843B; --accent2-d: #60BC65; --accent2-l: #275D29; --accent-text-d: #4A974D; --accent-text-l: #317534; }
-:root[data-accent="purple"] { --accent: #7B5EEA; --on-accent: #ffffff; --accent-fill: #7A5DE8; --accent2-d: #B6A6F3; --accent2-l: #471FE2; --accent-text-d: #8D75ED; --accent-text-l: #6B52CC; }
-:root[data-accent="red"] { --accent: #E5484D; --on-accent: #ffffff; --accent-fill: #D04246; --accent2-d: #EF8F92; --accent2-l: #C91D22; --accent-text-d: #E75559; --accent-text-l: #B73A3E; }
-:root[data-accent="teal"] { --accent: #178783; --on-accent: #ffffff; --accent-fill: #16827E; --accent2-d: #23CDC7; --accent2-l: #0D4A48; --accent-text-d: #339592; --accent-text-l: #14736F; }
-:root[data-accent="amber"] { --accent: #A66E10; --on-accent: #ffffff; --accent-fill: #9F6A0F; --accent2-d: #E99E1E; --accent2-l: #65430A; --accent-text-d: #B07E2A; --accent-text-l: #8B5C0D; }
+:root[data-accent="blue"] { --accent: #4C86E0; --on-accent: #ffffff; --accent-fill: #4275C3; --accent2-d: #92B5EC; --accent2-l: #2261C3; --accent-text-d: #568ce1; --accent-text-l: #3B67AC; }
+:root[data-accent="green"] { --accent: #3C8F40; --on-accent: #ffffff; --accent-fill: #37843B; --accent2-d: #60BC65; --accent2-l: #275D29; --accent-text-d: #539c56; --accent-text-l: #317534; }
+:root[data-accent="purple"] { --accent: #7B5EEA; --on-accent: #ffffff; --accent-fill: #7A5DE8; --accent2-d: #B6A6F3; --accent2-l: #471FE2; --accent-text-d: #927bee; --accent-text-l: #6B52CC; }
+:root[data-accent="red"] { --accent: #E5484D; --on-accent: #ffffff; --accent-fill: #D04246; --accent2-d: #EF8F92; --accent2-l: #C91D22; --accent-text-d: #e85f63; --accent-text-l: #B73A3E; }
+:root[data-accent="teal"] { --accent: #178783; --on-accent: #ffffff; --accent-fill: #16827E; --accent2-d: #23CDC7; --accent2-l: #0D4A48; --accent-text-d: #3c9a97; --accent-text-l: #14736F; }
+:root[data-accent="amber"] { --accent: #A66E10; --on-accent: #ffffff; --accent-fill: #9F6A0F; --accent2-d: #E99E1E; --accent2-l: #65430A; --accent-text-d: #b48434; --accent-text-l: #8B5C0D; }
 
 /* Increase Contrast (iOS/macOS accessibility setting, also Windows contrast preferences exposed
    as prefers-contrast): text steps collapse to the primary colour, borders and the control
@@ -380,12 +416,12 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
     align-items: center;
     justify-content: center;
     font-family: 'DM Sans', sans-serif;
-    background: #0e0e0f;
-    color: #e8e6e0;
+    background: #161918;
+    color: #eceee8;
 }
 .boot-screen-inner { text-align: center; }
-.boot-screen-mark { font-size: 2rem; margin-bottom: 1rem; color: #CC785C; }
-.boot-screen-text { font-size: 0.875rem; color: #8a8883; letter-spacing: 0.05em; }
+.boot-screen-mark { font-size: 2rem; margin-bottom: 1rem; color: #b6ceb8; }
+.boot-screen-text { font-size: 0.875rem; color: #9ba69e; letter-spacing: 0.05em; }
 
 /* === App Shell === */
 .app-shell {
