@@ -4,6 +4,7 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using StudyLife.Server.Data;
+using StudyLife.Server.Gaokao.CoreOnly.Feedback;
 
 namespace StudyLife.Server.Gaokao;
 
@@ -90,7 +91,7 @@ public static class AiPlanWeekPlanner
     {
         var from = fromDate.Date;
         var to = from.AddDays(Math.Clamp(days, 1, 14));
-        var policy = EffectivePlanPolicy.Current;
+        var policy = await EffectivePlanPolicy.LoadForUserAsync(db, userId, ct);
 
         var sessionRows = await db.Sessions.AsNoTracking()
             .Where(s => s.AuthUserId == userId && s.StartTime >= from && s.StartTime < to)
@@ -109,6 +110,22 @@ public static class AiPlanWeekPlanner
                 .Select(t => t.SessionId!.Value)
                 .ToListAsync(ct))
             .ToHashSet();
+        // D7: D5 feedback rows are part of the same real-week picture (explicit minutes,
+        // completion and self reports), keyed by the original lesson id and overlaid on the
+        // legacy task view for the same session without double counting.
+        var lessonIds = sessionIds.Select(id => "s:" + id.ToString(CultureInfo.InvariantCulture)).ToList();
+        var feedbackRows = lessonIds.Count == 0
+            ? []
+            : await db.CoreOnlyFeedbackRecords.AsNoTracking()
+                .Where(r => r.AuthUserId == userId && lessonIds.Contains(r.LessonId))
+                .ToListAsync(ct);
+        var feedbackBySession = new Dictionary<int, CoreOnlyFeedbackRecordEntity>();
+        foreach (var row in feedbackRows)
+        {
+            if (row.LessonId.StartsWith("s:", StringComparison.Ordinal)
+                && int.TryParse(row.LessonId.AsSpan(2), NumberStyles.None, CultureInfo.InvariantCulture, out var sid))
+                feedbackBySession[sid] = row;
+        }
         var modes = (await db.PlanDayStates.AsNoTracking()
                 .Where(d => d.AuthUserId == userId && d.Date >= from && d.Date < to)
                 .ToListAsync(ct))
@@ -121,7 +138,8 @@ public static class AiPlanWeekPlanner
             var mode = modes.GetValueOrDefault(day) ?? "";
             var slots = sessionRows
                 .Where(s => s.StartTime.Date == day)
-                .Select(s => ToSlot(s, taskBySession.GetValueOrDefault(s.Id), timerSessionIds.Contains(s.Id), policy))
+                .Select(s => ToSlot(s, taskBySession.GetValueOrDefault(s.Id), timerSessionIds.Contains(s.Id), policy,
+                    feedbackBySession.GetValueOrDefault(s.Id)))
                 .ToList();
             result.Add(new AiPlanDay(day, mode, policy.BudgetForDate(day, mode), slots));
         }
@@ -129,22 +147,22 @@ public static class AiPlanWeekPlanner
     }
 
     private static AiPlanSlot ToSlot(
-        StudySessionEntity session, PlanLaunchTaskEntity? task, bool hasTimer, EffectivePlanPolicy policy)
+        StudySessionEntity session, PlanLaunchTaskEntity? task, bool hasTimer, EffectivePlanPolicy policy,
+        CoreOnlyFeedbackRecordEntity? feedback)
     {
         var subjectId = task?.SubjectId
                         ?? policy.SubjectIdForCourseName(session.CourseName)
                         ?? AiLabels.SubjectIdForName(session.CourseName)
                         ?? "";
         var appGenerated = task is not null && IsAppGeneratedTaskKey(task.TaskKey);
-        var hasRecord = task is not null
-                        && (task.ActualMinutes is not null || task.CompletedAt is not null
-                            || task.CorrectCount is not null || task.RawScore is not null);
+        var hasRecord = feedback is not null || LegacyFeedbackEvidence.HasLegacyRecord(task, session);
         var startedTimer = hasTimer || task is { } started
                            && (started.RunStartedAt is not null || started.AccumulatedSeconds > 0);
+        var completed = session.IsCompleted || feedback?.Completed == true;
         string reason;
         if (task is null) reason = "手工安排的课表任务，不由 AI 自动调整";
         else if (!appGenerated) reason = "不是应用生成的任务，不由 AI 自动调整";
-        else if (session.IsCompleted) reason = "已完成";
+        else if (completed) reason = "已完成";
         else if (hasRecord) reason = "已有真实学习记录";
         else if (startedTimer) reason = "已经开始计时";
         else reason = "";
@@ -158,21 +176,21 @@ public static class AiPlanWeekPlanner
             session.StartTime,
             session.EndTime,
             (int)(session.EndTime - session.StartTime).TotalMinutes,
-            session.IsCompleted,
+            completed,
             hasRecord,
             startedTimer,
-            task?.ActualMinutes,
-            task?.CorrectCount,
-            task?.TotalCount,
-            task?.RawScore,
-            task?.Blocker ?? "",
-            task?.SelfFeedback ?? "",
-            task?.SelfNote ?? "",
+            feedback?.ActualMinutes ?? task?.ActualMinutes,
+            feedback?.CorrectCount ?? task?.CorrectCount,
+            feedback?.TotalCount ?? task?.TotalCount,
+            feedback?.RawScore ?? task?.RawScore,
+            feedback?.Blocker ?? task?.Blocker ?? "",
+            !string.IsNullOrWhiteSpace(feedback?.SelfFeedback) ? feedback!.SelfFeedback : task?.SelfFeedback ?? "",
+            feedback?.SelfNote ?? task?.SelfNote ?? "",
             task?.TaskType ?? "",
             task?.Instructions ?? "",
             task?.CompletionEvidence ?? "",
             task?.AnswerUnlockedAt is not null,
-            task?.VideoResumeSeconds,
+            feedback?.VideoResumeSeconds ?? task?.VideoResumeSeconds,
             task is not null && appGenerated && reason.Length == 0,
             reason);
     }

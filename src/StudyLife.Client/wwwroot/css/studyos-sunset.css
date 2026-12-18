@@ -1,0 +1,233 @@
+/*
+  SPDX-FileCopyrightText: 2026 StudyOS contributors
+  SPDX-License-Identifier: AGPL-3.0-only
+
+  StudyOS · 放学｜落日 (Design handoff "StudyOS-Sunset").
+  Only the after-school state of the Today page is added here: the existing page chrome
+  (brand/date row, reminder entry, bottom dock, system status bar) and every other classroom
+  scene stay owned by studyos-final.css / ui-final.css. Colours are the finalized day (纸白)
+  and night (夜航) tokens from the handoff; the paper + soft radial already come from the
+  shared .sf-backdrop (--suf-back).
+*/
+
+:root {
+    --suf-sunset-glow-0: rgba(246, 138, 65, 0.30);
+    --suf-sunset-glow-1: rgba(255, 173, 96, 0.18);
+    --suf-sunset-glow-2: rgba(246, 163, 106, 0);
+    --suf-sunset-sun-0: #ea8955;
+    --suf-sunset-sun-1: #c04b2e;
+    --suf-sunset-sun-2: #aa3625;
+    --suf-sunset-btn-fill: linear-gradient(165deg,
+        rgba(255, 255, 255, 0.93) 0%,
+        rgba(255, 253, 248, 0.8463) 22%,
+        rgba(250, 247, 239, 0.8556) 75%,
+        rgba(249, 246, 240, 0.9021) 100%);
+    --suf-sunset-btn-rim: linear-gradient(168deg,
+        rgba(255, 255, 255, 1) 0%,
+        rgba(255, 255, 255, 0.4) 24%,
+        rgba(255, 255, 255, 0.31) 76%,
+        rgba(255, 255, 255, 1) 100%);
+    --suf-sunset-btn-solid: #faf7ef;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --suf-sunset-glow-0: rgba(235, 151, 73, 0.34);
+        --suf-sunset-glow-1: rgba(216, 130, 71, 0.15);
+        --suf-sunset-glow-2: rgba(220, 128, 55, 0);
+        --suf-sunset-sun-0: #ffe4ad;
+        --suf-sunset-sun-1: #e5a368;
+        --suf-sunset-sun-2: #d79057;
+        --suf-sunset-btn-fill: linear-gradient(165deg,
+            rgba(72, 67, 61, 0.93) 0%,
+            rgba(41, 39, 35, 0.8463) 22%,
+            rgba(41, 39, 35, 0.8556) 75%,
+            rgba(48, 46, 41, 0.9021) 100%);
+        --suf-sunset-btn-rim: linear-gradient(168deg,
+            rgba(255, 255, 255, 0.41) 0%,
+            rgba(255, 255, 255, 0.08) 24%,
+            rgba(255, 255, 255, 0.06) 76%,
+            rgba(255, 255, 255, 0.28) 100%);
+        --suf-sunset-btn-solid: #292723;
+    }
+}
+
+:root[data-theme="dark"] {
+    --suf-sunset-glow-0: rgba(235, 151, 73, 0.34);
+    --suf-sunset-glow-1: rgba(216, 130, 71, 0.15);
+    --suf-sunset-glow-2: rgba(220, 128, 55, 0);
+    --suf-sunset-sun-0: #ffe4ad;
+    --suf-sunset-sun-1: #e5a368;
+    --suf-sunset-sun-2: #d79057;
+    --suf-sunset-btn-fill: linear-gradient(165deg,
+        rgba(72, 67, 61, 0.93) 0%,
+        rgba(41, 39, 35, 0.8463) 22%,
+        rgba(41, 39, 35, 0.8556) 75%,
+        rgba(48, 46, 41, 0.9021) 100%);
+    --suf-sunset-btn-rim: linear-gradient(168deg,
+        rgba(255, 255, 255, 0.41) 0%,
+        rgba(255, 255, 255, 0.08) 24%,
+        rgba(255, 255, 255, 0.06) 76%,
+        rgba(255, 255, 255, 0.28) 100%);
+    --suf-sunset-btn-solid: #292723;
+}
+
+/* ── State swap: only the direct children of .sf-home are the live classroom. The 0-360 ms
+   prior snapshot is a cloned overlay inside .sf-prior and keeps its original styling. ── */
+.sf-experience .sf-sunset,
+.sf-experience .sf-sunset-canvas { display: none; }
+
+.sf-experience[data-sf-state="afterSchool"] .sf-home > .sf-header,
+.sf-experience[data-sf-state="afterSchool"] .sf-home > .sf-task,
+.sf-experience[data-sf-state="afterSchool"] .sf-home > .sf-foot,
+.sf-experience[data-sf-state="afterSchool"] .sf-home > .sf-strings,
+.sf-experience[data-sf-state="afterSchool"] .sf-stage > .sf-countdown { display: none !important; }
+
+.sf-experience[data-sf-state="afterSchool"] .sf-home > .sf-sunset { display: block; }
+.sf-experience[data-sf-state="afterSchool"] .sf-home > .sf-sunset-canvas { display: block; }
+
+.sf-sunset-canvas {
+    position: absolute;
+    left: 0;
+    top: calc(200px * var(--sf-sy));
+    width: 100%;
+    height: calc(460px * var(--sf-sy));
+    z-index: 0;
+    pointer-events: none;
+}
+
+.sf-sunset {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    color: var(--suf-ink);
+    font-family: var(--suf-font-sans);
+}
+
+.sf-sunset__arrival {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.sf-sunset__title {
+    position: absolute;
+    left: 50%;
+    top: calc(217px * var(--sf-sy));
+    margin: 0;
+    padding: 0 0 0 calc(10px * var(--sf-s));
+    transform: translate(-50%, -50%);
+    color: var(--suf-ink);
+    font-family: var(--suf-font-serif);
+    font-size: calc(59px * var(--sf-s));
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: calc(10px * var(--sf-s));
+    white-space: nowrap;
+}
+
+.sf-sunset__sub {
+    position: absolute;
+    left: 50%;
+    top: calc(286px * var(--sf-sy));
+    margin: 0;
+    padding: 0 0 0 calc(1.6px * var(--sf-s));
+    transform: translate(-50%, -50%);
+    color: var(--suf-secondary);
+    font-family: var(--suf-font-sans);
+    font-size: calc(16px * var(--sf-s));
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: calc(1.6px * var(--sf-s));
+    white-space: nowrap;
+}
+
+.sf-sunset__after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.sf-experience .sf-sunset-link {
+    position: absolute;
+    left: 50%;
+    top: calc(627px * var(--sf-sy));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: calc(182px * var(--sf-s));
+    min-width: 0;
+    height: max(44px, calc(52px * var(--sf-s)));
+    margin: 0;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    border: 1.1px solid transparent;
+    border-radius: 999px;
+    background: var(--suf-sunset-btn-fill) padding-box, var(--suf-sunset-btn-rim) border-box;
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+    backdrop-filter: blur(14px) saturate(1.05);
+    color: var(--suf-ink);
+    font-family: var(--suf-font-sans);
+    font-size: calc(15px * var(--sf-s));
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.sf-experience .sf-sunset-link:active { filter: brightness(0.96); }
+.sf-experience .sf-sunset-link:focus-visible {
+    outline: 2px solid var(--suf-main-string);
+    outline-offset: 3px;
+}
+.sf-sunset-link__bars,
+.sf-sunset-link__chev { display: inline-flex; flex: none; align-items: center; justify-content: center; }
+.sf-sunset-link__bars {
+    width: calc(17px * var(--sf-s));
+    height: calc(17px * var(--sf-s));
+    margin-right: calc(11.5px * var(--sf-s));
+    color: var(--suf-main-string);
+}
+.sf-sunset-link__chev {
+    width: calc(15px * var(--sf-s));
+    height: calc(15px * var(--sf-s));
+    margin-left: calc(8.5px * var(--sf-s));
+    color: var(--suf-secondary);
+}
+.sf-sunset-link__bars svg,
+.sf-sunset-link__chev svg { display: block; width: 100%; height: 100%; }
+.sf-sunset-link__label { display: inline-block; }
+
+/* The disposable snapshot of the real last classroom frame (0-360 ms fade out). */
+.sf-prior {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    transform-origin: 50% 30%;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .sf-experience .sf-sunset-link {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--suf-sunset-btn-solid);
+    }
+}
+
+@media (prefers-contrast: more) {
+    .sf-experience .sf-sunset-link { border-color: var(--suf-ink); }
+}
+
+/* Reduced motion never starts the timeline (the controller paints the final frame directly);
+   this also makes any accidental CSS motion instant. */
+@media (prefers-reduced-motion: reduce) {
+    .sf-sunset__arrival,
+    .sf-sunset__after,
+    .sf-prior { transition: none !important; animation: none !important; }
+}

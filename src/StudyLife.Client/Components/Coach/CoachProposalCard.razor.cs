@@ -22,11 +22,16 @@ public partial class CoachProposalCard : LocalizedComponentBase<I18nText.CoachTe
     [Inject]
     private HttpClient Http { get; set; } = default!;
 
+    [Inject]
+    private AppStateService State { get; set; } = default!;
+
     private bool _confirmShortWeek;
     private bool _applying;
     private bool _rollingBack;
     private bool _proposalApplied;
     private bool _proposalRolledBack;
+    private bool _isDraft;
+    private bool _isSuperseded;
     private string? _actionMessage;
     private bool _actionIsError;
     private ScheduleProposalDto? _lastProposal;
@@ -39,8 +44,10 @@ public partial class CoachProposalCard : LocalizedComponentBase<I18nText.CoachTe
         if (ReferenceEquals(Proposal, _lastProposal)) return;
         _lastProposal = Proposal;
         _confirmShortWeek = false;
-        _proposalApplied = false;
-        _proposalRolledBack = false;
+        _proposalApplied = string.Equals(Proposal?.Status, "applied", StringComparison.Ordinal);
+        _proposalRolledBack = string.Equals(Proposal?.Status, "rolled_back", StringComparison.Ordinal);
+        _isDraft = string.Equals(Proposal?.Status, "draft", StringComparison.Ordinal);
+        _isSuperseded = string.Equals(Proposal?.Status, "superseded", StringComparison.Ordinal);
         _actionMessage = null;
         _actionIsError = false;
     }
@@ -61,6 +68,11 @@ public partial class CoachProposalCard : LocalizedComponentBase<I18nText.CoachTe
             if (response.IsSuccessStatusCode)
             {
                 var result = await response.Content.ReadFromJsonAsync<ScheduleApplyResultDto>();
+                if (Proposal is not null) Proposal.Status = "applied";
+                _isDraft = false;
+                // Only show success once the shared sessions cache has actually refreshed, so a
+                // tap on the calendar immediately afterwards can never open the pre-apply list.
+                await State.RefreshSessionsFromServerAsync();
                 _proposalApplied = true;
                 _actionMessage = $"{T.ProposalApplied} ({result?.AppliedCount ?? 0})";
                 _actionIsError = false;
@@ -94,6 +106,9 @@ public partial class CoachProposalCard : LocalizedComponentBase<I18nText.CoachTe
             if (response.IsSuccessStatusCode)
             {
                 var result = await response.Content.ReadFromJsonAsync<ScheduleRollbackResultDto>();
+                if (Proposal is not null) Proposal.Status = "rolled_back";
+                _isDraft = false;
+                await State.RefreshSessionsFromServerAsync();
                 _proposalRolledBack = true;
                 _actionMessage = $"{T.ProposalRolledBack} ({result?.RemovedCount ?? 0})"
                                  + (result is { KeptReasons.Count: > 0 }

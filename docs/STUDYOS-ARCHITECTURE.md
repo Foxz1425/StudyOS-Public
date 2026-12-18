@@ -1,122 +1,46 @@
-# StudyOS 架构说明
+# StudyOS 现行架构（v5.3.17 Sunset）
 
-本文只描述 StudyOS 在 StudyAtrium 之上新增的那一层。上游自身的日历、计时器、笔记、统计、认证与推送架构见 [ARCHITECTURE.md](ARCHITECTURE.md)。
+本文描述公开版本当前代码。更细的上游架构和历史设计见 [ARCHITECTURE.md](ARCHITECTURE.md)；接口语义见 [INTERFACES.md](INTERFACES.md)。
 
-## 1. 设计约束
+## 1. 系统边界
 
-StudyOS 的代码几乎都能追溯到几条约束，阅读源码时先记住它们：
+- **服务端**：ASP.NET Core / .NET 10，EF Core + SQLite（保留 PostgreSQL 支持）。`Gaokao` 是学习计划与学习执行领域层。
+- **Web 客户端**：Blazor WebAssembly PWA；桌面与手机共享组件。手机上用“今日 / 课表 / 记录”三入口与“更多”。
+- **Android**：`android/StudyOS-TWA` 是 Java WebView 壳，`android/core-only-d4` 是纯 Java 的提醒同步与校验核心。默认服务器地址为空占位，由使用者在首次启动或构建时配置自己的 HTTPS origin。
+- **数据**：内置的 `studyos-demo-*.json|md` 是虚构演示数据；真实数据只在使用者自己的部署中。
 
-1. **计划不等于完成。** 计划里的章节、看过的视频、AI 的推荐都不是完成证据。完成需要本人确认；掌握度只来自独立检测（L0–L4）。
-2. **AI 只建议。** 任何排课、改课都先进入预览，由本人确认后才在单个事务中写入，并且可以撤销；撤销不删除真实学习记录。
-3. **资料入口要诚实。** 资料可以"未绑定"、"仅文件夹入口"、"已绑定"；界面必须如实展示，不允许生成猜测的链接。
-4. **换计划不改代码。** 科目结构、阶段、目标分、首周任务、资料目录与执行策略都在计划文档里，代码只负责解释它。
-5. **安静的界面。** 不为装饰新增数据模型，不做积分、勋章、排行榜。
+## 2. 计划、作息与课堂状态
 
-## 2. 模块与数据
+- `EffectivePlanPolicy` 是生效政策的单一来源。v5.3.14 起执行固定七节作息：10:00–18:00，每节 50 分钟；正常日 350 分钟、每周 2450 分钟；午休 13:00–14:00。
+- 每天六科各至少一节，余下一节按当前反馈动态给数学、物理或化学；不写死固定科目顺序。
+- `CoreOnlyReminderSnapshotService` 从真实的 `Sessions`、`PlanLaunchTasks`、成功自动排课覆盖、政策午休和生效教师生成课堂状态。状态包括 `BeforeClass`、`InClass`、`WrapUp`、`Break`、`LunchBreak`、`Preparation`、`AfterSchool`、`NoClass`、`Unknown`。
+- `AfterSchool` 只在一个完整教学日有课、且当日最后一节有效课程的 `EndsAt` 已过时成立；它不写死 18:00。`DismissalAt` 仅用于提醒配置。
+- 教师只有在状态为 `verified` 时才作为确认教师返回；其余仅返回 `TeacherCandidate` / `TeacherStatus`。未命中政策的课程才回退旧 `PlanSubjects`。
 
-新增的 API 分为四组：
+## 3. 自动排课与反馈
 
-| API | 职责 |
-| --- | --- |
-| `/api/studyplan/*` | 计划导入、计划总览、成绩、掌握度、首周任务导入、今日与周视图、资料绑定、计时与记录 |
-| `/api/ai/*` | 七位教练的会话、消息、摘要、设置与连接测试 |
-| `/api/ai/teaching/*` | 教学会话、学科上下文、结束摘要 |
-| `/api/studyplan/import/*` | 计划种子预览与写入 |
+- `PlanAutoScheduleService` 与 `PlanAutoScheduleHostedService` 在用户明确开启后，启动时补跑、每日 05:00（Asia/Shanghai）检查，维护今天至未来 14 天；不一次写满全年，也不调用 AI。
+- 确定性排课遵守固定七节课节、六科覆盖、日／周容量与未完成任务的顺延规则；已完成、已开始计时、有真实反馈、手工安排或已确认任务受保护。
+- AI 的排课建议经过校验、预览、确认后在一个事务内应用，并可撤销。普通 AI 建议不会自动排课或写掌握度。
+- D5 统一反馈以 `CoreOnlyFeedbackRecords` / `CoreOnlyFeedbackSubmissions` 为准；旧 `PlanLaunchTasks` 的反馈只读回退。同一课次只计一次，草稿绑定原课次，跨课不会丢回原课。
 
-核心服务都在 `src/StudyLife.Server/Gaokao/`：
+## 4. 课堂呈现与 Sunset
 
-| 服务 | 作用 |
-| --- | --- |
-| `StudyPlanService` | 把种子映射为计划实体；总览、成绩、掌握度、课表模板 |
-| `StudyLaunchService` | 把计划文档的首周 31 条任务写成真实会话与任务行；幂等 |
-| `StudyResourceService` | 资料根目录、资料、绑定状态与"资料准备"视图 |
-| `EffectivePlanPolicy` | **唯一**解释计划文档的地方：时间窗、每日预算、各科老师、滚动专题 |
-| `AiCoachService` | 总教练的会话与排课提案 |
-| `AiTeachingService` | 六位学科老师的教学会话 |
-| `AiTeachingContextBuilder` / `AiLearnerSnapshot` | 分层拼接上下文与六科学习档案 |
-| `AiScheduleValidator` | 确定性的排课校验：容量、冲突、顺延、重复、受保护任务 |
-| `AiUserFacingText` | 清洗内部字段、任务编号与资料编号，避免泄漏到学生界面 |
+- 客户端使用单例 `ClassroomClockStore` 与单一 `ClassroomExperience`，让今日与课表共享状态，不在切换视图时重置时钟。
+- 六科画布共用几何构建器；八弦、时间点、书页／铃铛／茶杯按真实学科和当前状态绘制。动效由真实过渡触发，在终态、隐藏、后台与“减少动态”时停止 rAF；倒计时更新只在显示文本改变时写 DOM。
+- Sunset 在真实最后一节课结束边界从当前末帧播放一次落日转场，约 2.8 秒后停止并保持静态；刷新、重进、后台恢复或减少动态时直接进入终态，不重播。主题有纸白朱砂（日间）与暖黑淡金（夜航）两套。
+- 页面、详情、提醒条与拖拽交互动效使用可打断的 Web Animations / FLIP 与明确的状态收尾；没有在空闲页面维持逐帧 Java 或浏览器动画循环。
 
-计划相关的表（前缀 `Plan*`）：
+## 5. 提醒与 Android
 
-- `PlanProfiles` / `PlanPhases` / `PlanWeeks` / `PlanSubjects` / `PlanGoals` / `PlanCurriculumItems`：计划的冻结结构。
-- `PlanImports`：一次导入的来源哈希、版本、状态与摘要；同一哈希重复导入不会重复写行。
-- `PlanLaunchTasks` / `PlanTaskAssets`：首周任务及其资料引用。
-- `PlanResourceRoots` / `PlanResourceAssets`：资料根目录与资料；绑定状态单独记录。
-- `PlanDayStates`：某天的降档/休息模式。
-- `MasteryRecords` / `ExamResults`：掌握度与考试成绩；原始分、赋分、排名分列。
-- `AiChangeSets`：AI 变更集的预览、应用与撤销记录。
+- 服务端提供提醒快照；Web 只做设置、同步与状态显示。Android 用 AlarmManager、通知通道和设备后台任务负责投递。
+- 三种提醒模式：居家（录音铃声）、图书馆（无声，按事件短震或仅通知）、静默（仅视觉通知）。模式与通道偏好保存在设备本地；切换不重排课程或重复注册提醒。
+- D4 `ReminderWebBridge` 只接受当前配置 origin 的主框架消息，消息有类型、大小与白名单校验；设备凭据由 Android Keystore 保护。
+- Android 首次启动显示服务器地址页面，仅接受 HTTPS origin。修改地址会清理旧地址的原生计划、闹钟、凭据与 WebView 存储。深链 host 在构建时通过 Gradle `manifestPlaceholders` 写入；运行时地址修改不会重写 Manifest。
 
-## 3. 计划文档的生命周期
+## 6. 安全与数据
 
-```
-JSON 文档（嵌入资源）
-  → 解析为 LaunchPlanDocument / GaokaoSeedDocument
-  → 纯函数校验（GaokaoSeedValidator / LaunchSeedValidator）：不碰数据库、不读时钟
-  → 预览：将创建什么、哈希、冲突、校验问题
-  → 用户确认
-  → 单事务写入 Plan* 表
-```
-
-两个关键点：
-
-- **哈希幂等**：种子哈希是文档字节的 SHA-256；同一版本重复导入返回 `noop`，不会复制任务。
-- **预览即合同**：预览展示的计数（6 科 / 5 阶段 / 13 周 / 78 目标 / 31 任务）与最终写入一致；有 `error` 时导入被阻止。
-
-`EffectivePlanPolicy` 在进程内只解析一次文档，之后所有时间窗、预算、老师与专题查询都走它，避免课表、校验器和教练各读一份配置。
-
-## 4. 今日执行闭环
-
-1. 计划导入后，`PlanLaunchTasks` 是首周任务的稳定来源。
-2. `/today` 把当天的任务、资料入口、剩余分钟与状态组合成一个页面；开始学习会创建/复用计时状态。
-3. 结束时写入实际分钟、独立题正确数、卡点与自述反馈。**计划行与真实记录分表存放**，前者不会被后者覆盖。
-4. 到期未开始的任务可以顺延；已开始、已完成、已计时、手工调整的任务被标记为受保护，AI 与导入都不能修改。
-
-## 5. 资料模型
-
-资料根目录（`PlanResourceRoots`）代表"某一科的某个资料文件夹"，资料（`PlanResourceAssets`）挂在根目录下。绑定状态有三种：
-
-- `unbound`：没有地址；界面显示"待绑定"。
-- 根目录绑定：资料继承文件夹入口，但**不等于**其中某个文件已验证；界面必须同时给出要找的文件名。
-- 单独绑定：资料有自己的文件链接。
-
-校验器禁止文档声称"已验证"；导入时不会生成任何链接。资料准备视图按"今天 / 下一个学习日"合并去重，并区分"可直接打开""仅文件夹入口""作答后解锁"。
-
-## 6. AI 教练
-
-七位教练共享一套服务商配置（地址、模型、Key），但拥有独立的角色提示、上下文与对话记录：
-
-```
-总教练 · 语文 · 数学 · 英语 · 物理 · 化学 · 生物
-```
-
-请求路径：
-
-```
-会话请求
-  → 角色提示（AiCoachRoleCatalog）
-  → 分层上下文（AiTeachingContextBuilder：计划、学习档案、日历、资料、记录、反馈）
-  → 确定性预算裁剪（超长时按优先级删除，而不是截断 JSON）
-  → OpenAI 兼容服务
-  → 输出清洗（AiUserFacingText）
-  → 若含排课：AiScheduleValidator 校验 → 预览 → 用户确认 → 单事务写入 → 可撤销
-```
-
-- **上下文预算**：普通对话与排课请求使用不同预算；长会话在结束时才生成一次结构化摘要，不给每条消息增加一次调用。
-- **排课校验**：单次时长、时间窗、当天容量、整周预算、重复内容、受保护任务、跨日历冲突都在服务端确定性判断，不依赖模型自觉。
-- **不写掌握度**：教练可以引用成绩与检测记录，但不能写入掌握度，也不能把"学生说掌握了"当成掌握。
-- **离线可用**：未配置 Key 或服务不可用时，计划、资料、记录与统计不受影响。
-
-## 7. 测试策略
-
-- **纯函数校验**：种子与计划文档的校验器可以在没有 Web 主机的情况下直接测试。
-- **端点级**：`CustomWebApplicationFactory` 使用真实 HTTP 栈与隔离数据库，覆盖导入、重复导入、资料绑定、排课应用/撤销。
-- **AI 路径**：用假的 OpenAI Provider 捕获请求体，断言提示中包含真实数据、不泄漏内部字段、不把建议写成已写入。
-- **界面**：bUnit 覆盖客户端组件；i18n 表有独立的一致性检查。
-- **数量**：本公开版本的四个测试工程共 4,536 项测试，详见 README 的"工程与质量"。
-
-## 8. 与上游的边界
-
-- StudyOS 不改上游的认证、日历、计时、笔记与推送核心，只在其上增加计划与 AI 层。
-- 上游的命名空间、数据库迁移与部分界面字符串仍保留 `StudyAtrium` / `StudyLife` 名称；这是有意的兼容边界，不影响功能。
-- 计划文档格式（`studyos.gaokao_planning_seed` / `studyos.study-plan-patch.v5`）由本分支维护，不属于上游 API 合同。
+- 认证沿用上游的多用户模型：通行密钥或用户名密码；会话仅存于浏览器本地并由请求头携带。登录页、备份与数据库恢复等敏感入口沿用上游保护。
+- AI API Key 由服务端加密存储，仅回显末位；服务端不会把用户 Key 写入日志或返回客户端。没有 Key 时除 AI 外的核心学习流程仍可运行。
+- 备份、导出与恢复属于上游通用能力；自托管者应使用独立的服务器目录保存 SQLite、备份与密钥，不要提交到 Git。
+- 公开仓库的 CI 只做构建、四套 .NET 测试与两项文本一致性检查；JavaScript 与 Android JVM 测试可在本地按 README 命令运行。

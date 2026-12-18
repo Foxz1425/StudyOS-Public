@@ -43,13 +43,14 @@
   "ProposalDiscard": "丢弃",
   "ProposalApplied": "已加入课表。",
   "ProposalRolledBack": "已从课表移除。",
+  "ProposalDiscarded": "此建议已作废，不再采用。",
   "ProposalKept": "以下任务已有真实学习记录，予以保留：",
   "ProposalInvalid": "不可用",
   "ProposalConflicts": "冲突",
   "ProposalWarnings": "提醒",
   "AcceptanceLabel": "验收",
   "ProposalNoValid": "没有任何一条通过校验，无法写入。",
-  "ProposalReviewNote": "请先逐条检查。只有合法条目会被写入，且在同一事务中完成。",
+  "ProposalReviewNote": "请先逐条检查。只有全部条目通过校验才会在同一事务中写入；有一条不合法就不会写入任何任务。",
   "MasteryHeading": "掌握度建议",
   "MasteryNote": "教练不会自行记录掌握度。以下只是根据你提供的独立检测证据给出的建议，请到备考方案页面确认后记录。",
   "HistoryHeading": "最近的建议",
@@ -110,5 +111,6 @@
   "ProposalReason": "原因",
   "ProposalBeforeAfter": "调整前后",
   "ProposalDayLoadHeading": "调整后每天的学习总量",
-  "ProposalDayLoad": "{0}（{1}）：已排 {2} + 本次 {3} = {4}/{5} 分钟，剩余 {6} 分钟"
+  "ProposalDayLoad": "{0}（{1}）：已排 {2} + 本次 {3} = {4}/{5} 分钟，剩余 {6} 分钟",
+  "ProposalSuperseded": "此排课草稿已被新的自动排课安排替代，不会再写入；历史仍可查看。"
 }

@@ -95,7 +95,7 @@
         }
         <p class="coach-note">@T.ProposalReviewNote</p>
         <div class="coach-actions">
-            @if (!_proposalApplied && !_proposalRolledBack)
+            @if (_isDraft && !_proposalApplied && !_proposalRolledBack)
             {
                 <button class="btn-primary" @onclick="ApplyAsync" disabled="@(_applying || !proposal.CanApply || (proposal.RequiresBudgetConfirmation && !_confirmShortWeek))">
                     @(_applying ? "…" : T.ProposalApply)
@@ -109,13 +109,29 @@
             }
             <button class="btn-secondary" @onclick="Discard">@T.ProposalDiscard</button>
         </div>
-        @if (!proposal.CanApply)
+        @if (proposal.Status == "discarded")
+        {
+            <div class="coach-status error">@T.ProposalDiscarded</div>
+        }
+        else if (_isDraft && !proposal.CanApply)
         {
             <div class="coach-status error">@T.ProposalNoValid</div>
+        }
+        else if (_isSuperseded)
+        {
+            <div class="coach-status warn">@T.ProposalSuperseded</div>
         }
         @if (_actionMessage is not null)
         {
             <div class="coach-status @(_actionIsError ? "error" : "ok")" style="white-space:pre-wrap">@_actionMessage</div>
+        }
+        else if (_proposalApplied)
+        {
+            <div class="coach-status ok">@T.ProposalApplied</div>
+        }
+        else if (_proposalRolledBack)
+        {
+            <div class="coach-status ok">@T.ProposalRolledBack</div>
         }
     </div>
 }

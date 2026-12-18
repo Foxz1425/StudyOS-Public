@@ -3,9 +3,11 @@
 
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using StudyLife.Server.Data;
+using StudyLife.Server.Gaokao.CoreOnly.Feedback;
 using StudyLife.Shared;
 
 namespace StudyLife.Server.Gaokao;
@@ -33,6 +35,7 @@ namespace StudyLife.Server.Gaokao;
 public sealed class AiTeachingContextBuilder(
     StudyLifeDb db,
     IStudyResourceService resources,
+    UnifiedFeedbackService unifiedFeedback,
     IOptions<AiContextOptions> options)
 {
     private static readonly JsonSerializerOptions Json = new()
@@ -53,7 +56,7 @@ public sealed class AiTeachingContextBuilder(
         CancellationToken ct)
     {
         var opts = options.Value;
-        var policy = EffectivePlanPolicy.Current;
+        var policy = await EffectivePlanPolicy.LoadForUserAsync(db, userId, ct);
         var snapshot = await AiLearnerSnapshot.LoadAsync(db, userId, ct);
         var today = snapshot.Today;
         var now = DateTime.Now;
@@ -83,6 +86,14 @@ public sealed class AiTeachingContextBuilder(
             task = await db.PlanLaunchTasks.AsNoTracking()
                 .FirstOrDefaultAsync(t => t.AuthUserId == userId && t.SessionId == calendarId, ct);
         }
+        // D7: the task slice reads the unified view for the original lesson (D5 record with
+        // legacy fallback when D5 has not made a duration decision). The legacy row stays the
+        // source only when no D5 record exists.
+        FeedbackLessonView? taskFeedbackView = calendarSession is null
+            ? null
+            : await unifiedFeedback.GetLessonAsync(
+                userId, "s:" + calendarSession.Id.ToString(CultureInfo.InvariantCulture), ct);
+        var taskFeedback = taskFeedbackView?.Record;
         var taskSubjectId = task?.SubjectId ?? (calendarSession is null ? "" : policy.SubjectIdForCourseName(calendarSession.CourseName) ?? "");
         var subjectScopeId = role.Kind == "subject" ? role.SubjectId : taskSubjectId;
         var taskCourseName = calendarSession?.CourseName ?? (task is null ? "" : EffectivePlanPolicy.CourseNameFor(task.SubjectId));
@@ -100,39 +111,9 @@ public sealed class AiTeachingContextBuilder(
         var taskAssetByKey = taskAssetRows.ToDictionary(a => a.Key, StringComparer.Ordinal);
 
         // ── role-specific data ─────────────────────────────────────────────
-        var subjectRecords = new List<object>();
-        if (subjectScopeId.Length > 0)
-        {
-            var recordTasks = await db.PlanLaunchTasks.AsNoTracking()
-                .Where(t => t.AuthUserId == userId && t.SubjectId == subjectScopeId
-                            && (t.ActualMinutes != null || t.CompletedAt != null || t.Blocker != null
-                                || t.SelfFeedback != ""))
-                .OrderByDescending(t => t.UpdatedAt).Take(8).ToListAsync(ct);
-            var recordSessionIds = recordTasks.Where(t => t.SessionId != null).Select(t => t.SessionId!.Value).ToList();
-            var recordSessions = recordSessionIds.Count == 0
-                ? new Dictionary<int, StudySessionEntity>()
-                : await db.Sessions.AsNoTracking()
-                    .Where(s => s.AuthUserId == userId && recordSessionIds.Contains(s.Id))
-                    .ToDictionaryAsync(s => s.Id, ct);
-            foreach (var record in recordTasks)
-            {
-                if (record.SessionId is not int rid || !recordSessions.TryGetValue(rid, out var rs)) continue;
-                subjectRecords.Add(new
-                {
-                    日期 = rs.StartTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    内容 = Truncate(rs.Topic, 80),
-                    计划分钟 = (int)(rs.EndTime - rs.StartTime).TotalMinutes,
-                    实际分钟 = record.ActualMinutes,
-                    对题 = record.CorrectCount,
-                    总题 = record.TotalCount,
-                    卷面得分 = record.RawScore,
-                    卡点 = Truncate(record.Blocker, 120),
-                    我的自述 = AiLabels.Feedback(record.SelfFeedback),
-                    我的备注 = Truncate(record.SelfNote, 160),
-                    已完成 = rs.IsCompleted,
-                });
-            }
-        }
+        List<RecentFeedback> subjectRecords = subjectScopeId.Length > 0
+            ? await LoadRecentFeedbackAsync(userId, policy, subjectScopeId, 8, ct)
+            : [];
 
         // Resource catalogue: display names only in the chat context (the student never needs a
         // stable key here, and the model must not echo one back).
@@ -182,7 +163,7 @@ public sealed class AiTeachingContextBuilder(
         List<object> headSummaries = [];
         List<object> weekDays = [];
         List<object> overdue = [];
-        List<object> headRecords = [];
+        List<RecentFeedback> headRecords = [];
         object? weekTotals = null;
         if (role.Kind == "head")
         {
@@ -218,7 +199,7 @@ public sealed class AiTeachingContextBuilder(
                     已排分钟 = day.PlannedMinutes,
                     已完成分钟 = day.CompletedMinutes,
                     剩余分钟 = day.RemainingMinutes,
-                    任务 = day.Slots.Take(5).Select(s => (object)new
+                    任务 = day.Slots.Take(7).Select(s => (object)new
                     {
                         时间 = $"{s.Start.ToString("HH:mm", CultureInfo.InvariantCulture)}–{s.End.ToString("HH:mm", CultureInfo.InvariantCulture)}",
                         科目 = s.SubjectName,
@@ -253,6 +234,14 @@ public sealed class AiTeachingContextBuilder(
                 .ToHashSet();
             var overdueTaskBySession = overdueTasks.Where(t => t.SessionId is not null)
                 .GroupBy(t => t.SessionId!.Value).ToDictionary(g => g.Key, g => g.First());
+            var overdueLessonIds = overdueIds
+                .Select(id => "s:" + id.ToString(CultureInfo.InvariantCulture)).ToList();
+            var overdueFeedbackIds = overdueLessonIds.Count == 0
+                ? new HashSet<string>(StringComparer.Ordinal)
+                : (await db.CoreOnlyFeedbackRecords.AsNoTracking()
+                    .Where(r => r.AuthUserId == userId && overdueLessonIds.Contains(r.LessonId))
+                    .Select(r => r.LessonId).ToListAsync(ct))
+                    .ToHashSet(StringComparer.Ordinal);
             foreach (var row in overdueRows)
             {
                 overdueTaskBySession.TryGetValue(row.Id, out var linked);
@@ -261,9 +250,8 @@ public sealed class AiTeachingContextBuilder(
                                 ?? AiLabels.SubjectIdForName(row.CourseName)
                                 ?? "";
                 var appGenerated = linked is not null && AiPlanWeekPlanner.IsAppGeneratedTaskKey(linked.TaskKey);
-                var hasRecord = linked is not null
-                                && (linked.ActualMinutes is not null || linked.CompletedAt is not null
-                                    || linked.CorrectCount is not null || linked.RawScore is not null);
+                var hasRecord = overdueFeedbackIds.Contains("s:" + row.Id.ToString(CultureInfo.InvariantCulture))
+                                || LegacyFeedbackEvidence.HasLegacyRecord(linked, row);
                 var started = overdueTimerIds.Contains(row.Id) || linked is { RunStartedAt: not null }
                               || (linked?.AccumulatedSeconds ?? 0) > 0;
                 var deferable = appGenerated && !hasRecord && !started;
@@ -282,35 +270,7 @@ public sealed class AiTeachingContextBuilder(
                 });
             }
 
-            var headRecordTasks = await db.PlanLaunchTasks.AsNoTracking()
-                .Where(t => t.AuthUserId == userId
-                            && (t.ActualMinutes != null || t.CompletedAt != null
-                                || t.Blocker != null || t.SelfFeedback != ""))
-                .OrderByDescending(t => t.UpdatedAt).Take(8).ToListAsync(ct);
-            var headRecordIds = headRecordTasks.Where(t => t.SessionId != null).Select(t => t.SessionId!.Value).ToList();
-            var headRecordSessions = headRecordIds.Count == 0
-                ? new Dictionary<int, StudySessionEntity>()
-                : await db.Sessions.AsNoTracking()
-                    .Where(s => s.AuthUserId == userId && headRecordIds.Contains(s.Id))
-                    .ToDictionaryAsync(s => s.Id, ct);
-            foreach (var record in headRecordTasks)
-            {
-                if (record.SessionId is not int rid || !headRecordSessions.TryGetValue(rid, out var rs)) continue;
-                headRecords.Add(new
-                {
-                    日期 = rs.StartTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    科目 = AiLabels.SubjectName(record.SubjectId),
-                    内容 = Truncate(rs.Topic, 80),
-                    实际分钟 = record.ActualMinutes,
-                    对题 = record.CorrectCount,
-                    总题 = record.TotalCount,
-                    卷面得分 = record.RawScore,
-                    卡点 = Truncate(record.Blocker, 120),
-                    我的自述 = AiLabels.Feedback(record.SelfFeedback),
-                    我的备注 = Truncate(record.SelfNote, 160),
-                    已完成 = rs.IsCompleted,
-                });
-            }
+            headRecords = await LoadRecentFeedbackAsync(userId, policy, null, 8, ct);
         }
 
         // ── sections ───────────────────────────────────────────────────────
@@ -362,6 +322,13 @@ public sealed class AiTeachingContextBuilder(
             周预算分钟 = policy.WeeklyMinutes,
             正常日分钟 = policy.NormalDayMinutes,
             学习窗口 = $"{policy.StartAnchor:HH:mm}-{policy.LatestEnd:HH:mm}",
+            放学时间 = policy.LatestEnd.ToString("HH:mm", CultureInfo.InvariantCulture),
+            每节分钟 = EffectivePlanPolicy.PeriodMinutes,
+            每日节数 = policy.NormalPeriodCount,
+            固定课节 = string.Join("；", policy.Periods.Select(p =>
+                $"{p.Label}{p.StartsAt:HH:mm}-{p.EndsAt:HH:mm}")),
+            休息时段 = string.Join("；", policy.Breaks.Select(b =>
+                $"{b.Label}{b.StartsAt:HH:mm}-{b.EndsAt:HH:mm}")),
             休息日 = policy.HasFixedRestDay ? "每周固定休息一天" : "无固定休息日：七天都可以安排，休息只在当天状态设为休息时",
             每日模式 = new[] { "normal", "reduced", "minimum", "rest", "shift" }
                 .Select(m => new
@@ -375,10 +342,10 @@ public sealed class AiTeachingContextBuilder(
                 科目 = s.Name,
                 老师 = s.Teacher,
                 辅助老师 = s.Auxiliary,
-                本周计划分钟 = policy.SubjectMinutesForMode(policy.DefaultModeId).GetValueOrDefault(s.Id),
+                固定基准 = "六科每天各 1 节，每节 50 分钟；每天余下 1 节只给数学/物理/化学中按真实学情更需要的一科。",
                 本科规则 = s.Rules.Take(4),
             }).ToList(),
-            规则 = policy.PolicyRules().Take(10),
+            规则 = policy.PolicyRules().Take(6).Select(r => Truncate(r, 160)),
         };
 
         var sections = new List<SectionSpec>
@@ -402,15 +369,24 @@ public sealed class AiTeachingContextBuilder(
                 任务类型 = AiLabels.TaskType(task?.TaskType),
                 步骤 = Truncate(task?.Instructions, 400),
                 验收 = Truncate(task?.CompletionEvidence, 200),
-                已完成 = calendarSession?.IsCompleted,
-                实际分钟 = task?.ActualMinutes,
-                对题 = task?.CorrectCount,
-                总题 = task?.TotalCount,
-                卷面得分 = task?.RawScore,
-                卡点 = Truncate(task?.Blocker, 120),
-                我的自述 = AiLabels.Feedback(task?.SelfFeedback),
-                我的备注 = Truncate(task?.SelfNote, 160),
-                视频续播秒 = task?.VideoResumeSeconds,
+                已完成 = taskFeedback?.Completed == true || task?.CompletedAt is not null
+                         || calendarSession?.IsCompleted == true,
+                实际分钟 = taskFeedback?.ActualMinutes ?? task?.ActualMinutes,
+                对题 = taskFeedback?.CorrectCount ?? task?.CorrectCount,
+                总题 = taskFeedback?.TotalCount ?? task?.TotalCount,
+                卷面得分 = taskFeedback?.RawScore ?? task?.RawScore,
+                卡点 = Truncate(taskFeedback?.Blocker ?? task?.Blocker, 120),
+                我的自述 = AiLabels.Feedback(taskFeedback?.SelfFeedback ?? task?.SelfFeedback ?? ""),
+                我的备注 = Truncate(taskFeedback?.SelfNote ?? task?.SelfNote, 160),
+                视频续播秒 = taskFeedback?.VideoResumeSeconds ?? task?.VideoResumeSeconds,
+                时长登记 = taskFeedback?.RegistrationKind switch
+                {
+                    FeedbackRegistrationKind.NotStudied => "确认没学习",
+                    FeedbackRegistrationKind.WholeSession => "整节",
+                    FeedbackRegistrationKind.Partial => "部分",
+                    _ => taskFeedback?.ActualMinutes is not null ? "旧记录确认时长" : null,
+                },
+                记录来源 = FeedbackSourceLabel(taskFeedbackView?.RecordSource),
                 资料 = taskAssets.Select(a => new
                 {
                     名称 = taskAssetByKey.GetValueOrDefault(a.AssetKey)?.DisplayName,
@@ -592,6 +568,115 @@ public sealed class AiTeachingContextBuilder(
         return new BuiltAiContext(contextJson, report, selectedHistory);
     }
 
+    /// <summary>
+    /// D7 unified "recent real records" slice. D5 records are canonical; the legacy task row is
+    /// only read for lessons that have no D5 record. Both are keyed by the original lesson id so
+    /// one lesson can never appear twice. Each item states its source so the model can treat a
+    /// legacy confirmed duration differently from an explicit new registration.
+    /// </summary>
+    private async Task<List<RecentFeedback>> LoadRecentFeedbackAsync(
+        int userId, EffectivePlanPolicy policy, string? subjectId, int take, CancellationToken ct)
+    {
+        const int scan = 24;
+        var result = new List<RecentFeedback>();
+        var coveredLessons = new HashSet<string>(StringComparer.Ordinal);
+
+        var newRows = await db.CoreOnlyFeedbackRecords.AsNoTracking()
+            .Where(r => r.AuthUserId == userId && (subjectId == null || r.SubjectId == subjectId))
+            .OrderByDescending(r => r.UpdatedAtUtc).Take(scan).ToListAsync(ct);
+        foreach (var row in newRows)
+        {
+            var view = await unifiedFeedback.GetLessonAsync(userId, row.LessonId, ct);
+            var record = view?.Record;
+            if (record is null) continue;
+            coveredLessons.Add(row.LessonId);
+            result.Add(new RecentFeedback
+            {
+                SortAt = record.UpdatedAt,
+                日期 = StudyTime.StudyDate(record.LessonStartsAt).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                科目 = AiLabels.SubjectName(record.SubjectId),
+                内容 = Truncate(record.Topic, 80),
+                计划分钟 = (int)Math.Floor((record.LessonEndsAt - record.LessonStartsAt).TotalMinutes),
+                实际分钟 = record.ActualMinutes,
+                对题 = record.CorrectCount,
+                总题 = record.TotalCount,
+                卷面得分 = record.RawScore,
+                卡点 = Truncate(record.Blocker, 120),
+                我的自述 = AiLabels.Feedback(record.SelfFeedback),
+                我的备注 = Truncate(record.SelfNote, 160),
+                已完成 = record.Completed,
+                记录来源 = FeedbackSourceLabel(view!.RecordSource),
+                时长登记 = record.RegistrationKind switch
+                {
+                    FeedbackRegistrationKind.NotStudied => "确认没学习",
+                    FeedbackRegistrationKind.WholeSession => "整节",
+                    FeedbackRegistrationKind.Partial => "部分",
+                    _ => record.ActualMinutes is not null ? "旧记录确认时长" : null,
+                },
+            });
+        }
+
+        var query = db.PlanLaunchTasks.AsNoTracking().Where(t => t.AuthUserId == userId);
+        // Same evidence set as LegacyFeedbackEvidence.HasLegacyRecord: every feedback field
+        // (also correct/total, note and resume point) counts, and a session completed only via
+        // Sessions.IsCompleted is still a legacy record. A narrower predicate here made the
+        // coach's "recent records" lose self ratings that the unified view preserves.
+        query = query.Where(t => t.ActualMinutes != null || t.CompletedAt != null
+                                 || t.CorrectCount != null || t.TotalCount != null || t.RawScore != null
+                                 || t.SelfFeedback != "" || t.SelfNote != null
+                                 || t.Blocker != null || t.VideoResumeSeconds != null
+                                 || db.Sessions.Any(s => s.AuthUserId == userId
+                                                         && s.Id == t.SessionId && s.IsCompleted));
+        if (subjectId != null)
+            query = query.Where(t => t.SubjectId == subjectId);
+        var tasks = await query.OrderByDescending(t => t.UpdatedAt).Take(scan).ToListAsync(ct);
+        var sessionIds = tasks.Where(t => t.SessionId != null).Select(t => t.SessionId!.Value).Distinct().ToList();
+        var sessions = sessionIds.Count == 0
+            ? new Dictionary<int, StudySessionEntity>()
+            : await db.Sessions.AsNoTracking()
+                .Where(s => s.AuthUserId == userId && sessionIds.Contains(s.Id))
+                .ToDictionaryAsync(s => s.Id, ct);
+        foreach (var task in tasks)
+        {
+            if (task.SessionId is not int sid || !sessions.TryGetValue(sid, out var session)) continue;
+            var lessonId = "s:" + sid.ToString(CultureInfo.InvariantCulture);
+            if (!coveredLessons.Add(lessonId)) continue;
+            var subject = !string.IsNullOrWhiteSpace(task.SubjectId)
+                ? task.SubjectId
+                : policy.SubjectIdForCourseName(session.CourseName)
+                    ?? AiLabels.SubjectIdForName(session.CourseName)
+                    ?? "unknown";
+            result.Add(new RecentFeedback
+            {
+                SortAt = StudyTime.FromBeijingWallClock(task.UpdatedAt),
+                日期 = session.StartTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                科目 = AiLabels.SubjectName(subject),
+                内容 = Truncate(session.Topic, 80),
+                计划分钟 = (int)(session.EndTime - session.StartTime).TotalMinutes,
+                实际分钟 = task.ActualMinutes,
+                对题 = task.CorrectCount,
+                总题 = task.TotalCount,
+                卷面得分 = task.RawScore,
+                卡点 = Truncate(task.Blocker, 120),
+                我的自述 = AiLabels.Feedback(task.SelfFeedback),
+                我的备注 = Truncate(task.SelfNote, 160),
+                已完成 = session.IsCompleted || task.CompletedAt is not null,
+                记录来源 = task.ActualMinutes is not null ? "旧记录" : "旧记录（未确认时长）",
+                时长登记 = null,
+            });
+        }
+
+        return result.OrderByDescending(r => r.SortAt).Take(take).ToList();
+    }
+
+    private static string? FeedbackSourceLabel(string? source) => source switch
+    {
+        "new" => "新登记",
+        "legacy" => "旧记录",
+        "merged" => "新登记（含旧记录补充）",
+        _ => null,
+    };
+
     private static object WeekTotals(string label, DateTime start, IReadOnlyList<AiPlanDay> days, EffectivePlanPolicy policy) => new
     {
         名称 = label,
@@ -636,6 +721,25 @@ public sealed class AiTeachingContextBuilder(
         if (string.IsNullOrWhiteSpace(json)) return [];
         try { return JsonSerializer.Deserialize<List<string>>(json) ?? []; }
         catch (JsonException) { return []; }
+    }
+
+    private sealed class RecentFeedback
+    {
+        [JsonIgnore] public DateTimeOffset SortAt { get; init; }
+        public string 日期 { get; init; } = "";
+        public string 科目 { get; init; } = "";
+        public string 内容 { get; init; } = "";
+        public int 计划分钟 { get; init; }
+        public int? 实际分钟 { get; init; }
+        public int? 对题 { get; init; }
+        public int? 总题 { get; init; }
+        public decimal? 卷面得分 { get; init; }
+        public string 卡点 { get; init; } = "";
+        public string 我的自述 { get; init; } = "";
+        public string 我的备注 { get; init; } = "";
+        public bool 已完成 { get; init; }
+        public string? 记录来源 { get; init; }
+        public string? 时长登记 { get; init; }
     }
 }
 

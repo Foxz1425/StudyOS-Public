@@ -1,0 +1,670 @@
+@*
+  SPDX-FileCopyrightText: 2026 StudyOS contributors
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@namespace StudyLife.Client.Components.Records
+@using StudyLife.Client.Models
+@using StudyLife.Client.Services
+@implements IDisposable
+
+@* One feedback sheet for every entry point (Today, history correction, records page). Its
+   LessonId is captured once per opening and never follows the currently active class: if the
+   user opened it during maths and the English lesson starts, every save still targets the
+   original maths lesson s:<Sessions.Id>. *@
+<div class="u3-sheet-wrap" role="presentation">
+    <div class="u3-sheet-scrim" @onclick="CloseAsync"></div>
+    <section class="u3-sheet" role="dialog" aria-modal="true" aria-labelledby="u3-sheet-title" data-lesson="@LessonId">
+        <header class="u3-sheet-head">
+            <div class="u3-sheet-head-text">
+                <span class="u3-sheet-tag">@SubjectLabel · @ModeLabel</span>
+                <h2 id="u3-sheet-title">@TitleLabel</h2>
+                <p class="u3-sheet-meta">@WhenLabel@(PlannedLabel is { Length: > 0 } ? " · " + PlannedLabel : "")</p>
+            </div>
+            <button type="button" class="u3-close" aria-label="关闭反馈" @onclick="CloseAsync">×</button>
+        </header>
+
+        @if (_loading)
+        {
+            <div class="u3-sheet-loading" role="status">正在读取原课次的反馈…</div>
+        }
+        else if (_view is null)
+        {
+            <div class="u3-sheet-error">
+                <p>@(_loadError ?? "找不到这个原课次，无法补记。")</p>
+                <button type="button" class="u3-btn is-ghost" @onclick="LoadAsync">重新读取</button>
+            </div>
+        }
+        else
+        {
+            <div class="u3-sheet-status">
+                <span class="u3-chip is-@FeedbackLabels.StateKind(_view.State)">@FeedbackLabels.StateLabel(_view)</span>
+                <span class="u3-sheet-source">@FeedbackLabels.SourceLabel(_view.RecordSource)</span>
+                @if (_view.Record is { Revision: > 0 })
+                {
+                    <span class="u3-sheet-source">第 @_view.Record.Revision 版</span>
+                }
+                <span class="u3-sheet-id" title="原课次身份，换课不变">@LessonId</span>
+            </div>
+
+            @if (TimerLiveSeconds > 0)
+            {
+                <p class="u3-timer-line @(_view.TimerRunning ? "is-running" : "")">
+                    <span class="u3-timer-dot" aria-hidden="true"></span>
+                    <span>真实计时 <b class="u3-num">@FeedbackFormModel.FormatDuration(TimerLiveSeconds)</b>@(_view.TimerRunning ? " · 计时中" : "")</span>
+                    <span class="u3-timer-note">只作参考；未登记前不计入统计</span>
+                </p>
+            }
+
+            @if (_draftRestored)
+            {
+                <p class="u3-notice">已恢复这节课未保存的草稿（草稿绑定原课次 @LessonId）。</p>
+            }
+            @if (_notice is not null)
+            {
+                <p class="u3-notice @(_noticeIsError ? "is-error" : "is-ok")" role="status">@_notice</p>
+            }
+            @if (_receipt is not null)
+            {
+                <p class="u3-receipt" role="status">@_receipt</p>
+            }
+            @if (_errors.Count > 0)
+            {
+                <ul class="u3-errors" role="alert">
+                    @foreach (var error in _errors)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            }
+
+            @if (_conflictLatest is not null)
+            {
+                <div class="u3-conflict" role="alert">
+                    <b>这条记录已在别处更新到第 @(_conflictLatest.Record?.Revision ?? 0) 版。</b>
+                    <p>
+                        最新状态：@FeedbackLabels.StateLabel(_conflictLatest)。
+                        你刚才的修改还没有写入。
+                    </p>
+                    <div class="u3-conflict-actions">
+                        <button type="button" class="u3-btn is-primary" @onclick="AdoptLatestAsync" disabled="@_saving">采用最新记录</button>
+                        <button type="button" class="u3-btn is-ghost" @onclick="OverwriteLatestAsync" disabled="@_saving">仍按我的内容更正</button>
+                    </div>
+                </div>
+            }
+
+            @if (_view.Lesson.IsWithdrawn)
+            {
+                <div class="u3-readonly">
+                    <p>这节课已撤课。已有记录保持原样，仍按下单时的学习日归入统计；不再接受新的登记或更正。</p>
+                    @if (_view.Record is { } rec)
+                    {
+                        <dl class="u3-factlist">
+                            <div><dt>登记时长</dt><dd>@FeedbackLabels.StateLabel(_view.State, _view.ConfirmedMinutes, true)</dd></div>
+                            <div><dt>完成</dt><dd>@(rec.Completed ? "已完成" : "未标记完成")</dd></div>
+                            @if (!string.IsNullOrWhiteSpace(rec.SelfNote)) { <div><dt>备注</dt><dd>@rec.SelfNote</dd></div> }
+                            @if (!string.IsNullOrWhiteSpace(rec.Blocker)) { <div><dt>卡点</dt><dd>@rec.Blocker</dd></div> }
+                            @if (rec.CorrectCount is not null || rec.TotalCount is not null) { <div><dt>正确 / 总数</dt><dd>@(rec.CorrectCount?.ToString() ?? "—") / @(rec.TotalCount?.ToString() ?? "—")</dd></div> }
+                            @if (rec.RawScore is not null) { <div><dt>原始分</dt><dd>@rec.RawScore</dd></div> }
+                            @if (!string.IsNullOrWhiteSpace(rec.SelfFeedback)) { <div><dt>自评</dt><dd>@FeedbackLabels.SelfFeedbackLabel(rec.SelfFeedback)</dd></div> }
+                            @if (rec.VideoResumeSeconds is { } resume) { <div><dt>续播位置</dt><dd>@FeedbackFormModel.FormatDuration(resume)</dd></div> }
+                            <div><dt>记录来源</dt><dd>@FeedbackLabels.SourceLabel(_view.RecordSource)</dd></div>
+                        </dl>
+                    }
+                </div>
+                <footer class="u3-sheet-actions">
+                    <button type="button" class="u3-btn is-primary" @onclick="CloseAsync">关闭</button>
+                </footer>
+            }
+            else
+            {
+                <div class="u3-form @(_saving ? "is-busy" : "")">
+                    <fieldset class="u3-fieldset" disabled="@_saving">
+                        <legend>实际学习时长</legend>
+                        <div class="u3-kind-grid">
+                            <button type="button" class="u3-kind @(KindIs(FeedbackKinds.WholeSession))" aria-pressed="@(_model.Kind == FeedbackKinds.WholeSession)"
+                                    disabled="@(PlannedMinutes <= 0)" @onclick="() => PickKindAsync(FeedbackKinds.WholeSession)">
+                                <span>整节</span><small>@(PlannedMinutes > 0 ? $"{PlannedMinutes} 分钟" : "原课次无计划分钟")</small>
+                            </button>
+                            <button type="button" class="u3-kind @(KindIs(FeedbackKinds.Partial))" aria-pressed="@(_model.Kind == FeedbackKinds.Partial)" @onclick="() => PickKindAsync(FeedbackKinds.Partial)">
+                                <span>部分学习</span><small>填实际分钟</small>
+                            </button>
+                            <button type="button" class="u3-kind @(KindIs(FeedbackKinds.NotStudied))" aria-pressed="@(_model.Kind == FeedbackKinds.NotStudied)" @onclick="() => PickKindAsync(FeedbackKinds.NotStudied)">
+                                <span>没学</span><small>明确 0 分钟</small>
+                            </button>
+                            <button type="button" class="u3-kind @KindIs(null)" aria-pressed="@(_model.Kind is null)" @onclick="() => PickKindAsync(null)">
+                                <span>不登记时长</span><small>保持未知 / 不改动</small>
+                            </button>
+                        </div>
+
+                        @if (_model.Kind == FeedbackKinds.Partial)
+                        {
+                            <label class="u3-field" for="u3-minutes">
+                                <span>实际学习分钟</span>
+                                <input id="u3-minutes" type="number" min="1" max="1440" step="1" inputmode="numeric"
+                                       @bind="_model.Minutes" @bind:event="oninput" @bind:after="OnFieldEditedAsync" placeholder="1–1440" />
+                            </label>
+                        }
+                        else if (_model.Kind == FeedbackKinds.WholeSession)
+                        {
+                            <p class="u3-hint">按原课次计划分钟登记为 @PlannedMinutes 分钟。计划分钟只在这里由你明确确认后计入。</p>
+                        }
+                        else if (_model.Kind == FeedbackKinds.NotStudied)
+                        {
+                            <p class="u3-hint">明确登记为“没学”：记 0 分钟、计 1 条记录，不计入“有学习”的条数。</p>
+                        }
+                        else
+                        {
+                            <p class="u3-hint">不改动时长登记：新记录仍是“未登记”，未知不会变成 0；已有旧记录的分钟继续作为回退保留。</p>
+                        }
+                    </fieldset>
+
+                    <fieldset class="u3-fieldset" disabled="@_saving">
+                        <legend>完成与自评</legend>
+                        <label class="u3-check">
+                            <input type="checkbox" @bind="_model.Completed" @bind:after="OnFieldEditedAsync" />
+                            <span>本次已完成</span>
+                        </label>
+                        <div class="u3-self-row" role="group" aria-label="掌握自评">
+                            <button type="button" class="u3-self @(_model.SelfFeedback == "mastered" ? "is-on" : "")" aria-pressed="@(_model.SelfFeedback == "mastered")" @onclick='() => PickSelfFeedbackAsync("mastered")'>掌握</button>
+                            <button type="button" class="u3-self @(_model.SelfFeedback == "shaky" ? "is-on" : "")" aria-pressed="@(_model.SelfFeedback == "shaky")" @onclick='() => PickSelfFeedbackAsync("shaky")'>有点不稳</button>
+                            <button type="button" class="u3-self @(_model.SelfFeedback == "not_understood" ? "is-on" : "")" aria-pressed="@(_model.SelfFeedback == "not_understood")" @onclick='() => PickSelfFeedbackAsync("not_understood")'>没听懂</button>
+                        </div>
+                        <p class="u3-hint">自评可再次点选取消。它只是你对自己这一次的判断，不会生成掌握百分比。</p>
+                    </fieldset>
+
+                    <fieldset class="u3-fieldset" disabled="@_saving">
+                        <legend>做题与续播（选填）</legend>
+                        <div class="u3-grid2">
+                            <label class="u3-field" for="u3-correct">
+                                <span>正确数</span>
+                                <input id="u3-correct" type="number" min="0" step="1" inputmode="numeric"
+                                       @bind="_model.Correct" @bind:event="oninput" @bind:after="OnFieldEditedAsync" placeholder="不修改" />
+                            </label>
+                            <label class="u3-field" for="u3-total">
+                                <span>总数</span>
+                                <input id="u3-total" type="number" min="0" step="1" inputmode="numeric"
+                                       @bind="_model.Total" @bind:event="oninput" @bind:after="OnFieldEditedAsync" placeholder="不修改" />
+                            </label>
+                            <label class="u3-field" for="u3-score">
+                                <span>原始分</span>
+                                <input id="u3-score" type="text" inputmode="decimal"
+                                       @bind="_model.Score" @bind:event="oninput" @bind:after="OnFieldEditedAsync" placeholder="0–750，不修改可留空" />
+                            </label>
+                            <label class="u3-field" for="u3-resume">
+                                <span>视频续播位置</span>
+                                <input id="u3-resume" type="text" inputmode="text"
+                                       @bind="_model.Resume" @bind:event="oninput" @bind:after="OnFieldEditedAsync" placeholder="mm:ss，不修改可留空" />
+                            </label>
+                        </div>
+                        <p class="u3-hint">数字留空 = 不修改已保存的值；要明确改成 0 就填 0。续播位置只记录和回显，不会自动跳转网盘进度。</p>
+                    </fieldset>
+
+                    <fieldset class="u3-fieldset" disabled="@_saving">
+                        <legend>笔记与卡点</legend>
+                        <label class="u3-field" for="u3-note">
+                            <span>备注</span>
+                            <textarea id="u3-note" rows="2" maxlength="500"
+                                      @bind="_model.SelfNote" @bind:event="oninput" @bind:after="OnFieldEditedAsync" placeholder="这节课记下了什么（选填，最多 500 字）"></textarea>
+                        </label>
+                        <label class="u3-field" for="u3-blocker">
+                            <span>卡点</span>
+                            <textarea id="u3-blocker" rows="2" maxlength="500"
+                                      @bind="_model.Blocker" @bind:event="oninput" @bind:after="OnFieldEditedAsync" placeholder="哪里还没弄懂（选填，最多 500 字）"></textarea>
+                        </label>
+                        <p class="u3-hint">备注保存后会进入学科老师与总教练的真实学习记录上下文；清空文本框保存即可清除它们。</p>
+                    </fieldset>
+                </div>
+
+                <footer class="u3-sheet-actions">
+                    @if (_pending is not null)
+                    {
+                        <button type="button" class="u3-btn is-primary" @onclick="RetryPendingAsync" disabled="@_saving">
+                            @(_saving ? "正在保存…" : "用同一提交编号重试")
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="u3-btn is-primary" @onclick="SaveAsync" disabled="@_saving">
+                            @(_saving ? "正在保存…" : SaveButtonLabel)
+                        </button>
+                    }
+                    <button type="button" class="u3-btn is-ghost" @onclick="CloseAsync" disabled="@_saving">关闭</button>
+                </footer>
+                <p class="u3-footnote">
+                    @if (_pending is not null)
+                    {
+                        <span>上次保存结果未确认：提交编号 @_pending.SubmissionId 已保留。重试会复用同一编号和相同内容。</span>
+                    }
+                    else
+                    {
+                        <span>保存只写入原课次 @LessonId。刷新或重试都不重复计入；统计按统一口径即时更新。</span>
+                    }
+                </p>
+            }
+        }
+    </section>
+</div>
+
+@code {
+    [Inject] private FeedbackClient Client { get; set; } = default!;
+    [Inject] private TimeProvider Clock { get; set; } = default!;
+
+    /// <summary>Original lesson occurrence identity, e.g. "s:123". Immutable for the lifetime of one opened sheet.</summary>
+    [Parameter, EditorRequired] public string LessonId { get; set; } = "";
+    [Parameter] public string? SubjectHint { get; set; }
+    [Parameter] public string? TopicHint { get; set; }
+    [Parameter] public DateTimeOffset? StartsHint { get; set; }
+    [Parameter] public DateTimeOffset? EndsHint { get; set; }
+    /// <summary>Optional prefill for "部分学习" minutes (never auto-registers anything).</summary>
+    [Parameter] public int? SuggestedMinutes { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<FeedbackLessonViewDto> OnSaved { get; set; }
+    [Parameter] public EventCallback<FeedbackLessonViewDto> OnLoaded { get; set; }
+
+    private readonly List<string> _errors = [];
+    private FeedbackFormModel _model = new();
+    private FeedbackLessonViewDto? _view;
+    private FeedbackLessonViewDto? _conflictLatest;
+    private FeedbackSubmissionDto? _pending;
+    private string? _loadedLessonId;
+    private string? _loadError;
+    private string? _notice;
+    private string? _receipt;
+    private bool _noticeIsError;
+    private bool _loading = true;
+    private bool _saving;
+    private bool _draftRestored;
+    private bool _dirty;
+    private PeriodicTimer? _ticker;
+    private CancellationTokenSource? _tickerCts;
+
+    private int TimerLiveSeconds
+    {
+        get
+        {
+            if (_view is null) return 0;
+            if (_view.TimerRunning && _view.RunStartedAt is { } anchor)
+            {
+                var running = Math.Max(0, (Clock.GetUtcNow() - anchor).TotalSeconds);
+                return (int)Math.Min(86_400, Math.Max(0, _view.AccumulatedSeconds + running));
+            }
+            return Math.Clamp(_view.TimerSeconds, 0, 86_400);
+        }
+    }
+
+    private string SubjectLabel => _view?.Lesson.SubjectId is { Length: > 0 } id
+        ? FeedbackLabels.SubjectName(id)
+        : FeedbackLabels.SubjectName(SubjectHint);
+
+    private string TitleLabel => _view?.Lesson.Topic is { Length: > 0 } topic
+        ? topic
+        : string.IsNullOrWhiteSpace(TopicHint) ? SubjectLabel : TopicHint!;
+
+    private string ModeLabel => _view?.Lesson.IsWithdrawn == true
+        ? "已撤课记录"
+        : (_view?.Record is not null || _view?.HasRecord == true ? "更正反馈" : "补记反馈");
+
+    private DateTimeOffset? EffectiveStarts => _view?.Record?.LessonStartsAt ?? _view?.Lesson.StartsAt ?? StartsHint;
+    private DateTimeOffset? EffectiveEnds => _view?.Record?.LessonEndsAt ?? _view?.Lesson.EndsAt ?? EndsHint;
+
+    private int PlannedMinutes => _view?.Record is { } rec && rec.LessonEndsAt > rec.LessonStartsAt
+        ? (int)Math.Floor((rec.LessonEndsAt - rec.LessonStartsAt).TotalMinutes)
+        : _view?.Lesson.PlannedMinutes ?? 0;
+
+    private string WhenLabel
+    {
+        get
+        {
+            if (EffectiveStarts is not { } starts) return "原课次";
+            var date = FeedbackLabels.DateLong(DateOnly.FromDateTime(FeedbackLabels.Beijing(starts).DateTime));
+            var end = EffectiveEnds is { } ends ? "–" + FeedbackLabels.Time(ends) : "";
+            return $"{date} {FeedbackLabels.Time(starts)}{end}";
+        }
+    }
+
+    private string PlannedLabel => PlannedMinutes > 0 ? $"计划 {PlannedMinutes} 分钟" : "";
+
+    private string SaveButtonLabel
+    {
+        get
+        {
+            if (_view is null) return "保存";
+            if (_view.Lesson.IsWithdrawn) return "已撤课";
+            return _view.Record is not null || _view.HasRecord ? "保存更正" : "保存登记";
+        }
+    }
+
+    private string KindIs(int? kind) => _model.Kind == kind ? "is-on" : "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _tickerCts = new CancellationTokenSource();
+        _ticker = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        _ = RunTickerAsync(_ticker, _tickerCts.Token);
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedLessonId == LessonId) return;
+        _loadedLessonId = LessonId;
+        await LoadAsync();
+    }
+
+    private async Task RunTickerAsync(PeriodicTimer timer, CancellationToken token)
+    {
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                if (_view is { TimerRunning: true }) await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // page disposed
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _errors.Clear();
+        _conflictLatest = null;
+        _pending = null;
+        _notice = null;
+        _receipt = null;
+        _loadError = null;
+        _draftRestored = false;
+        _dirty = false;
+        _view = null;
+        StateHasChanged();
+        try
+        {
+            await Client.EnsureAccountAsync();
+            var view = await Client.GetLessonAsync(LessonId);
+            if (view is null)
+            {
+                _loadError = "找不到这个原课次，未写入任何记录。";
+                _loading = false;
+                return;
+            }
+            _view = view;
+            var draft = await Client.LoadDraftAsync(LessonId);
+            if (draft is not null && draft.Pending is { } pending && pending.LessonId != LessonId) draft.Pending = null;
+            if (draft is not null)
+            {
+                _model = FeedbackFormModel.FromDraft(draft);
+                _pending = draft.Pending;
+                _draftRestored = true;
+            }
+            else
+            {
+                _model = FeedbackFormModel.FromView(view, SuggestedMinutes);
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or NotSupportedException)
+        {
+            _loadError = "读取反馈失败，请检查网络后重试。";
+        }
+        finally
+        {
+            _loading = false;
+        }
+        if (_view is not null && OnLoaded.HasDelegate) await OnLoaded.InvokeAsync(_view);
+    }
+
+    private async Task OnFieldEditedAsync()
+    {
+        _dirty = true;
+        _errors.Clear();
+        _conflictLatest = null;
+        _receipt = null;
+        if (_pending is not null)
+        {
+            // Editing after an unconfirmed attempt changes the payload: the old submission id
+            // must not be reused for different content. A new attempt gets a fresh id and the
+            // current expected revision (the server will detect a duplicate/conflict itself).
+            _pending = null;
+            _notice = "内容已修改。下次保存会使用新的提交编号，并带上当前版本号。";
+            _noticeIsError = false;
+        }
+        await PersistDraftAsync();
+        StateHasChanged();
+    }
+
+    private async Task PersistDraftAsync()
+    {
+        try
+        {
+            await Client.SaveDraftAsync(LessonId, _model.ToDraft(_pending, Clock.GetUtcNow()));
+        }
+        catch
+        {
+            // draft persistence is best effort; the in-memory form stays intact
+        }
+    }
+
+    private async Task PickKindAsync(int? kind)
+    {
+        if (_saving) return;
+        _model.Kind = kind;
+        await OnFieldEditedAsync();
+    }
+
+    private async Task PickSelfFeedbackAsync(string value)
+    {
+        if (_saving) return;
+        _model.SelfFeedback = string.Equals(_model.SelfFeedback, value, StringComparison.Ordinal) ? "" : value;
+        await OnFieldEditedAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving || _view is null) return;
+        _errors.Clear();
+        _notice = null;
+        _receipt = null;
+        if (_view.Lesson.IsWithdrawn)
+        {
+            _notice = FeedbackLabels.ErrorText("lesson_withdrawn");
+            _noticeIsError = true;
+            return;
+        }
+        if (_conflictLatest is not null)
+        {
+            // Only reachable if a save was triggered while the conflict banner is open; the
+            // explicit choice buttons are the intended path.
+            return;
+        }
+        if (_pending is not null)
+        {
+            await SendAsync(_pending);
+            return;
+        }
+        if (_model.IsEmpty(_view))
+        {
+            _notice = "还没有填写任何反馈。请选择时长登记，或填写对错、自评、备注、卡点、续播位置。";
+            _noticeIsError = true;
+            return;
+        }
+
+        var accountId = await Client.EnsureAccountAsync() ?? 0;
+        var expectedRevision = _view.Record?.Revision ?? 0;
+        if (!_model.TryBuildSubmission(LessonId, accountId, expectedRevision, NewSubmissionId(),
+                out var submission, out var errors) || submission is null)
+        {
+            _errors.AddRange(errors);
+            return;
+        }
+        await SendAsync(submission);
+    }
+
+    private async Task RetryPendingAsync()
+    {
+        if (_saving || _pending is null) return;
+        _errors.Clear();
+        _notice = null;
+        _receipt = null;
+        await SendAsync(_pending);
+    }
+
+    private async Task SendAsync(FeedbackSubmissionDto submission)
+    {
+        if (_view is null) return;
+        _saving = true;
+        _notice = null;
+        _receipt = null;
+        _pending = submission;
+        await PersistDraftAsync();
+        StateHasChanged();
+
+        var response = await Client.SubmitAsync(submission);
+        _saving = false;
+
+        if (response.Result is null)
+        {
+            // Transport failure or an unexpected non-protocol body. Keep the pending submission
+            // (same id, same payload) so retry/refresh cannot double count.
+            _notice = "网络中断或服务暂不可用，保存结果尚未确认。已保留本次填写；重试会复用同一提交编号，系统会回查而不会重复写入。";
+            _noticeIsError = true;
+            await PersistDraftAsync();
+            return;
+        }
+
+        var result = response.Result;
+        if (response.StatusCode == 200 && result.IsSuccess)
+        {
+            _pending = null;
+            _conflictLatest = null;
+            if (result.Current is not null)
+            {
+                _view = result.Current;
+                _model = FeedbackFormModel.FromView(_view);
+            }
+            _draftRestored = false;
+            _dirty = false;
+            await Client.ClearDraftAsync(LessonId);
+            var revision = _view?.Record?.Revision ?? 0;
+            _receipt = result.Outcome switch
+            {
+                FeedbackOutcomes.Duplicate => $"没有变化，未重复计数 · 当前第 {revision} 版",
+                FeedbackOutcomes.ReplayedAfterFailure => $"回查确认已保存 · 第 {revision} 版 · 统一统计已更新",
+                FeedbackOutcomes.Corrected => $"已更正 · 第 {revision} 版 · 统一统计已按最新记录更新（{NowLabel}）",
+                _ => $"已保存 · 第 {revision} 版 · 统一统计已更新（{NowLabel}）",
+            };
+            _notice = null;
+            if (_view is not null && OnSaved.HasDelegate) await OnSaved.InvokeAsync(_view);
+            return;
+        }
+
+        var outcome = result.Outcome;
+        if (outcome == FeedbackOutcomes.Conflict && result.Current is not null)
+        {
+            _pending = null;
+            _conflictLatest = result.Current;
+            _notice = null;
+            await PersistDraftAsync();
+            return;
+        }
+        if (outcome == FeedbackOutcomes.LessonWithdrawn)
+        {
+            _pending = null;
+            if (result.Current is not null)
+            {
+                _view = result.Current;
+                _model = FeedbackFormModel.FromView(_view);
+            }
+            _notice = FeedbackLabels.ErrorText("lesson_withdrawn");
+            _noticeIsError = true;
+            _conflictLatest = null;
+            await Client.ClearDraftAsync(LessonId);
+            return;
+        }
+        if (outcome == FeedbackOutcomes.Retryable || response.StatusCode == 503)
+        {
+            // Keep pending; Retryable means the write may or may not have happened.
+            _notice = string.IsNullOrWhiteSpace(result.Errors.FirstOrDefault()?.Message)
+                ? FeedbackLabels.ErrorText("save_result_unknown")
+                : result.Errors[0].Message + " 请用同一提交编号重试并回查。";
+            _noticeIsError = true;
+            await PersistDraftAsync();
+            return;
+        }
+        if (outcome == FeedbackOutcomes.Invalid && result.Errors.Count > 0)
+        {
+            _pending = null;
+            _errors.AddRange(result.Errors.Select(e => string.IsNullOrWhiteSpace(e.Message) ? FeedbackLabels.ErrorText(e.Code) : e.Message));
+            await PersistDraftAsync();
+            return;
+        }
+
+        _pending = null;
+        _notice = result.Errors.FirstOrDefault() is { } first
+            ? (string.IsNullOrWhiteSpace(first.Message) ? FeedbackLabels.ErrorText(first.Code) : first.Message)
+            : FeedbackLabels.ErrorText(outcome switch
+            {
+                FeedbackOutcomes.Forbidden => "account_mismatch",
+                FeedbackOutcomes.LessonNotFound => "lesson_not_found",
+                _ => "",
+            });
+        _noticeIsError = true;
+        await PersistDraftAsync();
+    }
+
+    private async Task AdoptLatestAsync()
+    {
+        if (_conflictLatest is null || _saving) return;
+        _view = _conflictLatest;
+        _model = FeedbackFormModel.FromView(_view);
+        _conflictLatest = null;
+        _pending = null;
+        _errors.Clear();
+        _receipt = null;
+        _dirty = false;
+        _draftRestored = false;
+        _notice = "已载入最新记录。要修改请在此基础上重新保存。";
+        _noticeIsError = false;
+        await Client.ClearDraftAsync(LessonId);
+        StateHasChanged();
+    }
+
+    private async Task OverwriteLatestAsync()
+    {
+        if (_conflictLatest is null || _saving) return;
+        // Explicit user decision: use the latest revision as expectedRevision, keep the user's
+        // form content, and submit it as a new correction with a new submission id.
+        _view = _conflictLatest;
+        _conflictLatest = null;
+        _pending = null;
+        _notice = "将以最新版本为基础，把你的内容保存为一次更正。";
+        _noticeIsError = false;
+        await OnFieldEditedAsync();
+        await SaveAsync();
+    }
+
+    private static string NewSubmissionId() => "u3-" + Guid.NewGuid().ToString("N");
+
+    private string NowLabel => FeedbackLabels.Time(Clock.GetUtcNow());
+
+    private async Task CloseAsync()
+    {
+        if (_saving) return;
+        if (_view is not null && _pending is null && _dirty)
+        {
+            // Keep the edited (or restored, pending) draft so closing never loses input.
+            await PersistDraftAsync();
+        }
+        else if (_pending is not null)
+        {
+            await PersistDraftAsync();
+        }
+        if (OnClose.HasDelegate) await OnClose.InvokeAsync();
+    }
+
+    public void Dispose()
+    {
+        _tickerCts?.Cancel();
+        _tickerCts?.Dispose();
+        _ticker?.Dispose();
+    }
+}

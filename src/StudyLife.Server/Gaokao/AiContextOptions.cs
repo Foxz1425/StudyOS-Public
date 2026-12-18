@@ -33,7 +33,7 @@ public sealed class AiContextOptions
 
     /// <summary>Independent input budget for the V5.2 scheduling context, which is larger than a
     /// teaching turn but still bounded; optional blocks are dropped until it fits.</summary>
-    public int SchedulingInputTokenBudget { get; set; } = 16000;
+    public int SchedulingInputTokenBudget { get; set; } = 22000;
 
     /// <summary>Input budget of the one explicit end-of-session summary call.</summary>
     public int SummaryInputTokenBudget { get; set; } = 4000;

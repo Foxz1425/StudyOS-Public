@@ -1,0 +1,165 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Public builds have no author server baked in. A fork/operator may supply the optional
+// build-time default origin with STUDYOS_SERVER_URL or local.properties `studyos.server.url`
+// (the environment variable wins). The saved runtime origin always takes precedence.
+def studyServerOrigin = 'https://study.example.invalid'
+def normalizeStudyServerOrigin = { String raw ->
+    if (raw == null || raw.trim().isEmpty()) {
+        throw new GradleException('STUDYOS_SERVER_URL / studyos.server.url is empty')
+    }
+    def value = raw.trim()
+    if (value.length() > 2048 || value =~ /[\s\\]/) {
+        throw new GradleException('Server origin must be a single HTTPS origin without whitespace')
+    }
+    java.net.URI uri
+    try {
+        uri = new java.net.URI(value)
+    } catch (java.net.URISyntaxException e) {
+        throw new GradleException("Invalid server origin: ${value}", e)
+    }
+    if (!'https'.equalsIgnoreCase(uri.scheme) || uri.opaque || uri.rawUserInfo != null
+            || uri.rawQuery != null || uri.rawFragment != null) {
+        throw new GradleException('Server origin must be https://host[:port] without user info, query or fragment')
+    }
+    def authority = uri.rawAuthority
+    if (authority == null || authority.isEmpty() || authority.contains('@')) {
+        throw new GradleException('Server origin must include a hostname')
+    }
+    def host = uri.host == null ? null : uri.host.toLowerCase(java.util.Locale.ROOT)
+    if (host == null || host.length() > 253
+            || !host.matches('[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*')) {
+        throw new GradleException('Server origin hostname is invalid')
+    }
+    def port = uri.port
+    if (port != -1 && (port < 1 || port > 65535)) {
+        throw new GradleException('Server origin port is invalid')
+    }
+    def expectedAuthority = host + (port == -1 ? '' : ':' + port)
+    if (authority.toLowerCase(java.util.Locale.ROOT) != expectedAuthority) {
+        throw new GradleException('Server origin authority is not canonical')
+    }
+    def path = uri.rawPath
+    if (path != null && !path.matches('/+')) {
+        throw new GradleException('Server origin must not contain a path')
+    }
+    def canonicalPort = port == 443 ? -1 : port
+    return 'https://' + host + (canonicalPort == -1 ? '' : ':' + canonicalPort)
+}
+def studyServerDefaultSource = null
+def studyLocalProperties = new Properties()
+def studyLocalPropertiesFile = rootProject.file('local.properties')
+if (studyLocalPropertiesFile.exists()) {
+    studyLocalPropertiesFile.withInputStream { studyLocalProperties.load(it) }
+}
+if (System.getenv('STUDYOS_SERVER_URL') != null && !System.getenv('STUDYOS_SERVER_URL').trim().isEmpty()) {
+    studyServerDefaultSource = System.getenv('STUDYOS_SERVER_URL')
+} else if (studyLocalProperties.getProperty('studyos.server.url') != null) {
+    studyServerDefaultSource = studyLocalProperties.getProperty('studyos.server.url')
+} else if (studyLocalProperties.getProperty('STUDYOS_SERVER_URL') != null) {
+    studyServerDefaultSource = studyLocalProperties.getProperty('STUDYOS_SERVER_URL')
+}
+if (studyServerDefaultSource != null) {
+    try {
+        studyServerOrigin = normalizeStudyServerOrigin(studyServerDefaultSource)
+    } catch (GradleException e) {
+        throw new GradleException("Invalid STUDYOS_SERVER_URL / local.properties studyos.server.url: ${e.message}", e)
+    }
+}
+def studyServerUri = new java.net.URI(studyServerOrigin)
+
+// Release signing material is kept outside the source tree and never committed.
+// Set STUDYOS_KEYSTORE_PROPS to an external keystore.properties file when building a signed release.
+def keystorePropsPath = System.getenv('STUDYOS_KEYSTORE_PROPS')
+def keystorePropsFile = keystorePropsPath ? new File(keystorePropsPath) : null
+def keystoreProps = new Properties()
+if (keystorePropsFile?.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+android {
+    namespace 'io.studyos.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.studyos.app'
+        minSdk 24
+        targetSdk 35
+        versionCode 5317
+        versionName '5.3.17'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        resConfigs 'en', 'zh'
+        // Optional operator default; never author-specific. The runtime saved origin overrides it.
+        buildConfigField 'String', 'DEFAULT_SERVER_ORIGIN', "\"${studyServerOrigin}\""
+        // Deep links are compile-time only. Runtime WebView/reminder URLs use the saved origin.
+        manifestPlaceholders = [
+                studyServerScheme: studyServerUri.scheme.toLowerCase(java.util.Locale.ROOT),
+                studyServerHost  : studyServerUri.host.toLowerCase(java.util.Locale.ROOT)
+        ]
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropsFile?.exists()) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            // Same applicationId: the emulator test exercises the exact asset-link identity.
+            applicationIdSuffix ''
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds false
+    }
+
+    // D6 source-set wiring: D4's pure-Java store/engine/bridge lives in the group-owned
+    // android/core-only-d4 tree and is compiled into the existing shell without copying files.
+    sourceSets {
+        main {
+            java.srcDirs += ['../../core-only-d4/src']
+        }
+    }
+}
+
+dependencies {
+    // The shell is a plain framework Activity + WebView; androidx.core is only used for
+    // window-inset and system-bar APIs. androidx.webkit adds the document-start script hook
+    // (WebView 105+) that disables the PWA service worker before any page script runs - the
+    // WebView keeps its profile across installs, so a worker cached by an older build must never
+    // be allowed to serve a stale bundle again. No browserhelper / Custom Tabs / TWA dependency:
+    // the app must never hand the session to another browser container (see MainActivity).
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+
+    // D3 only: pure JVM decision-logic tests and native instrumentation tests on an isolated
+    // emulator. No test dependency is packaged into the release APK.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20251224'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+}

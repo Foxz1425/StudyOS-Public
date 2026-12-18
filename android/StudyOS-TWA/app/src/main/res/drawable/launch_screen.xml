@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-Android-12 launch frame: the same paper field + book mark as the Android 12+ system
+     splash, so the system launch window hands over to the native frame without a colour switch.
+     The activity replaces it with the paper-rooted content as soon as it is attached. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/study_paper" />
+    <item
+        android:width="288dp"
+        android:height="288dp"
+        android:gravity="center"
+        android:drawable="@drawable/study_splash_icon" />
+</layer-list>

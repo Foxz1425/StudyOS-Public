@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.JSInterop;
 using StudyLife.Client;
+using StudyLife.Client.Components.Classroom;
 using StudyLife.Client.Services;
 using Toolbelt.Blazor.Extensions.DependencyInjection;
 using Toolbelt.Blazor.I18nText;
@@ -41,6 +42,10 @@ builder.Services.AddScoped<AppStateService>();
 builder.Services.AddScoped<TimerService>();
 builder.Services.AddScoped<LiveAnnouncer>();
 builder.Services.AddScoped<NotificationService>();
+// U6: the one scoped classroom clock/store shared by Today, the shell island and the timetable.
+builder.Services.AddScoped<ClassroomClockStore>();
+// U3: one feedback client for the D5/D7 unified read + submission protocol and per-lesson drafts.
+builder.Services.AddScoped<FeedbackClient>();
 // Telemetry phase 2 (docs/ARCHITECTURE.md "Telemetry"): AppStateService must already be
 // resolvable when TelemetryService is constructed (it reads settings/consent from it) - both
 // scoped, and TelemetryService depends on AppStateService one-directionally only, so DI resolves

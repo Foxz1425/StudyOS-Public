@@ -16,10 +16,10 @@
   "LaunchError": "导入失败。",
   "Cancel": "取消",
   "ModeLabel": "今日模式",
-  "ModeNormal": "正常 240 分钟",
+  "ModeNormal": "正常 350 分钟",
   "ModeShift": "迟起顺延",
-  "ModeReduced": "降档 120 分钟",
-  "ModeMinimum": "保底 60 分钟",
+  "ModeReduced": "降档 150 分钟",
+  "ModeMinimum": "保底 50 分钟",
   "ModeRest": "休息",
   "ShiftMinutes": "顺延分钟数",
   "ApplyMode": "应用",
@@ -138,5 +138,10 @@
   "SelfFeedbackNotUnderstood": "没学懂",
   "SelfFeedbackNoteLabel": "补充（可选）",
   "SelfFeedbackNotePlaceholder": "具体哪里还不清楚？",
-  "SelfFeedbackHint": "这是你的自述，会随任务保存，但不会自动写入掌握度。"
+  "SelfFeedbackHint": "这是你的自述，会随任务保存，但不会自动写入掌握度。",
+  "NoTasksTodayHeading": "今天没有排课",
+  "NoTasksTodayDesc": "首周任务已经导入。下一周还没有安排，可以请总教练生成排课建议，预览后由你确认加入课表。",
+  "NextWeekGenerate": "生成下一周排课建议",
+  "NextWeekGenerating": "正在生成排课建议…",
+  "NextWeekError": "生成排课建议失败，请确认 AI 设置后重试，未写入任何任务。"
 }

@@ -1,0 +1,51 @@
+@* SPDX-FileCopyrightText: 2026 StudyOS contributors
+   SPDX-License-Identifier: AGPL-3.0-only *@
+
+@* The single persistent classroom layer. U6 mounts one instance in the app shell so the island
+   and its one countdown survive Today <-> Timetable navigation. No page route lives here.
+   In native merged mode the system fluid cloud owns the capsule; the old island is unloaded
+   after the trusted capability check and the Today header carries the mode trigger instead. *@
+<link rel="stylesheet" href="css/studyos-final.css" />
+<link rel="stylesheet" href="css/studyos-sunset.css" />
+@using StudyLife.Client.Components.Reminders
+
+<div class="sf-experience" data-sf-view="@ViewKey" data-sf-expanded="false" @ref="_root">
+    <div class="sf-backdrop" data-sf="backdrop" aria-hidden="true"></div>
+    <div class="sf-frame">
+        <div class="sf-stage" data-sf="stage">
+            <div class="sf-home" data-sf="home">
+                <span class="sf-brand" data-sf="brand">
+                    <b>StudyOS</b>
+                    <span data-sf="date"></span>
+                    @if (_fluidCloudMerged)
+                    {
+                        <button type="button" class="sf-mode-trigger" data-sf="modeTrigger"
+                                aria-label="@ModeTriggerLabel" aria-haspopup="dialog"
+                                aria-controls="sf-mode-sheet" aria-expanded="@(_modeSheetOpen ? "true" : "false")"
+                                @onclick="OpenModeSheetAsync">
+                            <ReminderModeGlyph Mode="@_currentMode" Class="sf-mode-trigger__icon" />
+                            <span class="sf-mode-trigger__value">@ReminderModeUi.Label(_currentMode)</span>
+                            <span class="sf-mode-trigger__chev" aria-hidden="true"></span>
+                        </button>
+                    }
+                </span>
+                <ClassroomCanvas />
+                <ClassroomHeader />
+                <ClassroomTaskCard OnTaskClick="HandleTaskClickAsync" OnFootClick="HandleFootClickAsync" />
+                @* Sunset (放学｜落日): invisible unless the JS scene state is afterSchool. *@
+                <ClassroomSunset OnRecordsClick="HandleSunsetRecordsAsync" />
+            </div>
+            @if (!_fluidCloudMerged)
+            {
+                <ClassroomIsland OnIslandClick="HandleIslandClickAsync" OnStepsClick="HandleStepsClickAsync" />
+            }
+            <ClassroomCountdown />
+            <p class="sf-sr-only" data-sf="stringsDesc" aria-live="off"></p>
+            <div class="sf-sr-only" role="status" aria-live="polite" aria-atomic="true" data-sf="live"></div>
+        </div>
+    </div>
+    <ReminderModeSheet Open="_modeSheetOpen" Loading="_modeSheetLoading" Unavailable="_modeUnavailable"
+                       State="_modeState" Message="@_modeMessage" MessageIsError="_modeMessageError"
+                       OnClose="CloseModeSheet"
+                       OnSelectMode="HandleModeSelectedAsync" />
+</div>

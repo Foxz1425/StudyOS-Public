@@ -1,0 +1,158 @@
+@* SPDX-FileCopyrightText: 2026 StudyOS contributors
+   SPDX-License-Identifier: AGPL-3.0-only
+   R3.1 compact frosted reminder-mode selector. It is a sibling overlay anchored to the existing
+   Today entry (or the legacy island on old hosts); no permanent row, no page reflow, no link to
+   the full settings page and no explanatory footer. JS owns gesture/lens motion and the 350 ms
+   shared-element expansion; C# remains authoritative for native persistence. *@
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+@if (Open)
+{
+    @* Keep the overlay class attribute static: JS adds is-ready / is-expanded / is-closing here.
+       A dynamic Blazor class would overwrite those JS-owned states when the delayed native
+       readback re-renders this component (making a re-opened selector invisible). *@
+    <div @ref="_overlay" class="sf-mode-overlay" data-reminder-mode-sheet
+         role="dialog" aria-modal="true" aria-label="提醒模式" @onclick="OnClose">
+        <div class="sf-mode-scrim" aria-hidden="true"></div>
+        <section class="sf-mode-pill" data-mode-pill role="presentation" @onclick:stopPropagation="true">
+            <div class="sf-mode-base" data-mode-base aria-hidden="true"></div>
+            <div class="sf-mode-lens" data-mode-lens aria-hidden="true"></div>
+            <div class="sf-mode-items" data-mode-items role="radiogroup" aria-label="提醒模式">
+                @for (var i = 0; i < Modes.Length; i++)
+                {
+                    var mode = Modes[i];
+                    var selected = State?.Mode == mode.Key;
+                    <button type="button" class="sf-mode-item @(selected ? "is-selected" : "")"
+                            role="radio" aria-checked="@(selected ? "true" : "false")"
+                            data-reminder-mode="@mode.Key" data-mode-index="@i"
+                            tabindex="@(selected ? "0" : "-1")"
+                            disabled="@(Loading || Unavailable)"
+                            @onclick="() => OnSelectMode.InvokeAsync(mode.Key)">
+                        <ReminderModeGlyph Mode="@mode.Key" Class="sf-mode-item__icon" />
+                        <span class="sf-mode-item__label">@mode.Label</span>
+                    </button>
+                }
+            </div>
+        </section>
+        @if (Unavailable)
+        {
+            <p class="sf-mode-status is-error" data-mode-status role="alert">当前环境无法切换提醒模式。</p>
+        }
+        else if (!string.IsNullOrEmpty(Message))
+        {
+            <p class="sf-mode-status @(MessageIsError ? "is-error" : "is-ok")" data-mode-status
+               role="@(MessageIsError ? "alert" : "status")"
+               aria-live="@(MessageIsError ? "assertive" : "polite")">@Message</p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public bool Unavailable { get; set; }
+    [Parameter] public ReminderModeUi? State { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool MessageIsError { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<string> OnSelectMode { get; set; }
+
+    private static readonly (string Key, string Label)[] Modes =
+    {
+        ("home", "居家"),
+        ("library", "图书馆"),
+        ("silent", "静默"),
+    };
+
+    private ElementReference _overlay;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<ReminderModeSheet>? _self;
+    private int _barId;
+    private bool _initializing;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Open)
+        {
+            await DisposeJsAsync();
+            return;
+        }
+        try
+        {
+            if (_module is null || _self is null)
+            {
+                // A native readback can re-render this component while the ES-module import is
+                // still in flight. Only one controller may bind to this overlay, otherwise two
+                // sets of pointer/click handlers race and the losing controller keeps stale
+                // selection/timer state after a rollback.
+                if (_initializing) return;
+                _initializing = true;
+                try
+                {
+                    _self ??= DotNetObjectReference.Create(this);
+                    _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/reminder-mode-bar.js");
+                    if (_module is null) return;
+                    _barId = await _module.InvokeAsync<int>("createReminderModeBar", _overlay, _self,
+                        new Dictionary<string, object?>
+                        {
+                            ["mode"] = State?.Mode ?? "home",
+                            ["loading"] = Loading,
+                            ["unavailable"] = Unavailable,
+                        });
+                }
+                finally { _initializing = false; }
+            }
+            else if (_barId != 0)
+            {
+                await _module.InvokeVoidAsync("updateReminderModeBar", _barId, new Dictionary<string, object?>
+                {
+                    ["mode"] = State?.Mode ?? "home",
+                    ["loading"] = Loading,
+                    ["unavailable"] = Unavailable,
+                    ["messageIsError"] = MessageIsError,
+                });
+            }
+        }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+        catch (JSException) { }
+    }
+
+    [JSInvokable]
+    public async Task OnModePickedAsync(string mode)
+    {
+        if (OnSelectMode.HasDelegate) await OnSelectMode.InvokeAsync(mode);
+    }
+
+    [JSInvokable]
+    public async Task OnModeBarDismissedAsync()
+    {
+        if (OnClose.HasDelegate) await OnClose.InvokeAsync();
+    }
+
+    private async Task DisposeJsAsync()
+    {
+        if (_module is not null && _barId != 0)
+        {
+            try { await _module.InvokeVoidAsync("disposeReminderModeBar", _barId); }
+            catch (JSDisconnectedException) { }
+            catch (TaskCanceledException) { }
+            catch (JSException) { }
+        }
+        _barId = 0;
+        if (_module is not null)
+        {
+            try { await _module.DisposeAsync(); } catch { }
+            _module = null;
+        }
+        _self?.Dispose();
+        _self = null;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await DisposeJsAsync();
+    }
+}

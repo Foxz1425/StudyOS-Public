@@ -17,6 +17,9 @@ public interface IAiTeachingService
     Task<ServiceResult<AiCoachSessionDto>> CreateSessionAsync(int userId, CreateAiCoachSessionRequestDto dto);
     Task<ServiceResult<AiCoachSessionDetailDto>> GetSessionAsync(int userId, int sessionId, int? beforeSequence = null, int limit = 50);
     Task<ServiceResult<AiCoachTurnResponseDto>> SendMessageAsync(int userId, int sessionId, AiCoachTurnRequestDto dto, CancellationToken ct);
+    /// <summary>Creates a new head-coach thread and asks for a complete next natural week draft.
+    /// Nothing is written to the timetable until the student explicitly confirms it.</summary>
+    Task<ServiceResult<WeeklyScheduleStartDto>> StartNextWeekScheduleAsync(int userId, CancellationToken ct);
     Task<ServiceResult> ArchiveSessionAsync(int userId, int sessionId);
     Task<ServiceResult<AiTeachingSummaryDto>> SaveFeedbackAsync(int userId, int sessionId, AiTeachingFeedbackRequestDto dto, CancellationToken ct);
     Task<ServiceResult<AiTeachingSummaryDto>> FinishSessionAsync(int userId, int sessionId, FinishAiCoachSessionRequestDto dto, CancellationToken ct);
@@ -160,12 +163,71 @@ public sealed class AiTeachingService(
         var hasMore = messages.Count > take;
         if (hasMore) messages.RemoveAt(messages.Count - 1);
         messages.Reverse();
+        var proposalStatuses = await db.AiChangeSets.AsNoTracking()
+            .Where(c => c.AuthUserId == userId && c.Kind == "schedule")
+            .ToDictionaryAsync(c => c.Id, c => c.Status);
         return ServiceResult<AiCoachSessionDetailDto>.Success(new AiCoachSessionDetailDto
         {
             Session = ToSessionDto(session, hasSummary),
-            Messages = messages.Select(ToMessageDto).ToList(),
+            Messages = messages.Select(m => ToMessageDto(m, proposalStatuses)).ToList(),
             HasMore = hasMore,
             NextBeforeSequence = hasMore && messages.Count > 0 ? messages[0].Sequence : null,
+        });
+    }
+
+    public async Task<ServiceResult<WeeklyScheduleStartDto>> StartNextWeekScheduleAsync(int userId, CancellationToken ct)
+    {
+        var (_, _, forbidden) = await TryLoadGatewayAsync(userId, ct);
+        if (forbidden is not null)
+            return ServiceResult<WeeklyScheduleStartDto>.Forbidden(forbidden);
+        if (!await db.PlanProfiles.AsNoTracking().AnyAsync(p => p.AuthUserId == userId && p.Status == "active", ct))
+            return ServiceResult<WeeklyScheduleStartDto>.Invalid("尚未导入学习计划，无法生成下一周排课建议。");
+
+        var today = DateTime.Today;
+        var weekStart = StartOfIsoWeek(today).AddDays(7);
+        var weekEnd = weekStart.AddDays(6);
+        var created = await CreateSessionAsync(userId, new CreateAiCoachSessionRequestDto
+        {
+            RoleId = "head_coach",
+            Title = Truncate($"下一周排课 · {weekStart:MM-dd}～{weekEnd:MM-dd}", 80),
+        });
+        if (created.Outcome != ServiceOutcome.Success || created.Value is null)
+            return ServiceResult<WeeklyScheduleStartDto>.Invalid("无法创建总教练排课会话。");
+
+        var sessionId = created.Value.Id;
+        var policy = await EffectivePlanPolicy.LoadForUserAsync(db, userId, ct);
+        var content =
+            $"请根据我当前的真实学习记录和阶段目标，为下一自然周（{weekStart:yyyy-MM-dd} 周一至 {weekEnd:yyyy-MM-dd} 周日）生成完整的一周排课建议。\n" +
+            "要求：\n" +
+            $"1. 覆盖这 7 天的每一天（周六、周日也照常安排）。固定七节作息：每节 50 分钟，只能使用 " +
+            string.Join("、", policy.Periods.Select(p => $"{p.StartsAt:HH:mm}–{p.EndsAt:HH:mm}")) +
+            $" 这些固定课节；正常日 7 节，整周 {policy.WeeklyMinutes} 分钟，每日不超过 {policy.NormalDayMinutes} 分钟，{policy.StartAnchor:HH:mm} 开始、{policy.LatestEnd:HH:mm} 放学且不冲突。课间（含大课间）和午休禁止排课；同一科最多连续两节。\n" +
+            "2. 先读 calendar 中这 7 天已有的任务和容量；不重复添加同科同内容。需要调整已有任务时用 replace/defer 并指明目标，保护已完成、有真实记录、已计时和手工任务。\n" +
+            "3. 按每条任务的日期使用 rollingTargets.upcoming 中对应滚动窗口的专题；超过滚动期限时按 program.phaseGoal、阶段目标和真实学习反馈提议，并说明需要我确认。\n" +
+            "4. 每项写清学科、具体专题、日期、开始时间、分钟、任务类型、执行步骤和验收标准，优先使用资源目录中真实存在的条目并如实标出待绑定。\n" +
+            "只生成待确认的建议，不要写入日历；我会预览后自己确认。";
+        var turn = await SendMessageAsync(userId, sessionId, new AiCoachTurnRequestDto
+        {
+            Content = content,
+            RequestSchedule = true,
+            EnforceFixedSlotPolicy = true,
+            ClientMessageId = $"next-week-{weekStart:yyyyMMdd}-{Guid.NewGuid():N}",
+        }, ct);
+        if (turn.Outcome != ServiceOutcome.Success || turn.Value is null)
+        {
+            return turn.Outcome switch
+            {
+                ServiceOutcome.Forbidden => ServiceResult<WeeklyScheduleStartDto>.Forbidden(turn.Error ?? "ai-unavailable"),
+                ServiceOutcome.NotFound => ServiceResult<WeeklyScheduleStartDto>.NotFound(),
+                _ => ServiceResult<WeeklyScheduleStartDto>.Invalid(turn.Error ?? "生成下一周排课建议失败，未写入任何任务。"),
+            };
+        }
+        return ServiceResult<WeeklyScheduleStartDto>.Success(new WeeklyScheduleStartDto
+        {
+            SessionId = sessionId,
+            WeekStart = weekStart,
+            WeekEnd = weekEnd,
+            Turn = turn.Value,
         });
     }
 
@@ -222,13 +284,28 @@ public sealed class AiTeachingService(
             var cutoff = DateTime.Now.AddMinutes(-Math.Max(1, options.Value.ProcessingLeaseMinutes));
             var claimed = await db.AiCoachMessages
                 .Where(m => m.Id == priorUser.Id
-                            && (m.Status != "processing" || m.ProcessingStartedAt == null
-                                || m.ProcessingStartedAt < cutoff))
+                            && (m.Status == "failed"
+                                || (m.Status == "processing"
+                                    && (m.ProcessingStartedAt == null || m.ProcessingStartedAt < cutoff))))
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(m => m.Status, "processing")
                     .SetProperty(m => m.ProcessingStartedAt, DateTime.Now), ct);
             if (claimed == 0)
+            {
+                // The first request may have completed between the initial read and the claim.
+                // Return that completed turn instead of treating it as an in-progress retry.
+                var completed = await db.AiCoachMessages.AsNoTracking()
+                    .FirstOrDefaultAsync(m => m.Id == priorUser.Id, ct);
+                var completedAssistant = completed is { Status: "completed" }
+                    ? await db.AiCoachMessages.AsNoTracking().FirstOrDefaultAsync(
+                        m => m.AuthUserId == userId && m.AiCoachSessionId == session.Id
+                             && m.Author == "assistant" && m.Sequence == completed.Sequence + 1, ct)
+                    : null;
+                if (completed is not null && completedAssistant is not null)
+                    return ServiceResult<AiCoachTurnResponseDto>.Success(
+                        BuildTurn(completed, completedAssistant, role));
                 return ServiceResult<AiCoachTurnResponseDto>.Invalid("该消息正在处理中，请稍候再试。");
+            }
             userMessage = await db.AiCoachMessages.FirstAsync(m => m.Id == priorUser.Id, ct);
             content = userMessage.Content;
         }
@@ -277,7 +354,7 @@ public sealed class AiTeachingService(
                 // A schedule switch that stayed on must not turn a normal question into a proposal:
                 // without an explicit scheduling request the message is answered as a consultation.
                 if (AiScheduleIntent.HasExplicitIntent(content))
-                    return await ScheduleTurnAsync(userId, session, role, userMessage, content, ct);
+            return await ScheduleTurnAsync(userId, session, role, userMessage, content, dto.EnforceFixedSlotPolicy, ct);
                 const string declined =
                     "（这次按普通咨询回答，没有生成课表建议。如果你确实要调整课表，请明确说比如“把周四的英语调到 15:00”。）";
                 return await TeachingTurnAsync(
@@ -402,12 +479,13 @@ public sealed class AiTeachingService(
     // ── head coach schedule turn: reuse the V5.2 preview/apply flow unchanged ──────────────
     private async Task<ServiceResult<AiCoachTurnResponseDto>> ScheduleTurnAsync(
         int userId, AiCoachSessionEntity session, AiCoachRole role,
-        AiCoachMessageEntity userMessage, string content, CancellationToken ct)
+        AiCoachMessageEntity userMessage, string content, bool enforceFixedSlotPolicy, CancellationToken ct)
     {
         var result = await coach.CoachAsync(userId, new AiCoachRequestDto
         {
             Message = content,
             RequestSchedule = true,
+            EnforceFixedSlotPolicy = enforceFixedSlotPolicy,
         });
         if (result.Outcome != ServiceOutcome.Success || result.Value is null)
         {
@@ -766,7 +844,22 @@ public sealed class AiTeachingService(
         HasSummary = hasSummary,
     };
 
-    private static AiCoachMessageDto ToMessageDto(AiCoachMessageEntity m) => new()
+    private static ScheduleProposalDto? ToProposalDto(
+        string? json, IReadOnlyDictionary<int, string>? statuses = null)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        var proposal = SafeDeserialize<ScheduleProposalDto>(json);
+        if (proposal is null) return null;
+        if (statuses is not null && statuses.TryGetValue(proposal.ChangeSetId, out var status))
+        {
+            proposal.Status = status;
+            if (!string.Equals(status, "draft", StringComparison.Ordinal)) proposal.CanApply = false;
+        }
+        return proposal;
+    }
+
+    private static AiCoachMessageDto ToMessageDto(
+        AiCoachMessageEntity m, IReadOnlyDictionary<int, string>? proposalStatuses = null) => new()
     {
         Id = m.Id,
         Author = m.Author,
@@ -779,6 +872,7 @@ public sealed class AiTeachingService(
         Context = string.IsNullOrWhiteSpace(m.ContextJson)
             ? null
             : SafeDeserialize<AiContextReportDto>(m.ContextJson),
+        Proposal = ToProposalDto(m.ProposalJson, proposalStatuses),
     };
 
     private static AiTeachingSummaryDto ToSummaryDto(AiTeachingSummaryEntity s) => new()
@@ -813,10 +907,8 @@ public sealed class AiTeachingService(
             Context = string.IsNullOrWhiteSpace(assistant.ContextJson)
             ? new AiContextReportDto()
             : SafeDeserialize<AiContextReportDto>(assistant.ContextJson) ?? new AiContextReportDto(),
-            Proposal = string.IsNullOrWhiteSpace(assistant.ProposalJson)
-            ? null
-            : SafeDeserialize<ScheduleProposalDto>(assistant.ProposalJson),
-            MasterySuggestions = string.IsNullOrWhiteSpace(assistant.MasteryJson)
+        Proposal = ToProposalDto(assistant.ProposalJson),
+        MasterySuggestions = string.IsNullOrWhiteSpace(assistant.MasteryJson)
             ? []
             : SafeDeserialize<List<AiMasterySuggestionDto>>(assistant.MasteryJson) ?? [],
             Parsed = true,
@@ -830,6 +922,12 @@ public sealed class AiTeachingService(
 
     private static string Truncate(string? text, int max) =>
         string.IsNullOrEmpty(text) ? "" : text.Length <= max ? text : text[..max] + "…";
+
+    private static DateTime StartOfIsoWeek(DateTime date)
+    {
+        var diff = ((int)date.DayOfWeek + 6) % 7;
+        return date.Date.AddDays(-diff);
+    }
 
     /// <summary>Model text → the stored, student-visible message: internal codes removed, and an
     /// explicit note when a schedule request was answered as a normal consultation.</summary>

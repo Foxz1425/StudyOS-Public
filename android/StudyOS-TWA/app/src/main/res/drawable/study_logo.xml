@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-app StudyOS logo: the dark island rounded square from StudyOS-icon.svg with the approved
+     warm book mark. Used by the native splash and the App Info header card. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="70"
+    android:viewportHeight="70">
+    <!-- viewBox 19 19 70 70 from StudyOS-icon.svg so the rounded square fills the ImageView. -->
+    <group android:translateX="-19" android:translateY="-19">
+    <path android:pathData="M37,19 L71,19 C80.94,19 89,27.06 89,37 L89,71 C89,80.94 80.94,89 71,89 L37,89 C27.06,89 19,80.94 19,71 L19,37 C19,27.06 27.06,19 37,19 Z"
+        android:fillColor="#191813" />
+    <path android:pathData="M29,38 C38,37 48,40 54,46 C60,40 70,37 79,38 L79,68 C70,67 60,70 54,75 C48,70 38,67 29,68 Z M54,46 L54,74"
+        android:fillColor="#00000000" android:strokeColor="#EAC599" android:strokeWidth="3.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M35,46 C43,46 50,50 54,55 C58,50 65,46 73,46"
+        android:fillColor="#00000000" android:strokeColor="#EAC599" android:strokeWidth="2.1"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M35,53 C42,53 49,56 54,62 C59,56 66,53 73,53"
+        android:fillColor="#00000000" android:strokeColor="#EAC599" android:strokeWidth="1.8"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M35,60 C41,60 47,62 54,68 C61,62 67,60 73,60"
+        android:fillColor="#00000000" android:strokeColor="#EAC599" android:strokeWidth="1.5"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M49.6,32.6 A4.4,4.4 0,1 1,58.4 32.6 A4.4,4.4 0,1 1,49.6 32.6 Z"
+        android:fillColor="#E66D46" />
+    </group>
+</vector>

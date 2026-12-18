@@ -3,8 +3,11 @@
 
 using System.Net;
 using System.Net.Http.Json;
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using StudyLife.Client.Models;
 using StudyLife.Client.Services;
 using StudyLife.Client.Shared;
 using StudyLife.Shared;
@@ -26,6 +29,7 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
 {
     [Inject] private HttpClient Http { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
+    [Inject] private FeedbackClient Feedback { get; set; } = default!;
 
     /// <summary>Deep link from the dashboard card: preselect the task and prefill the minutes.</summary>
     [SupplyParameterFromQuery(Name = "session")] public int? SessionQuery { get; set; }
@@ -36,6 +40,7 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
     [SupplyParameterFromQuery(Name = "record")] public int? RecordQuery { get; set; }
 
     private const double TimerRadius = 57;
+    private static readonly Regex FirstNumber = new(@"\d+", RegexOptions.Compiled);
     private static readonly double TimerCircumference = 2 * Math.PI * TimerRadius;
 
     private StudyDayDto? _day;
@@ -45,7 +50,6 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
     private string? _message;
     private bool _messageIsError;
     private int? _selectedSessionId;
-    private bool _prefilled;
 
     private LaunchImportPreviewDto? _preview;
     private bool _previewing;
@@ -54,22 +58,22 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
     private string _modeDraft = "normal";
     private string _shiftDraft = "60";
 
-    private string _minutes = "";
-    private string _correct = "";
-    private string _total = "";
-    private string _score = "";
-    private string _blocker = "";
-    private string _resume = "";
-    private string _selfFeedback = "";
-    private string _selfNote = "";
-
     private string? _bindingKey;
     private string _bindUrl = "";
     private string _bindKind = "file";
     private string _bindFile = "";
 
-    private bool _sheetOpen;
-    private int _timerMinutes;
+    // U3: unified D7 views for today's tasks (same source as the records page and the sheet).
+    private readonly Dictionary<int, FeedbackLessonViewDto> _unifiedViews = [];
+    private string? _sheetLessonId;
+    private string? _sheetSubjectHint;
+    private string? _sheetTopicHint;
+    private DateTimeOffset? _sheetStartsHint;
+    private DateTimeOffset? _sheetEndsHint;
+    private int? _sheetSuggestedMinutes;
+    private string? _draftLessonId;
+    private string? _draftLabel;
+    private bool _prefillUsed;
 
     private PeriodicTimer? _ticker;
     private CancellationTokenSource? _tickerCts;
@@ -80,9 +84,16 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
     private StudyDayTaskDto? CurrentTask =>
         _day?.Tasks.FirstOrDefault(t => t.SessionId == _day.CurrentTaskSessionId);
 
+    private FeedbackLessonViewDto? UnifiedSelected =>
+        Selected is { } task && _unifiedViews.TryGetValue(task.SessionId, out var view) ? view : null;
+
     private bool IsRest => _day?.Mode == "rest" || (_day?.IsRestDay == true && _day?.HasLaunchPlan != true);
 
-    private int DoneCount => _day?.Tasks.Count(t => t.IsCompleted) ?? 0;
+    private static string ModeLabel(string label, int minutes) =>
+        FirstNumber.Replace(label, minutes.ToString(CultureInfo.InvariantCulture), 1);
+
+    private int DoneCount => _day?.Tasks.Count(t =>
+        _unifiedViews.TryGetValue(t.SessionId, out var view) ? view.Record?.Completed == true : t.IsCompleted) ?? 0;
 
     /// <summary>True while the server holds a running anchor for the selected task.</summary>
     private bool IsRunning => Selected?.RunStartedAt is not null;
@@ -124,7 +135,7 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
         {
             while (await timer.WaitForNextTickAsync(token))
             {
-                if (!IsRunning || _sheetOpen) continue;
+                if (!IsRunning || _sheetLessonId is not null) continue;
                 await InvokeAsync(StateHasChanged);
             }
         }
@@ -152,14 +163,10 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
                                          ?? _day.Tasks.FirstOrDefault()?.SessionId;
                 if (SessionQuery is { } requested && _day.Tasks.Any(t => t.SessionId == requested))
                     _selectedSessionId = requested;
-                ResetRecordForm(Selected);
-                if (MinutesQuery is { } minutes && minutes > 0 && Selected is not null && !_prefilled)
-                {
-                    _minutes = minutes.ToString();
-                    _prefilled = true;
-                }
-                if (RecordQuery == 1 && Selected is not null && !_sheetOpen)
+                await LoadUnifiedViewsAsync();
+                if (RecordQuery == 1 && Selected is not null && _sheetLessonId is null)
                     OpenRecordSheet();
+                await CheckDraftsAsync();
             }
             await LoadMaterialsAsync();
         }
@@ -239,29 +246,59 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
     {
         if (task.SessionId == _selectedSessionId) return;
         _selectedSessionId = task.SessionId;
-        _sheetOpen = false;
-        _timerMinutes = 0;
         _bindingKey = null;
-        ResetRecordForm(task);
     }
 
-    private void ResetRecordForm(StudyDayTaskDto? task)
+    /// <summary>Loads the unified D7 view for every task of the day so state chips and rows use
+    /// the same source as the record sheet and the records page (D5 explicit duration + legacy fallback).</summary>
+    private async Task LoadUnifiedViewsAsync()
     {
-        if (task is null) return;
-        _minutes = task.ActualMinutes?.ToString() ?? "";
-        _correct = task.CorrectCount?.ToString() ?? "";
-        _total = task.TotalCount?.ToString() ?? "";
-        _score = task.RawScore?.ToString("0.##") ?? "";
-        _blocker = task.Blocker ?? "";
-        _resume = task.VideoResumeSeconds is { } seconds ? FormatDuration(seconds) : "";
-        _selfFeedback = task.SelfFeedback;
-        _selfNote = task.SelfNote ?? "";
+        if (_day is null) return;
+        try { await Feedback.EnsureAccountAsync(); } catch { /* account scope is best effort */ }
+        foreach (var task in _day.Tasks)
+        {
+            try
+            {
+                var view = await Feedback.GetLessonAsync("s:" + task.SessionId);
+                if (view is not null) _unifiedViews[task.SessionId] = view;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+            {
+                // one missing view must not take the whole Today page down; old state stays as fallback
+            }
+        }
     }
 
-    /// <summary>Three-level self report: tapping the selected level again clears it (it is optional,
-    /// never a required form before the next task).</summary>
-    private void PickFeedback(string value) =>
-        _selfFeedback = string.Equals(_selfFeedback, value, StringComparison.Ordinal) ? "" : value;
+    private async Task CheckDraftsAsync()
+    {
+        _draftLessonId = null;
+        _draftLabel = null;
+        if (_day is null) return;
+        FeedbackDraft? newest = null;
+        StudyDayTaskDto? newestTask = null;
+        foreach (var task in _day.Tasks)
+        {
+            try
+            {
+                var draft = await Feedback.LoadDraftAsync("s:" + task.SessionId);
+                if (draft is null) continue;
+                if (newest is null || draft.SavedAt > newest.SavedAt)
+                {
+                    newest = draft;
+                    newestTask = task;
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                // ignore
+            }
+        }
+        if (newest is not null && newestTask is not null)
+        {
+            _draftLessonId = "s:" + newestTask.SessionId;
+            _draftLabel = newestTask.SubjectName + " · " + (string.IsNullOrWhiteSpace(newestTask.Title) ? "未命名课题" : newestTask.Title);
+        }
+    }
 
     /// <summary>One-tap load mode: reduced/minimum/rest apply immediately, "shift" opens the
     /// minutes field first (moving real calendar rows needs an explicit number).</summary>
@@ -363,11 +400,33 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
         var task = Selected;
         if (task is null) return;
         var elapsed = ElapsedSeconds;
-        _timerMinutes = (int)Math.Round(elapsed / 60.0, MidpointRounding.AwayFromZero);
-        if (_timerMinutes > 0 && string.IsNullOrWhiteSpace(_minutes))
-            _minutes = _timerMinutes.ToString();
+        var timerMinutes = (int)Math.Round(elapsed / 60.0, MidpointRounding.AwayFromZero);
+        int? suggestion;
+        if (MinutesQuery is { } minutes && minutes > 0 && !_prefillUsed)
+        {
+            // Deep link from the home card: only a prefill for "部分学习"; nothing is saved
+            // until the student explicitly submits the sheet.
+            suggestion = Math.Min(minutes, 1440);
+            _prefillUsed = true;
+        }
+        else
+        {
+            suggestion = timerMinutes > 0 ? timerMinutes : null;
+        }
         _message = null;
-        _sheetOpen = true;
+        OpenSheetFor(task, suggestion);
+    }
+
+    private void OpenSheetFor(StudyDayTaskDto task, int? suggestedMinutes)
+    {
+        // The original lesson id is captured here once. A bell or the next class never changes
+        // this binding while the sheet is open.
+        _sheetLessonId = "s:" + task.SessionId;
+        _sheetSubjectHint = task.SubjectName;
+        _sheetTopicHint = string.IsNullOrWhiteSpace(task.Title) ? task.SubjectName : task.Title;
+        _sheetStartsHint = FeedbackLabels.Beijing(task.Start);
+        _sheetEndsHint = FeedbackLabels.Beijing(task.End);
+        _sheetSuggestedMinutes = suggestedMinutes;
     }
 
     private Task OpenRecordSheetAsync()
@@ -376,56 +435,26 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
         return Task.CompletedTask;
     }
 
-    private void CloseRecordSheet() => _sheetOpen = false;
-
-    private async Task SaveRecordAsync(bool? completed = null, bool closeSheet = false)
+    private void OpenDraftAsync()
     {
-        var task = Selected;
-        if (task is null) return;
-        if (!TryParseOptionalInt(_minutes, out var minutes) || !TryParseOptionalInt(_correct, out var correct)
-            || !TryParseOptionalInt(_total, out var total) || !TryParseOptionalDecimal(_score, out var score)
-            || !TryParseResume(_resume, out var resume))
-        {
-            SetMessage(T.RecordHint, true);
-            return;
-        }
+        if (_draftLessonId is null || _day is null) return;
+        var task = _day.Tasks.FirstOrDefault(t => "s:" + t.SessionId == _draftLessonId);
+        if (task is not null) OpenSheetFor(task, null);
+    }
 
-        _busy = true;
-        try
+    private void CloseRecordSheet() => _sheetLessonId = null;
+
+    private async Task OnFeedbackSavedAsync(FeedbackLessonViewDto view)
+    {
+        if (view.Lesson.LessonId.StartsWith("s:", StringComparison.Ordinal)
+            && int.TryParse(view.Lesson.LessonId.AsSpan(2), out var sessionId))
         {
-            var response = await Http.PutAsJsonAsync($"api/studyplan/tasks/{task.SessionId}/record", new StudyTaskRecordRequestDto
-            {
-                ActualMinutes = minutes,
-                CorrectCount = correct,
-                TotalCount = total,
-                RawScore = score,
-                Blocker = _blocker,
-                VideoResumeSeconds = resume,
-                SelfFeedback = _selfFeedback,
-                SelfNote = _selfNote,
-                Completed = completed,
-            });
-            if (response.IsSuccessStatusCode)
-            {
-                _day = await response.Content.ReadFromJsonAsync<StudyDayDto>(StudyLifeJson.Options);
-                var refreshed = Selected;
-                if (refreshed is not null) ResetRecordForm(refreshed);
-                if (closeSheet) _sheetOpen = false;
-                SetMessage(T.RecordSaved, false);
-            }
-            else
-            {
-                SetMessage(await ReadErrorAsync(response), true);
-            }
+            _unifiedViews[sessionId] = view;
         }
-        catch (HttpRequestException)
-        {
-            SetMessage(T.LoadError, true);
-        }
-        finally
-        {
-            _busy = false;
-        }
+        await LoadUnifiedViewsAsync();
+        await CheckDraftsAsync();
+        SetMessage(T.RecordSaved, false);
+        StateHasChanged();
     }
 
     // ── Resources ───────────────────────────────────────────────────────────
@@ -600,47 +629,6 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
         $"{(_day?.Mode == "rest" ? T.RestDay : IsRunning ? T.FocusInProgress : T.Elapsed)} · " +
         string.Format(T.FocusRemainingMinutes, RemainingMinutes(task));
 
-    private static bool TryParseOptionalInt(string? text, out int? value)
-    {
-        value = null;
-        if (string.IsNullOrWhiteSpace(text)) return true;
-        if (!int.TryParse(text.Trim(), out var parsed) || parsed < 0) return false;
-        value = parsed;
-        return true;
-    }
-
-    private static bool TryParseOptionalDecimal(string? text, out decimal? value)
-    {
-        value = null;
-        if (string.IsNullOrWhiteSpace(text)) return true;
-        if (!decimal.TryParse(text.Trim(), out var parsed) || parsed < 0) return false;
-        value = parsed;
-        return true;
-    }
-
-    private static bool TryParseResume(string? text, out int? seconds)
-    {
-        seconds = null;
-        if (string.IsNullOrWhiteSpace(text)) return true;
-        var trimmed = text.Trim();
-        if (trimmed.Contains(':'))
-        {
-            var parts = trimmed.Split(':');
-            if (parts.Length is < 2 or > 3) return false;
-            var total = 0;
-            foreach (var part in parts)
-            {
-                if (!int.TryParse(part, out var parsed) || parsed < 0) return false;
-                total = total * 60 + parsed;
-            }
-            seconds = total;
-            return true;
-        }
-        if (!int.TryParse(trimmed, out var plain) || plain < 0) return false;
-        seconds = plain;
-        return true;
-    }
-
     private static string FormatDuration(int seconds) =>
         seconds >= 3600
             ? $"{seconds / 3600}:{seconds % 3600 / 60:00}:{seconds % 60:00}"
@@ -650,6 +638,7 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
 
     private string TaskStateText(StudyDayTaskDto task)
     {
+        if (_unifiedViews.TryGetValue(task.SessionId, out var view)) return StateTextFor(view);
         if (task.IsCompleted) return T.TaskDone;
         if (task.RunStartedAt is not null) return T.TaskDoing;
         if (task.ActualMinutes is not null) return T.HomePartial;
@@ -657,10 +646,30 @@ public partial class Today : LocalizedComponentBase<I18nText.TodayText>
     }
 
     private string TaskStateChipClass(StudyDayTaskDto task) =>
-        task.IsCompleted ? "is-ok" : task.InScope ? "is-brand" : "is-warn";
+        _unifiedViews.TryGetValue(task.SessionId, out var view)
+            ? ChipClassFor(view)
+            : task.IsCompleted ? "is-ok" : task.InScope ? "is-brand" : "is-warn";
+
+    private static string StateTextFor(FeedbackLessonViewDto view) =>
+        view.Record?.Completed == true
+            ? "已完成 · " + FeedbackLabels.StateLabel(view)
+            : FeedbackLabels.StateLabel(view);
+
+    private static string ChipClassFor(FeedbackLessonViewDto view) =>
+        view.Record?.Completed == true || view.State == FeedbackStates.WholeSession ? "is-ok"
+        : view.State is FeedbackStates.Partial or FeedbackStates.Timed ? "is-brand"
+        : view.State is FeedbackStates.NotStudied or FeedbackStates.LegacyRecorded ? "is-warn"
+        : "";
 
     private string RowClass(StudyDayTaskDto task)
     {
+        if (_unifiedViews.TryGetValue(task.SessionId, out var view))
+        {
+            if (view.Record?.Completed == true) return "is-done";
+            if (task.SessionId == _selectedSessionId) return "is-current";
+            if (view.ConfirmedMinutes is not null || view.TimerSeconds > 0) return "is-partial";
+            return view.HasRecord || task.InScope ? "" : "is-skipped";
+        }
         if (task.IsCompleted) return "is-done";
         if (task.SessionId == _selectedSessionId) return "is-current";
         if (task.ActualMinutes is not null) return "is-partial";

@@ -393,6 +393,9 @@ public class AiCoachRequestDto
     public string Message { get; set; } = "";
     /// <summary>When true the request also asks for a concrete, validated schedule proposal.</summary>
     public bool RequestSchedule { get; set; }
+    /// <summary>New-policy clients opt in to whole-period validation (50-minute fixed slots).
+    /// Older clients keep the historical generic schedule validation contract.</summary>
+    public bool EnforceFixedSlotPolicy { get; set; }
 }
 
 public class AiCoachResponseDto
@@ -423,6 +426,8 @@ public class AiMasterySuggestionDto
 public class ScheduleProposalDto
 {
     public int ChangeSetId { get; set; }
+    /// <summary>draft | applied | rolling_back | rolled_back - read from AiChangeSets when returned from history.</summary>
+    public string Status { get; set; } = "draft";
     public string Title { get; set; } = "";
     public string Summary { get; set; } = "";
     public bool CanApply { get; set; }
@@ -514,6 +519,14 @@ public class ScheduleProposalItemDto
     /// <summary>Why this task is proposed / why the existing task is moved (model-authored, cleaned
     /// to natural Chinese by the server).</summary>
     public string Reason { get; set; } = "";
+    /// <summary>True for every real StudyOS proposal path (automatic scheduler and AI coach). It
+    /// requires the item to occupy one whole 50-minute period of the fixed seven-period day.
+    /// Kept optional so older generic plan-seed tooling/tests remain wire-compatible.</summary>
+    public bool StrictSlotPolicy { get; set; }
+    /// <summary>Stable id shared by the two halves of one content block split beyond 50 minutes.</summary>
+    public string? ContinuityGroup { get; set; }
+    public int? PartIndex { get; set; }
+    public int? PartCount { get; set; }
     public bool Valid { get; set; } = true;
     public List<string> Errors { get; set; } = [];
     public List<string> Warnings { get; set; } = [];
@@ -604,4 +617,56 @@ public class ScheduleChangeSetDto
     public DateTime CreatedAt { get; set; }
     public DateTime? AppliedAt { get; set; }
     public DateTime? RolledBackAt { get; set; }
+}
+
+/// <summary>
+/// V5.3.4: the state of the one-time enabled automatic rolling schedule. The deterministic
+/// scheduler keeps at least <see cref="FutureDaysRequired"/> days of executable timetable
+/// available without asking for a per-run confirmation. It never reports planned minutes as
+/// completed study.
+/// </summary>
+public class AutoScheduleStatusDto
+{
+    public bool Enabled { get; set; }
+    public DateTime? EnabledAt { get; set; }
+    public DateTime? PausedAt { get; set; }
+    public DateTime? LastRunAt { get; set; }
+    /// <summary>never | filled | up_to_date | paused | error | exam_reached | busy</summary>
+    public string LastStatus { get; set; } = "never";
+    public string LastMessage { get; set; } = "";
+    public DateTime? LastHorizonEnd { get; set; }
+    public int? LastChangeSetId { get; set; }
+    public int FutureDaysRequired { get; set; } = 14;
+    public int FutureDaysCovered { get; set; }
+    public DateTime? HorizonEnd { get; set; }
+    public int PlannedMinutes { get; set; }
+    public int ExpectedDailyMinutes { get; set; } = 350;
+    public int ExpectedWeeklyMinutes { get; set; } = 2450;
+    public string StartTime { get; set; } = "10:00";
+    public int TodayPlannedMinutes { get; set; }
+    public int TodayBudgetMinutes { get; set; } = 350;
+    public DateTime? NextCheckAt { get; set; }
+    public DateTime? ExamFirstDay { get; set; }
+    public bool CanEnable { get; set; }
+    public string? BlockedReason { get; set; }
+    public List<AutoScheduleChangeDto> Changes { get; set; } = [];
+}
+
+public class AutoScheduleChangeDto
+{
+    public int Id { get; set; }
+    public string Status { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public int ItemCount { get; set; }
+    public int TotalMinutes { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? AppliedAt { get; set; }
+    public DateTime? RolledBackAt { get; set; }
+}
+
+public class AutoScheduleUndoResultDto
+{
+    public ScheduleRollbackResultDto Rollback { get; set; } = new();
+    public AutoScheduleStatusDto Status { get; set; } = new();
 }

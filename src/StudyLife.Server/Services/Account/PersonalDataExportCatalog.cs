@@ -76,6 +76,8 @@ public static class PersonalDataExportCatalog
         [typeof(AiCoachSessionEntity)] = "aiTeaching.sessions",
         [typeof(AiCoachMessageEntity)] = "aiTeaching.messages",
         [typeof(AiTeachingSummaryEntity)] = "aiTeaching.summaries",
+        [typeof(CoreOnlyFeedbackRecordEntity)] = "account.coreOnlyFeedback.records",
+        [typeof(CoreOnlyFeedbackSubmissionEntity)] = "account.coreOnlyFeedback.submissions",
     };
 
     /// <summary>User data deliberately left out of the export, each with the reason.</summary>
@@ -89,6 +91,14 @@ public static class PersonalDataExportCatalog
         [typeof(AiKeyOutboxEntity)] =
             "Delivery queue to the add-ons: a pending row can hold a freshly generated AI key in plaintext, and the rest " +
             "is retry bookkeeping. Whether an AI key exists is exported as account.accessKeys.",
+        [typeof(PlanAutoScheduleStateEntity)] =
+            "V5.3.4 automatic-schedule runtime state (enabled flag, last check summary and a short-lived run lease). " +
+            "It is operational metadata, not study content: the generated sessions/tasks, their change sets and all " +
+            "learning records are exported under studyPlan, and the one-time mode can be re-enabled by the user.",
+        [typeof(ReminderDeviceAuthorizationEntity)] =
+            "D7 reminder background-refresh authorizations (device label/key, times, and a SHA-256 token verifier). " +
+            "The verifier is a bearer-credential equivalent and is never exported; the device list and revocation are " +
+            "available through /api/reminder-sync/devices, and deleting the account removes the rows.",
     };
 
     /// <summary>User-data entities with no export decision - must be empty (see the guard test).</summary>

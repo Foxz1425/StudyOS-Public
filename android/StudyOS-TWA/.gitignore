@@ -1,0 +1,11 @@
+# Local Android build configuration and outputs (never commit these).
+local.properties
+.gradle/
+build/
+app/build/
+.idea/
+*.iml
+
+# APKs and test outputs are produced outside version control.
+*.apk
+*.aab

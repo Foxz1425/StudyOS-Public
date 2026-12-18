@@ -43,13 +43,14 @@
   "ProposalDiscard": "Discard",
   "ProposalApplied": "Added to the calendar.",
   "ProposalRolledBack": "Removed from the calendar.",
+  "ProposalDiscarded": "This proposal was discarded and will not be applied.",
   "ProposalKept": "Kept because it already holds real study data:",
   "ProposalInvalid": "Not applicable",
   "ProposalConflicts": "Conflicts",
   "ProposalWarnings": "Warnings",
   "AcceptanceLabel": "Acceptance",
   "ProposalNoValid": "No item passes validation, so nothing can be added.",
-  "ProposalReviewNote": "Review every item first. Only valid items are written, all in one transaction.",
+  "ProposalReviewNote": "Review every item first. All items must pass validation and are written in one transaction; if any item is invalid, nothing is written.",
   "MasteryHeading": "Mastery suggestions",
   "MasteryNote": "The coach never records mastery by itself. These are suggestions from the independent-check evidence you reported — confirm them on the study plan page.",
   "HistoryHeading": "Recent proposals",
@@ -110,5 +111,6 @@
   "ProposalReason": "Reason",
   "ProposalBeforeAfter": "Before → after",
   "ProposalDayLoadHeading": "Daily study total after this change",
-  "ProposalDayLoad": "{0}（{1}）：planned {2} + this change {3} = {4}/{5} min, {6} min left"
+  "ProposalDayLoad": "{0}（{1}）：planned {2} + this change {3} = {4}/{5} min, {6} min left",
+  "ProposalSuperseded": "This schedule draft was superseded by the automatic rolling schedule and will not be written; its history remains visible."
 }

@@ -1,0 +1,139 @@
+/*
+  SPDX-FileCopyrightText: 2026 StudyOS contributors
+  SPDX-License-Identifier: AGPL-3.0-only
+
+  U6 cross-stream shell rules. The individual UI streams live in ui-final.css (U2),
+  studyos-final.css (U1), records.css (U3) and reminder-settings.css (U4). This file only
+  composes them:
+  - the finalized classroom layer is a mobile surface; desktop keeps the original dashboard;
+  - the common mobile top bar shares the prototype's first row and never paints an opaque
+    band over the single shared island;
+  - on Today, the finalized classroom layer owns the visible brand/date; the real U2 brand
+    link and date/more button stay on top as invisible hit targets so every secondary entry
+    remains reachable without drawing a second copy of the header.
+*/
+
+@media (min-width: 769px) {
+    .sf-experience {
+        display: none !important;
+    }
+}
+
+/* Trusted native merged capability (html.studyos-native-merged is injected at document start).
+   The system fluid cloud is the only capsule: hide the legacy DOM island before its post-render
+   unload and make sure it can never flash back during route changes or cold start. */
+html.studyos-native-merged .sf-island,
+html.studyos-native-merged .u2-island-host,
+html.studyos-native-merged .u2-island {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    /* Match the 390px design header row (brand left 23, date right 25, centre line ~70).
+       The safe-area inset is preserved for phone WebViews. */
+    .u2-topbar {
+        height: auto;
+        min-height: calc(var(--sf-safe-top) + 90px);
+        padding: calc(var(--sf-safe-top) + 49px) 25px 0 23px;
+        background: transparent !important;
+        align-items: center;
+    }
+
+    .u2-topbar .u2-brand {
+        font-family: var(--suf-font-sans);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 22px;
+        padding: 10px 0;
+    }
+
+    .u2-topbar .u2-date {
+        font-family: var(--suf-font-sans);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 19px;
+        min-height: 40px;
+        padding: 8px 0 8px 8px;
+    }
+
+    /* U1 draws the prototype's exact brand/date on Today. Keep U2's interactive elements
+       present and names/ARIA intact, but avoid drawing the header twice. */
+    .app-shell.page-dashboard .u2-topbar .u2-brand,
+    .app-shell.page-dashboard .u2-topbar .u2-date {
+        color: transparent !important;
+    }
+
+    /* On Timetable the 230px island occupies the same header row; the confirmed prototype
+       fades its brand/date there. Hide the common top bar completely so it never overlaps the
+       single island. More/settings remain one dock tap away on Today or Records. */
+    .app-shell.page-timetable .u2-topbar {
+        display: none !important;
+    }
+
+    /* Native merged mode owns the Today first row in ClassroomExperience's .sf-brand (brand +
+       date left, reminder-mode trigger right), so U2's overlapping top bar is removed rather
+       than left as a transparent hit layer. The dock stays untouched and its 课表 tab remains
+       the sole navigation entry to the timetable. */
+    html.studyos-native-merged .app-shell.page-dashboard .u2-topbar,
+    html.studyos-native-merged .app-shell.page-timetable .u2-topbar {
+        display: none !important;
+    }
+
+    /* Timetable starts just below the system safe area: no old topbar/capsule 96px reservation,
+       no island-expand padding shift and no transparent capture overlay. Keep the bottom safe
+       area and dock clearance from .main-content. */
+    html.studyos-native-merged .app-shell.page-timetable .main-content {
+        padding-top: calc(var(--sf-safe-top, env(safe-area-inset-top, 0px)) + 10px);
+    }
+
+    html.studyos-native-merged .tf-page,
+    html.studyos-native-merged.u2-island-open .tf-page {
+        padding-top: 0;
+    }
+
+    /* Only Today shares its header row with the edge-to-edge classroom artwork. On the
+       ordinary document pages the shared bar stays visible while the page scrolls beneath
+       it, so it needs its real paper backing rather than the transparent Today treatment. */
+    .app-shell:not(.page-dashboard):not(.page-timetable) .u2-topbar {
+        background: linear-gradient(to bottom,
+            var(--sf-paper) 0%, var(--sf-paper) 78%, transparent 100%) !important;
+    }
+
+    /* Records already has the shared mobile top bar above it. Its standalone header brandline
+       was for the isolated U3 preview; hide that duplicate row in the integrated shell. */
+    .app-shell.page-records .u3-brandline {
+        display: none;
+    }
+
+    /* Android redesign: /reminders owns its single top bar (back / StudyOS / app info), so the
+       shared U2 brand/date bar and the three-entry dock must not appear above/below it. The
+       component and its new top bar live in reminder-settings.css. */
+    .app-shell.page-reminders .u2-topbar,
+    .app-shell.page-reminders .u2-dock {
+        display: none !important;
+    }
+
+    .app-shell.page-reminders .main-content {
+        padding: 0;
+    }
+
+    /* The reminder settings page lives directly in .main-content, which deliberately has
+       zero horizontal padding on phones so the classroom canvas can stay edge-to-edge.
+       Give this ordinary document page the same 20px gutters as the other retained pages. */
+    .app-shell.page-reminders .rs-page {
+        max-width: none;
+        padding: 0 20px calc(var(--safe-bottom, var(--sf-safe-bottom, env(safe-area-inset-bottom, 0px))) + 32px);
+    }
+
+    .app-shell.page-dashboard .u2-topbar .u2-brand:focus-visible,
+    .app-shell.page-dashboard .u2-topbar .u2-date:focus-visible {
+        outline: 2px solid var(--sf-main);
+        outline-offset: 3px;
+        border-radius: 8px;
+    }
+
+    /* A small hit-target extension for the date/more trigger; it stays a real button. */
+    .u2-topbar .u2-date {
+        pointer-events: auto;
+    }
+}

@@ -4,6 +4,7 @@
 *@
 @inherits LayoutComponentBase
 @using StudyLife.Client.Services
+@using StudyLife.Client.Components.Classroom
 @using StudyLife.Client.Models
 @using StudyLife.Shared
 @using System.Net.Http.Json
@@ -20,6 +21,7 @@
 @inject LocalDateNames DateNames
 @implements IDisposable
 @inject TimeProvider Clock
+@inject ClassroomClockStore ClassroomClock
 
 @* The live regions behind LiveAnnouncer (timer phase, chat answer, search count ...): one pair for
    the whole shell, always present, so they exist before the first announcement. *@
@@ -89,15 +91,26 @@
                     <span class="nav-badge">●</span>
                 }
             </NavLink>
+            <NavLink href="/timetable" class="nav-item nav-secondary nav-timetable">
+                <span class="nav-icon">◫</span>
+                <span class="nav-label">课表</span>
+            </NavLink>
             <NavLink href="/calendar" class="nav-item nav-primary nav-cal">
                 <span class="nav-icon">◫</span>
-                <span class="nav-label nav-label-page">@T.Calendar</span>
-                <span class="nav-label nav-label-tab">@T.TabCalendar</span>
+                <span class="nav-label nav-label-page">课程管理</span>
+                <span class="nav-label nav-label-tab">课程管理</span>
             </NavLink>
             <NavLink href="/auswertung" class="nav-item nav-primary nav-stats">
                 <span class="nav-icon">▦</span>
                 <span class="nav-label nav-label-page">@T.Stats</span>
                 <span class="nav-label nav-label-tab">@T.TabProgress</span>
+            </NavLink>
+            @* U3: the records page (records, unified feedback, history, stats). Third tab on a phone,
+               also reachable from the desktop sidebar. *@
+            <NavLink href="/records" class="nav-item nav-primary nav-records">
+                <span class="nav-icon">▤</span>
+                <span class="nav-label nav-label-page">学习记录</span>
+                <span class="nav-label nav-label-tab">记录</span>
             </NavLink>
             <NavLink href="/coach" class="nav-item nav-primary nav-coach">
                 <span class="nav-icon">✦</span>
@@ -214,6 +227,25 @@
     <AgentChatModal Open="_agentChatOpen" OnClose="CloseAgentChat" />
     <TelemetryConsentModal Show="_showTelemetryConsentModal" OnAnswered="OnTelemetryConsentAnswered" />
     <AiConsentModal />
+    @* UI-Final (U2/U4/U1): one mobile top bar, three-entry frosted dock, more sheet and the
+       single persistent classroom layer (Today countdown + shared island). ClassroomExperience
+       and its ClassroomClockStore live once at shell level, so Today <-> Timetable never mounts
+       a second countdown/clock; all are hidden by CSS on desktop (the sidebar stays). *@
+    <U2Chrome OnOpenSearch="OpenSearchFromFabAsync"
+              OnOpenDeviceManager="OpenDeviceManagerFromFabAsync"
+              OnOpenPasskeyManager="OpenPasskeyManagerFromFabAsync"
+              OnOpenAgentChat="OpenAgentChatFromFabAsync"
+              ShowDeviceLinks="@(!_demoMode)"
+              ShowAgentChat="@(_aiAvailable && !_demoMode)"
+              ReminderSettingsRoute="/reminders"
+              CurrentLanguageCode="@_lang"
+              LanguageFromSystem="@Platform.LanguageFromSystem"
+              OnLanguageChanged="SetLanguageAsync" />
+    <ClassroomExperience View="_classroomView"
+                         ViewRequested="OnClassroomViewRequested"
+                         OnLessonRequested="OnClassroomLessonRequested"
+                         OnRecordRequested="OnClassroomRecordRequested"
+                         OnTodayRecordsRequested="OnTodayRecordsRequested" />
 
     <main class="main-content" id="main-scroll" tabindex="-1">
         @* Quiet Focus app bar (phone only): brand on the left, the one settings entry on the
@@ -254,6 +286,7 @@
 @code {
     private bool _hasActive;
     private string _currentPage = "page-dashboard";
+    private ClassroomView _classroomView = ClassroomView.Hidden;
     // Route of the current page for telemetry ("/planner") - _currentPage is a CSS class, not what the server accepts as `page`.
     private string _currentRoute = "/";
     private System.Threading.Timer? _clockTimer;
@@ -453,7 +486,18 @@
     private void OnSessionInvalidated() =>
         InvokeAsync(() => Nav.NavigateTo("/login", forceLoad: true));
 
-    private async void OnSessionsChanged() => await UpdateAppBadgeAsync();
+    private async void OnSessionsChanged()
+    {
+        // A timetable edit (manual, AI-confirmed or automatic) changes the authoritative
+        // occurrences. Push a fresh reminder snapshot to the native layer immediately; the native
+        // engine cancels alarms no longer present and registers the new ones. Do this before any
+        // other refresh work so an in-app reschedule followed by closing the app cannot leave the
+        // old bell active until the next long refresh interval. Then refresh the single classroom
+        // clock without treating the edit as a lesson boundary.
+        try { await JS.InvokeVoidAsync("StudyOSReminderSync.syncNow"); } catch { /* browser or bridge unavailable */ }
+        try { await ClassroomClock.RefreshFromHostAsync(); } catch { /* keep the shell usable */ }
+        await UpdateAppBadgeAsync();
+    }
 
     private int _pendingWrites;
 
@@ -741,7 +785,12 @@
 
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
+        var previousPath = _currentRoute;
         UpdateCurrentPage(e.Location);
+        // Same-page timetable query changes (day switch, opening/closing course detail) own their
+        // scroll restoration. Resetting the list to the top here moved the background page and
+        // forced an extra layout on every detail open; full page transitions keep the old reset.
+        var keepTimetableScroll = previousPath == "/timetable" && _currentRoute == "/timetable";
         // Navigation render timing (contract: navigation.renderMs) - stopped on the next
         // OnAfterRenderAsync, i.e. the render that actually reflects the new page.
         _navigationStartedAtTimestamp = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -752,12 +801,18 @@
         InvokeAsync(async () =>
         {
             StateHasChanged();
-            try { await JS.InvokeVoidAsync("scrollElementToTop", "main-scroll"); } catch { /* best-effort, ignore */ }
+            if (!keepTimetableScroll)
+            {
+                try { await JS.InvokeVoidAsync("scrollElementToTop", "main-scroll"); } catch { /* best-effort, ignore */ }
+            }
             // Keys only scroll the focused element's scroll container, and html/body are clipped
             // (base.css), so after a click on a nav link or on empty space they scroll nothing.
             // A page with an h1 takes focus afterwards (FocusOnNavigate in App.razor) - that is
             // inside #main-scroll too; this covers the pages without one.
-            try { await JS.InvokeVoidAsync("focusScrollRegion", "main-scroll"); } catch { /* stale cached index.html */ }
+            if (!keepTimetableScroll)
+            {
+                try { await JS.InvokeVoidAsync("focusScrollRegion", "main-scroll"); } catch { /* stale cached index.html */ }
+            }
         });
     }
 
@@ -770,16 +825,69 @@
 
     private void UpdateCurrentPage(string uri)
     {
-        if (uri.Contains("/focus")) _currentPage = "page-focus";
-        else if (uri.Contains("/calendar")) _currentPage = "page-calendar";
-        else if (uri.Contains("/notes")) _currentPage = "page-notes";
-        else if (uri.Contains("/planner")) _currentPage = "page-planner";
-        else if (uri.Contains("/auswertung")) _currentPage = "page-auswertung";
-        else if (uri.Contains("/coach")) _currentPage = "page-coach";
-        else if (uri.Contains("/today")) _currentPage = "page-focus";
-        else if (uri.Contains("/setup")) _currentPage = "page-setup";
+        var path = uri;
+        if (Uri.TryCreate(path, UriKind.Absolute, out var absolute)) path = absolute.AbsolutePath;
+        var cut = path.IndexOfAny(['?', '#']);
+        if (cut >= 0) path = path[..cut];
+        path = "/" + path.Trim('/');
+        _currentRoute = path;
+
+        _classroomView = path switch
+        {
+            "/" => ClassroomView.Today,
+            "/timetable" => ClassroomView.Timetable,
+            _ => ClassroomView.Hidden,
+        };
+
+        if (path == "/") _currentPage = "page-dashboard";
+        else if (path == "/timetable") _currentPage = "page-timetable";
+        else if (path.StartsWith("/focus", StringComparison.Ordinal)) _currentPage = "page-focus";
+        else if (path.StartsWith("/calendar", StringComparison.Ordinal)) _currentPage = "page-calendar";
+        else if (path.StartsWith("/notes", StringComparison.Ordinal)) _currentPage = "page-notes";
+        else if (path.StartsWith("/planner", StringComparison.Ordinal)) _currentPage = "page-planner";
+        else if (path.StartsWith("/auswertung", StringComparison.Ordinal)) _currentPage = "page-auswertung";
+        else if (path.StartsWith("/records", StringComparison.Ordinal)) _currentPage = "page-records";
+        else if (path.StartsWith("/reminders", StringComparison.Ordinal)) _currentPage = "page-reminders";
+        else if (path.StartsWith("/coach", StringComparison.Ordinal)) _currentPage = "page-coach";
+        else if (path.StartsWith("/today", StringComparison.Ordinal)) _currentPage = "page-focus";
+        else if (path.StartsWith("/setup", StringComparison.Ordinal)) _currentPage = "page-setup";
         else _currentPage = "page-dashboard";
     }
+
+    private void OnClassroomViewRequested(ClassroomView view)
+    {
+        if (view == ClassroomView.Timetable) Nav.NavigateTo("/timetable");
+    }
+
+    private void OnClassroomLessonRequested(ClassroomLessonRequest request)
+    {
+        if (request.Lesson is not { } lesson) return;
+        Nav.NavigateTo($"/timetable?date={BeijingDate(lesson.StartsAtMs)}"
+            + $"&lesson={Uri.EscapeDataString(lesson.ClassId)}");
+    }
+
+    private void OnClassroomRecordRequested(ClassroomLessonRequest request)
+    {
+        if (request.Lesson is not { } lesson) return;
+        Nav.NavigateTo($"/records?date={BeijingDate(lesson.StartsAtMs)}"
+            + $"&lesson={Uri.EscapeDataString(lesson.ClassId)}&record=1");
+    }
+
+    /// <summary>
+    /// StudyOS Sunset: "查看今日记录" opens the existing records route for the date of the
+    /// after-school classroom status. Read-only navigation; the dock switches to 记录 by the
+    /// existing route logic and back to 今日 on return (no replay of the transition).
+    /// </summary>
+    private void OnTodayRecordsRequested(string dateKey)
+    {
+        if (string.IsNullOrWhiteSpace(dateKey)) return;
+        Nav.NavigateTo($"/records?date={Uri.EscapeDataString(dateKey)}");
+    }
+
+    private static string BeijingDate(long unixMs) =>
+        DateTimeOffset.FromUnixTimeMilliseconds(unixMs)
+            .ToOffset(TimeSpan.FromHours(8))
+            .ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
     private async Task CheckActive()
     {

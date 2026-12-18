@@ -1,0 +1,24 @@
+@* SPDX-FileCopyrightText: 2026 StudyOS contributors
+   SPDX-License-Identifier: AGPL-3.0-only *@
+
+<button type="button" class="sf-task" data-sf="task" @onclick="OnTaskClick">
+    <span class="sf-task__words">
+        <span class="sf-task__cap">
+            <span class="sf-task__icon" data-sf="taskIcon" aria-hidden="true"></span>
+            <span data-sf="taskCap"></span>
+        </span>
+        <b class="sf-task__action" data-sf="taskAction"></b>
+        <small class="sf-task__detail" data-sf="taskDetail"></small>
+    </span>
+    <span class="sf-task__go" data-sf="go" aria-hidden="true"></span>
+</button>
+<button type="button" class="sf-foot" data-sf="foot" @onclick="OnFootClick">
+    <span class="sf-foot__icon" data-sf="footIcon" aria-hidden="true"></span>
+    <span data-sf="footText"></span>
+    <span class="sf-foot__next" data-sf="footChevron" aria-hidden="true"></span>
+</button>
+
+@code {
+    [Parameter] public EventCallback OnTaskClick { get; set; }
+    [Parameter] public EventCallback OnFootClick { get; set; }
+}

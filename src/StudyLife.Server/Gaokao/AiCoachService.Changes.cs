@@ -4,6 +4,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using StudyLife.Server.Data;
+using StudyLife.Server.Gaokao.CoreOnly.Feedback;
 using StudyLife.Server.Services;
 using StudyLife.Shared;
 
@@ -35,6 +36,8 @@ public sealed partial class AiCoachService
         var proposal = Deserialize(changeSet.PayloadJson);
         if (proposal is null) return ServiceResult<ScheduleProposalDto>.NotFound();
         proposal.ChangeSetId = changeSet.Id;
+        proposal.Status = changeSet.Status;
+        if (!string.Equals(changeSet.Status, "draft", StringComparison.Ordinal)) proposal.CanApply = false;
         return ServiceResult<ScheduleProposalDto>.Success(proposal);
     }
 
@@ -73,6 +76,12 @@ public sealed partial class AiCoachService
             {
                 stale.Add(item.TempId);
             }
+            else if (!string.IsNullOrWhiteSpace(item.TargetTitle)
+                     && !string.Equals(current.Topic ?? "", item.TargetTitle, StringComparison.Ordinal))
+            {
+                // Same slot but different content: another device edited the task after the preview.
+                stale.Add(item.TempId);
+            }
         }
 
         // Reset validation state and check again against the current calendar.
@@ -88,9 +97,25 @@ public sealed partial class AiCoachService
             item.Valid = false;
             item.Errors.Add("这条任务在你确认之前已经被修改，请重新生成建议。");
         }
-        var applicable = validation.Items.Where(i => i.Valid).OrderBy(i => i.Start).ToList();
+        // The confirmation is all-or-nothing. Applying only the valid subset while marking the
+        // whole change set applied would make the preview and the resulting timetable disagree,
+        // especially when an invalid replace left its old task on the calendar.
+        var invalidItems = validation.Items.Where(i => !i.Valid).ToList();
+        if (invalidItems.Count > 0)
+        {
+            var detail = string.Join("；", invalidItems.Select(i =>
+            {
+                var errors = i.Errors.Count > 0 ? string.Join("，", i.Errors) : "与当前课表冲突或不再合法";
+                return $"{(string.IsNullOrWhiteSpace(i.CourseName) ? "未命名任务" : i.CourseName)} " +
+                       $"{(i.Start == default ? "时间未定" : i.Start.ToString("MM-dd HH:mm"))}：{errors}";
+            }));
+            return ServiceResult<ScheduleApplyResultDto>.Invalid(
+                $"有 {invalidItems.Count} 条建议未通过当前课表的校验，本次未写入任何任务：{detail}");
+        }
+
+        var applicable = validation.Items.OrderBy(i => i.Start).ToList();
         if (applicable.Count == 0)
-            return ServiceResult<ScheduleApplyResultDto>.Invalid("按当前日程，没有可以安全写入的任务（冲突或时间不合法）。");
+            return ServiceResult<ScheduleApplyResultDto>.Invalid("建议内容为空，未写入任何任务。");
 
         // A multi-day plan that is clearly short of the V5 weekly target must not be applied as if
         // it were the complete 24-hour week. The user has to confirm the gap explicitly; refusing
@@ -104,7 +129,7 @@ public sealed partial class AiCoachService
                 var detail = string.Join("；", shortWeeks.Select(b =>
                     $"{b.WeekStart:MM-dd} 起一周 {b.PlannedMinutes}/{b.TargetMinutes} 分钟（缺口 {b.GapMinutes} 分钟）"));
                 return ServiceResult<ScheduleApplyResultDto>.Invalid(
-                    $"这一周的计划明显少于 V5 启动目标：{detail}。如果确认按当前缺口执行，请勾选“按缺口执行”；" +
+                    $"这一周的计划明显少于固定七节作息目标：{detail}。如果确认按当前缺口执行，请勾选“按缺口执行”；" +
                     "也可以让教练补齐后再确认。本次未写入任何任务。");
             }
         }
@@ -297,6 +322,10 @@ public sealed partial class AiCoachService
         if (!string.IsNullOrWhiteSpace(item.Instructions))
             notes = "AI 学习教练建议（已确认）\n" + item.Instructions + "\n验收：" +
                     (string.IsNullOrWhiteSpace(item.Acceptance) ? "按任务说明自查" : item.Acceptance);
+        if (!string.IsNullOrWhiteSpace(item.ContinuityGroup) && item.PartIndex is int partIndex)
+        {
+            notes += $"\n连续课程：{partIndex}/{item.PartCount ?? 2}（分组 {item.ContinuityGroup}）；两节之间正常下课休息，保持同一专题、资源与续播位置。";
+        }
 
         var created = await sessions.CreateAsync(new StudySessionDto
         {
@@ -353,10 +382,21 @@ public sealed partial class AiCoachService
 
     public async Task<ServiceResult<ScheduleRollbackResultDto>> RollbackAsync(int userId, int changeSetId)
     {
+        // Rollback is one unit too: a half-deleted replacement or a half-restored old task must
+        // never be committed while the change set says "rolled_back". The status claim also makes
+        // two concurrent rollback clicks safe.
+        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         var changeSet = await db.AiChangeSets.FirstOrDefaultAsync(c => c.Id == changeSetId && c.AuthUserId == userId);
         if (changeSet is null) return ServiceResult<ScheduleRollbackResultDto>.NotFound();
         if (changeSet.Status != "applied")
             return ServiceResult<ScheduleRollbackResultDto>.Invalid("只有已应用的建议可以撤销。");
+
+        var claimed = await db.AiChangeSets
+            .Where(c => c.Id == changeSetId && c.AuthUserId == userId && c.Status == "applied")
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.Status, "rolling_back"));
+        if (claimed == 0)
+            return ServiceResult<ScheduleRollbackResultDto>.Invalid("这条建议已经处理过，不能重复撤销。");
+        changeSet.Status = "rolling_back";
 
         var proposal = Deserialize(changeSet.PayloadJson);
         var snapshots = proposal?.AppliedSnapshot ?? [];
@@ -371,22 +411,33 @@ public sealed partial class AiCoachService
         var tasksBySession = tasks.Where(t => t.SessionId is not null)
             .ToDictionary(t => t.SessionId!.Value);
         var result = new ScheduleRollbackResultDto();
-        var removedIds = new HashSet<int>();
         var now = DateTime.Now;
 
+        try
+        {
         // 1) Undo the tasks this change set created (add + the new half of a replace).
         foreach (var session in created)
         {
             tasksBySession.TryGetValue(session.Id, out var task);
             // A real record wins over the rollback in every form: completed, timed, or a V5
             // execution row with actual minutes / answers / a resume point.
-            var hasStudyRecord = task is not null
-                                 && (task.ActualMinutes is not null || task.CompletedAt is not null
-                                     || task.CorrectCount is not null || task.RawScore is not null
-                                     || task.RunStartedAt is not null || task.AccumulatedSeconds > 0);
-            if (session.IsCompleted || hasStudyRecord)
+            var hasStudyRecord = LegacyFeedbackEvidence.HasLegacyRecord(task, session)
+                                 || task is not null
+                                 && (task.RunStartedAt is not null || task.AccumulatedSeconds > 0);
+            var hasNewFeedback = await db.CoreOnlyFeedbackRecords.AsNoTracking()
+                .AnyAsync(r => r.AuthUserId == userId
+                               && r.LessonId == "s:" + session.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (session.IsCompleted || hasStudyRecord || hasNewFeedback)
             {
                 result.KeptReasons.Add($"「{session.CourseName} {session.StartTime:MM-dd HH:mm}」已标记完成或有学习记录，保留。");
+                continue;
+            }
+            // Wall-clock protection: a lesson already under way (or a past unstarted lesson from
+            // today's history) is never erased by a policy-card rollback. Only future, not-yet-
+            // started cards can be retired and regenerated.
+            if (session.StartTime <= now)
+            {
+                result.KeptReasons.Add($"「{session.CourseName} {session.StartTime:MM-dd HH:mm}」已经开始或已到计划时间，保留课次历史。");
                 continue;
             }
             var hasTimer = await db.TimerState.AsNoTracking().AnyAsync(t => t.SessionId == session.Id);
@@ -413,7 +464,6 @@ public sealed partial class AiCoachService
                 result.KeptReasons.Add($"「{session.CourseName} {session.StartTime:MM-dd HH:mm}」删除失败，保留。");
                 continue;
             }
-            removedIds.Add(session.Id);
             result.RemovedCount++;
         }
 
@@ -426,9 +476,18 @@ public sealed partial class AiCoachService
                 result.KeptReasons.Add("被顺延的任务已被删除，无法恢复原时间。");
                 continue;
             }
-            if (target.IsCompleted || target.StartTime <= now)
+            var linkedTask = await db.PlanLaunchTasks.AsNoTracking()
+                .FirstOrDefaultAsync(t => t.AuthUserId == userId && t.SessionId == target.Id);
+            var hasStudyRecord = LegacyFeedbackEvidence.HasLegacyRecord(linkedTask, target);
+            var timerStarted = linkedTask is not null
+                               && (linkedTask.RunStartedAt is not null || linkedTask.AccumulatedSeconds > 0);
+            var timerRow = await db.TimerState.AsNoTracking().AnyAsync(t => t.SessionId == target.Id);
+            var hasNewFeedback = await db.CoreOnlyFeedbackRecords.AsNoTracking()
+                .AnyAsync(r => r.AuthUserId == userId
+                               && r.LessonId == "s:" + target.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (target.IsCompleted || hasStudyRecord || timerStarted || timerRow || hasNewFeedback)
             {
-                result.KeptReasons.Add($"「{target.CourseName}」已经完成或开始，保留顺延后的时间。");
+                result.KeptReasons.Add($"「{target.CourseName}」已有真实学习记录或已开始计时，保留顺延后的时间。");
                 continue;
             }
             var moved = await sessions.UpdateAsync(target.Id, new StudySessionDto
@@ -456,9 +515,15 @@ public sealed partial class AiCoachService
         // 3) Re-create the tasks a replace removed, as long as its replacement was not studied.
         foreach (var snapshot in snapshots.Where(s => s.Action == "replace"))
         {
-            if (!removedIds.Contains(snapshot.SessionId))
+            // The replacement is allowed to stay only while its session still exists. If the user
+            // manually deleted the untouched replacement, there is nothing studied to protect and
+            // the original task must be restored; only an existing (kept/studied) replacement wins.
+            var replacementStillExists = snapshot.SessionId != 0
+                && await db.Sessions.AsNoTracking()
+                    .AnyAsync(s => s.AuthUserId == userId && s.Id == snapshot.SessionId);
+            if (replacementStillExists)
             {
-                result.KeptReasons.Add($"「{snapshot.CourseName} {snapshot.OriginalStart:MM-dd HH:mm}」的替换任务已学习，保留新任务，原任务不恢复。");
+                result.KeptReasons.Add($"「{snapshot.CourseName} {snapshot.OriginalStart:MM-dd HH:mm}」的替换任务已有学习记录或仍在使用，保留新任务，原任务不恢复。");
                 continue;
             }
             var restored = await sessions.CreateAsync(new StudySessionDto
@@ -518,7 +583,25 @@ public sealed partial class AiCoachService
         changeSet.Status = "rolled_back";
         changeSet.RolledBackAt = now;
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return ServiceResult<ScheduleRollbackResultDto>.Success(result);
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
+    public async Task<ServiceResult> DiscardDraftAsync(int userId, int changeSetId)
+    {
+        var changeSet = await db.AiChangeSets.FirstOrDefaultAsync(c => c.Id == changeSetId && c.AuthUserId == userId);
+        if (changeSet is null) return ServiceResult.NotFound();
+        if (changeSet.Status != "draft")
+            return ServiceResult.Invalid("只有待确认的草稿可以作废。");
+        changeSet.Status = "discarded";
+        await db.SaveChangesAsync();
+        return ServiceResult.Success();
     }
 
     public async Task<List<ScheduleChangeSetDto>> ListChangesAsync(int userId)

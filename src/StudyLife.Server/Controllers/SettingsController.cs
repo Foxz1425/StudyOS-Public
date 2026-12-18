@@ -81,6 +81,13 @@ public class SettingsController : ControllerBase
     public async Task<IActionResult> SetLanguage(SetLanguageRequest request) =>
         (await _settings.SetLanguageAsync(request.Language)).ToNoContentResult(this);
 
+    /// <summary>Persists the personal StudyOS capacity policy (start, normal day, natural week).
+    /// Session-only like language feedback; the generic settings PUT ignores these read-only fields.</summary>
+    [Authorize(Policy = StudyLifeAuthorizationPolicies.SessionOnly)]
+    [HttpPut("plan-capacity")]
+    public async Task<ActionResult<PlanCapacitySettingsDto>> SetPlanCapacity(PlanCapacitySettingsDto request) =>
+        (await _settings.SetPlanCapacityAsync(request)).ToActionResult(this);
+
     /// <summary>
     /// The user's answer to the telemetry question (true = agree, false = decline or withdraw).
     /// Its own endpoint, and session-only, instead of a field of the generic PUT: that PUT is in

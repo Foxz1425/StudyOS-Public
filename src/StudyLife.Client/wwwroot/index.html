@@ -22,6 +22,14 @@
     <!-- Quiet Focus: the StudyOS mobile design system (tokens live in base.css). Loaded after
          responsive.css so the four-tab bar and the app bar win over the generic mobile block. -->
     <link rel="stylesheet" href="css/quietfocus.css" />
+    <!-- StudyOS UI-Final foundation (U2): paper/cinnabar + night voyage, three-entry dock,
+         shared island, tutor timetable / course detail and the legacy page restyle. -->
+    <link rel="stylesheet" href="css/ui-final.css" />
+    <!-- U4 independent reminder settings component; loaded after ui-final.css so it sees the
+         final paper/night-voyage role tokens. -->
+    <link rel="stylesheet" href="css/reminder-settings.css" />
+    <!-- U6 cross-stream shell rules: one mobile classroom layer, header alignment, desktop hide. -->
+    <link rel="stylesheet" href="css/ui-final-integration.css" />
     <link rel="stylesheet" href="css/print.css" media="print" />
     <link rel="manifest" href="manifest.json" />
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-512.png" />
@@ -37,14 +45,9 @@
 </head>
 <body>
     <div id="app">
-        <!-- Boot screen styles live in css/base.css (.boot-screen*), not in style attributes, so
-             the static shell needs no inline styles at all (CSP comment in Program.cs). -->
-        <div class="boot-screen">
-            <div class="boot-screen-inner">
-                <div class="boot-screen-mark">✦</div>
-                <div id="boot-loading-text" class="boot-screen-text" role="status">正在加载 StudyOS</div>
-            </div>
-        </div>
+        <!-- No web boot/loading interstitial: normal launcher starts are covered by the native
+             page-turn splash, and live/deep-link entries show a native route placeholder until
+             the real page is ready. Blazor renders the first page into this same #app node. -->
     </div>
 
     <!-- Kept as an external file (not inline) so script-src can drop 'unsafe-inline' - see
@@ -74,5 +77,15 @@
          still land on window exactly as they did inline, so every existing
          InvokeVoidAsync("functionName") call site keeps working unchanged. -->
     <script src="js/interop.js"></script>
+    <!-- D4/D6: optional native reminder bridge client. It is inert without the restricted
+         StudyOSReminderBridge object, and never changes the page or its visible UI. -->
+    <script src="js/reminder-sync.js"></script>
+    <!-- Aggregate interaction refresh reasons (touch / scroll momentum / transition / panel /
+         classroom). One wire state transition per aggregate change; no per-MOVE bridge traffic. -->
+    <script src="js/motion-activity.js"></script>
+    <!-- Trusted native shell SPA-route helper (live notification/deep-link taps reuse the live page). -->
+    <script src="js/native-route.js"></script>
+    <script src="js/u2-ui.js"></script>
+    <script src="js/u6-ui.js"></script>
 </body>
 </html>

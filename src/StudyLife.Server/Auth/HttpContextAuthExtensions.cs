@@ -26,4 +26,11 @@ public static class HttpContextAuthExtensions
         && context.Items[CurrentUserAccessor.HttpContextItemKey] is int userId
             ? userId
             : null;
+
+    /// <summary>The authenticated account for either a session or D7's narrow reminder-device
+    /// credential. Only read this on actions whose authorization policy already accepted one of
+    /// those two credentials (for example GET /api/reminder-sync/snapshot). Do not use it for
+    /// actions that require a real passkey session.</summary>
+    public static int? AuthenticatedUserId(this HttpContext context) =>
+        context.Items[CurrentUserAccessor.HttpContextItemKey] is int userId && userId > 0 ? userId : null;
 }

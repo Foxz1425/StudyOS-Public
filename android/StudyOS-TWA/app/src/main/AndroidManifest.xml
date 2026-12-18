@@ -1,0 +1,129 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The app itself is a WebView host; network access uses INTERNET (+ the normal
+         ACCESS_NETWORK_STATE permission required for the D7 network-constrained JobScheduler job).
+         D3 adds exactly the native capabilities for the class bells:
+         - POST_NOTIFICATIONS: runtime permission on Android 13+ (granted by the user in the
+           system dialog; D3 only checks it and never flips a system switch).
+         - SCHEDULE_EXACT_ALARM: "Alarms & reminders" special access for setAlarmClock /
+           setExactAndAllowWhileIdle on Android 12+. USE_EXACT_ALARM is deliberately not used
+           (auto-granted, restricted Play use cases; this app is sideloaded and asks the user).
+         - RECEIVE_BOOT_COMPLETED: receive BOOT_COMPLETED to call D4's rebuild/restore logic and
+           to let the persisted JobScheduler job survive reboots (no new permission for D7).
+         No Web Push, no camera/microphone, no battery-optimization exemption. D7's periodic
+         background refresh uses INTERNET + ACCESS_NETWORK_STATE and JobScheduler. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16 promoted-ongoing / Live Updates. Normal app-op permission; the user can
+         turn it off in system settings. Used only when the optional live-class switch is on. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!-- Library mode uses only the notification channel's short vibration pattern; no global
+         volume, sound mode or Do Not Disturb setting is ever modified. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- D7: Android 15+ requires this normal (install-time, no prompt) permission for a
+         JobScheduler job that declares a connectivity constraint. The periodic reminder refresh
+         uses JobInfo.NETWORK_TYPE_ANY so the platform defers it while offline instead of waking
+         the radio pointlessly. It grants no access to user data or location. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:name=".StudyOSApplication"
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/study_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/study_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.StudyOS"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="31">
+
+        <!-- The whole app is one Activity: a full-screen WebView that renders the existing
+             StudyOS web client. There is no TWA launcher, no Chrome/Custom Tabs fallback, no
+             WebViewFallbackActivity and no browser toolbar anywhere in the process. -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:enableOnBackInvokedCallback="false"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            tools:targetApi="33">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Tapping a link for the build-time default server opens it in the app, not in a
+                 browser. The host/scheme are Gradle manifestPlaceholders and the default is the
+                 clearly unusable placeholder unless a builder supplies STUDYOS_SERVER_URL. Runtime
+                 configuration still controls every WebView/reminder URL; this intent filter cannot
+                 be changed at runtime. Verification is Android's own domain verification. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="${studyServerScheme}"
+                    android:host="${studyServerHost}" />
+            </intent-filter>
+        </activity>
+
+        <!-- D3 alarm delivery: explicit PendingIntent only, never exported. -->
+        <receiver
+            android:name=".bells.ReminderAlarmReceiver"
+            android:exported="false" />
+
+        <!-- Redesign single-shot delayed test: explicit PendingIntent from
+             ReminderTestScheduler only. Not exported and no intent filter. -->
+        <receiver
+            android:name=".bells.ReminderTestReceiver"
+            android:exported="false" />
+
+        <!-- Optional classroom live activity: non-exported dismiss/delete target. -->
+        <receiver
+            android:name=".coreonly.reminders.ClassroomLiveDismissReceiver"
+            android:exported="false" />
+
+        <!-- D3 lifecycle entry points. Every branch only calls D4's restore delegate; D3 does not
+             rebuild the plan itself. BOOT_COMPLETED and MY_PACKAGE_REPLACED cover reboot/update;
+             TIME_SET/TIMEZONE_CHANGED cover wall-clock and zone changes; the exact-alarm
+             permission action is sent by the system when the user grants that special access. -->
+        <receiver
+            android:name=".bells.ReminderLifecycleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- D7 periodic background reminder refresh (JobScheduler id 73011, every 6 hours, any
+             network). It runs in the same process as Application/receivers, reuses the D4/D3
+             composition root installed there and stores its device credential encrypted with an
+             Android Keystore key. The system binds it through BIND_JOB_SERVICE only. -->
+        <service
+            android:name=".coreonly.reminders.ReminderRefreshJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="http" />
+        </intent>
+    </queries>
+</manifest>

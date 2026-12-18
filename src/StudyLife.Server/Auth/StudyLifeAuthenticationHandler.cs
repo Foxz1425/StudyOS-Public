@@ -8,6 +8,7 @@ using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using StudyLife.Server.Data;
+using StudyLife.Server.Gaokao.CoreOnly.ReminderDevices;
 using StudyLife.Server.Services;
 
 namespace StudyLife.Server.Auth;
@@ -78,6 +79,7 @@ public class StudyLifeAuthenticationHandler : AuthenticationHandler<StudyLifeAut
     private const string AuthTypeSession = "session";
     private const string AuthTypeApiKey = "apikey";
     private const string AuthTypeCalendarToken = "calendarToken";
+    private const string AuthTypeReminderDevice = ReminderDeviceContract.AuthType;
 
     private readonly StudyLifeDb _db;
     private readonly AuthSessionCache _sessionCache;
@@ -159,6 +161,47 @@ public class StudyLifeAuthenticationHandler : AuthenticationHandler<StudyLifeAut
             return AuthenticateResult.Success(BuildTicket(session.AuthUserId, AuthTypeSession));
         }
 
+        // D7: a background reminder-refresh device credential. This is a separate, narrow bearer
+        // token (never the passkey session token, never an API-key slot). It is honoured ONLY for
+        // GET /api/reminder-sync/snapshot and its own POST .../current/revoke endpoint. Every other
+        // path/method fails authentication instead of falling through to another credential.
+        var reminderDeviceToken = request.Headers[ReminderDeviceContract.TokenHeaderName].FirstOrDefault();
+        if (!string.IsNullOrEmpty(reminderDeviceToken))
+        {
+            if (!IsReminderDeviceAllowedPath(request)
+                || !ReminderDeviceContract.IsValidTokenFormat(reminderDeviceToken))
+            {
+                return AuthenticateResult.Fail("Reminder device token is not valid for this endpoint.");
+            }
+
+            var deviceTokenHash = ReminderDeviceContract.HashToken(reminderDeviceToken);
+            var device = await _db.ReminderDeviceAuthorizations.IgnoreQueryFilters().AsNoTracking()
+                .FirstOrDefaultAsync(d => d.TokenHash == deviceTokenHash);
+            var deviceNow = DateTime.UtcNow;
+            if (device is null
+                || device.RevokedAtUtc is not null
+                || device.ExpiresAtUtc <= deviceNow
+                || !string.Equals(device.Scope, ReminderDeviceContract.Scope, StringComparison.Ordinal))
+            {
+                return AuthenticateResult.Fail("Invalid, expired or revoked reminder device token.");
+            }
+
+            // Sliding expiry: each successful use extends the credential while it stays in active
+            // use. Revocation is checked above on every request (no cache), so it is immediate.
+            var extendedExpiry = deviceNow.Add(ReminderDeviceContract.SlidingWindow);
+            await _db.ReminderDeviceAuthorizations.IgnoreQueryFilters()
+                .Where(d => d.Id == device.Id)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(d => d.LastUsedAtUtc, deviceNow)
+                    .SetProperty(d => d.ExpiresAtUtc, extendedExpiry)
+                    .SetProperty(d => d.UpdatedAtUtc, deviceNow));
+            Context.Items[CurrentUserAccessor.HttpContextItemKey] = device.AuthUserId;
+            Context.Items[ReminderDeviceContract.DeviceIdItemKey] = device.Id;
+            Context.Items[ReminderDeviceContract.ExpiresAtItemKey] = extendedExpiry;
+            return AuthenticateResult.Success(
+                BuildTicket(device.AuthUserId, AuthTypeReminderDevice, deviceId: device.Id));
+        }
+
         // Without a session token: per-user API key, matched against seven independent column
         // slots in one step (see AuthUserEntity.ApiKeyHash/AiApiKeyHash/McpApiKeyHash/
         // CaptureApiKeyHash/FocusGuardApiKeyHash/FocusTunesApiKeyHash/TrayApiKeyHash) - any one
@@ -238,21 +281,35 @@ public class StudyLifeAuthenticationHandler : AuthenticationHandler<StudyLifeAut
         return AuthenticateResult.NoResult();
     }
 
-    private AuthenticationTicket BuildTicket(int userId, string authType, string? apiKeySlot = null)
+    private AuthenticationTicket BuildTicket(
+        int userId, string authType, string? apiKeySlot = null, int? deviceId = null)
     {
         AssertTicketMatchesQueryFilterUser(userId);
-        Debug.Assert(authType is AuthTypeSession or AuthTypeApiKey or AuthTypeCalendarToken, "unknown authentication type");
+        Debug.Assert(authType is AuthTypeSession or AuthTypeApiKey or AuthTypeCalendarToken or AuthTypeReminderDevice,
+            "unknown authentication type");
         Debug.Assert((apiKeySlot is not null) == (authType == AuthTypeApiKey), "exactly the API-key branch names a key slot");
+        Debug.Assert((deviceId is not null) == (authType == AuthTypeReminderDevice), "exactly the device branch names a device");
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, userId.ToString(CultureInfo.InvariantCulture)),
             new(AuthTypeClaim, authType),
         };
         if (apiKeySlot is not null) claims.Add(new Claim("api_key_slot", apiKeySlot));
+        if (deviceId is not null) claims.Add(new Claim("reminder_device_id", deviceId.Value.ToString(CultureInfo.InvariantCulture)));
 
         var identity = new ClaimsIdentity(claims, Scheme.Name);
         var principal = new ClaimsPrincipal(identity);
         return new AuthenticationTicket(principal, Scheme.Name);
+    }
+
+    private static bool IsReminderDeviceAllowedPath(HttpRequest request)
+    {
+        var path = (request.Path.Value ?? "").TrimEnd('/');
+        if (string.Equals(path, "/api/reminder-sync/snapshot", StringComparison.OrdinalIgnoreCase))
+            return HttpMethods.IsGet(request.Method);
+        if (string.Equals(path, "/api/reminder-sync/devices/current/revoke", StringComparison.OrdinalIgnoreCase))
+            return HttpMethods.IsPost(request.Method);
+        return false;
     }
 
     /// <summary>Same shape as BuildTicket, plus the GrantedScopesClaim a dynamic client's scope

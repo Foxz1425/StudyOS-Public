@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native UI copy for the Android redesign. Kept in its own file so the pre-existing reminder
+     channel / notification strings stay untouched for legacy compatibility and tests. -->
+<resources>
+    <!-- Brand / loading -->
+    <string name="study_brand" translatable="false">StudyOS</string>
+    <string name="study_loading_caption">正在载入课表</string>
+    <string name="study_back">返回</string>
+
+    <!-- Loading failure / session states -->
+    <string name="study_error_no_network_title">暂时连不上课表</string>
+    <string name="study_error_no_network_message">请检查网络连接，再试一次。\n本次还没有同步新安排。</string>
+    <string name="study_error_timeout_title">连接超时</string>
+    <string name="study_error_timeout_message">等待课表的时间有点久。\n请检查网络后重试，本次还没有同步新安排。</string>
+    <string name="study_error_tls_title">连接不安全</string>
+    <string name="study_error_tls_message">证书无效，StudyOS 已停止加载以保护你的登录和学习数据。\n请检查网络（公共 Wi-Fi 或代理）后重新连接。</string>
+    <string name="study_error_generic_title">暂时连不上课表</string>
+    <string name="study_error_generic_message">加载课表时遇到问题，请再试一次。\n本次还没有同步新安排。</string>
+    <string name="study_error_retry">重新连接</string>
+    <string name="study_login_expired_title">登录状态已过期</string>
+    <string name="study_login_expired_message">为保护你的账号，请重新登录。\n重新登录后会回到课表。</string>
+    <string name="study_login_needed_title">需要登录</string>
+    <string name="study_login_needed_message">登录后即可查看课表和课程提醒。</string>
+    <string name="study_login_action">重新登录</string>
+
+    <!-- App info -->
+    <string name="study_app_info_title">应用信息</string>
+    <string name="study_app_info_content_desc">应用信息</string>
+    <string name="study_app_info_platform" translatable="false">Android</string>
+    <string name="study_row_version">版本与连接</string>
+    <string name="study_row_version_value">查看详情</string>
+    <string name="study_row_server">服务器地址</string>
+    <string name="study_row_reminders">课程提醒</string>
+    <string name="study_row_reminders_value">检查消息</string>
+    <string name="study_row_startup_background">启动与后台</string>
+    <string name="study_row_refresh_rate">刷新率</string>
+    <string name="study_row_refresh_rate_value">跟随系统</string>
+    <string name="study_info_motion_note">交互时优先高刷新率，静止时由系统调节。实际帧率以真机测试为准。</string>
+    <string name="study_replay_splash">重播启动画面</string>
+    <string name="study_refresh_content_desc">检查站点版本与连接</string>
+    <string name="study_refresh_rate_content_desc">查看刷新率信息</string>
+    <string name="study_version_page_title">版本与连接</string>
+    <string name="study_row_app_version">应用版本</string>
+    <string name="study_row_webview_version">系统 WebView</string>
+    <string name="study_row_site_version">站点版本</string>
+    <string name="study_row_connection">连接状态</string>
+    <string name="study_row_last_checked">上次检查</string>
+    <string name="study_connection_connected">已连接</string>
+    <string name="study_connection_failed">未连接</string>
+    <string name="study_value_unknown">未知</string>
+    <string name="study_not_checked">尚未检查</string>
+    <string name="study_checking">正在检查…</string>
+    <string name="study_recheck">重新检查</string>
+    <string name="study_version_note">连接状态以最近一次站点版本检查为准；离线或超时时站点版本显示“未知”，不会沿用旧版本。</string>
+    <string name="study_rate_page_title">刷新率</string>
+    <string name="study_row_current_mode">当前屏幕模式</string>
+    <string name="study_row_supported_rates">支持刷新率</string>
+    <string name="study_rate_hz">%1$s Hz</string>
+    <string name="study_rate_list_separator">、</string>
+    <string name="study_rate_note">交互时优先高刷新率，静止时由系统调节。此处显示系统报告的显示模式，不是实测应用帧率；实际帧率以真机测试为准。</string>
+    <string name="study_version_value">%1$s（%2$d）</string>
+    <string name="study_webview_chromium">Chromium %1$s</string>
+    <string name="study_webview_chromium_unknown">Chromium（版本未知）</string>
+
+    <!-- Own StudyOS server setup / change -->
+    <string name="study_server_setup_title">连接 StudyOS</string>
+    <string name="study_server_change_title">更改服务器地址</string>
+    <string name="study_server_setup_message">输入你部署的 StudyOS 服务地址，连接属于你的课表。</string>
+    <string name="study_server_change_message">输入新的 StudyOS 服务地址。切换服务器后需要重新登录。</string>
+    <string name="study_server_input_label">服务地址</string>
+    <string name="study_server_input_hint" translatable="false">https://study.example.test</string>
+    <string name="study_server_save_connect">保存并连接</string>
+    <string name="study_server_save_change">保存并切换</string>
+    <string name="study_server_saving">正在保存…</string>
+    <string name="study_server_cancel">取消</string>
+    <string name="study_server_invalid">请输入有效的 HTTPS 服务地址，例如 https://study.example.test。地址不能包含路径、查询参数或登录信息。</string>
+    <string name="study_server_save_failed">无法保存服务器地址，请重试。</string>
+    <string name="study_server_setup_note">仅支持 HTTPS 服务地址，不包含路径、查询或登录信息。地址只保存在本机。</string>
+    <string name="study_server_change_note">切换服务器会清除本机网页数据、登录状态和已同步的提醒，之后需要重新登录。</string>
+
+    <!-- Startup & background -->
+    <string name="study_startup_title">启动与后台</string>
+    <string name="study_startup_badge">本机</string>
+    <string name="study_copy_auto_restore">手机重启并解锁后，自动恢复接下来的课程提醒。</string>
+    <string name="study_row_autostart">系统自启动</string>
+    <string name="study_row_autostart_value">去系统检查</string>
+    <string name="study_row_background_sync">后台同步</string>
+    <string name="study_row_restore">重启后恢复</string>
+    <string name="study_row_restore_value">待验证</string>
+    <string name="study_enabled">已开启</string>
+    <string name="study_disabled">已关闭</string>
+    <string name="study_sync_now">立即同步</string>
+    <string name="study_sync_requested">已请求同步…</string>
+    <string name="study_sync_received">已收到新的同步结果</string>
+    <string name="study_sync_not_received">尚未收到新的同步结果，请检查网络后重试。</string>
+    <string name="study_autostart_caption">系统自启动开关需在 ColorOS 中确认</string>
+    <string name="study_autostart_note">ColorOS 没有公开可靠的读取接口，自启动是否允许请到系统设置中手动确认。</string>
+    <string name="study_label_last_sync">上次同步</string>
+    <string name="study_label_coverage">覆盖至</string>
+    <string name="study_label_last_restore">上次恢复</string>
+    <string name="study_label_test">测试提醒</string>
+    <string name="study_not_synced">尚未同步</string>
+    <string name="study_no_coverage">暂无有效覆盖</string>
+    <string name="study_restore_disclaimer">仅代表收到恢复请求，不代表提醒已按时送达。</string>
+    <string name="study_restore_none">暂无恢复记录</string>
+    <string name="study_reason_background_disabled">后台同步已关闭，重新开启后获取最新课表。</string>
+    <string name="study_reason_no_credential">尚未授权后台同步，请打开课程提醒完成设置。</string>
+    <string name="study_reason_offline">当前没有网络连接，暂时无法同步。</string>
+    <string name="study_reason_coverage_expired">提醒计划已过期，请立即同步。</string>
+    <string name="study_reason_no_plan">还没有可用的提醒计划。</string>
+    <string name="study_coverage_expired_value">已过期（原覆盖至 %1$s）</string>
+    <string name="study_restore_reason_boot">开机解锁</string>
+    <string name="study_restore_reason_update">应用更新</string>
+    <string name="study_restore_reason_time">系统时间变更</string>
+    <string name="study_restore_reason_timezone">时区变更</string>
+    <string name="study_restore_reason_exact_alarm">闹钟权限变更</string>
+    <string name="study_restore_reason_other">系统恢复请求</string>
+
+    <!-- Test status / compact native reminder test card -->
+    <string name="study_test_none">暂无测试记录</string>
+    <string name="study_test_pending">已排定延时测试，等待触发</string>
+    <string name="study_test_waiting_confirm">已发出测试消息，看见 / 听到待本人确认</string>
+    <string name="study_test_confirmed">本人已确认看见和听到</string>
+    <string name="study_test_seen_only">本人已确认看见，听到待本人确认</string>
+    <string name="study_test_heard_only">本人已确认听到，看见待本人确认</string>
+    <string name="study_test_clicked">已点击测试通知，看见 / 听到待本人确认</string>
+    <string name="study_test_cancelled">最近一次测试已取消</string>
+    <string name="study_test_blocked">最近一次测试未发出，请检查通知权限或通道</string>
+    <string name="study_test_card_title">测试提醒</string>
+    <string name="study_test_card_desc">走真实通知渠道，只发送一次测试消息，不会改动提醒计划。</string>
+    <string name="study_test_instant">即时测试</string>
+    <string name="study_test_delay_15">延时 15 秒</string>
+    <string name="study_test_cancel">取消延时</string>
+    <string name="study_test_feedback_posted">测试消息已提交到通知栏；是否看到或听到，请在课程提醒页确认。</string>
+    <string name="study_test_feedback_scheduled">已排定 15 秒后的锁屏测试，请锁屏等待。</string>
+    <string name="study_test_feedback_cancelled">已取消延时测试和测试通知。</string>
+    <string name="study_test_feedback_not_scheduled">当前没有待触发的延时测试。</string>
+    <string name="study_test_feedback_notifications_disabled">通知权限尚未开启，请先在系统设置中允许通知。</string>
+    <string name="study_test_feedback_channel_blocked">提醒通道被静音或关闭，请在系统设置中检查。</string>
+    <string name="study_test_feedback_exact_alarm_denied">尚未允许“闹钟和提醒”，无法排定延时测试。</string>
+    <string name="study_test_feedback_unsupported_delay">这个延时值不受支持。</string>
+    <string name="study_test_feedback_failed">操作没有完成，请稍后再试。</string>
+
+    <!-- Reminder mode channels (separate from the preserved legacy v1/v2 channels) -->
+    <string name="study_mode_ch_home_start">居家 · 上课铃</string>
+    <string name="study_mode_ch_home_start_desc">居家模式正式上课时播放一次自然钢琴上课铃</string>
+    <string name="study_mode_ch_home_end">居家 · 下课铃</string>
+    <string name="study_mode_ch_home_end_desc">居家模式正式下课时播放一次舒缓下课铃</string>
+    <string name="study_mode_ch_home_soft">居家 · 轻柔提示</string>
+    <string name="study_mode_ch_home_soft_desc">居家模式课前准备、下课前五分钟与午休结束时播放轻柔短音</string>
+    <string name="study_mode_ch_library_double">图书馆 · 短震两次</string>
+    <string name="study_mode_ch_library_double_desc">图书馆模式不播放声音；正式上课与午休结束短促震动两次</string>
+    <string name="study_mode_ch_library_single">图书馆 · 轻震一次</string>
+    <string name="study_mode_ch_library_single_desc">图书馆模式不播放声音；正式下课轻震一次</string>
+    <string name="study_mode_ch_library_quiet">图书馆 · 仅通知</string>
+    <string name="study_mode_ch_library_quiet_desc">图书馆模式不播放声音、不震动；只显示通知</string>
+    <string name="study_mode_ch_silent_visual">静默 · 仅视觉通知</string>
+    <string name="study_mode_ch_silent_visual_desc">静默模式不播放声音、不震动；保留通知栏与锁屏消息</string>
+    <string name="study_live_class_title">课堂实时活动</string>
+    <string name="study_live_class_desc">显示当前课堂、上下课、课间与倒计时。系统流体云 / 实时活动需 Android 16 / ColorOS 支持并由系统决定，未获准时仍显示普通通知；不响铃、不震动。</string>
+    <string name="study_access_notifications">允许通知</string>
+    <string name="study_access_ring">系统响铃 / 静音（ColorOS）</string>
+    <string name="study_access_lock_screen">锁屏通知（ColorOS）</string>
+    <string name="study_access_exact_alarm">精确闹钟</string>
+    <string name="study_access_battery">后台耗电限制（ColorOS）</string>
+    <string name="study_access_unverified">待核实</string>
+    <string name="study_access_allowed">已允许</string>
+    <string name="study_access_not_granted">通知权限未允许</string>
+    <string name="study_access_notifications_off">应用通知已关闭</string>
+    <string name="study_access_not_allowed">未允许</string>
+    <string name="study_access_caption">“待核实”项没有可靠的标准读取接口，请点按前往系统设置确认；本页不会把 ColorOS 系统静音误报为正常。</string>
+</resources>

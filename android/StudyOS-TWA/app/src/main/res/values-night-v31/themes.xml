@@ -1,0 +1,15 @@
+<resources>
+    <!-- Android 12+ night voyage system splash: warm black paper with the tan book mark. -->
+    <style name="Theme.StudyOS" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch_screen</item>
+        <item name="android:colorBackground">@color/study_paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowSplashScreenBackground">@color/study_paper</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/study_splash_icon</item>
+    </style>
+</resources>

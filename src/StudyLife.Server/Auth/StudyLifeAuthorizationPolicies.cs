@@ -4,6 +4,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
+using StudyLife.Server.Gaokao.CoreOnly.ReminderDevices;
 using StudyLife.Server.Services;
 
 namespace StudyLife.Server.Auth;
@@ -48,6 +49,11 @@ public static class StudyLifeAuthorizationPolicies
     public const string ApiAccess = "ApiAccess";
     public const string SessionOnly = "SessionOnly";
     public const string PublicUnlessInvalidSession = "PublicUnlessInvalidSession";
+    /// <summary>D7: the reminder snapshot can be read with a real session OR with the narrow
+    /// background-refresh device credential. No other credential kind qualifies.</summary>
+    public const string ReminderSnapshotRead = "ReminderSnapshotRead";
+    /// <summary>D7: only the device credential itself (self-revocation endpoint).</summary>
+    public const string ReminderDeviceOnly = "ReminderDeviceOnly";
 
     public static IServiceCollection AddStudyLifeAuthentication(this IServiceCollection services)
     {
@@ -105,6 +111,12 @@ public static class StudyLifeAuthorizationPolicies
                 .RequireClaim(StudyLifeAuthenticationHandler.AuthTypeClaim, "session"));
             options.AddPolicy(PublicUnlessInvalidSession, p => p
                 .AddRequirements(new PublicUnlessInvalidSessionRequirement()));
+            options.AddPolicy(ReminderSnapshotRead, p => p
+                .RequireAuthenticatedUser()
+                .RequireClaim(StudyLifeAuthenticationHandler.AuthTypeClaim, "session", ReminderDeviceContract.AuthType));
+            options.AddPolicy(ReminderDeviceOnly, p => p
+                .RequireAuthenticatedUser()
+                .RequireClaim(StudyLifeAuthenticationHandler.AuthTypeClaim, ReminderDeviceContract.AuthType));
         });
 
         return services;

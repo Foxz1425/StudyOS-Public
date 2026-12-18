@@ -1,0 +1,77 @@
+@* SPDX-FileCopyrightText: 2026 StudyOS contributors
+   SPDX-License-Identifier: AGPL-3.0-only
+   Shared by the Today mode sheet (header trigger or legacy long press) and /reminders. It only emits explicit user
+   choices; the native bridge remains authoritative for persistence and effective expiry. *@
+
+<div class="rm-selector" data-reminder-mode-selector>
+    <div class="rm-modes" role="group" aria-label="提醒模式">
+        @foreach (var mode in Modes)
+        {
+            var selected = State.Mode == mode.Key;
+            <button type="button" class="rm-mode @(selected ? "is-selected" : "")"
+                    data-reminder-mode="@mode.Key" aria-pressed="@(selected ? "true" : "false")"
+                    disabled="@Disabled" @onclick="() => OnSelectMode.InvokeAsync(mode.Key)">
+                <span class="rm-mode-icon" aria-hidden="true">
+                    @if (mode.Key == "home")
+                    {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3.5 10.8 12 3.8l8.5 7M5.6 9.4v10.2h12.8V9.4M9.5 19.6v-5.8h5v5.8" />
+                        </svg>
+                    }
+                    else if (mode.Key == "library")
+                    {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3.5 5.2c2.8-.8 5.6-.4 8.5 1.2 2.9-1.6 5.7-2 8.5-1.2v13.1c-2.8-.8-5.6-.4-8.5 1.2-2.9-1.6-5.7-2-8.5-1.2ZM12 6.4v13.1" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5.5 17.2c1.6-1.5 1.7-3.7 1.7-6C7.2 6.3 9.1 4 12 4s4.8 2.3 4.8 7.2c0 2.3.1 4.5 1.7 6ZM10 20.2c1.1.8 2.9.8 4 0M4 4l16 16" />
+                        </svg>
+                    }
+                </span>
+                <span class="rm-mode-copy">
+                    <strong>@mode.Label</strong>
+                    <small>@mode.Description</small>
+                </span>
+                <span class="rm-mode-check" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m5.5 12.4 4.1 4.1 8.9-9" />
+                    </svg>
+                </span>
+            </button>
+        }
+    </div>
+
+    <div class="rm-scope-row">
+        <div class="rm-scope" role="group" aria-label="生效时间">
+            <button type="button" class="rm-scope-btn @(State.Scope == "always" ? "is-active" : "")"
+                    data-reminder-scope="always" aria-pressed="@(State.Scope == "always" ? "true" : "false")"
+                    disabled="@Disabled" @onclick='() => OnSelectScope.InvokeAsync("always")'>长期保持</button>
+            <button type="button" class="rm-scope-btn @(State.Scope == "today" ? "is-active" : "")"
+                    data-reminder-scope="today" aria-pressed="@(State.Scope == "today" ? "true" : "false")"
+                    disabled="@Disabled" @onclick='() => OnSelectScope.InvokeAsync("today")'>仅今天</button>
+        </div>
+        <span class="rm-scope-state">@State.CurrentLine</span>
+    </div>
+    <p class="rm-expiry-note">@State.ScopeNote</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ReminderModeUi State { get; set; } = default!;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<string> OnSelectMode { get; set; }
+    [Parameter] public EventCallback<string> OnSelectScope { get; set; }
+
+    private static readonly (string Key, string Label, string Description)[] Modes =
+    {
+        ("home", "居家", ReminderModeUi.Description("home")),
+        ("library", "图书馆", ReminderModeUi.Description("library")),
+        ("silent", "静默", ReminderModeUi.Description("silent")),
+    };
+}

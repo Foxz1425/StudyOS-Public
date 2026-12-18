@@ -58,6 +58,19 @@ public class AiCoachMessageDto
     public int? CompletionTokens { get; set; }
     /// <summary>Only on assistant messages: how the input context was assembled.</summary>
     public AiContextReportDto? Context { get; set; }
+    /// <summary>Persisted schedule card of a head-coach turn, including its current change-set
+    /// status - so reloading a thread never hides a pending confirmation or a rollback action.</summary>
+    public ScheduleProposalDto? Proposal { get; set; }
+}
+
+/// <summary>Result of the one-click "generate next week" action: the new head-coach thread that
+/// owns the persisted user/assistant messages and the still-unconfirmed draft proposal.</summary>
+public class WeeklyScheduleStartDto
+{
+    public int SessionId { get; set; }
+    public DateTime WeekStart { get; set; }
+    public DateTime WeekEnd { get; set; }
+    public AiCoachTurnResponseDto? Turn { get; set; }
 }
 
 /// <summary>One message plus the persisted session history it belongs to (last 50 messages).</summary>
@@ -91,6 +104,8 @@ public class AiCoachTurnRequestDto
     public string Content { get; set; } = "";
     /// <summary>Head coach only: besides answering, ask for a validated schedule proposal.</summary>
     public bool RequestSchedule { get; set; }
+    /// <summary>Require every proposed lesson to occupy one whole fixed 50-minute period.</summary>
+    public bool EnforceFixedSlotPolicy { get; set; }
     /// <summary>Client retry id: the same id in one session is stored once and answered once.</summary>
     [MaxLength(64)]
     public string? ClientMessageId { get; set; }

@@ -95,8 +95,17 @@ public class StudyDayDto
     public string Mode { get; set; } = "normal";
     public int ShiftMinutes { get; set; }
     public bool IsRestDay { get; set; }
+    /// <summary>True once the launch week has ever been imported for this user. A later day with
+    /// no tasks is an unscheduled day, not a missing first-week import.</summary>
+    public bool PlanInitialized { get; set; }
+    /// <summary>True when this particular day has at least one launch task.</summary>
     public bool HasLaunchPlan { get; set; }
     public int PlannedMinutes { get; set; }
+    /// <summary>Effective personal daily budgets for the mode chips, so the client never presents
+    /// a hard-coded 240/120/60 after the user changed their policy.</summary>
+    public int NormalDayMinutes { get; set; } = 240;
+    public int ReducedDayMinutes { get; set; } = 120;
+    public int MinimumDayMinutes { get; set; } = 60;
     public int CompletedMinutes { get; set; }
     /// <summary>Sum of every recorded effective minute of the day, completed or not - the honest
     /// "today's study" number the homepage shows instead of a completion-only count.</summary>

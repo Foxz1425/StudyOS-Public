@@ -155,6 +155,7 @@ public partial class CoachChat : LocalizedComponentBase<I18nText.CoachText>
                     Content = content,
                     ClientMessageId = clientMessageId,
                     RequestSchedule = requestSchedule ?? (IsHead && _requestSchedule),
+                    EnforceFixedSlotPolicy = true,
                 },
                 StudyLifeJson.Options);
 

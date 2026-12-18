@@ -40,8 +40,8 @@ public interface IStudyPlanService
 /// </summary>
 public sealed class StudyPlanService(StudyLifeDb db) : IStudyPlanService
 {
-    public const string ProgramName = "2027 高考示例计划";
-    public const string ArchiveNoteTitle = "示例备考计划｜演示数据说明";
+    public const string ProgramName = "2027 高考自主备考";
+    public const string ArchiveNoteTitle = "2027 高考自主备考｜交接总纲 V1.0";
     public const string GeneratedTemplatePrefix = "备考·";
     private const string ReferenceExamSource = "reference_2026_09";
 
@@ -53,22 +53,14 @@ public sealed class StudyPlanService(StudyLifeDb db) : IStudyPlanService
 
     private static readonly Dictionary<string, string> SubjectColors = new()
     {
-        ["chinese"] = "#C0392B",
-        ["math"] = "#4E79DE",
-        ["english"] = "#D97706",
-        ["physics"] = "#7C5CBF",
-        ["chemistry"] = "#2FA37C",
-        ["biology"] = "#3F9E4D",
+        ["chinese"] = "#C0392B", ["math"] = "#4E79DE", ["english"] = "#D97706",
+        ["physics"] = "#7C5CBF", ["chemistry"] = "#2FA37C", ["biology"] = "#3F9E4D",
     };
 
     private static readonly Dictionary<string, string> SubjectIcons = new()
     {
-        ["chinese"] = "文",
-        ["math"] = "∑",
-        ["english"] = "A",
-        ["physics"] = "⚛",
-        ["chemistry"] = "⚗",
-        ["biology"] = "🧬",
+        ["chinese"] = "文", ["math"] = "∑", ["english"] = "A",
+        ["physics"] = "⚛", ["chemistry"] = "⚗", ["biology"] = "🧬",
     };
 
     // ── Read ────────────────────────────────────────────────────────────────
@@ -117,7 +109,7 @@ public sealed class StudyPlanService(StudyLifeDb db) : IStudyPlanService
         // The effective plan (V5) owns the numbers that are in force: 1440 min/week, the V5 teacher
         // per subject and the December rolling table. The V4 values stay as *Legacy fields so
         // nothing is lost - they are history, not the current plan.
-        var policy = EffectivePlanPolicy.Current;
+        var policy = await EffectivePlanPolicy.LoadForUserAsync(db, userId);
         var subjectPolicyByCourse = subjects
             .Select(s => (s.CourseId, Subject: policy.Subject(policy.SubjectIdForCourseName(s.Name) ?? "")))
             .Where(x => x.Subject is not null)
@@ -158,8 +150,8 @@ public sealed class StudyPlanService(StudyLifeDb db) : IStudyPlanService
             HistoricalRecoveryHigh = profile.HistoricalRecoveryHigh,
             StandardWeeklyMinutes = policy.WeeklyMinutes,
             StandardWeeklyMinutesLegacy = profile.StandardWeeklyMinutes,
-            LowLoadWeeklyMinutes = profile.LowLoadWeeklyMinutes,
-            SundayRest = profile.SundayRest,
+            LowLoadWeeklyMinutes = policy.ModeMinutes("reduced") * 7,
+            SundayRest = false,
             EffectivePlanVersion = policy.Version,
             EffectivePlanSource = policy.Source,
             RollingHorizonEnd = policy.RollingHorizonEnd is { } horizon
@@ -335,7 +327,6 @@ public sealed class StudyPlanService(StudyLifeDb db) : IStudyPlanService
         else
             preview.Diff.Add("将首次创建六科、五个阶段、13 个教学周、78 条章节目标、数学目录与两组固定课表模板。");
 
-        preview.Diff.Add("内置的是虚构演示数据：目标分、参考分、资料目录与学习安排都是示例值，不对应任何真实考生。");
         preview.Diff.Add("实际进度、掌握度、考试成绩、已确认完成的学习任务与笔记不会被导入覆盖。");
         preview.Diff.Add("不会自动创建任何日历任务；导入后固定课表仅作为计划模板，需你确认实际可用时间后再排课。");
         if (seed.Program.ConfirmedActualAvailability is null)
@@ -950,48 +941,56 @@ public sealed class StudyPlanService(StudyLifeDb db) : IStudyPlanService
         "每次重新规划先给预览与差异，经你确认后才写入，并可撤销。",
     ];
 
-    /// <summary>
-    /// The timetable that is actually in force: the plan document's own template (its start anchor,
-    /// 240 minutes a day, six study days), one entry per ISO weekday. The V4 school-style 08:00
-    /// tables are returned as <see cref="StudyPlanOverviewDto.HistoricalTimetables"/> instead of
-    /// posing as the current plan.
-    /// </summary>
+    /// <summary>The timetable actually in force: the same fixed seven-period school day for all
+    /// seven ISO weekdays, including the real breaks. The old V4/V5 templates remain historical.</summary>
     private static List<PlanTimetableDto> BuildEffectiveTimetables(EffectivePlanPolicy policy)
     {
         var result = new List<PlanTimetableDto>();
-        foreach (var day in policy.Document.Template.Slots.GroupBy(s => s.IsoWeekday).OrderBy(g => g.Key))
+        for (var isoDay = 1; isoDay <= 7; isoDay++)
         {
-            var dayName = day.Key switch
+            var dayName = isoDay switch
             {
-                1 => "周一",
-                2 => "周二",
-                3 => "周三",
-                4 => "周四",
-                5 => "周五",
-                6 => "周六",
-                _ => "周日",
+                1 => "周一", 2 => "周二", 3 => "周三", 4 => "周四", 5 => "周五", 6 => "周六", _ => "周日",
             };
-            result.Add(new PlanTimetableDto
+            var slots = new List<PlanTimetableSlotDto>();
+            foreach (var period in policy.Periods)
             {
-                Id = day.Key,
-                Name = $"V5 启动模式 · {dayName}",
-                IsoWeekdays = day.Key.ToString(CultureInfo.InvariantCulture),
-                StandardMinutes = day.Sum(s => s.DurationMinutes),
-                Note = $"来自内嵌 V5 计划 template（{policy.WeeklyMinutes} 分钟/周，周日休息）；实际任务是日历里的具体学习任务。",
-                Slots = day.OrderBy(s => s.StartLocal, StringComparer.Ordinal).Select(s => new PlanTimetableSlotDto
+                slots.Add(new PlanTimetableSlotDto
                 {
-                    Period = s.Role,
-                    StartTime = TimeSpan.TryParseExact(s.StartLocal, @"hh\:mm", CultureInfo.InvariantCulture, out var start)
-                        ? start : default,
-                    EndTime = TimeSpan.TryParseExact(s.EndLocal, @"hh\:mm", CultureInfo.InvariantCulture, out var end)
-                        ? end : default,
-                    Minutes = s.DurationMinutes,
-                    Label = EffectivePlanPolicy.CourseNameFor(s.SubjectId),
+                    Period = $"period-{period.Index}",
+                    StartTime = period.StartsAt.ToTimeSpan(),
+                    EndTime = period.EndsAt.ToTimeSpan(),
+                    Minutes = EffectivePlanPolicy.PeriodMinutes,
+                    Label = period.Label,
                     CourseId = 0,
-                    TaskType = s.Role,
+                    TaskType = "period",
                     Optional = false,
                     CountsTowardStandardLoad = true,
-                }).ToList(),
+                });
+                foreach (var rest in policy.Breaks.Where(b => b.StartsAt == period.EndsAt))
+                {
+                    slots.Add(new PlanTimetableSlotDto
+                    {
+                        Period = $"break-{rest.Kind}",
+                        StartTime = rest.StartsAt.ToTimeSpan(),
+                        EndTime = rest.EndsAt.ToTimeSpan(),
+                        Minutes = rest.Minutes,
+                        Label = rest.Label,
+                        CourseId = null,
+                        TaskType = "break",
+                        Optional = false,
+                        CountsTowardStandardLoad = false,
+                    });
+                }
+            }
+            result.Add(new PlanTimetableDto
+            {
+                Id = isoDay,
+                Name = $"固定七节作息 · {dayName}",
+                IsoWeekdays = isoDay.ToString(CultureInfo.InvariantCulture),
+                StandardMinutes = policy.NormalDayMinutes,
+                Note = $"固定七节作息：每日 7 节 × 50 分钟 = {policy.NormalDayMinutes} 分钟，每周 {policy.WeeklyMinutes} 分钟；{policy.StartAnchor:HH:mm}–{policy.LatestEnd:HH:mm}，课间与午休不排学习；实际科目和内容以生效课表为准。",
+                Slots = slots,
             });
         }
         return result;
@@ -1087,25 +1086,14 @@ public sealed class StudyPlanService(StudyLifeDb db) : IStudyPlanService
 
     private static string WeekdayName(int isoDay) => isoDay switch
     {
-        1 => "周一",
-        2 => "周二",
-        3 => "周三",
-        4 => "周四",
-        5 => "周五",
-        6 => "周六",
-        7 => "周日",
-        _ => $"第{isoDay}天",
+        1 => "周一", 2 => "周二", 3 => "周三", 4 => "周四", 5 => "周五", 6 => "周六", 7 => "周日", _ => $"第{isoDay}天",
     };
 
     private static string? NormalizeLevel(string? level) => (level ?? "").Trim() switch
     {
         "" => "unassessed",
         "unassessed" => "unassessed",
-        "L0" => "L0",
-        "L1" => "L1",
-        "L2" => "L2",
-        "L3" => "L3",
-        "L4" => "L4",
+        "L0" => "L0", "L1" => "L1", "L2" => "L2", "L3" => "L3", "L4" => "L4",
         _ => null,
     };
 

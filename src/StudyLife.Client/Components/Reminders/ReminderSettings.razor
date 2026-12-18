@@ -1,0 +1,2340 @@
+@* StudyOS Android redesign: /reminders page and independent reminder settings component.
+   Sixth group (U6) can embed <ReminderSettings /> in the public settings entry. It is self-contained:
+   no route, no service registration, only IJSRuntime + the existing StudyOSReminderSync JS API.
+   CSS lives in wwwroot/css/reminder-settings.css and uses the shared role tokens (paper/cinnabar day,
+   warm night-voyage dark) plus design-sampled decorative values. *@
+@using System.Globalization
+@using System.Text.Json
+@inject IJSRuntime JS
+@implements IDisposable
+
+<section class="rs-panel @CssClass" aria-labelledby="rs-title">
+    <header class="rs-topbar">
+        <a class="rs-topbar-btn" href="/" aria-label="返回今日" title="返回今日">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 5 8 12l7 7" />
+            </svg>
+        </a>
+        <span class="rs-topbar-brand">StudyOS</span>
+        <button type="button" role="button" class="rs-topbar-btn" aria-label="应用信息" title="应用信息"
+                data-studyos-native-entry="info"
+                @onclick="OpenAppInfoAsync">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.2" />
+                <path d="M12 11v6M12 7.2v.2" />
+            </svg>
+        </button>
+    </header>
+
+    <div class="rs-headline">
+        <h1 id="rs-title">课程提醒</h1>
+        <span class="rs-headline-date">@BeijingDateLabel</span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(_message))
+    {
+        <div class="rs-message @MessageClass" role="status" aria-live="polite">@_message</div>
+    }
+
+    <div class="rs-hero" aria-live="polite">
+        <p class="rs-hero-label">下次响铃</p>
+        @if (_firstLoad)
+        {
+            <div class="rs-hero-empty">
+                <strong>正在读取提醒状态…</strong>
+                <span>连接本机提醒组件后，这里会显示真实的下次响铃时间。</span>
+            </div>
+        }
+        else if (HeroNext is { } heroNext)
+        {
+            <div class="rs-hero-time">@FormatTime(heroNext.TriggerAtMs)</div>
+            <p class="rs-hero-subject">@HeroSubjectLine(heroNext)</p>
+        }
+        else
+        {
+            <div class="rs-hero-empty">
+                <strong>@HeroEmptyTitle</strong>
+                <span>@HeroEmptyDesc</span>
+            </div>
+        }
+        <svg class="rs-wave" viewBox="0 0 390 88" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="rs-wave-line" d="M0 62 C36 40 66 14 104 14 C142 14 164 46 196 54 C230 62 254 42 288 28 C322 14 352 34 390 60" />
+            <path class="rs-wave-thin" d="M0 69 C38 48 68 25 102 24 C136 23 162 51 196 60 C230 69 258 51 290 38 C322 25 354 41 390 68" />
+            <path class="rs-wave-thin" d="M0 76 C40 56 70 36 100 34 C130 32 160 56 196 66 C232 76 262 60 292 48 C322 36 356 49 390 76" />
+            <path class="rs-wave-thin" d="M0 55 C34 32 64 6 106 6 C148 6 168 40 198 48 C228 56 252 34 286 20 C320 6 350 26 390 52" />
+            <path class="rs-wave-thin" d="M0 49 C32 26 62 0 108 0 C154 0 172 34 200 42 C228 50 250 28 284 14 C318 0 348 20 390 44" />
+            <circle class="rs-wave-dot" cx="104" cy="14" r="4.2" />
+        </svg>
+    </div>
+
+    <p class="rs-note rs-fluid-note rs-native-merged-only">
+        系统流体云由设备、Android 16 与 ColorOS 的用户设置决定：需在“实时提醒 / Live Alerts”中开启“显示实时更新 / Show Live Updates”，锁屏与息屏（AOD）是否显示也取决于系统设置，不保证常驻。合并版不再在应用内绘制顶部胶囊；系统暂时收起或撤下流体云、或通知权限关闭时，应用正文仍会显示课堂进度与课程，已获允许的普通通知仍会照常送达。
+    </p>
+
+    <div class="rs-card rs-mode-card" aria-labelledby="rs-mode-title" data-reminder-mode-card>
+        <div class="rs-card-head">
+            <div>
+                <h3 id="rs-mode-title">提醒模式</h3>
+                <p class="rs-note rs-tight">
+                    <span class="rs-mode-hint-legacy">也可长按今日页顶部灵动岛快速切换。</span>
+                    <span class="rs-mode-hint-merged">也可点击今日页右上角的当前模式快速切换。</span>
+                </p>
+            </div>
+            <span class="rs-chip @(ModeState is null ? "rs-chip-warn" : "rs-chip-ok")">@(ModeState is null ? "待连接" : ModeState.ScopeLabel)</span>
+        </div>
+        @if (ModeState is { } modeState && _nativeAvailable)
+        {
+            <ReminderModeSelector State="modeState" Disabled="@Busy"
+                                  OnSelectMode="SelectReminderModeAsync"
+                                  OnSelectScope="SelectReminderScopeAsync" />
+            @if (!string.IsNullOrEmpty(_modeMessage))
+            {
+                <p class="rm-feedback @(_modeMessageKind == "error" ? "is-error" : "is-ok")"
+                   role="status" aria-live="polite">@_modeMessage</p>
+            }
+        }
+        else if (!_firstLoad)
+        {
+            <p class="rs-note">
+                当前原生提醒组件还没有提供模式选择。请更新 StudyOS Android 应用后再试。
+            </p>
+        }
+    </div>
+
+    <div class="rs-status-card" role="group" aria-label="提醒权限与后台状态">
+        <button type="button" class="rs-status-row" disabled="@(!CanOpenNative || Busy)"
+                @onclick='() => OpenSettingsAsync("notifications", "应用通知设置")'>
+            <svg class="rs-status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.9 17.2Q6 14.8 6 10.25C6 2.05 18 2.05 18 10.25Q18 14.8 20.1 17.2ZM12 4V2M1.8 9Q1.9 5.9 4.1 3.88M22.2 9Q22.1 5.9 19.9 3.88M10 20.25Q12 22.1 14 20.25" />
+            </svg>
+            <span class="rs-status-name">消息通知</span>
+            <span class="rs-status-value @(NotificationsRowWarn ? "is-warn" : "")">@NotificationsRowText</span>
+            <svg class="rs-status-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+            </svg>
+        </button>
+        <button type="button" class="rs-status-row" disabled="@(!CanOpenNative || Busy)"
+                @onclick='() => OpenSettingsAsync("exact_alarms", "“闹钟和提醒”精确闹钟设置")'>
+            <svg class="rs-status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 6.5V12l3.8 2.2" />
+            </svg>
+            <span class="rs-status-name">准时提醒</span>
+            <span class="rs-status-value @(ExactRowWarn ? "is-warn" : "")">@ExactRowText</span>
+            <svg class="rs-status-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+            </svg>
+        </button>
+        <button type="button" class="rs-status-row" disabled="@(!CanOpenNative || Busy)"
+                @onclick="OpenStartupBackgroundAsync">
+            <svg class="rs-status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10A9 9 0 0 0 5 6L3 9M3 4V9H8M3 14A9 9 0 0 0 19 18L21 15M21 20V15H16" />
+            </svg>
+            <span class="rs-status-name">启动与后台</span>
+            <span class="rs-status-value @(StartupRowWarn ? "is-warn" : "")">@StartupRowText</span>
+            <svg class="rs-status-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+            </svg>
+        </button>
+    </div>
+    <div class="rs-status-foot">
+        <p class="rs-verify-note">
+            「启动与后台」只反映后台作业、设备凭据与本机开关，不代表已实测重启恢复；点开可在原生“启动与后台”页核对。
+        </p>
+        <button type="button" class="rs-btn rs-btn-ghost rs-refresh-btn" disabled="@_refreshing"
+                @onclick="ManualRefreshAsync">
+            @(_refreshing ? "正在检查…" : "刷新状态")
+        </button>
+    </div>
+
+    <div class="rs-primary-action">
+        <button type="button" class="rs-mainbtn" disabled="@(!CanSendInstantTest || Busy)"
+                @onclick="SendInstantTestAsync">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.9 17.2Q6 14.8 6 10.25C6 2.05 18 2.05 18 10.25Q18 14.8 20.1 17.2ZM12 4V2M1.8 9Q1.9 5.9 4.1 3.88M22.2 9Q22.1 5.9 19.9 3.88M10 20.25Q12 22.1 14 20.25" />
+            </svg>
+            <span>@(_busyAction == "instant-test" ? "正在发送测试提醒…" : "发送测试提醒")</span>
+        </button>
+        <p class="rs-primary-caption">可在锁屏和通知栏检查消息与当前模式的提醒效果</p>
+        @if (!string.IsNullOrEmpty(InstantTestBlockReason))
+        {
+            <p class="rs-primary-reason">@InstantTestBlockReason</p>
+        }
+    </div>
+
+    <div class="rs-card rs-delayed-card" aria-labelledby="rs-delayed-title">
+        <div class="rs-card-head">
+            <div class="rs-delayed-head">
+                <h3 id="rs-delayed-title" class="rs-delayed-title">延时锁屏测试</h3>
+                <p class="rs-delayed-sub">真实通知通道 · 单次投递 · 按当前模式提醒</p>
+            </div>
+            <span class="rs-chip @TestChipClass">@TestStateText</span>
+        </div>
+        <p class="rs-note">
+            按所选延时通过系统当前提醒通道发送一条带“【测试】”标记的通知，使用独立通知 ID
+            <span class="rs-mono">7303</span> / <span class="rs-mono">studyos-test-delayed</span>，
+            只投递一次、按当前模式提醒一次；不会新增或改动真实提醒计划、学习记录。可在锁屏与通知栏检查消息与提醒效果。
+        </p>
+
+        @if (TestPending)
+        {
+            <div class="rs-delayed-pending" role="status" aria-live="polite">
+                <div class="rs-delayed-pending-copy">
+                    <strong>延时测试已安排</strong>
+                    <span>@TestPendingPlanLine</span>
+                    <span class="rs-delayed-countdown">@TestPendingCountdown</span>
+                </div>
+                <button type="button" class="rs-btn rs-btn-danger" disabled="@Busy" @onclick="CancelDelayedTestAsync">
+                    @(_busyAction == "cancel-delayed" ? "正在取消…" : "取消延时测试")
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="rs-delayed-buttons" role="group" aria-label="延时锁屏测试时长">
+                @foreach (var seconds in DelayedOptions)
+                {
+                    <button type="button" class="rs-delayed-btn" disabled="@(!CanScheduleDelayed || Busy)"
+                            @onclick="() => ScheduleDelayedTestAsync(seconds)">
+                        <span class="rs-delayed-sec">@seconds 秒</span>
+                        <span class="rs-delayed-hint">@(_busyAction == $"delayed:{seconds}" ? "正在安排…" : "后发送测试通知")</span>
+                    </button>
+                }
+            </div>
+            @if (!string.IsNullOrEmpty(DelayedTestBlockReason))
+            {
+                <p class="rs-note rs-tight">@DelayedTestBlockReason</p>
+            }
+            else if (_nativeAvailable && !_firstLoad && !ExactAllowed)
+            {
+                <p class="rs-note rs-tight">“准时提醒”尚未开启，系统可能拒绝精确延时测试；请先开启“准时提醒”。</p>
+            }
+        }
+
+        <div class="rs-test-log">
+            <div class="rs-card-head rs-subhead">
+                <h4>本机测试记录</h4>
+                <span class="rs-small rs-muted">来自原生 test 状态</span>
+            </div>
+            @if (HasTestRecord)
+            {
+                <div class="rs-kv rs-test-kv">
+                    <div><span>最近测试</span><strong>@TestKindText</strong></div>
+                    <div><span>计划时间</span><strong>@FormatTestTime(TestPlanAtMs)</strong></div>
+                    <div><span>触发时间</span><strong>@FormatTestTime(TestTriggerAtMs)</strong></div>
+                    <div><span>通知提交</span><strong>@FormatTestTime(TestPostedAtMs)</strong></div>
+                    <div><span>系统活跃</span><strong>@FormatTestTime(TestSystemActiveAtMs)</strong></div>
+                    <div><span>结果</span><strong>@TestOutcomeText</strong></div>
+                    <div><span>点击去向</span><strong>@TestClickText</strong></div>
+                    <div><span>我看到确认</span><strong>@TestSawText</strong></div>
+                    <div><span>我听到确认</span><strong>@TestHeardText</strong></div>
+                </div>
+                @if (!string.IsNullOrEmpty(TestNotificationMeta))
+                {
+                    <p class="rs-test-meta">@TestNotificationMeta</p>
+                }
+            }
+            else
+            {
+                <p class="rs-note">
+                    尚无测试记录。安排延时测试或发送即时测试后，这里会显示计划、触发、通知提交、系统活跃、点击去向与你的确认状态。
+                </p>
+            }
+
+            @if (TestCanConfirm)
+            {
+                <div class="rs-test-confirm">
+                    <p class="rs-note">
+                        程序无法自动判断你是否看到或听到。下面的按钮只记录你的主动确认，不会自动标记。
+                    </p>
+                    <div class="rs-actions" role="group" aria-label="测试结果自报">
+                        <button type="button" class="rs-btn" disabled="@(Busy || TestSawAtMs > 0)"
+                                @onclick='() => ConfirmTestAsync("seen")'>
+                            @(_busyAction == "confirm:seen" ? "正在记录…" : (TestSawAtMs > 0 ? "已确认看到" : "我看到了"))
+                        </button>
+                        @if (ActiveMode == "home")
+                        {
+                            <button type="button" class="rs-btn" disabled="@(Busy || TestHeardAtMs > 0)"
+                                    @onclick='() => ConfirmTestAsync("heard")'>
+                                @(_busyAction == "confirm:heard" ? "正在记录…" : (TestHeardAtMs > 0 ? "已确认听到" : "我听到了"))
+                            </button>
+                        }
+                    </div>
+                    @if (ActiveMode != "home")
+                    {
+                        <p class="rs-note rs-tight">当前模式不播放声音，因此不提供“我听到了”确认；震动感受与视觉通知请在设备上自行核对。</p>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (_firstLoad)
+    {
+        <div class="rs-card">
+            <p class="rs-note">正在读取本机的提醒权限与通知状态…</p>
+        </div>
+    }
+    else if (!_nativeAvailable)
+    {
+        <div class="rs-card">
+            <div class="rs-card-head">
+                <h3>此环境没有原生提醒</h3>
+            </div>
+            <p class="rs-note">
+                当前页面没有连接到 StudyOS Android 原生提醒组件（普通浏览器，或系统 WebView 不支持受限消息桥）。
+                StudyOS 不会在浏览器里创建闹钟，也不会在浏览器里播放铃声。
+            </p>
+            <p class="rs-note">
+                在 StudyOS Android 应用（例如搭载 ColorOS 的 Android 设备）里打开本页，可检查通知与精确闹钟权限、
+                试听铃声、查看提醒与后台同步状态，并管理设备授权。
+            </p>
+            <p class="rs-small rs-muted">更新于 @BeijingNow()（北京时间）</p>
+        </div>
+    }
+    else
+    {
+        <div class="rs-card">
+            <div class="rs-card-head">
+                <h3>提醒是否可用</h3>
+                <span class="rs-small rs-muted">更新于 @BeijingNow()</span>
+            </div>
+
+                <div class="rs-checks" role="list">
+                <div class="rs-check" role="listitem">
+                    <span class="rs-check-label">通知权限</span>
+                    <span class="rs-chip @(PostGranted ? "rs-chip-ok" : "rs-chip-danger")">@(PostGranted ? "已允许" : "未允许")</span>
+                </div>
+                <div class="rs-check" role="listitem">
+                    <span class="rs-check-label">应用通知</span>
+                    <span class="rs-chip @(NotificationsEnabled ? "rs-chip-ok" : "rs-chip-danger")">@(NotificationsEnabled ? "已开启" : "已关闭")</span>
+                </div>
+                <div class="rs-check" role="listitem">
+                    <span class="rs-check-label">精确闹钟</span>
+                    <span class="rs-chip @(ExactAllowed ? "rs-chip-ok" : "rs-chip-danger")">@(ExactAllowed ? "已允许" : "未允许")</span>
+                </div>
+                <div class="rs-check" role="listitem">
+                    <span class="rs-check-label">@PrimaryChannelLabel</span>
+                    <span class="rs-chip @ChannelChipClass(CoreChannel)">@ChannelStateText(CoreChannel)</span>
+                </div>
+                <div class="rs-check" role="listitem">
+                    <span class="rs-check-label">@SecondaryChannelLabel</span>
+                    <span class="rs-chip @ChannelChipClass(AuxChannel)">@ChannelStateText(AuxChannel)</span>
+                </div>
+            </div>
+
+            @if (Gaps.Count > 0)
+            {
+                <div class="rs-warn-box">
+                    <strong>还差这些设置：</strong>
+                    <ul class="rs-list">
+                        @foreach (var gap in Gaps)
+                        {
+                            <li>@GapText(gap)</li>
+                        }
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <p class="rs-note">权限与当前模式的通道检查通过。系统音量、静音、勿扰、Focus 模式、通道自定义或省电策略仍可能影响实际提醒。</p>
+            }
+
+            <div class="rs-actions" role="group" aria-label="系统设置入口">
+                <button type="button" class="rs-btn" disabled="@Busy" @onclick='() => OpenSettingsAsync("notifications", "应用通知设置")'>通知设置</button>
+                <button type="button" class="rs-btn" disabled="@Busy" @onclick='() => OpenSettingsAsync("exact_alarms", "“闹钟和提醒”精确闹钟设置")'>精确闹钟设置</button>
+                <button type="button" class="rs-btn" disabled="@Busy" @onclick='() => OpenSettingsAsync("core_channel", "当前模式主提醒通道")'>@PrimaryChannelLabel</button>
+                <button type="button" class="rs-btn" disabled="@Busy" @onclick='() => OpenSettingsAsync("aux_channel", "当前模式辅助提醒通道")'>@SecondaryChannelLabel</button>
+                <button type="button" class="rs-btn" disabled="@Busy" @onclick='() => OpenSettingsAsync("app_details", "应用详情")'>应用详情</button>
+                <button type="button" class="rs-btn" disabled="@Busy" @onclick='() => OpenSettingsAsync("battery_optimization", "电池优化列表")'>电池优化列表</button>
+            </div>
+            <p class="rs-note rs-tight">
+                以上按钮只打开真实的系统设置页，StudyOS 不会替你打开系统开关，也不申请电池优化豁免。ColorOS 的自启动/耗电管理需你在应用详情或系统设置里自行调整。
+            </p>
+        </div>
+
+        <div class="rs-card">
+            <div class="rs-card-head">
+                <h3>@AuditionTitle</h3>
+                <span class="rs-chip rs-chip-ok">@ModeState?.ModeLabel</span>
+            </div>
+            @if (ActiveMode == "home")
+            {
+                <p class="rs-note">
+                    居家模式使用随 APK 离线打包的真实钢琴／吉他录音：上课铃约 4–6 秒、下课铃约 3–5 秒、辅助提示音约 1–2 秒。
+                    旧版雷达铃声与旧通道不再用于提醒，你在系统里对旧通道做过的自定义设置会原样保留，不会被改写或删除。
+                </p>
+            }
+            else if (ActiveMode == "library")
+            {
+                <p class="rs-note">
+                    图书馆模式全程不播放任何提醒声音。正式上课和午休结束短震两次，正式下课轻震一次；课前准备与下课前 5 分钟只发通知。
+                    震动由独立通知通道执行，短促克制，不修改系统音量、不绕过勿扰。
+                </p>
+            }
+            else
+            {
+                <p class="rs-note">
+                    静默模式只保留通知栏与锁屏消息：不播放声音，不震动。旧版雷达铃声与旧通道不再用于提醒，并保留原有自定义设置。
+                </p>
+            }
+            <p class="rs-mini-head">@AuditionCaption</p>
+            <div class="rs-preview-grid">
+                @foreach (var item in PreviewItems)
+                {
+                    <button type="button" class="rs-preview" disabled="@Busy" @onclick="() => PreviewAsync(item.Type, item.Label)">
+                        <span class="rs-preview-label">@item.Label</span>
+                        <span class="rs-preview-kind">@item.Kind</span>
+                    </button>
+                }
+            </div>
+            <p class="rs-note rs-tight">
+                @AuditionFootnote
+            </p>
+        </div>
+
+        <div class="rs-card">
+            <div class="rs-card-head">
+                <h3>提醒状态</h3>
+                <span class="rs-small rs-muted">仅显示本机记录</span>
+            </div>
+            <div class="rs-kv">
+                <div><span>待触发的提醒</span><strong>@PendingCount 条</strong></div>
+                <div><span>下次提醒</span><strong>@NextReminderText</strong></div>
+                <div><span>已处理事件（近期）</span><strong>@HandledCount 条</strong></div>
+                <div><span>最近一次注册</span><strong>@LastApplyText</strong></div>
+                <div><span>最近一次触发处理</span><strong>@LastDispatchText</strong></div>
+            </div>
+
+            @if (ApplyProblems.Count > 0)
+            {
+                <div class="rs-warn-box">
+                    <strong>最近一次注册里未排上的项：</strong>
+                    <ul class="rs-list">
+                        @foreach (var problem in ApplyProblems)
+                        {
+                            <li>@problem</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <p class="rs-note">
+                注册成功只表示系统接受了闹钟；“已投递”只表示通知交给了系统通知栏。<strong>Android 不提供实际听见的确认</strong>，
+                所以这里不会显示“已响铃/已听见”。静音、勿扰、音量为 0、通道被关闭或系统省电，都可能让通知无声或被延后。
+            </p>
+
+            <div class="rs-divider"></div>
+            <div class="rs-card-head rs-subhead">
+                <h3>计划覆盖与同步</h3>
+                <button type="button" class="rs-btn rs-btn-ghost" disabled="@Busy" @onclick="SyncNowAsync">@(_busyAction == "sync" ? "正在同步…" : "立即同步")</button>
+            </div>
+            <div class="rs-kv">
+                <div><span>覆盖状态</span><strong>@CoverageStateText</strong></div>
+                @if (CoverageEndMs > 0)
+                {
+                    <div><span>覆盖到期</span><strong>@FormatBeijing(CoverageEndMs)</strong></div>
+                    <div><span>距离到期</span><strong>@CoverageRemainingText</strong></div>
+                }
+                @if (SyncedAtMs > 0)
+                {
+                    <div><span>最近同步成功</span><strong>@FormatBeijing(SyncedAtMs)</strong></div>
+                }
+                @if (!string.IsNullOrEmpty(SyncFailure))
+                {
+                    <div><span>最近同步失败</span><strong>@SyncFailure</strong></div>
+                }
+            </div>
+            <p class="rs-note">
+                “立即同步”会用当前登录会话拉取一次快照；后台同步不可用时仍可这样恢复。计划覆盖到期后，旧闹钟会在触发前被丢弃且不会补响，需要重新同步。
+            </p>
+        </div>
+
+        <div class="rs-card">
+            <div class="rs-card-head">
+                <h3>后台同步</h3>
+                <span class="rs-chip @BackgroundChipClass">@BackgroundStateText</span>
+            </div>
+            <div class="rs-kv">
+                <div><span>系统周期作业</span><strong>@(BackgroundScheduled ? "已安排（约每 6 小时，由系统调度）" : "未安排")</strong></div>
+                <div><span>设备凭据</span><strong>@(CredentialPresent ? "已保存（加密）" : "未保存")</strong></div>
+                @if (CredentialPresent)
+                {
+                    <div><span>凭据到期</span><strong>@FormatBeijing(CredentialExpiresAtMs)</strong></div>
+                }
+                <div><span>最近尝试</span><strong>@FormatOptional(BackgroundAttemptAtMs)</strong></div>
+                <div><span>最近成功</span><strong>@FormatOptional(BackgroundSuccessAtMs)</strong></div>
+                <div><span>最近结果</span><strong>@BackgroundOutcomeText</strong></div>
+                @if (BackgroundHttpStatus > 0)
+                {
+                    <div><span>最近 HTTP 状态</span><strong>@BackgroundHttpStatus</strong></div>
+                }
+                @if (!string.IsNullOrEmpty(BackgroundFailure))
+                {
+                    <div><span>失败原因</span><strong>@BackgroundFailure</strong></div>
+                }
+            </div>
+            @if (!BackgroundDisabledByUser && (BackgroundScheduled || CredentialPresent))
+            {
+                @if (!_confirmDisableBackground)
+                {
+                    <div class="rs-actions">
+                        <button type="button" class="rs-btn" disabled="@Busy" @onclick="RequestDisableBackground">
+                            关闭后台同步…
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="rs-warn-box">
+                        <strong>确认关闭后台同步？</strong>
+                        <p class="rs-tight">
+                            将清除本机后台凭据、周期作业和已排提醒；在 StudyOS 页面内仍可通过登录会话同步。
+                            设备授权不会自动撤销，可在下方“设备授权”里撤销本机。
+                        </p>
+                        <div class="rs-actions">
+                            <button type="button" class="rs-btn rs-btn-danger" disabled="@Busy" @onclick="DisableBackgroundAsync">
+                                @(_busyAction == "disable-bg" ? "正在关闭…" : "确认关闭")
+                            </button>
+                            <button type="button" class="rs-btn" disabled="@Busy" @onclick="CancelDisableBackground">取消</button>
+                        </div>
+                    </div>
+                }
+            }
+            @if (BackgroundDisabledByUser)
+            {
+                <div class="rs-warn-box">
+                    <strong>后台同步已由你撤销。</strong>
+                    <p class="rs-tight">
+                        本机后台凭据、周期作业和已排提醒已清除。打开 StudyOS 页面时仍可通过登录会话同步提醒；
+                        如需重新让系统在后台续期，请重新开启后台同步，它会重新注册一份新的设备授权并拉取快照。
+                    </p>
+                    <div class="rs-actions">
+                        <button type="button" class="rs-btn rs-btn-primary" disabled="@Busy" @onclick="EnableBackgroundAsync">
+                            @(_busyAction == "enable-bg" ? "正在重新开启…" : "重新开启后台同步")
+                        </button>
+                    </div>
+                </div>
+            }
+            <p class="rs-note">
+                Android JobScheduler 的 6 小时是期望周期，不是准时承诺；系统省电、Doze、ColorOS 后台限制或强制停止都可能延后或跳过作业。
+                StudyOS 不使用 WorkManager、前台服务、Root、无障碍、悬浮窗或私有接口，也不申请忽略电池优化。
+            </p>
+        </div>
+    }
+
+    @if (ShowDeviceManagement)
+    {
+        <div class="rs-card">
+            <div class="rs-card-head">
+                <h3>设备授权</h3>
+                <button type="button" class="rs-btn rs-btn-ghost" disabled="@_devicesLoading" @onclick="RefreshDevicesAsync">
+                    @(_devicesLoading ? "正在读取…" : "刷新设备列表")
+                </button>
+            </div>
+            <p class="rs-note">
+                设备授权是一份只读提醒快照的最小权限凭据（只可读取提醒快照和撤销自身，不含账号登录令牌）。可在这里撤销不再使用的设备。
+            </p>
+
+            @if (_devicesLoading && _devices.Count == 0)
+            {
+                <p class="rs-note">正在读取设备授权…</p>
+            }
+            else if (!string.IsNullOrEmpty(_devicesError))
+            {
+                <div class="rs-warn-box">@_devicesError</div>
+            }
+            else if (_devices.Count == 0)
+            {
+                <p class="rs-note">当前账号没有活跃的设备授权。</p>
+            }
+            else
+            {
+                <div class="rs-devices">
+                    @foreach (var device in _devices)
+                    {
+                        <div class="rs-device" @key="device.Id">
+                            <div class="rs-device-main">
+                                <div class="rs-device-title">
+                                    <strong>@DeviceLabel(device)</strong>
+                                    @if (IsCurrentDevice(device))
+                                    {
+                                        <span class="rs-chip rs-chip-ok">本机</span>
+                                    }
+                                </div>
+                                <div class="rs-device-meta">@DeviceMeta(device)</div>
+                            </div>
+                            <div class="rs-device-actions">
+                                @if (_pendingRevokeId == device.Id)
+                                {
+                                    <button type="button" class="rs-btn rs-btn-danger" disabled="@Busy" @onclick="() => ConfirmRevokeAsync(device)">
+                                        @(_busyAction == "revoke" ? "正在撤销…" : "确认撤销")
+                                    </button>
+                                    <button type="button" class="rs-btn" disabled="@Busy" @onclick="CancelRevoke">取消</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="rs-btn" disabled="@Busy" @onclick="() => RequestRevoke(device)">撤销</button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <p class="rs-note rs-tight">
+                撤销其他设备后，它会在下一次后台刷新时收到 401 并清除本机提醒。撤销本机时，还会立即清除本机后台凭据、周期作业和已排提醒；
+                如果本机已关闭后台同步，重新打开应用页面仍会通过登录会话同步提醒，但不会自动重新获得后台授权，除非你点“重新开启后台同步”。
+            </p>
+        </div>
+    }
+
+    <p class="rs-note rs-footer-note">
+        StudyOS 不绕过 Android 系统权限、静音、勿扰或强制停止机制。通知、闹钟与试听都由系统按你的设备设置处理。
+    </p>
+</section>
+
+@code {
+    [Parameter] public bool ShowDeviceManagement { get; set; } = true;
+    [Parameter] public string CssClass { get; set; } = "";
+
+    private static readonly (string Type, string Label, string Kind)[] HomePreviewItems =
+    {
+        ("class_start", "上课铃", "完整上课铃 · 约 4–6 秒"),
+        ("class_end", "下课铃", "完整下课铃 · 约 3–5 秒"),
+        ("preparation", "上课前准备", "轻柔提示音 · 约 1–2 秒"),
+        ("wrap_up", "下课前 5 分钟", "轻柔提示音 · 约 1–2 秒"),
+        ("lunch_end", "午休结束", "轻柔提示音 · 约 1–2 秒")
+    };
+
+    private static readonly (string Type, string Label, string Kind)[] LibraryPreviewItems =
+    {
+        ("class_start", "正式上课", "短震两次 · 全程无声"),
+        ("class_end", "正式下课", "轻震一次 · 全程无声"),
+        ("preparation", "上课前准备", "仅通知 · 不震动"),
+        ("wrap_up", "下课前 5 分钟", "仅通知 · 不震动"),
+        ("lunch_end", "午休结束", "短震两次 · 全程无声")
+    };
+
+    private static readonly (string Type, string Label, string Kind)[] SilentPreviewItems =
+    {
+        ("class_start", "正式上课", "仅视觉通知 · 不发声不震动"),
+        ("class_end", "正式下课", "仅视觉通知 · 不发声不震动"),
+        ("preparation", "上课前准备", "仅视觉通知 · 不发声不震动"),
+        ("wrap_up", "下课前 5 分钟", "仅视觉通知 · 不发声不震动"),
+        ("lunch_end", "午休结束", "仅视觉通知 · 不发声不震动")
+    };
+
+    private static readonly int[] DelayedOptions = { 15, 30, 60 };
+
+    private JsonElement? _status;
+    private bool _firstLoad = true;
+    private bool _refreshing;
+    private bool _nativeAvailable;
+    private string? _message;
+    private string _messageKind = "info";
+    private string? _busyAction;
+    private string? _modeMessage;
+    private string _modeMessageKind = "ok";
+    private DateTimeOffset? _lastUpdated;
+    private CancellationTokenSource? _pollCts;
+    private CancellationTokenSource? _countdownCts;
+    private bool _disposed;
+    private long _lastTestRefreshMs;
+    private bool _confirmDisableBackground;
+
+    private readonly List<DeviceRow> _devices = new();
+    private bool _devicesLoading;
+    private string? _devicesError;
+    private string? _currentDeviceKey;
+    private string? _pendingRevokeId;
+
+    private sealed class DeviceRow
+    {
+        public string Id { get; init; } = "";
+        public string DeviceKey { get; init; } = "";
+        public string Label { get; init; } = "";
+        public string Platform { get; init; } = "";
+        public string Scope { get; init; } = "";
+        public string CreatedAtUtc { get; init; } = "";
+        public string? LastUsedAtUtc { get; init; }
+        public string ExpiresAtUtc { get; init; } = "";
+        public bool Active { get; init; }
+    }
+
+    private sealed class PendingView
+    {
+        public string Type { get; init; } = "";
+        public long TriggerAtMs { get; init; }
+        public string Subject { get; init; } = "";
+        public string ActionText { get; init; } = "";
+        public string Title { get; init; } = "";
+        public string Body { get; init; } = "";
+        public long SessionEndMs { get; init; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshStatusAsync(false);
+        if (_nativeAvailable) await LoadDeviceKeyAsync();
+        await RefreshDevicesAsync();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender) return;
+        _pollCts = new CancellationTokenSource();
+        _ = PollLoopAsync(_pollCts.Token);
+        _countdownCts = new CancellationTokenSource();
+        _ = CountdownLoopAsync(_countdownCts.Token);
+    }
+
+    private async Task PollLoopAsync(CancellationToken token)
+    {
+        try
+        {
+            while (!token.IsCancellationRequested && !_disposed)
+            {
+                await Task.Delay(8000, token);
+                if (_disposed) return;
+                if (_busyAction != null || _refreshing) continue;
+                await InvokeAsync(async () =>
+                {
+                    await RefreshStatusAsync(true);
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Component disposed or navigation away.
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        try { _pollCts?.Cancel(); } catch (ObjectDisposedException) { }
+        _pollCts?.Dispose();
+        try { _countdownCts?.Cancel(); } catch (ObjectDisposedException) { }
+        _countdownCts?.Dispose();
+    }
+
+    /// <summary>Light 1-second UI tick only while a delayed test is pending (countdown + result pickup).</summary>
+    private async Task CountdownLoopAsync(CancellationToken token)
+    {
+        try
+        {
+            while (!token.IsCancellationRequested && !_disposed)
+            {
+                await Task.Delay(1000, token);
+                if (_disposed || !TestPending) continue;
+                var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                var target = TestPlanTargetMs;
+                var shouldRefresh = target > 0 && nowMs >= target
+                    && nowMs - _lastTestRefreshMs >= 2000 && !_refreshing && _busyAction == null;
+                await InvokeAsync(async () =>
+                {
+                    if (shouldRefresh)
+                    {
+                        _lastTestRefreshMs = nowMs;
+                        await RefreshStatusAsync(true);
+                    }
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Component disposed or navigation away.
+        }
+    }
+
+    // ------------------------------------------------------------------ native status
+
+    private async Task RefreshStatusAsync(bool silent)
+    {
+        if (_refreshing) return;
+        _refreshing = true;
+        try
+        {
+            JsonElement? result = null;
+            try
+            {
+                result = await JS.InvokeAsync<JsonElement?>("StudyOSReminderSync.requestNativeStatus");
+            }
+            catch (JSException)
+            {
+                result = null;
+            }
+            if (result is JsonElement value && value.ValueKind == JsonValueKind.Object)
+            {
+                _status = value.Clone();
+                _nativeAvailable = true;
+            }
+            else
+            {
+                _status = null;
+                _nativeAvailable = false;
+            }
+            _lastUpdated = DateTimeOffset.UtcNow;
+        }
+        catch (Exception)
+        {
+            // Never break the page because the optional native status is unavailable.
+        }
+        finally
+        {
+            _refreshing = false;
+            _firstLoad = false;
+            if (!silent) { /* messages are managed by the caller */ }
+            StateHasChanged();
+        }
+    }
+
+    private async Task ManualRefreshAsync()
+    {
+        if (_refreshing) return;
+        _message = null;
+        await RefreshStatusAsync(false);
+        if (_nativeAvailable) await LoadDeviceKeyAsync();
+        await RefreshDevicesAsync();
+    }
+
+    private async Task LoadDeviceKeyAsync()
+    {
+        try
+        {
+            _currentDeviceKey = await JS.InvokeAsync<string?>("StudyOSReminderSync.getNativeDeviceKey");
+        }
+        catch (JSException)
+        {
+            _currentDeviceKey = null;
+        }
+    }
+
+    private JsonElement? NativeStatus => Prop(_status, "native");
+    private JsonElement? SyncStatus => Prop(_status, "sync");
+    private JsonElement? BackgroundStatus => Prop(_status, "background");
+
+    private bool PostGranted => Flag(NativeStatus, "postNotificationsGranted");
+    private bool NotificationsEnabled => Flag(NativeStatus, "notificationsEnabled");
+    private bool ExactAllowed => Flag(NativeStatus, "exactAlarmsAllowed");
+    private JsonElement? CoreChannel => Prop(NativeStatus, "coreChannel");
+    private JsonElement? AuxChannel => Prop(NativeStatus, "auxChannel");
+    private List<string> Gaps => StringArray(Prop(NativeStatus, "gaps"));
+
+    private bool Busy => _busyAction != null;
+
+    // ------------------------------------------------------------------ Android redesign: headline, hero, status rows
+
+    private string BeijingDateLabel
+    {
+        get
+        {
+            var now = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(8));
+            string[] weekdays = { "周日", "周一", "周二", "周三", "周四", "周五", "周六" };
+            return $"{now.Month}.{now.Day} {weekdays[(int)now.DayOfWeek]}";
+        }
+    }
+
+    private bool CanOpenNative => _nativeAvailable && !_firstLoad;
+
+    private PendingView? HeroNext
+    {
+        get
+        {
+            var array = Prop(NativeStatus, "pending");
+            if (array is not JsonElement a || a.ValueKind != JsonValueKind.Array) return null;
+            var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            PendingView? best = null;
+            foreach (var item in a.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object) continue;
+                JsonElement? e = item;
+                var triggerAt = Num(e, "triggerAtEpochMs");
+                if (triggerAt <= nowMs) continue;
+                if (best != null && triggerAt >= best.TriggerAtMs) continue;
+                best = new PendingView
+                {
+                    Type = Str(e, "type"),
+                    TriggerAtMs = triggerAt,
+                    Subject = Str(e, "subject"),
+                    ActionText = Str(e, "actionText"),
+                    Title = Str(e, "title"),
+                    Body = Str(e, "body"),
+                    SessionEndMs = Num(e, "sessionEndEpochMs")
+                };
+            }
+            return best;
+        }
+    }
+
+    private static string HeroSubjectLine(PendingView next)
+    {
+        var subject = next.Subject.Trim();
+        // Title is built by the native reminder layer from the real first action and normally
+        // already starts with the subject ("物理 · 练习步骤：…"). Prefer that concise line for
+        // the hero; ActionText can carry the full multi-line instructions and resource pointers,
+        // which belong in the detailed status card below rather than in the lock-screen-sized
+        // headline (it used to wrap to four lines and push the primary test button off-screen).
+        var task = FirstNonEmpty(next.Title, next.ActionText, next.Body).Trim();
+        if (task.Length > 56) task = task[..56] + "…";
+        if (subject.Length > 0 && task.Contains(subject, StringComparison.Ordinal)) return task;
+        if (subject.Length > 0 && task.Length > 0) return subject + " · " + task;
+        if (subject.Length > 0) return subject;
+        if (task.Length > 0) return task;
+        return TypeLabel(next.Type);
+    }
+
+    private string HeroEmptyTitle
+    {
+        get
+        {
+            if (!_nativeAvailable) return "未连接安卓原生提醒";
+            if (SyncExpired) return "提醒计划已到期";
+            if (!SyncActive) return "还没有有效的提醒计划";
+            if (BackgroundDisabledByUser) return "后台同步已关闭";
+            if (PendingCount > 0) return "暂无未来的待响铃提醒";
+            return "未来暂无待响铃提醒";
+        }
+    }
+
+    private string HeroEmptyDesc
+    {
+        get
+        {
+            if (!_nativeAvailable) return "普通浏览器不会创建闹钟；请在 StudyOS Android 应用内打开本页。";
+            if (SyncExpired) return "旧闹钟会失效且不补响，请在下方点“立即同步”获取新的提醒计划。";
+            if (!SyncActive) return "请确认已登录，并在下方点“立即同步”；同步课表后这里会显示下次响铃时间。";
+            if (BackgroundDisabledByUser) return "可重新开启后台同步，或点下方“立即同步”恢复提醒计划。";
+            if (PendingCount > 0) return "待处理提醒的排定时间已过，可点“刷新状态”或“立即同步”重新核对。";
+            return "当前提醒计划有效，但没有已排定的未来课程提醒。";
+        }
+    }
+
+    private string NotificationsRowText
+    {
+        get
+        {
+            if (_firstLoad) return "检查中…";
+            if (!_nativeAvailable) return "不可用";
+            return PostGranted && NotificationsEnabled ? "已允许" : "已关闭";
+        }
+    }
+
+    private bool NotificationsRowWarn =>
+        !_firstLoad && _nativeAvailable && !(PostGranted && NotificationsEnabled);
+
+    private string ExactRowText
+    {
+        get
+        {
+            if (_firstLoad) return "检查中…";
+            if (!_nativeAvailable) return "不可用";
+            return ExactAllowed ? "已开启" : "未开启";
+        }
+    }
+
+    private bool ExactRowWarn => !_firstLoad && _nativeAvailable && !ExactAllowed;
+
+    private string StartupRowText
+    {
+        get
+        {
+            if (_firstLoad) return "检查中…";
+            if (!_nativeAvailable) return "不可用";
+            if (BackgroundDisabledByUser) return "已关闭";
+            return BackgroundScheduled && CredentialPresent ? "待验证" : "待核对";
+        }
+    }
+
+    private bool StartupRowWarn =>
+        !_firstLoad && _nativeAvailable
+        && (BackgroundDisabledByUser || !(BackgroundScheduled && CredentialPresent));
+
+    // ------------------------------------------------------------------ Android redesign: instant + delayed tests
+
+    private bool CanSendInstantTest =>
+        _nativeAvailable && !_firstLoad && PostGranted && NotificationsEnabled;
+
+    private string? InstantTestBlockReason
+    {
+        get
+        {
+            if (_firstLoad) return null;
+            if (!_nativeAvailable) return "仅 StudyOS Android 应用内可用；普通浏览器不会创建系统通知或播放铃声。";
+            if (!PostGranted || !NotificationsEnabled) return "系统通知当前已关闭，开启后才能发送测试提醒。";
+            return null;
+        }
+    }
+
+    private JsonElement? TestStatus => Prop(_status, "test");
+    private bool TestPending => Flag(TestStatus, "pending");
+    private string TestLastKind => Str(TestStatus, "lastKind");
+    private int TestDelaySeconds => (int)Num(TestStatus, "delaySeconds");
+    private long TestDelayedAtMs => Num(TestStatus, "delayedAtEpochMs");
+    private long TestPlanAtMs => Num(TestStatus, "planAtEpochMs");
+    private long TestTriggerAtMs => Num(TestStatus, "triggerAtEpochMs");
+    private long TestPostedAtMs => Num(TestStatus, "postedAtEpochMs");
+    private long TestSystemActiveAtMs => Num(TestStatus, "systemActiveAtEpochMs");
+    private long TestSawAtMs => Num(TestStatus, "userSawAtEpochMs");
+    private long TestHeardAtMs => Num(TestStatus, "userHeardAtEpochMs");
+    private long TestClickAtMs => Num(TestStatus, "clickAtEpochMs");
+    private string TestClickTarget => Str(TestStatus, "clickTarget");
+    private string TestOutcome => Str(TestStatus, "outcome");
+    private long TestNotificationId => Num(TestStatus, "notificationId");
+    private string TestTag => Str(TestStatus, "tag");
+
+    private long TestPlanTargetMs
+    {
+        get
+        {
+            if (TestPlanAtMs > 0) return TestPlanAtMs;
+            if (TestTriggerAtMs > 0) return TestTriggerAtMs;
+            if (TestDelayedAtMs > 0 && TestDelaySeconds > 0)
+                return TestDelayedAtMs + TestDelaySeconds * 1000L;
+            return 0;
+        }
+    }
+
+    private bool HasTestRecord =>
+        TestPending || TestDelayedAtMs > 0 || TestPlanAtMs > 0 || TestTriggerAtMs > 0
+        || TestPostedAtMs > 0 || TestSystemActiveAtMs > 0 || TestSawAtMs > 0 || TestHeardAtMs > 0
+        || TestClickAtMs > 0 || !string.IsNullOrEmpty(TestOutcome) || !string.IsNullOrEmpty(TestLastKind)
+        || TestNotificationId > 0 || !string.IsNullOrEmpty(TestTag);
+
+    private static bool IsPostedOutcome(string outcome)
+    {
+        if (string.IsNullOrEmpty(outcome)) return false;
+        return outcome.StartsWith("POSTED", StringComparison.OrdinalIgnoreCase)
+            || outcome.StartsWith("posted", StringComparison.Ordinal);
+    }
+
+    private static bool IsFailedOutcome(string outcome)
+    {
+        if (string.IsNullOrEmpty(outcome)) return false;
+        return outcome.StartsWith("FAILED", StringComparison.OrdinalIgnoreCase)
+            || outcome.StartsWith("SUPPRESSED", StringComparison.OrdinalIgnoreCase)
+            || outcome.Equals("failed", StringComparison.OrdinalIgnoreCase)
+            || outcome.Equals("error", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool TestWasPosted => TestPostedAtMs > 0 || IsPostedOutcome(TestOutcome);
+
+    private bool TestCanConfirm =>
+        _nativeAvailable && !_firstLoad && TestWasPosted && !TestPending;
+
+    private bool CanScheduleDelayed =>
+        _nativeAvailable && !_firstLoad && PostGranted && NotificationsEnabled && !TestPending;
+
+    private string? DelayedTestBlockReason
+    {
+        get
+        {
+            if (_firstLoad) return "正在读取原生状态…";
+            if (!_nativeAvailable) return "当前环境没有原生提醒组件，普通浏览器不会创建系统通知或播放铃声。";
+            if (!PostGranted || !NotificationsEnabled) return "系统通知当前已关闭，开启后才能通过真实通知通道安排延时测试。";
+            return null;
+        }
+    }
+
+    private string TestStateText
+    {
+        get
+        {
+            if (_firstLoad) return "检查中";
+            if (!_nativeAvailable) return "不可用";
+            if (TestPending) return "等待投递";
+            if (TestWasPosted) return "已提交通知";
+            if (IsFailedOutcome(TestOutcome)) return "未投递";
+            if (TestOutcome.Contains("cancel", StringComparison.OrdinalIgnoreCase)) return "已取消";
+            if (HasTestRecord) return "已有记录";
+            return "尚未测试";
+        }
+    }
+
+    private string TestChipClass
+    {
+        get
+        {
+            if (_firstLoad || !_nativeAvailable) return "";
+            if (TestPending) return "rs-chip-warn";
+            if (TestWasPosted) return "rs-chip-ok";
+            if (IsFailedOutcome(TestOutcome)) return "rs-chip-danger";
+            if (TestOutcome.Contains("cancel", StringComparison.OrdinalIgnoreCase)) return "rs-chip-warn";
+            return "";
+        }
+    }
+
+    private string TestKindText
+    {
+        get
+        {
+            var kind = TestPending && TestDelaySeconds > 0 ? "delayed" : TestLastKind;
+            return kind switch
+            {
+                "instant" => "即时测试",
+                "delayed" => TestDelaySeconds > 0 ? $"延时测试（{TestDelaySeconds} 秒）" : "延时测试",
+                _ => TestPending ? "延时测试" : "—"
+            };
+        }
+    }
+
+    private string TestOutcomeText
+    {
+        get
+        {
+            var outcome = TestOutcome;
+            if (string.IsNullOrEmpty(outcome))
+                return TestPostedAtMs > 0 ? "已提交系统通知" : TestPending ? "等待触发" : "尚无结果";
+            return outcome switch
+            {
+                "POSTED" or "posted" => "已提交系统通知",
+                "POSTED_SILENT_CHANNEL" => "已提交系统通知，但通道可能无声",
+                "SUPPRESSED_NOTIFICATIONS_DISABLED" => "被系统抑制：通知已关闭",
+                "SUPPRESSED_CHANNEL_BLOCKED" => "被系统抑制：通道被关闭",
+                "FAILED_POST_NOTIFICATION" or "failed" => "提交失败",
+                "cancelled" or "CANCELLED" => "已取消",
+                _ when outcome.StartsWith("FAILED_", StringComparison.Ordinal) => "提交失败（" + outcome + "）",
+                _ when outcome.StartsWith("SUPPRESSED_", StringComparison.Ordinal) => "被系统抑制（" + outcome + "）",
+                _ => outcome
+            };
+        }
+    }
+
+    private string TestClickText
+    {
+        get
+        {
+            if (TestClickAtMs > 0)
+            {
+                var target = string.IsNullOrWhiteSpace(TestClickTarget)
+                    ? "已返回提醒页" : "→ " + TestClickTarget;
+                return $"已点击 {target}（{FormatTestTime(TestClickAtMs)}）";
+            }
+            if (!string.IsNullOrWhiteSpace(TestClickTarget)) return "点击目标 " + TestClickTarget + "（尚未点击）";
+            return "尚未点击";
+        }
+    }
+
+    private string TestSawText => TestSawAtMs > 0 ? "已确认 · " + FormatTestTime(TestSawAtMs) : "未确认";
+    private string TestHeardText => TestHeardAtMs > 0 ? "已确认 · " + FormatTestTime(TestHeardAtMs) : "未确认";
+
+    private string TestNotificationMeta
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (TestNotificationId > 0) parts.Add("通知 ID " + TestNotificationId);
+            if (!string.IsNullOrEmpty(TestTag)) parts.Add("tag " + TestTag);
+            if (parts.Count == 0) return "";
+            return "最近测试通知：" + string.Join(" · ", parts) + "（与真实提醒通知分开）";
+        }
+    }
+
+    private string TestPendingPlanLine
+    {
+        get
+        {
+            var target = TestPlanTargetMs;
+            var when = target > 0 ? FormatTestTime(target) : "待系统确认";
+            var delay = TestDelaySeconds > 0 ? $"延时 {TestDelaySeconds} 秒 · " : "";
+            return $"{delay}计划于 {when} 通过系统通知通道发送一次";
+        }
+    }
+
+    private string TestPendingCountdown
+    {
+        get
+        {
+            var target = TestPlanTargetMs;
+            if (target <= 0) return "等待系统确认计划时间…";
+            var remaining = target - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            if (remaining > 0) return $"约 {Math.Max(1, (int)Math.Ceiling(remaining / 1000.0))} 秒后";
+            return "已到计划时间，等待系统投递…";
+        }
+    }
+
+    private static string FormatTestTime(long epochMs)
+    {
+        if (epochMs <= 0) return "—";
+        try
+        {
+            var when = DateTimeOffset.FromUnixTimeMilliseconds(epochMs).ToOffset(TimeSpan.FromHours(8));
+            var today = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(8)).Date;
+            return when.Date == today
+                ? LocalDate.TimeWithSeconds(when.DateTime)
+                : LocalDate.DayMonthTimeWithSeconds(when.DateTime);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return "—";
+        }
+    }
+
+    private string MessageClass => _messageKind switch
+    {
+        "ok" => "rs-message-ok",
+        "error" => "rs-message-error",
+        _ => "rs-message-info"
+    };
+
+    private ReminderModeUi? ModeState => ReminderModeUi.FromStatus(_status);
+    private string ActiveMode => ModeState?.Mode ?? "home";
+    private string PrimaryChannelLabel => ActiveMode switch
+    {
+        "library" => "上课 / 午休短震通道",
+        "silent" => "静默视觉通知通道",
+        _ => "上课铃通道"
+    };
+    private string SecondaryChannelLabel => ActiveMode switch
+    {
+        "library" => "仅通知 / 下课轻震通道",
+        "silent" => "静默视觉通知通道",
+        _ => "轻柔提示通道"
+    };
+    private IReadOnlyList<(string Type, string Label, string Kind)> PreviewItems => ActiveMode switch
+    {
+        "library" => LibraryPreviewItems,
+        "silent" => SilentPreviewItems,
+        _ => HomePreviewItems
+    };
+    private string AuditionTitle => ActiveMode switch
+    {
+        "library" => "震动测试（全程无声）",
+        "silent" => "通知预览（仅视觉）",
+        _ => "铃声试听（真实录音）"
+    };
+    private string AuditionCaption => ActiveMode switch
+    {
+        "library" => "震动测试（仅点击后发送，短促克制）",
+        "silent" => "通知预览（仅点击后发送，不发声、不震动）",
+        _ => "声音试听（仅点击后经系统通道播放一次）"
+    };
+    private string AuditionFootnote => ActiveMode switch
+    {
+        "library" => "图书馆模式的一切测试与提醒都使用无声通道；即使点击试听也不会播放声音。短震两次用于正式上课与午休结束，轻震一次用于正式下课；是否感受到震动仍取决于系统震动设置。",
+        "silent" => "静默模式的一切测试与提醒都只发视觉通知，不播放声音、不震动。通知栏和锁屏仍可看到消息。",
+        _ => "试听只让 Android 通过当前模式的声音通道播放一次；StudyOS 页面不会额外播放第二遍，也不会因为动画自动试听。实际是否出声由系统音量、静音、勿扰和通道设置决定。"
+    };
+
+    private string ChannelStateText(JsonElement? channel)
+    {
+        if (channel is not JsonElement c || c.ValueKind != JsonValueKind.Object) return "未知";
+        if (!Flag(channel, "supported")) return "系统无需通道";
+        if (!Flag(channel, "exists")) return "通道不存在";
+        var importance = (int)Num(channel, "importance");
+        if (Flag(channel, "blocked") || importance == 0) return "已静音";
+        var role = Str(channel, "role");
+        if (ActiveMode == "home")
+        {
+            if (importance < 3) return "重要性过低";
+            if (!Flag(channel, "soundPresent")) return "无声音";
+            return "正常";
+        }
+        if (Flag(channel, "soundPresent")) return "含声音 · 已安全隔离";
+        if (ActiveMode == "silent") return Flag(channel, "vibrates") ? "含震动 · 已安全隔离" : "正常 · 仅视觉";
+        if (role is "LIBRARY_DOUBLE" or "LIBRARY_SINGLE")
+        {
+            if (!Flag(channel, "vibrates")) return "震动已关闭";
+            return "正常 · 无声短震";
+        }
+        return Flag(channel, "vibrates") ? "含额外震动 · 已隔离" : "正常 · 仅通知";
+    }
+
+    private string ChannelChipClass(JsonElement? channel)
+    {
+        if (channel is not JsonElement c || c.ValueKind != JsonValueKind.Object) return "rs-chip-warn";
+        if (!Flag(channel, "supported")) return "rs-chip-ok";
+        if (!Flag(channel, "exists") || Flag(channel, "blocked") || Num(channel, "importance") == 0)
+            return "rs-chip-danger";
+        if (ActiveMode == "home")
+        {
+            return Num(channel, "importance") >= 3 && Flag(channel, "soundPresent")
+                ? "rs-chip-ok" : "rs-chip-danger";
+        }
+        if (Flag(channel, "soundPresent")) return "rs-chip-danger";
+        if (ActiveMode == "silent") return Flag(channel, "vibrates") ? "rs-chip-danger" : "rs-chip-ok";
+        var role = Str(channel, "role");
+        if (role is "LIBRARY_DOUBLE" or "LIBRARY_SINGLE")
+            return Flag(channel, "vibrates") ? "rs-chip-ok" : "rs-chip-warn";
+        return Flag(channel, "vibrates") ? "rs-chip-danger" : "rs-chip-ok";
+    }
+
+    private string GapText(string gap) => gap switch
+    {
+        "POST_NOTIFICATIONS_NOT_GRANTED" => "尚未授予通知权限（Android 13+ 运行时权限）。去“通知设置”里允许 StudyOS 通知。",
+        "APP_NOTIFICATIONS_DISABLED" => "StudyOS 的应用通知在系统里被关闭。去“通知设置”里开启。",
+        "EXACT_ALARM_NOT_ALLOWED" => "没有“闹钟和提醒”精确闹钟权限；系统可能不准点或拒绝注册正式铃。去“精确闹钟设置”里允许。",
+        "CORE_CHANNEL_MISSING" => "正式铃通知通道不存在，请稍后刷新状态；必要时在应用通知设置里检查。",
+        "CORE_CHANNEL_BLOCKED" => "正式铃声音通道已被系统静音/关闭。需要你在系统通道设置里重新开启。",
+        "CORE_CHANNEL_SILENT" => "正式铃通道没有可用声音。请在系统通道设置里选择声音。",
+        "CORE_CHANNEL_TOO_LOW_FOR_SOUND" => "正式铃通道重要性被调低，可能无法发声或弹出提醒。",
+        "AUX_CHANNEL_MISSING" => "辅助铃通知通道不存在，请稍后刷新状态；必要时在应用通知设置里检查。",
+        "AUX_CHANNEL_BLOCKED" => "辅助铃声音通道已被系统静音/关闭。需要你在系统通道设置里重新开启。",
+        "AUX_CHANNEL_SILENT" => "辅助铃通道没有可用声音。请在系统通道设置里选择声音。",
+        "AUX_CHANNEL_TOO_LOW_FOR_SOUND" => "辅助铃通道重要性被调低，可能无法发声。",
+        "MODE_CHANNEL_MISSING" => "当前提醒模式的通知通道不存在，请刷新状态或重新打开应用。",
+        "MODE_CHANNEL_BLOCKED" => "当前提醒模式的主通知通道被系统关闭，请在系统通知设置里重新开启。",
+        "MODE_CHANNEL_VIBRATION_DISABLED" => "图书馆模式下，系统已关闭当前主通道的震动；需要短震时请在系统通道设置里重新开启。",
+        _ => gap
+    };
+
+    private int PendingCount => (int)Num(NativeStatus, "pendingCount");
+    private int HandledCount => (int)Num(NativeStatus, "handledCount");
+
+    private PendingView? NextReminder
+    {
+        get
+        {
+            var array = Prop(NativeStatus, "pending");
+            if (array is not JsonElement a || a.ValueKind != JsonValueKind.Array) return null;
+            PendingView? best = null;
+            foreach (var item in a.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object) continue;
+                JsonElement? e = item;
+                var view = new PendingView
+                {
+                    Type = Str(e, "type"),
+                    TriggerAtMs = Num(e, "triggerAtEpochMs"),
+                    Subject = Str(e, "subject"),
+                    ActionText = Str(e, "actionText"),
+                    Title = Str(e, "title"),
+                    Body = Str(e, "body"),
+                    SessionEndMs = Num(e, "sessionEndEpochMs")
+                };
+                if (best == null || view.TriggerAtMs < best.TriggerAtMs) best = view;
+            }
+            return best;
+        }
+    }
+
+    private string NextReminderText
+    {
+        get
+        {
+            var next = NextReminder;
+            if (next == null) return "暂无已注册的未来提醒";
+            var when = FormatBeijing(next.TriggerAtMs);
+            var type = TypeLabel(next.Type);
+            var subject = string.IsNullOrWhiteSpace(next.Subject) ? "" : next.Subject + " · ";
+            var action = FirstNonEmpty(next.ActionText, next.Title, next.Body);
+            if (action.Length > 34) action = action[..34] + "…";
+            var end = next.SessionEndMs > 0 ? " · 课次结束 " + FormatTime(next.SessionEndMs) : "";
+            return $"{when} {type} · {subject}{action}{end}";
+        }
+    }
+
+    private string LastApplyText
+    {
+        get
+        {
+            var apply = Prop(NativeStatus, "lastApply");
+            if (apply is not JsonElement a || a.ValueKind != JsonValueKind.Object) return "尚未注册过提醒计划";
+            var accepted = Flag(apply, "planAccepted");
+            var core = (int)Num(apply, "coreScheduled");
+            var aux = (int)Num(apply, "auxScheduled");
+            var skipped = (int)Num(apply, "skipped");
+            var failed = (int)Num(apply, "failed");
+            var error = Str(apply, "planError");
+            var text = (accepted ? "已接受" : "被拒绝")
+                + $" · 正式 {core} / 辅助 {aux} / 跳过 {skipped} / 失败 {failed}";
+            if (!string.IsNullOrWhiteSpace(error)) text += " · " + error;
+            var at = Num(apply, "appliedAtEpochMs");
+            if (at <= 0) at = Num(apply, "atEpochMs");
+            if (at > 0) text += " · " + FormatBeijing(at);
+            return text;
+        }
+    }
+
+    private List<string> ApplyProblems
+    {
+        get
+        {
+            var result = new List<string>();
+            var apply = Prop(NativeStatus, "lastApply");
+            var regs = Prop(apply, "registrations");
+            if (regs is not JsonElement array || array.ValueKind != JsonValueKind.Array) return result;
+            foreach (var item in array.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object) continue;
+                JsonElement? e = item;
+                var status = Str(e, "status");
+                if (status.StartsWith("SCHEDULED_", StringComparison.Ordinal)) continue;
+                var subject = FirstNonEmpty(Str(e, "subject"), TypeLabel(Str(e, "type")));
+                var type = TypeLabel(Str(e, "type"));
+                var when = FormatTime(Num(e, "triggerAtEpochMs"));
+                result.Add($"{when} {subject} {type}：{ApplyStatusText(status)}");
+                if (result.Count >= 6)
+                {
+                    result.Add("…其余未排项请以最近一次注册结果为准。");
+                    break;
+                }
+            }
+            return result;
+        }
+    }
+
+    private string LastDispatchText
+    {
+        get
+        {
+            var d = Prop(NativeStatus, "lastDispatch");
+            if (d is not JsonElement obj || obj.ValueKind != JsonValueKind.Object) return "尚无触发记录";
+            var outcome = Str(obj, "outcome");
+            var text = DispatchOutcomeText(outcome);
+            var at = Num(obj, "handledAtEpochMs");
+            if (at > 0) text += " · " + FormatBeijing(at);
+            var latency = Num(obj, "latencyMs");
+            if (latency >= 0 && !string.IsNullOrEmpty(outcome)) text += $" · 延迟 {latency} ms";
+            return text;
+        }
+    }
+
+    private string SyncFailure => Str(SyncStatus, "lastFailure");
+    private long CoverageEndMs => Num(SyncStatus, "coverageEnd");
+    private long SyncedAtMs => Num(SyncStatus, "syncedAt");
+    private bool SyncExpired => Flag(SyncStatus, "expired");
+    private bool SyncActive => Flag(SyncStatus, "active");
+
+    private string CoverageStateText
+    {
+        get
+        {
+            if (SyncExpired) return "已到期";
+            if (!SyncActive) return "尚未同步到有效计划";
+            return "有效";
+        }
+    }
+
+    private string CoverageRemainingText
+    {
+        get
+        {
+            if (CoverageEndMs <= 0) return "—";
+            var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var delta = CoverageEndMs - now;
+            if (delta <= 0) return "已到期，旧铃会失效且不补响";
+            var span = TimeSpan.FromMilliseconds(delta);
+            if (span.TotalDays >= 1) return $"约 {(int)span.TotalDays} 天 {span.Hours} 小时";
+            if (span.TotalHours >= 1) return $"约 {(int)span.TotalHours} 小时 {span.Minutes} 分钟";
+            return $"约 {Math.Max(1, (int)span.TotalMinutes)} 分钟";
+        }
+    }
+
+    private bool BackgroundScheduled => Flag(BackgroundStatus, "scheduled");
+    private bool CredentialPresent => Flag(BackgroundStatus, "credentialPresent");
+    private bool BackgroundDisabledByUser => Flag(BackgroundStatus, "disabledByUser");
+    private long CredentialExpiresAtMs => Num(BackgroundStatus, "credentialExpiresAtEpochMs");
+    private long BackgroundAttemptAtMs => Num(BackgroundStatus, "lastAttemptAtEpochMs");
+    private long BackgroundSuccessAtMs => Num(BackgroundStatus, "lastSuccessAtEpochMs");
+    private long BackgroundHttpStatus => Num(BackgroundStatus, "lastHttpStatus");
+    private string BackgroundOutcome => Str(BackgroundStatus, "lastOutcome");
+    private string BackgroundFailure => Str(BackgroundStatus, "lastFailure");
+
+    private string BackgroundStateText
+    {
+        get
+        {
+            if (BackgroundDisabledByUser) return "已撤销";
+            if (BackgroundScheduled && CredentialPresent) return "已安排";
+            if (CredentialPresent) return "已授权·未安排";
+            return "未授权";
+        }
+    }
+
+    private string BackgroundChipClass
+    {
+        get
+        {
+            if (BackgroundDisabledByUser) return "rs-chip-warn";
+            if (BackgroundScheduled && CredentialPresent) return "rs-chip-ok";
+            if (CredentialPresent) return "rs-chip-warn";
+            return "rs-chip-warn";
+        }
+    }
+
+    private string BackgroundOutcomeText
+    {
+        get
+        {
+            var outcome = BackgroundOutcome;
+            if (string.IsNullOrEmpty(outcome)) return "尚无后台刷新记录";
+            return BackgroundOutcomeLabel(outcome);
+        }
+    }
+
+    // ------------------------------------------------------------------ actions
+
+    private async Task OpenSettingsAsync(string target, string label)
+    {
+        if (Busy || !_nativeAvailable) return;
+        _busyAction = "settings";
+        try
+        {
+            string? result = null;
+            try
+            {
+                result = await JS.InvokeAsync<string?>("StudyOSReminderSync.openNativeReminderSettings", target);
+            }
+            catch (JSException)
+            {
+                result = null;
+            }
+            if (result == "opened")
+            {
+                SetMessage("ok", $"已打开系统{label}。调整后回到这里点“刷新状态”即可重新检查。");
+            }
+            else if (result == "unsupported")
+            {
+                SetMessage("error", $"这台设备没有可用的{label}页面；可以尝试“应用详情”或系统设置。");
+            }
+            else
+            {
+                SetMessage("error", $"未能打开{label}；请从系统设置里手动进入 StudyOS 的通知设置。");
+            }
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    // ------------------------------------------------------------------ Android redesign: top bar + tests
+
+    private async Task<string?> OpenNativeAsync(string target)
+    {
+        try
+        {
+            return await JS.InvokeAsync<string?>("StudyOSReminderSync.openNative", target);
+        }
+        catch (JSException)
+        {
+            return null;
+        }
+    }
+
+    private async Task OpenAppInfoAsync()
+    {
+        if (Busy) return;
+        _busyAction = "shell-info";
+        try
+        {
+            var result = await OpenNativeAsync("app_info");
+            if (result == "opened")
+            {
+                _message = null;
+            }
+            else if (result == "unavailable")
+            {
+                SetMessage("info", "当前不在 StudyOS Android 应用内，无法打开原生“应用信息”页；普通浏览器不会显示原生版本、WebView 或刷新率信息。");
+            }
+            else if (result == "unsupported")
+            {
+                SetMessage("error", "当前 Android 版本没有提供原生“应用信息”页。");
+            }
+            else
+            {
+                SetMessage("error", "未能打开原生“应用信息”页，请稍后再试。");
+            }
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private async Task OpenStartupBackgroundAsync()
+    {
+        if (Busy || !CanOpenNative) return;
+        _busyAction = "shell-startup";
+        try
+        {
+            var result = await OpenNativeAsync("startup_background");
+            if (result == "opened")
+            {
+                _message = null;
+            }
+            else if (result == "unavailable")
+            {
+                SetMessage("error", "当前环境没有原生提醒组件，无法打开“启动与后台”页。");
+            }
+            else if (result == "unsupported")
+            {
+                SetMessage("error", "这台设备暂不支持原生“启动与后台”页。");
+            }
+            else
+            {
+                SetMessage("error", "未能打开“启动与后台”页，请稍后再试。");
+            }
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private Task SelectReminderModeAsync(string mode) =>
+        ApplyReminderModeAsync(mode, ModeState?.Scope ?? "always");
+
+    private Task SelectReminderScopeAsync(string scope) =>
+        ApplyReminderModeAsync(ModeState?.Mode ?? "home", scope);
+
+    private async Task ApplyReminderModeAsync(string mode, string scope)
+    {
+        if (Busy || !_nativeAvailable || ModeState is null) return;
+        if (mode is not ("home" or "library" or "silent") || scope is not ("always" or "today")) return;
+        _busyAction = "reminder-mode";
+        _modeMessage = null;
+        try
+        {
+            string? result = null;
+            try
+            {
+                result = await JS.InvokeAsync<string?>("StudyOSReminderSync.setNativeReminderMode", mode, scope);
+            }
+            catch (JSException)
+            {
+                result = null;
+            }
+            if (result == "saved")
+            {
+                await RefreshStatusAsync(true);
+                var fresh = ModeState;
+                if (fresh is not null && fresh.Mode == mode && fresh.Scope == scope)
+                {
+                    _modeMessage = fresh.AckLine;
+                    _modeMessageKind = "ok";
+                }
+                else
+                {
+                    _modeMessage = "模式已保存，但读取到的生效状态与选择不一致，请刷新状态核对。";
+                    _modeMessageKind = "error";
+                }
+            }
+            else if (result == "invalid_mode" || result == "invalid_scope")
+            {
+                _modeMessage = "模式或生效时间无效，本次没有更改。";
+                _modeMessageKind = "error";
+            }
+            else if (result == "unavailable")
+            {
+                _modeMessage = "当前环境没有可用的原生提醒组件，无法切换模式。";
+                _modeMessageKind = "error";
+            }
+            else if (result == "timeout")
+            {
+                _modeMessage = "未收到原生提醒组件的响应，请刷新状态后确认是否已切换。";
+                _modeMessageKind = "error";
+            }
+            else
+            {
+                _modeMessage = "未能保存模式选择，请稍后再试。";
+                _modeMessageKind = "error";
+            }
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private async Task SendInstantTestAsync()
+    {
+        if (Busy || !CanSendInstantTest) return;
+        _busyAction = "instant-test";
+        try
+        {
+            bool posted = false;
+            try
+            {
+                posted = await JS.InvokeAsync<bool>("StudyOSReminderSync.previewNativeReminder", "class_start");
+            }
+            catch (JSException)
+            {
+                posted = false;
+            }
+            if (posted)
+            {
+                SetMessage("ok", ActiveMode switch
+                {
+                    "library" => "已发送一次图书馆模式测试提醒（正式上课：短震两次，全程无声）。请在锁屏和通知栏检查消息与震动；StudyOS 不会播放任何声音。",
+                    "silent" => "已发送一次静默模式测试提醒（仅视觉通知，不发声、不震动）。请在锁屏和通知栏检查消息。",
+                    _ => "已通过系统当前提醒通道发送一次测试提醒（正式上课铃）。可在锁屏和通知栏检查消息与铃声；是否出声由系统音量、静音、勿扰与通道设置决定，StudyOS 不会自动再播放第二遍。"
+                });
+            }
+            else
+            {
+                SetMessage("error", "测试提醒未发送。请检查通知权限、应用通知、正式铃声音通道或精确闹钟状态，修正后再试。");
+            }
+            await Task.Delay(250);
+            await RefreshStatusAsync(true);
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private async Task ScheduleDelayedTestAsync(int seconds)
+    {
+        if (Busy || !CanScheduleDelayed) return;
+        if (seconds != 15 && seconds != 30 && seconds != 60) return;
+        _busyAction = "delayed:" + seconds;
+        try
+        {
+            string? result = null;
+            try
+            {
+                result = await JS.InvokeAsync<string?>("StudyOSReminderSync.scheduleDelayedTest", seconds);
+            }
+            catch (JSException)
+            {
+                result = null;
+            }
+            switch (result)
+            {
+                case "scheduled":
+                    SetMessage("ok", $"已安排 {seconds} 秒后的延时锁屏测试：到时会按当前模式通过系统通知通道发送一次带“【测试】”标记的通知，单次投递、单次提醒。请锁屏检查消息与提醒效果。");
+                    await Task.Delay(250);
+                    await RefreshStatusAsync(true);
+                    break;
+                case "notifications_disabled":
+                    SetMessage("error", "系统通知已关闭，无法安排延时测试。请先开启通知权限。");
+                    break;
+                case "exact_alarm_denied":
+                    SetMessage("error", "系统未允许精确闹钟，无法安排延时测试。请先开启“准时提醒”。");
+                    break;
+                case "unsupported_delay":
+                    SetMessage("error", "仅支持 15、30 或 60 秒的延时锁屏测试。");
+                    break;
+                case "unavailable":
+                    SetMessage("error", "当前环境没有可用的原生提醒组件，无法安排延时测试。");
+                    break;
+                case "timeout":
+                    SetMessage("error", "未收到原生提醒组件的响应，请刷新状态后再试。");
+                    break;
+                default:
+                    SetMessage("error", "未能安排延时测试，请检查通知权限与精确闹钟状态后重试。");
+                    break;
+            }
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private async Task CancelDelayedTestAsync()
+    {
+        if (Busy || !TestPending) return;
+        _busyAction = "cancel-delayed";
+        try
+        {
+            string? result = null;
+            try
+            {
+                result = await JS.InvokeAsync<string?>("StudyOSReminderSync.cancelDelayedTest");
+            }
+            catch (JSException)
+            {
+                result = null;
+            }
+            switch (result)
+            {
+                case "cancelled":
+                    SetMessage("ok", "已取消延时测试，不会再发送这条测试通知。");
+                    await RefreshStatusAsync(true);
+                    break;
+                case "not_scheduled":
+                    SetMessage("info", "当前没有待发送的延时测试。");
+                    await RefreshStatusAsync(true);
+                    break;
+                case "unavailable":
+                    SetMessage("error", "当前环境没有可用的原生提醒组件，无法取消延时测试。");
+                    break;
+                case "timeout":
+                    SetMessage("error", "未收到原生提醒组件的响应，请稍后刷新状态确认是否已取消。");
+                    break;
+                default:
+                    SetMessage("error", "未能取消延时测试，请稍后刷新状态再试。");
+                    break;
+            }
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private async Task ConfirmTestAsync(string field)
+    {
+        if (Busy || !TestCanConfirm) return;
+        if (field != "seen" && field != "heard") return;
+        _busyAction = "confirm:" + field;
+        try
+        {
+            string? result = null;
+            try
+            {
+                result = await JS.InvokeAsync<string?>("StudyOSReminderSync.confirmTest", field);
+            }
+            catch (JSException)
+            {
+                result = null;
+            }
+            switch (result)
+            {
+                case "recorded":
+                    SetMessage("ok", field == "seen"
+                        ? "已记录“我看到了”的主动确认。程序不会自动推断你是否看到了通知。"
+                        : "已记录“我听到了”的主动确认。程序不会自动推断你是否听到了声音。");
+                    await RefreshStatusAsync(true);
+                    break;
+                case "no_test":
+                    SetMessage("error", "当前没有已提交的测试提醒，无法记录确认；请先发送一次测试。");
+                    break;
+                case "invalid_field":
+                    SetMessage("error", "确认类型无效；只支持记录看到或听到。");
+                    break;
+                case "unavailable":
+                    SetMessage("error", "当前环境没有可用的原生提醒组件，无法记录测试确认。");
+                    break;
+                case "timeout":
+                    SetMessage("error", "未收到原生提醒组件的响应，请刷新状态后再试。");
+                    break;
+                default:
+                    SetMessage("error", "未能记录测试确认，请稍后重试。");
+                    break;
+            }
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private async Task PreviewAsync(string type, string label)
+    {
+        if (Busy || !_nativeAvailable) return;
+        _busyAction = "preview:" + type;
+        try
+        {
+            bool posted = false;
+            try
+            {
+                posted = await JS.InvokeAsync<bool>("StudyOSReminderSync.previewNativeReminder", type);
+            }
+            catch (JSException)
+            {
+                posted = false;
+            }
+            if (posted)
+            {
+                SetMessage("ok", ActiveMode switch
+                {
+                    "library" => $"已发送一次“{label}”震动测试通知（全程无声）。短促、克制的震动由当前模式的独立通道执行；实际感受取决于系统震动设置。",
+                    "silent" => $"已发送一次“{label}”视觉通知预览，不发声、不震动。",
+                    _ => $"已通过系统通道试听“{label}”一次。是否出声由系统音量、静音、勿扰和通道设置决定；StudyOS 不会额外播放第二遍。"
+                });
+            }
+            else
+            {
+                SetMessage("error", $"“{label}”测试未发送。请先检查通知权限与当前模式的通知通道状态。");
+            }
+            await RefreshStatusAsync(true);
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private async Task SyncNowAsync()
+    {
+        if (Busy || !_nativeAvailable) return;
+        _busyAction = "sync";
+        try
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("StudyOSReminderSync.syncNow");
+            }
+            catch (JSException)
+            {
+                // Fall through to a neutral status refresh; Status will show whether a plan exists.
+            }
+            await Task.Delay(700);
+            await RefreshStatusAsync(true);
+            if (SyncActive && !SyncExpired)
+            {
+                SetMessage("ok", "已通过当前登录会话请求同步；下面显示的是最新本机状态。");
+            }
+            else
+            {
+                SetMessage("error", "同步后仍未得到有效提醒计划。请确认已登录、网络可用，并稍后刷新状态。");
+            }
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private async Task EnableBackgroundAsync()
+    {
+        if (Busy || !_nativeAvailable) return;
+        _busyAction = "enable-bg";
+        try
+        {
+            bool ok = false;
+            try
+            {
+                ok = await JS.InvokeAsync<bool>("StudyOSReminderSync.enableNativeBackgroundSync");
+            }
+            catch (JSException)
+            {
+                ok = false;
+            }
+            if (ok)
+            {
+                SetMessage("ok", "已重新开启后台同步，并重新注册本机设备授权、拉取提醒快照。");
+                await Task.Delay(300);
+                await LoadDeviceKeyAsync();
+                await RefreshStatusAsync(true);
+                await RefreshDevicesAsync();
+            }
+            else
+            {
+                SetMessage("error", "未能重新开启后台同步。请确认已登录且网络可用后重试。");
+            }
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private void RequestDisableBackground()
+    {
+        if (Busy) return;
+        _confirmDisableBackground = true;
+        _message = null;
+    }
+
+    private void CancelDisableBackground()
+    {
+        if (Busy) return;
+        _confirmDisableBackground = false;
+    }
+
+    private async Task DisableBackgroundAsync()
+    {
+        if (Busy || !_nativeAvailable) return;
+        _busyAction = "disable-bg";
+        try
+        {
+            bool ok = false;
+            try
+            {
+                ok = await JS.InvokeAsync<bool>("StudyOSReminderSync.disableNativeBackgroundSync");
+            }
+            catch (JSException)
+            {
+                ok = false;
+            }
+            if (ok)
+            {
+                SetMessage("ok", "已关闭后台同步，并清除本机后台凭据、周期作业和已排提醒。打开 StudyOS 页面时仍可通过登录会话同步。");
+                _confirmDisableBackground = false;
+                await LoadDeviceKeyAsync();
+                await RefreshStatusAsync(true);
+                await RefreshDevicesAsync();
+            }
+            else
+            {
+                SetMessage("error", "未能关闭后台同步，请稍后重试。");
+            }
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    // ------------------------------------------------------------------ devices
+
+    private async Task RefreshDevicesAsync()
+    {
+        if (_devicesLoading) return;
+        _devicesLoading = true;
+        _devicesError = null;
+        try
+        {
+            JsonElement? result = null;
+            try
+            {
+                result = await JS.InvokeAsync<JsonElement?>("StudyOSReminderSync.listReminderDevices");
+            }
+            catch (JSException)
+            {
+                result = null;
+            }
+            if (result is not JsonElement value || value.ValueKind != JsonValueKind.Object)
+            {
+                _devicesError = "当前页面无法读取设备授权列表。";
+                return;
+            }
+            JsonElement? r = value;
+            if (!Flag(r, "ok"))
+            {
+                _devicesError = DeviceErrorText(Str(r, "reason"), (int)Num(r, "status"));
+                return;
+            }
+            var rows = new List<DeviceRow>();
+            var array = Prop(r, "devices");
+            if (array is JsonElement a && a.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in a.EnumerateArray())
+                {
+                    if (item.ValueKind != JsonValueKind.Object) continue;
+                    JsonElement? e = item;
+                    if (!Flag(e, "active")) continue;
+                    var id = RawId(Prop(e, "id"));
+                    if (string.IsNullOrEmpty(id)) continue;
+                    rows.Add(new DeviceRow
+                    {
+                        Id = id,
+                        DeviceKey = Str(e, "deviceKey"),
+                        Label = Str(e, "label"),
+                        Platform = Str(e, "platform"),
+                        Scope = Str(e, "scope"),
+                        CreatedAtUtc = Str(e, "createdAtUtc"),
+                        LastUsedAtUtc = NullableStr(e, "lastUsedAtUtc"),
+                        ExpiresAtUtc = Str(e, "expiresAtUtc"),
+                        Active = true
+                    });
+                }
+            }
+            _devices.Clear();
+            _devices.AddRange(rows.OrderByDescending(d => IsCurrentDevice(d)).ThenBy(d => d.Id));
+        }
+        catch (Exception)
+        {
+            _devicesError = "读取设备授权时发生错误，请稍后重试。";
+        }
+        finally
+        {
+            _devicesLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private string DeviceErrorText(string reason, int status)
+    {
+        if (status == 401 || reason == "session_ended") return "登录状态已失效，请重新登录后再管理设备授权。";
+        if (reason == "no_session") return "尚未登录，无法读取设备授权列表。";
+        if (reason == "unavailable") return "当前环境无法访问设备授权接口。";
+        if (reason == "timeout") return "读取设备授权列表超时，请检查网络后重试。";
+        if (reason == "network") return "网络不可用，未能读取设备授权列表。";
+        if (reason == "invalid_json" || reason == "invalid_shape") return "设备授权列表响应异常，未展示任何设备。";
+        if (status > 0) return $"未能读取设备授权列表（HTTP {status}）。";
+        return "未能读取设备授权列表，请稍后重试。";
+    }
+
+    private void RequestRevoke(DeviceRow device)
+    {
+        if (Busy) return;
+        _pendingRevokeId = device.Id;
+        _message = null;
+    }
+
+    private void CancelRevoke()
+    {
+        if (Busy) return;
+        _pendingRevokeId = null;
+    }
+
+    private async Task ConfirmRevokeAsync(DeviceRow device)
+    {
+        if (Busy || _pendingRevokeId != device.Id) return;
+        _busyAction = "revoke";
+        try
+        {
+            var wasCurrentDevice = IsCurrentDevice(device);
+            JsonElement? result = null;
+            try
+            {
+                result = await JS.InvokeAsync<JsonElement?>("StudyOSReminderSync.revokeReminderDevice", device.Id);
+            }
+            catch (JSException)
+            {
+                result = null;
+            }
+            if (result is not JsonElement value || value.ValueKind != JsonValueKind.Object || !Flag(value, "ok"))
+            {
+                var reason = result is JsonElement r && r.ValueKind == JsonValueKind.Object ? Str(r, "reason") : "";
+                var status = result is JsonElement s && s.ValueKind == JsonValueKind.Object ? (int)Num(s, "status") : 0;
+                SetMessage("error", "撤销失败：" + DeviceErrorText(reason, status).TrimEnd('。'));
+                return;
+            }
+            _pendingRevokeId = null;
+            if (wasCurrentDevice && _nativeAvailable)
+            {
+                bool disabled = false;
+                try
+                {
+                    disabled = await JS.InvokeAsync<bool>("StudyOSReminderSync.disableNativeBackgroundSync");
+                }
+                catch (JSException)
+                {
+                    disabled = false;
+                }
+                if (disabled)
+                {
+                    SetMessage("ok", "已撤销本机设备授权，并清除本机后台凭据、周期作业和已排提醒。");
+                }
+                else
+                {
+                    SetMessage("info", "服务器端授权已撤销；本机清理未确认，下一次后台刷新会收到 401 并清除本机提醒。");
+                }
+            }
+            else if (wasCurrentDevice)
+            {
+                SetMessage("ok", "已撤销该设备的授权。");
+            }
+            else
+            {
+                SetMessage("ok", "已撤销该设备的授权。它将在下一次后台刷新时收到 401 并清除本机提醒。");
+            }
+            await RefreshStatusAsync(true);
+            await RefreshDevicesAsync();
+        }
+        finally
+        {
+            _busyAction = null;
+        }
+    }
+
+    private bool IsCurrentDevice(DeviceRow device)
+        => !string.IsNullOrEmpty(_currentDeviceKey) && _currentDeviceKey == device.DeviceKey;
+
+    private string DeviceLabel(DeviceRow device)
+    {
+        var label = string.IsNullOrWhiteSpace(device.Label) ? "未命名设备" : device.Label;
+        return label;
+    }
+
+    private string DeviceMeta(DeviceRow device)
+    {
+        var platform = string.IsNullOrWhiteSpace(device.Platform) ? "未知平台" : device.Platform == "android" ? "Android" : device.Platform;
+        var parts = new List<string> { platform };
+        if (!string.IsNullOrEmpty(device.Scope))
+        {
+            parts.Add(device.Scope == "reminder_snapshot_read" ? "仅提醒快照只读" : device.Scope);
+        }
+        parts.Add("添加 " + FormatIso(device.CreatedAtUtc));
+        parts.Add(string.IsNullOrEmpty(device.LastUsedAtUtc) ? "尚未使用" : "最近使用 " + FormatIso(device.LastUsedAtUtc));
+        parts.Add("到期 " + FormatIso(device.ExpiresAtUtc));
+        return string.Join(" · ", parts);
+    }
+
+    // ------------------------------------------------------------------ formatting + JSON helpers
+
+    private static JsonElement? Prop(JsonElement? parent, string name)
+    {
+        if (parent is not JsonElement value || value.ValueKind != JsonValueKind.Object) return null;
+        return value.TryGetProperty(name, out var prop) ? prop : null;
+    }
+
+    private static string Str(JsonElement? parent, string name)
+    {
+        var prop = Prop(parent, name);
+        return prop is JsonElement value && value.ValueKind == JsonValueKind.String
+            ? value.GetString() ?? "" : "";
+    }
+
+    private static string? NullableStr(JsonElement? parent, string name)
+    {
+        var prop = Prop(parent, name);
+        return prop is JsonElement value && value.ValueKind == JsonValueKind.String
+            ? value.GetString() : null;
+    }
+
+    private static bool Flag(JsonElement? parent, string name)
+    {
+        var prop = Prop(parent, name);
+        return prop is JsonElement value && value.ValueKind == JsonValueKind.True;
+    }
+
+    private static long Num(JsonElement? parent, string name)
+    {
+        var prop = Prop(parent, name);
+        if (prop is not JsonElement value) return 0;
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var number)) return number;
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var d)) return (long)d;
+        if (value.ValueKind == JsonValueKind.String && long.TryParse(value.GetString(), out var parsed)) return parsed;
+        return 0;
+    }
+
+    private static List<string> StringArray(JsonElement? parent)
+    {
+        var list = new List<string>();
+        if (parent is JsonElement value && value.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in value.EnumerateArray())
+            {
+                if (item.ValueKind == JsonValueKind.String)
+                {
+                    var s = item.GetString();
+                    if (!string.IsNullOrEmpty(s)) list.Add(s);
+                }
+            }
+        }
+        return list;
+    }
+
+    private static string RawId(JsonElement? value)
+    {
+        if (value is not JsonElement v) return "";
+        if (v.ValueKind == JsonValueKind.Number) return v.GetRawText();
+        if (v.ValueKind == JsonValueKind.String) return v.GetString() ?? "";
+        return "";
+    }
+
+    private static string FirstNonEmpty(params string?[] values)
+    {
+        foreach (var value in values)
+        {
+            if (!string.IsNullOrWhiteSpace(value)) return value!;
+        }
+        return "";
+    }
+
+    private string BeijingNow() => DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(8))
+        .ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+
+    private static string FormatBeijing(long epochMs)
+    {
+        if (epochMs <= 0) return "—";
+        try
+        {
+            return DateTimeOffset.FromUnixTimeMilliseconds(epochMs)
+                .ToOffset(TimeSpan.FromHours(8))
+                .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return "—";
+        }
+    }
+
+    private static string FormatTime(long epochMs)
+    {
+        if (epochMs <= 0) return "—";
+        try
+        {
+            return LocalDate.Time(
+                DateTimeOffset.FromUnixTimeMilliseconds(epochMs)
+                    .ToOffset(TimeSpan.FromHours(8)).DateTime);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return "—";
+        }
+    }
+
+    private static string FormatOptional(long epochMs) => epochMs > 0 ? FormatBeijing(epochMs) : "尚无";
+
+    private static string FormatIso(string? iso)
+    {
+        if (string.IsNullOrWhiteSpace(iso)) return "—";
+        try
+        {
+            var parsed = DateTimeOffset.Parse(iso, CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+            return parsed.ToOffset(TimeSpan.FromHours(8))
+                .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        }
+        catch (FormatException)
+        {
+            return iso!;
+        }
+    }
+
+    private static string TypeLabel(string type) => type switch
+    {
+        "class_start" => "上课铃",
+        "class_end" => "下课铃",
+        "wrap_up" => "收尾",
+        "preparation" => "课前准备",
+        "lunch_end" => "午休结束",
+        _ => string.IsNullOrEmpty(type) ? "提醒" : type
+    };
+
+    private static string ApplyStatusText(string status) => status switch
+    {
+        "SCHEDULED_ALARM_CLOCK" => "已注册精确闹钟",
+        "SCHEDULED_ALLOW_WHILE_IDLE" => "已注册空闲闹钟",
+        "FAILED_EXACT_ALARM_PERMISSION" => "失败：未允许精确闹钟",
+        "FAILED_EXACT_PERMISSION" => "失败：未允许精确闹钟",
+        "FAILED_SCHEDULER" => "失败：系统调度器拒绝",
+        _ when status.StartsWith("SKIPPED_", StringComparison.Ordinal) => "已跳过（" + status + "）",
+        _ => string.IsNullOrEmpty(status) ? "未注册" : status
+    };
+
+    private static string DispatchOutcomeText(string outcome) => outcome switch
+    {
+        "POSTED" => "已投递到通知栏（通道允许发声）",
+        "POSTED_SILENT_CHANNEL" => "已投递，但通道可能无声",
+        "SUPPRESSED_NOTIFICATIONS_DISABLED" => "被系统抑制：通知已关闭",
+        "SUPPRESSED_CHANNEL_BLOCKED" => "被系统抑制：通道被关闭",
+        "FAILED_POST_NOTIFICATION" => "投递失败",
+        "DROP_DUPLICATE" => "已跳过：重复事件",
+        "DROP_NOT_SCHEDULED" => "已跳过：事件已撤销或未排程",
+        "DROP_EARLY" => "已跳过：尚未到触发时间",
+        "DROP_LATE" => "已跳过：迟到超过窗口，不补响",
+        "DROP_PLAN_INVALID" or "DROP_PLAN_UNAVAILABLE" or "DROP_VERSION_MISMATCH" =>
+            "已跳过：计划已变化或不可用",
+        "DROP_ACCOUNT_MISMATCH" => "已跳过：账号已切换",
+        _ when outcome.StartsWith("DROP_", StringComparison.Ordinal) => "已跳过（" + outcome + "）",
+        _ when outcome.StartsWith("FAILED_", StringComparison.Ordinal) => "失败（" + outcome + "）",
+        _ => string.IsNullOrEmpty(outcome) ? "尚无触发记录" : outcome
+    };
+
+    private static string BackgroundOutcomeLabel(string outcome) => outcome switch
+    {
+        "applied" => "已应用新快照",
+        "unchanged" => "计划无变化",
+        "no_credential" => "没有设备凭据，未请求",
+        "auth_rejected" => "授权已撤销或过期（401），本机计划已清除",
+        "credential_changed" => "凭据在请求期间更换，旧响应被忽略",
+        "https_required" => "仅允许 HTTPS",
+        "response_too_large" => "快照响应过大，已保留旧计划",
+        "timeout" => "超时（保留旧计划，由系统稍后重试）",
+        "network_error" => "网络错误（保留旧计划，由系统稍后重试）",
+        "internal_error" => "内部错误",
+        "disabled_by_user" => "已由你撤销后台同步",
+        "unavailable" => "后台组件不可用",
+        _ when outcome.StartsWith("http_", StringComparison.Ordinal) => "HTTP 错误（" + outcome[5..] + "）",
+        _ when outcome.StartsWith("rejected_", StringComparison.Ordinal) => "快照被拒绝（" + outcome + "）",
+        _ => outcome
+    };
+
+    private void SetMessage(string kind, string text)
+    {
+        _messageKind = kind;
+        _message = text;
+    }
+}

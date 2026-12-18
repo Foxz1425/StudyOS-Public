@@ -78,6 +78,10 @@
                             <div class="qf-chat-notice">@T.MessageProcessing</div>
                         }
                     </div>
+                    @if (message.Author == "assistant" && message.Proposal is not null)
+                    {
+                        <CoachProposalCard Proposal="message.Proposal" />
+                    }
                 }
             }
 
@@ -88,7 +92,7 @@
                 </div>
             }
 
-            @if (_proposal is not null)
+            @if (_proposal is not null && !_messages.Any(m => m.Proposal?.ChangeSetId == _proposal.ChangeSetId))
             {
                 <CoachProposalCard Proposal="@_proposal" />
             }

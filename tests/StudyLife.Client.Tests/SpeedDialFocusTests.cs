@@ -4,6 +4,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using StudyLife.Client.Components.Classroom;
 using StudyLife.Client.Services;
 using StudyLife.Client.Shared;
 
@@ -41,6 +42,12 @@ public class SpeedDialFocusTests : ConsentBunitTest
         Services.AddScoped<NotificationService>();
         Services.AddScoped<TelemetryService>();
         Services.AddScoped<LocalDateNames>();
+        // U6: MainLayout now hosts the single shell classroom layer, which needs the scoped
+        // classroom clock store. This test is about the speed dial, so the store gets an
+        // immediately failing HTTP handler and never touches the network.
+        Services.AddScoped(_ => new ClassroomClockStore(
+            new HttpClient(new UnavailableStatusHandler()) { BaseAddress = new Uri("https://studylife.test/") },
+            TimeProvider.System));
         Services.AddSingleton<IFileDownloadService>(new RecordingFileDownloads());
         Services.AddSingleton<IServerLinks>(new HttpServerLinks(new HttpClient { BaseAddress = new Uri("https://studylife.test/") }));
         return Render<MainLayout>(p => p.Add(c => c.Body, (RenderFragment)(b => b.AddContent(0, "page"))));
@@ -83,5 +90,15 @@ public class SpeedDialFocusTests : ConsentBunitTest
         Assert.IsType<ElementReference>(calls[focus].Arguments[0]);
         // The menu closed in the same step, so the item that opened the dialog is gone.
         Assert.Empty(cut.FindAll(".fab-actions"));
+    }
+
+    private sealed class UnavailableStatusHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable)
+            {
+                RequestMessage = request,
+            });
     }
 }

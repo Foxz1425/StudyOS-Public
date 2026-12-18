@@ -1,0 +1,32 @@
+@* SPDX-FileCopyrightText: 2026 StudyOS contributors
+   SPDX-License-Identifier: AGPL-3.0-only *@
+
+<div class="sf-island" data-sf="island" role="group" aria-label="课堂灵动岛">
+    <button type="button" class="sf-island__toggle" data-sf="toggle"
+            aria-label="课堂状态，查看课表" aria-expanded="false" @onclick="OnIslandClick">
+        <svg class="sf-island__stamp" data-sf="stamp" viewBox="0 0 24 24"
+             stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"></svg>
+        <span class="sf-island__brief" data-sf="brief"></span>
+        <span class="sf-island__small" data-sf="smallName">
+            <b data-sf="smallNameFirst"></b><span data-sf="smallNameSuffix"></span>
+        </span>
+        <span class="sf-island__name" data-sf="name"></span>
+        <span class="sf-island__chev" data-sf="chev" aria-hidden="true"></span>
+    </button>
+    <div class="sf-island__inside" data-sf="inside">
+        <b data-sf="lead"></b>
+        <p data-sf="hint"></p>
+        <div class="sf-island__row">
+            <span data-sf="end"></span>
+            <button type="button" class="sf-island__steps" data-sf="steps" tabindex="-1" @onclick="OnStepsClick">
+                <span data-sf="stepsLabel"></span>
+                <span class="sf-island__steps-arrow" data-sf="stepsArrow" aria-hidden="true"></span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnIslandClick { get; set; }
+    [Parameter] public EventCallback OnStepsClick { get; set; }
+}

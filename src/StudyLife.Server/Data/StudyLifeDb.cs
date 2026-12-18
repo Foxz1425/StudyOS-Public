@@ -79,6 +79,13 @@ public class StudyLifeDb : DbContext
     public DbSet<AiCoachSessionEntity> AiCoachSessions => Set<AiCoachSessionEntity>();
     public DbSet<AiCoachMessageEntity> AiCoachMessages => Set<AiCoachMessageEntity>();
     public DbSet<AiTeachingSummaryEntity> AiTeachingSummaries => Set<AiTeachingSummaryEntity>();
+    // V5.3.4: durable mode/last-check state for the automatic rolling schedule.
+    public DbSet<PlanAutoScheduleStateEntity> PlanAutoScheduleStates => Set<PlanAutoScheduleStateEntity>();
+    // D6 durable persistence for D5 feedback records and submission receipts.
+    public DbSet<CoreOnlyFeedbackRecordEntity> CoreOnlyFeedbackRecords => Set<CoreOnlyFeedbackRecordEntity>();
+    public DbSet<CoreOnlyFeedbackSubmissionEntity> CoreOnlyFeedbackSubmissions => Set<CoreOnlyFeedbackSubmissionEntity>();
+    // D7 minimal-scope background reminder refresh authorizations (hashed device tokens).
+    public DbSet<ReminderDeviceAuthorizationEntity> ReminderDeviceAuthorizations => Set<ReminderDeviceAuthorizationEntity>();
 
     // SQLite stores DateTime as plain ISO-8601 text and ignores DateTimeKind entirely -
     // Npgsql, on the other hand, is strict (throws on write/read if Kind doesn't match the
@@ -290,6 +297,43 @@ public class StudyLifeDb : DbContext
         modelBuilder.Entity<AiCoachSessionEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<AiCoachMessageEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
         modelBuilder.Entity<AiTeachingSummaryEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<PlanAutoScheduleStateEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<CoreOnlyFeedbackRecordEntity>(e =>
+        {
+            e.Property(r => r.LessonId).HasMaxLength(160);
+            e.Property(r => r.PlanVersion).HasMaxLength(200);
+            e.Property(r => r.SubjectId).HasMaxLength(120);
+            e.Property(r => r.Teacher).HasMaxLength(120);
+            e.Property(r => r.Topic).HasMaxLength(400);
+            e.Property(r => r.SelfFeedback).HasMaxLength(32);
+            e.Property(r => r.SelfNote).HasMaxLength(500);
+            e.Property(r => r.Blocker).HasMaxLength(500);
+            e.Property(r => r.LastSubmissionId).HasMaxLength(100);
+            e.Property(r => r.LastSubmissionFingerprint).HasMaxLength(128);
+            e.HasIndex(r => new { r.AuthUserId, r.LessonId }).IsUnique();
+            e.Property(r => r.Revision).IsConcurrencyToken();
+        });
+        modelBuilder.Entity<CoreOnlyFeedbackSubmissionEntity>(e =>
+        {
+            e.Property(r => r.SubmissionId).HasMaxLength(100);
+            e.Property(r => r.LessonId).HasMaxLength(160);
+            e.Property(r => r.Fingerprint).HasMaxLength(128);
+            e.HasIndex(r => new { r.AuthUserId, r.SubmissionId }).IsUnique();
+        });
+        modelBuilder.Entity<CoreOnlyFeedbackRecordEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<CoreOnlyFeedbackSubmissionEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
+        modelBuilder.Entity<ReminderDeviceAuthorizationEntity>(e =>
+        {
+            e.Property(x => x.DeviceKey).HasMaxLength(100);
+            e.Property(x => x.TokenHash).HasMaxLength(128);
+            e.Property(x => x.Scope).HasMaxLength(40);
+            e.Property(x => x.Label).HasMaxLength(120);
+            e.Property(x => x.Platform).HasMaxLength(32);
+            e.Property(x => x.RevokedReason).HasMaxLength(80);
+            e.HasIndex(x => new { x.AuthUserId, x.DeviceKey }).IsUnique();
+            e.HasIndex(x => x.TokenHash).IsUnique();
+        });
+        modelBuilder.Entity<ReminderDeviceAuthorizationEntity>().HasQueryFilter(e => e.AuthUserId == _currentUser.AuthUserId);
 
         // One active plan per user (same shape as the per-user unique rows above): importing a
         // new version keeps the old profile row as history but only one may be active.
@@ -311,6 +355,7 @@ public class StudyLifeDb : DbContext
         modelBuilder.Entity<LessonProgressEntity>().HasIndex(l => new { l.AuthUserId, l.CourseId, l.CurriculumItemId });
         modelBuilder.Entity<AiEndpointEntity>().HasIndex(e => e.AuthUserId).IsUnique();
         modelBuilder.Entity<AiChangeSetEntity>().HasIndex(c => new { c.AuthUserId, c.Status, c.CreatedAt });
+        modelBuilder.Entity<PlanAutoScheduleStateEntity>().HasIndex(s => s.AuthUserId).IsUnique();
         // V5.0 launch layer: stable seed keys are the idempotency anchors, exactly like
         // PlanImport.SeedHash above - two concurrent imports cannot duplicate a task or asset.
         modelBuilder.Entity<PlanResourceRootEntity>().HasIndex(r => new { r.AuthUserId, r.Key }).IsUnique();
@@ -859,6 +904,12 @@ public class UserSettingsEntity
     /// </summary>
     public int MonthlyGoalMinHours { get; set; } = 100;
     public int MonthlyGoalMaxHours { get; set; } = 130;
+    /// <summary>Personal StudyOS capacity override; null means inherit the embedded V5 plan.
+    /// Written only through PUT /api/settings/plan-capacity (not the generic settings PUT).</summary>
+    public string? PlanStartTime { get; set; }
+    public string? PlanEndTime { get; set; }
+    public int? PlanNormalDayMinutes { get; set; }
+    public int? PlanWeeklyMinutes { get; set; }
     /// <summary>
     /// Granular push toggles per reminder category, independent of the general notification opt-in
     /// (browser permission). All default true, so existing users keep getting all pushes

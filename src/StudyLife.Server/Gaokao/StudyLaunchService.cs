@@ -340,14 +340,21 @@ public sealed class StudyLaunchService(StudyLifeDb db, ISessionService sessions,
             .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
 
         var mode = state?.Mode is { Length: > 0 } stored && Modes.Contains(stored) ? stored : "normal";
+        var policy = await EffectivePlanPolicy.LoadForUserAsync(db, userId);
+        var planInitialized = await db.PlanLaunchTasks.AsNoTracking()
+            .AnyAsync(t => t.AuthUserId == userId);
         var dto = new StudyDayDto
         {
             Date = dayStart,
             Mode = mode,
             ShiftMinutes = state?.ShiftMinutes ?? 0,
+            NormalDayMinutes = policy.NormalDayMinutes,
+            ReducedDayMinutes = policy.ModeMinutes("reduced"),
+            MinimumDayMinutes = policy.ModeMinutes("minimum"),
             // 2026-12-04: no fixed weekend rest. A day is a rest day only when the student set the
             // explicit "rest" mode for it; Sunday is a normal, plannable day.
             IsRestDay = string.Equals(mode, "rest", StringComparison.Ordinal),
+            PlanInitialized = planInitialized,
             HasLaunchPlan = tasks.Count > 0,
         };
 

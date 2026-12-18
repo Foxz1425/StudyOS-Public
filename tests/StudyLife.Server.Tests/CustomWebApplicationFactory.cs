@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using StudyLife.Server.Data;
+using StudyLife.Server.Gaokao;
 using StudyLife.Server.Services;
 
 namespace StudyLife.Server.Tests;
@@ -102,6 +103,11 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 d.ServiceType == typeof(IHostedService) &&
                 d.ImplementationType == typeof(BackgroundTaskService));
             if (backgroundTask is not null) services.Remove(backgroundTask);
+            // Tests drive the auto scheduler explicitly; the 05:00 daily sweep must not race them.
+            var autoSchedule = services.SingleOrDefault(d =>
+                d.ServiceType == typeof(IHostedService) &&
+                d.ImplementationType == typeof(PlanAutoScheduleHostedService));
+            if (autoSchedule is not null) services.Remove(autoSchedule);
 
             services.RemoveAll(typeof(DatabaseBackupService));
             Directory.CreateDirectory(BackupContentRoot);

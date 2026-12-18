@@ -48,7 +48,7 @@ public class StudyPlanBackupTests
         {
             BaseUrl = "https://api.example.com/v1",
             Model = "m",
-            ApiKey = "sk-test-export-secret-1234",
+            ApiKey = "unit-test-only-api-key-1234",
             TimeoutSeconds = 30,
             Enabled = false,
             ConsentGiven = true,
@@ -56,7 +56,7 @@ public class StudyPlanBackupTests
         Assert.Equal(HttpStatusCode.OK, save.StatusCode);
 
         var json = await client.GetStringAsync("/api/backup/export");
-        Assert.DoesNotContain("sk-test-export-secret-1234", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("unit-test-only-api-key-1234", json, StringComparison.Ordinal);
         Assert.DoesNotContain("ProtectedApiKey", json, StringComparison.Ordinal);
 
         var document = JsonNode.Parse(json)!;

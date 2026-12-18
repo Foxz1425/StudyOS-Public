@@ -23,11 +23,6 @@ public static class AiRequestBudget
     {
         var maxChars = Math.Max(1000, (int)Math.Floor(budgetTokens * Math.Max(1.0, charsPerToken)));
         estimatedTokens = AiContextOptions.EstimateTokens(contextJson, charsPerToken);
-        if (contextJson.Length <= maxChars)
-        {
-            trimmed = contextJson;
-            return true;
-        }
 
         JsonObject? root;
         try { root = JsonNode.Parse(contextJson)?.AsObject(); }
@@ -35,57 +30,56 @@ public static class AiRequestBudget
         if (root is null) { trimmed = contextJson; return false; }
 
         bool Fits(string json) => json.Length <= maxChars;
-        string Rendered() => root.ToJsonString(Json);
 
-        // Whole optional blocks first; the scheduling essentials (plan, learner, calendar, editable
-        // tasks, today, real records, teaching summaries) stay as long as possible.
+        string Render() => root.ToJsonString(Json);
+
+        // The large resource catalogue and summaries are useful references, not scheduling
+        // authority. Shrink them first instead of dropping rollingTargets/topicAuthority/calendar:
+        // the V5.3.1 ordering hid the authoritative topics from the model at exactly this data size.
+        TrimArray(root["resourceCatalog"]?["assets"], 12);
+        TrimArray(root["resourceCatalog"]?["mappings"], 24);
+        TrimArray(root["teachingSummaries"], 4);
+        if (Fits(Render())) { trimmed = Render(); estimatedTokens = AiContextOptions.EstimateTokens(trimmed, charsPerToken); return true; }
+
+        // Whole optional blocks next. These never decide whether a date is legal or what the
+        // student has really studied; the essential scheduling blocks stay intact.
         foreach (var key in new[]
                  {
-                     "legacySubjects", "currentWeek", "nextWeek", "topicAuthority", "availability",
-                     "last14Days", "recentSummary", "upcomingDayModes", "exams", "rollingTargets",
+                     "legacySubjects", "pendingVerification", "exams", "last14Days", "recentSummary",
+                     "availability", "upcomingDayModes", "currentWeek", "nextWeek", "todayPlan",
+                     "sessionsNext3Days",
                  })
         {
-            if (root.Remove(key) && Fits(Rendered()))
-            {
-                trimmed = Rendered();
-                estimatedTokens = AiContextOptions.EstimateTokens(trimmed, charsPerToken);
-                return true;
-            }
+            if (root.Remove(key) && Fits(Render())) { trimmed = Render(); estimatedTokens = AiContextOptions.EstimateTokens(trimmed, charsPerToken); return true; }
         }
 
-        TrimArray(root["resourceCatalog"]?["assets"], 4);
-        TrimArray(root["resourceCatalog"]?["mappings"], 10);
-        TrimArray(root["recentRecords"], 12);
-        TrimArray(root["overdueOpenSessions"], 4);
-        TrimArray(root["editableUpcomingTasks"], 8);
-        TrimArray(root["sessionsNext3Days"], 5);
+        // Keep more real capacity/feedback than reference rows when a second reduction is needed.
+        TrimArray(root["resourceCatalog"]?["assets"], 6);
+        TrimArray(root["resourceCatalog"]?["mappings"], 12);
+        TrimArray(root["teachingSummaries"], 2);
+        TrimArray(root["recentRecords"], 16);
+        TrimArray(root["overdueOpenSessions"], 20);
+        TrimArray(root["editableUpcomingTasks"], 16);
         TrimArray(root["mastery"], 8);
-        if (Fits(Rendered()))
+        if (Fits(Render())) { trimmed = Render(); estimatedTokens = AiContextOptions.EstimateTokens(trimmed, charsPerToken); return true; }
+
+        // Never drop calendar / rollingTargets / topicAuthority / real records / editable or overdue
+        // tasks. If these fit after removing purely informational blocks, the scheduling context is
+        // still complete enough to be safe.
+        foreach (var key in new[] { "resourceCatalog", "teachingSummaries", "mastery" })
         {
-            trimmed = Rendered();
-            estimatedTokens = AiContextOptions.EstimateTokens(trimmed, charsPerToken);
-            return true;
+            if (root.Remove(key) && Fits(Render())) { trimmed = Render(); estimatedTokens = AiContextOptions.EstimateTokens(trimmed, charsPerToken); return true; }
         }
 
-        foreach (var key in new[] { "resourceCatalog", "recentRecords", "mastery", "calendar" })
-        {
-            if (root.Remove(key) && Fits(Rendered()))
-            {
-                trimmed = Rendered();
-                estimatedTokens = AiContextOptions.EstimateTokens(trimmed, charsPerToken);
-                return true;
-            }
-        }
-
-        // Last resort: keep only the blocks a schedule cannot be built without.
         foreach (var key in root.Select(p => p.Key).ToList())
         {
-            if (key is "plan" or "program" or "todayPlan" or "teachingSummaries" or "editableUpcomingTasks"
-                or "overdueOpenSessions" or "sessionsNext3Days" or "learner" or "calendar") continue;
+            if (key is "plan" or "learner" or "program" or "calendar" or "rollingTargets" or "topicAuthority"
+                or "recentRecords" or "overdueOpenSessions" or "editableUpcomingTasks" or "today" or "todayPlan") continue;
             root.Remove(key);
-            if (Fits(Rendered())) break;
+            if (Fits(Render())) { trimmed = Render(); estimatedTokens = AiContextOptions.EstimateTokens(trimmed, charsPerToken); return true; }
         }
-        trimmed = Rendered();
+
+        trimmed = Render();
         estimatedTokens = AiContextOptions.EstimateTokens(trimmed, charsPerToken);
         return Fits(trimmed);
     }

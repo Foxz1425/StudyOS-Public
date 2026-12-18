@@ -105,6 +105,22 @@ public static class LocalDate
     /// <summary>Clock time of a time-of-day value (same 12h/24h rule as <see cref="Time(DateTime)"/>).</summary>
     public static string Time(TimeSpan timeOfDay) => Time(DateTime.MinValue.Add(timeOfDay));
 
+    /// <summary>Clock time with seconds, using the same 12h/24h language rule as <see cref="Time(DateTime)"/>.</summary>
+    public static string TimeWithSeconds(DateTime value) => IsEnglish(Language)
+        ? value.ToString("h:mm:ss tt", CultureInfo.InvariantCulture)
+        : value.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+
+    /// <summary>Day and month followed by clock time, using the active language's date order.</summary>
+    public static string DayMonthTime(DateTime value) => $"{DayMonth(value)} {Time(value)}";
+
+    /// <summary>Day and month followed by clock time with seconds.</summary>
+    public static string DayMonthTimeWithSeconds(DateTime value) =>
+        $"{DayMonth(value)} {TimeWithSeconds(value)}";
+
+    /// <summary>Compact numeric month-day for dense record labels, independent of UI language.</summary>
+    public static string NumericMonthDay(DateTime value) =>
+        value.ToString("MM-dd", CultureInfo.InvariantCulture);
+
     /// <summary>
     /// Full-hour mark for time axes and hour pickers, <paramref name="hour"/> 0-24. Same clock
     /// family as <see cref="Time(DateTime)"/>: 24h languages get 07:00 (and the closing 24:00),

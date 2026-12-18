@@ -48,7 +48,9 @@
 
 function scrollElementToTop(id) {
     var el = document.getElementById(id);
-    if (el) el.scrollTop = 0;
+    // Reading scrollTop first avoids a layout/scroll pass on every route change when the
+    // container is already at the top (the common Today -> Timetable entry).
+    if (el && el.scrollTop !== 0) el.scrollTop = 0;
 }
 
 // Makes the keyboard scroll the page: arrows/space/page keys scroll the nearest scrollable

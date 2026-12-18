@@ -9,8 +9,8 @@ using StudyLife.Shared;
 
 namespace StudyLife.Server.Tests;
 
-/// <summary>The embedded demo seed contract: six subjects, five phases, 13 weeks, 78 goals,
-/// 19 catalogue folders, 1800/1200 minutes, a self-consistent score target, no fabricated history.</summary>
+/// <summary>The embedded seed contract from PROJECT_MASTER.md §3/§4: six subjects, five phases,
+/// 13 weeks, 78 goals, 19 catalogue folders, 1800/1200 minutes, 600/323, no fabricated history.</summary>
 public class GaokaoSeedValidatorTests
 {
     [Fact]
@@ -146,9 +146,9 @@ public class StudyPlanEndpointTests
         Assert.Equal(13, overview.Weeks.Count);
         Assert.Equal(78, overview.Weeks.Sum(w => w.Goals.Count));
         Assert.Equal(19, overview.Curriculum.Count);
-        // V5.2: the timetable in force is V5's own template (one entry per study day); the two V4
-        // school-style tables are still returned, but as history.
-        Assert.Equal(6, overview.Timetables.Count);
+        // Fixed seven-period school day runs on all seven weekdays; V4 tables remain history.
+        Assert.Equal(7, overview.Timetables.Count);
+        Assert.All(overview.Timetables, t => Assert.Equal(350, t.StandardMinutes));
         Assert.Equal(2, overview.HistoricalTimetables.Count);
         Assert.NotNull(overview.Import);
         Assert.Equal("applied", overview.Import!.Status);
@@ -157,8 +157,9 @@ public class StudyPlanEndpointTests
         Assert.True(overview.ScheduleIsTemplateOnly);
         Assert.Contains(overview.ExamResults, e => e.Source == "reference_2026_09");
         Assert.Contains(overview.LegacyRules, r => r.Contains("不等于已完成"));
-        // V5.2: the rules in force are the V5 execution policy, not the V4 chapter rules.
-        Assert.Contains(overview.Rules, r => r.Contains("15:00"));
+        // Fixed seven-period rules in force, not the V4 chapter rules or V5 old window.
+        Assert.Contains(overview.Rules, r => r.Contains("10:00") && r.Contains("18:00"));
+        Assert.Contains(overview.Rules, r => r.Contains("350") && r.Contains("2450"));
 
         var again = await client.PostAsJsonAsync("/api/studyplan/import/apply",
             new PlanImportApplyRequestDto { SeedHash = preview.SeedHash, AllowReplace = false });

@@ -16,10 +16,10 @@
   "LaunchError": "Import failed.",
   "Cancel": "Cancel",
   "ModeLabel": "Today's mode",
-  "ModeNormal": "Normal 240 min",
+  "ModeNormal": "Normal 350 min",
   "ModeShift": "Late start (shift)",
-  "ModeReduced": "Reduced 120 min",
-  "ModeMinimum": "Minimum 60 min",
+  "ModeReduced": "Reduced 150 min",
+  "ModeMinimum": "Minimum 50 min",
   "ModeRest": "Rest",
   "ShiftMinutes": "Minutes to shift",
   "ApplyMode": "Apply",
@@ -138,5 +138,10 @@
   "SelfFeedbackNotUnderstood": "Didn't understand",
   "SelfFeedbackNoteLabel": "Note (optional)",
   "SelfFeedbackNotePlaceholder": "What exactly is still unclear?",
-  "SelfFeedbackHint": "Your own report. It is stored with the task and never becomes a mastery record by itself."
+  "SelfFeedbackHint": "Your own report. It is stored with the task and never becomes a mastery record by itself.",
+  "NoTasksTodayHeading": "No tasks scheduled today",
+  "NoTasksTodayDesc": "The first week has been imported. The next week is not scheduled yet. Ask the head coach to generate a proposal; you review and confirm before anything is written.",
+  "NextWeekGenerate": "Generate next-week schedule",
+  "NextWeekGenerating": "Generating schedule…",
+  "NextWeekError": "Could not generate a schedule proposal. Check AI settings and try again; nothing was written."
 }

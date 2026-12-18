@@ -554,6 +554,15 @@ builder.Services.AddScoped<StudyLife.Server.Gaokao.IStudyPlanService, StudyLife.
 // StudyOS V5.0 launch layer: the 31 concrete first-week tasks plus the cloud (Baidu Netdisk)
 // resource index - Data/LaunchEntities.cs, Gaokao/StudyLaunchService.cs, StudyResourceService.cs.
 builder.Services.AddScoped<StudyLife.Server.Gaokao.IStudyLaunchService, StudyLife.Server.Gaokao.StudyLaunchService>();
+// D6 integrates D5 with a real SQLite/PostgreSQL-backed store; the in-memory test double is
+// never registered in the production container.
+builder.Services.AddScoped<StudyLife.Server.Gaokao.CoreOnly.Feedback.IFeedbackStore,
+    StudyLife.Server.Gaokao.CoreOnly.Feedback.CoreOnlyFeedbackStore>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.CoreOnly.Feedback.FeedbackService>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.CoreOnly.Feedback.UnifiedFeedbackService>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.CoreOnly.Feedback.UnifiedFeedbackHistoryService>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.CoreOnly.Feedback.SingleNoteProbe>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.CoreOnly.ReminderDevices.ReminderDeviceService>();
 builder.Services.AddScoped<StudyLife.Server.Gaokao.IStudyResourceService, StudyLife.Server.Gaokao.StudyResourceService>();
 // StudyOS AI 学习教练: OpenAI-compatible endpoint per user, AES-GCM key store, deterministic
 // schedule validation before any write. The named HttpClient is only used for provider calls.
@@ -570,6 +579,7 @@ builder.Services.Configure<StudyLife.Server.Gaokao.AiContextOptions>(
     builder.Configuration.GetSection(StudyLife.Server.Gaokao.AiContextOptions.SectionName));
 builder.Services.AddScoped<StudyLife.Server.Gaokao.AiTeachingContextBuilder>();
 builder.Services.AddScoped<StudyLife.Server.Gaokao.IAiTeachingService, StudyLife.Server.Gaokao.AiTeachingService>();
+builder.Services.AddScoped<StudyLife.Server.Gaokao.IPlanAutoScheduleService, StudyLife.Server.Gaokao.PlanAutoScheduleService>();
 builder.Services.AddScoped<ITimerStateService, TimerStateService>();
 builder.Services.AddScoped<ILiveActivityTokenService, LiveActivityTokenService>();
 builder.Services.AddScoped<ISettingsService, SettingsService>();
@@ -794,7 +804,8 @@ if (isRedisCache)
         sp.GetRequiredService<IWorkerReplicaCountProvider>()));
 }
 if (workerEnabled)
-    builder.Services.AddHostedService<BackgroundTaskService>();
+builder.Services.AddHostedService<BackgroundTaskService>();
+builder.Services.AddHostedService<StudyLife.Server.Gaokao.PlanAutoScheduleHostedService>();
 // Opt-in mDNS / DNS-SD announcement (docs/MDNS.md). Nothing is registered unless enabled.
 if (builder.Configuration.Bind<MdnsOptions>(MdnsOptions.SectionName).Enabled)
     builder.Services.AddMdnsAnnouncement();

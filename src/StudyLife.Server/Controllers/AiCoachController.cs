@@ -54,6 +54,12 @@ public class AiCoachController(IAiCoachService coach) : ControllerBase
     public async Task<ActionResult<ScheduleRollbackResultDto>> Rollback(int id) =>
         (await coach.RollbackAsync(UserId, id)).ToActionResult(this);
 
+    /// <summary>Retires any still-unconfirmed schedule draft (for example suggestions for an
+    /// older study window). It never changes a calendar session or a real study record.</summary>
+    [HttpPost("schedule/{id:int}/discard")]
+    public async Task<IActionResult> DiscardInvalidDraft(int id) =>
+        (await coach.DiscardDraftAsync(UserId, id)).ToNoContentResult(this);
+
     [HttpGet("schedule/changes")]
     public async Task<List<ScheduleChangeSetDto>> ListChanges() => await coach.ListChangesAsync(UserId);
 }

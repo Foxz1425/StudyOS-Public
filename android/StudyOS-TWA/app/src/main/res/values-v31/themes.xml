@@ -1,0 +1,17 @@
+<resources>
+    <!-- Android 12+ system splash: pure study_paper field with the book mark (study_splash_icon,
+         day values; values-night-v31 supplies the night paper/tan variant). No icon background
+         colour and no outer SVG frame: the adaptive launcher icon keeps its own base square. -->
+    <style name="Theme.StudyOS" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch_screen</item>
+        <item name="android:colorBackground">@color/study_paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowSplashScreenBackground">@color/study_paper</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/study_splash_icon</item>
+    </style>
+</resources>

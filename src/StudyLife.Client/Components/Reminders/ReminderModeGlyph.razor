@@ -1,0 +1,20 @@
+@* SPDX-FileCopyrightText: 2026 StudyOS contributors
+   SPDX-License-Identifier: AGPL-3.0-only
+   R3.1 compact mode-selector glyphs (24 x 24, stroke 1.7, 20 px display). *@
+
+<svg class="@Class" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="@Path" />
+</svg>
+
+@code {
+    [Parameter] public string Mode { get; set; } = "home";
+    [Parameter] public string? Class { get; set; }
+
+    private string Path => Mode switch
+    {
+        "library" => "M4 4v16M8 4v16M4 8h4M12 4v16M16 5l4 15M17 10l4-1",
+        "silent" => "M4 4l16 16M9 5a6 6 0 0 1 9 5v3M6 8v4q0 3-2 5h12M10 20q2 2 4 0",
+        _ => "M3 10 12 3l9 7v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2Z",
+    };
+}

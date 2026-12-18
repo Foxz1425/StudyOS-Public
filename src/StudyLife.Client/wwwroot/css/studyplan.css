@@ -115,7 +115,23 @@
 .sp-list { margin: 0; padding-left: 1.1rem; font-size: 0.78rem; color: var(--text2); line-height: 1.6; }
 .sp-empty { font-size: 0.8rem; color: var(--text3); padding: 0.6rem 0; }
 
+.auto-schedule .sp-hint { margin-bottom: 0.55rem; }
+.auto-changes { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.85rem; }
+.auto-subhead { font-size: 0.82rem; font-weight: 600; color: var(--text2); margin: 0 0 0.55rem; }
+.auto-change { border-top: 1px dashed var(--border); padding: 0.7rem 0; }
+.auto-change:first-of-type { border-top: 0; padding-top: 0; }
+.auto-change-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.auto-change-head .sp-hint { margin: 0.25rem 0 0; }
+.auto-badge { display: inline-block; margin-left: 0.45rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.66rem; color: var(--text3); vertical-align: middle; }
+.auto-detail { margin-top: 0.65rem; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg3); }
+.auto-detail .sp-hint { margin-bottom: 0.45rem; }
+.auto-detail-item { display: grid; grid-template-columns: 7.6rem 3rem minmax(0, 1fr) auto; gap: 0.4rem; padding: 0.28rem 0; border-top: 1px dashed var(--border); font-size: 0.74rem; color: var(--text2); line-height: 1.35; }
+.auto-detail-item:first-of-type { border-top: 0; }
+.auto-time { font-family: var(--font-mono); color: var(--text3); white-space: nowrap; }
+.auto-detail-topic { overflow-wrap: anywhere; }
+
 @media (max-width: 760px) {
     .sp-two { grid-template-columns: 1fr; }
     .sp-hero { gap: 0.7rem; }
+    .auto-detail-item { grid-template-columns: 1fr; gap: 0.1rem; }
 }

@@ -52,6 +52,12 @@ public class AiTeachingController(IAiTeachingService teaching) : ControllerBase
         int id, AiCoachTurnRequestDto request, CancellationToken ct) =>
         (await teaching.SendMessageAsync(UserId, id, request, ct)).ToActionResult(this);
 
+    /// <summary>One-click, server-built request for a complete next natural week (Monday–Sunday).
+    /// The result is still a draft; only the existing explicit apply endpoint writes sessions.</summary>
+    [HttpPost("schedule/next-week")]
+    public async Task<ActionResult<WeeklyScheduleStartDto>> StartNextWeekSchedule(CancellationToken ct) =>
+        (await teaching.StartNextWeekScheduleAsync(UserId, ct)).ToActionResult(this);
+
     /// <summary>Hides the conversation from the list. Transcript and summaries stay stored.</summary>
     [HttpDelete("sessions/{id:int}")]
     public async Task<IActionResult> ArchiveSession(int id) =>

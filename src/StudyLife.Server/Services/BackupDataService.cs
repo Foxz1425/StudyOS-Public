@@ -148,6 +148,45 @@ public class BackupDataService(
                 UpdatedAt = aiEndpoint.UpdatedAt,
             };
         }
+        account.CoreOnlyFeedback = new CoreOnlyFeedbackExportDto
+        {
+            Records = await db.CoreOnlyFeedbackRecords.AsNoTracking()
+                .OrderBy(r => r.LessonStartsAtUtc).ThenBy(r => r.LessonId)
+                .Select(r => new CoreOnlyFeedbackRecordExportDto
+                {
+                    LessonId = r.LessonId,
+                    PlanVersion = r.PlanVersion,
+                    LessonStartsAtUtc = r.LessonStartsAtUtc,
+                    LessonEndsAtUtc = r.LessonEndsAtUtc,
+                    SubjectId = r.SubjectId,
+                    Teacher = r.Teacher,
+                    Topic = r.Topic,
+                    RegistrationKind = r.RegistrationKind,
+                    ActualMinutes = r.ActualMinutes,
+                    Completed = r.Completed,
+                    CompletedAtUtc = r.CompletedAtUtc,
+                    CorrectCount = r.CorrectCount,
+                    TotalCount = r.TotalCount,
+                    RawScore = r.RawScore,
+                    SelfFeedback = r.SelfFeedback,
+                    SelfNote = r.SelfNote,
+                    Blocker = r.Blocker,
+                    VideoResumeSeconds = r.VideoResumeSeconds,
+                    Revision = r.Revision,
+                    ConfirmedAtUtc = r.ConfirmedAtUtc,
+                    UpdatedAtUtc = r.UpdatedAtUtc,
+                    LastSubmissionId = r.LastSubmissionId,
+                }).ToListAsync(),
+            Submissions = await db.CoreOnlyFeedbackSubmissions.AsNoTracking()
+                .OrderBy(r => r.RecordedAtUtc).ThenBy(r => r.SubmissionId)
+                .Select(r => new CoreOnlyFeedbackSubmissionExportDto
+                {
+                    SubmissionId = r.SubmissionId,
+                    LessonId = r.LessonId,
+                    RecordRevision = r.RecordRevision,
+                    RecordedAtUtc = r.RecordedAtUtc,
+                }).ToListAsync(),
+        };
 
         return new PersonalDataExportDto
         {
@@ -929,6 +968,10 @@ public class BackupDataService(
             WeeklyGoalMaxHours = import.Settings.WeeklyGoalMaxHours,
             MonthlyGoalMinHours = import.Settings.MonthlyGoalMinHours,
             MonthlyGoalMaxHours = import.Settings.MonthlyGoalMaxHours,
+            PlanStartTime = import.Settings.PlanStartTime,
+            PlanEndTime = import.Settings.PlanEndTime,
+            PlanNormalDayMinutes = import.Settings.PlanNormalDayMinutes,
+            PlanWeeklyMinutes = import.Settings.PlanWeeklyMinutes,
             SessionRemindersEnabled = import.Settings.SessionRemindersEnabled,
             CourseGoalRemindersEnabled = import.Settings.CourseGoalRemindersEnabled,
             InactivityRemindersEnabled = import.Settings.InactivityRemindersEnabled,

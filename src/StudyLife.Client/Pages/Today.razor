@@ -4,6 +4,7 @@
 *@
 @page "/today"
 @using StudyLife.Client.Services
+@using StudyLife.Client.Components.Coach
 @using StudyLife.Shared
 @inherits LocalizedComponentBase<I18nText.TodayText>
 @implements IDisposable
@@ -28,7 +29,7 @@
         </div>
         <button type="button" class="qf-btn qf-btn-primary qf-btn-block" @onclick="LoadAsync">@T.ResumeStudy</button>
     }
-    else if (!_day.HasLaunchPlan)
+    else if (!_day.PlanInitialized && !_day.HasLaunchPlan)
     {
         <div class="qf-focus-head">
             <a class="qf-back" href="/">← @T.FocusBack</a>
@@ -71,12 +72,19 @@
             <a class="qf-back" href="/">← @T.FocusBack</a>
             <div style="display:flex;align-items:center;gap:10px">
                 <a class="qf-text-btn" href="/prepare">@T.PrepareLink</a>
-                @if (Selected is { } headTask)
+                @if (UnifiedSelected is { } headView)
                 {
-                    <span class="qf-chip @TaskStateChipClass(headTask)">@TaskStateText(headTask)</span>
+                    <span class="qf-chip @ChipClassFor(headView)">@StateTextFor(headView)</span>
                 }
             </div>
         </header>
+
+        @if (_draftLessonId is not null && _sheetLessonId is null)
+        {
+            <button type="button" class="qf-btn qf-btn-ghost qf-btn-block" style="margin-bottom:10px" @onclick="OpenDraftAsync">
+                有未保存的补记草稿：@_draftLabel · 继续填写
+            </button>
+        }
 
         @if (_day.Mode == "rest")
         {
@@ -87,9 +95,23 @@
         }
         else if (Selected is not { } task)
         {
-            <div class="qf-focus-title">
-                <h1 role="heading" aria-level="1">@T.NoTaskLeft</h1>
-            </div>
+            @if (_day.Tasks.Count == 0)
+            {
+                <div class="qf-focus-title">
+                    <span class="qf-eyebrow">StudyOS</span>
+                    <h1 role="heading" aria-level="1">@T.NoTasksTodayHeading</h1>
+                    <p class="qf-focus-meta">@T.NoTasksTodayDesc</p>
+                </div>
+                <div class="qf-section">
+                    <NextWeekScheduleButton ButtonClass="qf-btn qf-btn-primary qf-btn-block" />
+                </div>
+            }
+            else
+            {
+                <div class="qf-focus-title">
+                    <h1 role="heading" aria-level="1">@T.NoTaskLeft</h1>
+                </div>
+            }
             <a class="qf-btn qf-btn-ghost qf-btn-block" href="/">@T.FocusBack</a>
         }
         else
@@ -255,9 +277,9 @@
                     <span class="qf-section-note">@T.ModePlanHeading</span>
                 </h2>
                 <div class="qf-mode-row">
-                    <button type="button" class="qf-mode-opt @ModeChip("normal")" @onclick='() => PickModeAsync("normal")' disabled="@_busy">@T.ModeNormal</button>
-                    <button type="button" class="qf-mode-opt @ModeChip("reduced")" @onclick='() => PickModeAsync("reduced")' disabled="@_busy">@T.ModeReduced</button>
-                    <button type="button" class="qf-mode-opt @ModeChip("minimum")" @onclick='() => PickModeAsync("minimum")' disabled="@_busy">@T.ModeMinimum</button>
+                    <button type="button" class="qf-mode-opt @ModeChip("normal")" @onclick='() => PickModeAsync("normal")' disabled="@_busy">@ModeLabel(T.ModeNormal, _day?.NormalDayMinutes ?? 350)</button>
+                    <button type="button" class="qf-mode-opt @ModeChip("reduced")" @onclick='() => PickModeAsync("reduced")' disabled="@_busy">@ModeLabel(T.ModeReduced, _day?.ReducedDayMinutes ?? 150)</button>
+                    <button type="button" class="qf-mode-opt @ModeChip("minimum")" @onclick='() => PickModeAsync("minimum")' disabled="@_busy">@ModeLabel(T.ModeMinimum, _day?.MinimumDayMinutes ?? 50)</button>
                     <button type="button" class="qf-mode-opt @ModeChip("shift")" @onclick='() => PickModeAsync("shift")' disabled="@_busy">@T.ModeShift</button>
                     <button type="button" class="qf-mode-opt @ModeChip("rest")" @onclick='() => PickModeAsync("rest")' disabled="@_busy">@T.ModeRest</button>
                 </div>
@@ -269,10 +291,10 @@
                         <button type="button" class="qf-btn qf-btn-ghost" @onclick="ApplyModeAsync" disabled="@_busy">@T.ApplyMode</button>
                     </div>
                 }
-                @if (_day.ModePlan.Count > 0)
+                @if ((_day?.ModePlan.Count ?? 0) > 0)
                 {
                     <ul class="qf-steps">
-                        @foreach (var item in _day.ModePlan)
+                        @foreach (var item in _day?.ModePlan ?? [])
                         {
                             <li class="qf-step">
                                 <span class="qf-step-no" aria-hidden="true">·</span>
@@ -330,87 +352,16 @@
     }
 </div>
 
-@if (_sheetOpen && Selected is { } recordTask)
+@if (_sheetLessonId is not null)
 {
-    <div class="qf-sheet-backdrop" @onclick="CloseRecordSheet"></div>
-    <section class="qf-sheet" role="dialog" aria-modal="true" aria-labelledby="qf-sheet-title">
-        <div class="qf-sheet-body">
-            <div class="qf-sheet-head">
-                <h2 class="qf-sheet-title" id="qf-sheet-title">@T.FocusRecordTitle</h2>
-                <button type="button" class="qf-text-btn" @onclick="CloseRecordSheet">@T.Cancel</button>
-            </div>
-            <p class="qf-sheet-hint">
-                @if (_timerMinutes > 0)
-                {
-                    @string.Format(T.FocusRecordTimerHint, _timerMinutes)
-                }
-                else
-                {
-                    @T.RecordHint
-                }
-            </p>
-            <div class="qf-field-grid">
-                <div class="qf-field">
-                    <label for="qf-minutes">@T.ActualMinutes</label>
-                    <input id="qf-minutes" type="text" inputmode="numeric" @bind="_minutes" />
-                </div>
-                <div class="qf-field">
-                    <label for="qf-correct">@T.CorrectCount</label>
-                    <input id="qf-correct" type="text" inputmode="numeric" @bind="_correct" />
-                </div>
-                <div class="qf-field">
-                    <label for="qf-total">@T.TotalCount</label>
-                    <input id="qf-total" type="text" inputmode="numeric" @bind="_total" />
-                </div>
-                <div class="qf-field">
-                    <label for="qf-score">@T.RawScore</label>
-                    <input id="qf-score" type="text" inputmode="decimal" @bind="_score" />
-                </div>
-                <div class="qf-field">
-                    <label for="qf-resume">@T.ResumePoint</label>
-                    <input id="qf-resume" type="text" @bind="_resume" placeholder="12:30" />
-                </div>
-                <div class="qf-field wide">
-                    <label for="qf-blocker">@T.Blocker</label>
-                    <textarea id="qf-blocker" @bind="_blocker" placeholder="@T.BlockerPlaceholder"></textarea>
-                </div>
-                <div class="qf-field wide">
-                    <label>@T.SelfFeedbackLabel</label>
-                    <div class="qf-feedback-choice">
-                        <button type="button"
-                                class="qf-btn @(_selfFeedback == AiTeachingFeedback.Mastered ? "qf-btn-primary" : "qf-btn-ghost")"
-                                @onclick='() => PickFeedback(AiTeachingFeedback.Mastered)'>@T.SelfFeedbackMastered</button>
-                        <button type="button"
-                                class="qf-btn @(_selfFeedback == AiTeachingFeedback.Shaky ? "qf-btn-primary" : "qf-btn-ghost")"
-                                @onclick='() => PickFeedback(AiTeachingFeedback.Shaky)'>@T.SelfFeedbackShaky</button>
-                        <button type="button"
-                                class="qf-btn @(_selfFeedback == AiTeachingFeedback.NotUnderstood ? "qf-btn-primary" : "qf-btn-ghost")"
-                                @onclick='() => PickFeedback(AiTeachingFeedback.NotUnderstood)'>@T.SelfFeedbackNotUnderstood</button>
-                    </div>
-                    <p class="qf-steps-note">@T.SelfFeedbackHint</p>
-                </div>
-                <div class="qf-field wide">
-                    <label for="qf-self-note">@T.SelfFeedbackNoteLabel</label>
-                    <textarea id="qf-self-note" @bind="_selfNote" placeholder="@T.SelfFeedbackNotePlaceholder"></textarea>
-                </div>
-            </div>
-            @if (_message is not null)
-            {
-                <p class="qf-msg @(_messageIsError ? "is-error" : "is-ok")">@_message</p>
-            }
-        </div>
-        <div class="qf-sheet-actions">
-            @if (recordTask.IsCompleted)
-            {
-                <button type="button" class="qf-btn qf-btn-ghost" @onclick="() => SaveRecordAsync(false, true)" disabled="@_busy">@T.MarkUndone</button>
-            }
-            else
-            {
-                <button type="button" class="qf-btn qf-btn-primary" @onclick="() => SaveRecordAsync(true, true)" disabled="@_busy">@T.FocusRecordSaveDone</button>
-            }
-            <button type="button" class="qf-btn qf-btn-ghost" @onclick="() => SaveRecordAsync(null, true)" disabled="@_busy">@T.SaveRecord</button>
-        </div>
-    </section>
+    <StudyLife.Client.Components.Records.FeedbackSheet LessonId="@_sheetLessonId"
+                                                      SubjectHint="@_sheetSubjectHint"
+                                                      TopicHint="@_sheetTopicHint"
+                                                      StartsHint="@_sheetStartsHint"
+                                                      EndsHint="@_sheetEndsHint"
+                                                      SuggestedMinutes="@_sheetSuggestedMinutes"
+                                                      OnClose="CloseRecordSheet"
+                                                      OnSaved="OnFeedbackSavedAsync" />
 }
 }
 

@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System.Security.Cryptography;
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using StudyLife.Server.Data;
+using StudyLife.Server.Gaokao;
 using StudyLife.Shared;
 
 namespace StudyLife.Server.Services;
@@ -40,6 +42,10 @@ public interface ISettingsService
     /// <summary>Stores the UI language the client reports (the language of the server's own
     /// push texts). Invalid for anything outside <see cref="SupportedLanguages.Codes"/>.</summary>
     Task<ServiceResult> SetLanguageAsync(string? language);
+
+    /// <summary>Stores the personal scheduling capacity. Null means "inherit the embedded plan";
+    /// this dedicated write path keeps older clients' full-row settings PUT from erasing it.</summary>
+    Task<ServiceResult<PlanCapacitySettingsDto>> SetPlanCapacityAsync(PlanCapacitySettingsDto dto);
 }
 
 public class SettingsService(
@@ -126,6 +132,8 @@ public class SettingsService(
         entity.WeeklyGoalMaxHours = dto.WeeklyGoalMaxHours;
         entity.MonthlyGoalMinHours = dto.MonthlyGoalMinHours;
         entity.MonthlyGoalMaxHours = dto.MonthlyGoalMaxHours;
+        // PlanStartTime/PlanNormalDayMinutes/PlanWeeklyMinutes deliberately NOT set here: they
+        // are written exclusively through SetPlanCapacityAsync, like Language/TelemetryConsent.
         entity.SessionRemindersEnabled = dto.SessionRemindersEnabled;
         entity.CourseGoalRemindersEnabled = dto.CourseGoalRemindersEnabled;
         entity.InactivityRemindersEnabled = dto.InactivityRemindersEnabled;
@@ -264,6 +272,11 @@ public class SettingsService(
         return ServiceResult.Success();
     }
 
+    public Task<ServiceResult<PlanCapacitySettingsDto>> SetPlanCapacityAsync(PlanCapacitySettingsDto dto) =>
+        Task.FromResult(ServiceResult<PlanCapacitySettingsDto>.Invalid(
+            "当前采用固定七节作息：每天 7 节、每节 50 分钟（10:00–18:00），每日 350 分钟、每周 2450 分钟。" +
+            "不支持再修改个人容量；特殊情况可使用降档（150 分钟）或休息，18:00 后不加课。"));
+
     // Same CSPRNG technique as the calendar token (AuthSessionService.GenerateToken): 32 bytes,
     // base64url without padding - already URL-safe, because the token travels as part of the
     // client route path (/shared/{token}) and the API path (/api/progress/shared/{token}).
@@ -314,6 +327,12 @@ public class SettingsService(
         WeeklyGoalMaxHours = e.WeeklyGoalMaxHours is >= 1 and <= 100 ? e.WeeklyGoalMaxHours : 30,
         MonthlyGoalMinHours = e.MonthlyGoalMinHours is >= 1 and <= 400 ? e.MonthlyGoalMinHours : 100,
         MonthlyGoalMaxHours = e.MonthlyGoalMaxHours is >= 1 and <= 400 ? e.MonthlyGoalMaxHours : 130,
+        // Fixed 2026-12-18 policy: legacy persisted capacity columns are never exposed as an
+        // effective override. GET /api/settings reports the policy that actually drives scheduling.
+        PlanStartTime = EffectivePlanPolicy.DefaultStartAnchor.ToString("HH:mm", CultureInfo.InvariantCulture),
+        PlanEndTime = EffectivePlanPolicy.DefaultLatestEnd.ToString("HH:mm", CultureInfo.InvariantCulture),
+        PlanNormalDayMinutes = EffectivePlanPolicy.DefaultNormalDayMinutes,
+        PlanWeeklyMinutes = EffectivePlanPolicy.DefaultWeeklyMinutes,
         SessionRemindersEnabled = e.SessionRemindersEnabled,
         CourseGoalRemindersEnabled = e.CourseGoalRemindersEnabled,
         InactivityRemindersEnabled = e.InactivityRemindersEnabled,

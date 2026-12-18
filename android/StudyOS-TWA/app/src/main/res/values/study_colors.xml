@@ -1,0 +1,11 @@
+<resources>
+    <color name="study_paper">#F3EEE3</color>
+    <color name="study_ink">#292922</color>
+    <color name="study_muted">#625D52</color>
+    <color name="study_main_string">#B5432C</color>
+    <color name="study_line">#302C26</color>
+    <color name="study_emphasis">#9A3620</color>
+    <color name="study_card">#FAF7EF</color>
+    <color name="study_island">#100F0D</color>
+    <color name="study_glyph">#E6C49D</color>
+</resources>

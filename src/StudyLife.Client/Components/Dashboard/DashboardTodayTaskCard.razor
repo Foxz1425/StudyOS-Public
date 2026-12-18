@@ -3,6 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only
 *@
 @using StudyLife.Client.Services
+@using StudyLife.Client.Components.Coach
 @using StudyLife.Shared
 @inherits LocalizedComponentBase<I18nText.TodayText>
 @implements IDisposable
@@ -19,7 +20,7 @@
     {
         <div class="today-dash-empty">@T.LoadError</div>
     }
-    else if (!_day.HasLaunchPlan)
+    else if (!_day.PlanInitialized && !_day.HasLaunchPlan)
     {
         <div class="today-dash-empty">@T.CardNotImported</div>
         <div class="today-dash-actions">
@@ -29,8 +30,17 @@
     else if (Current is null)
     {
         <div class="today-dash-empty">@T.CardNoTask</div>
+        @if (_day.PlanInitialized && _day.Tasks.Count == 0)
+        {
+            <div class="today-dash-actions">
+                <NextWeekScheduleButton ButtonClass="btn-primary" />
+            </div>
+        }
         <div class="today-dash-actions">
-            <span class="today-chip ok">@string.Format(T.CardProgress, _day.Tasks.Count(t => t.IsCompleted), _day.Tasks.Count)</span>
+            @if (_day.Tasks.Count > 0)
+            {
+                <span class="today-chip ok">@string.Format(T.CardProgress, _day.Tasks.Count(t => t.IsCompleted), _day.Tasks.Count)</span>
+            }
             <a class="btn-secondary" href="/today">@T.CardOpenToday</a>
         </div>
     }

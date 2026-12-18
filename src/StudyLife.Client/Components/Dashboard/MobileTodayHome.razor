@@ -3,6 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only
 *@
 @using StudyLife.Client.Services
+@using StudyLife.Client.Components.Coach
 @using StudyLife.Shared
 @inherits LocalizedComponentBase<I18nText.TodayText>
 @implements IDisposable
@@ -36,7 +37,7 @@
             </div>
         </div>
     }
-    else if (!_day.HasLaunchPlan)
+    else if (!_day.PlanInitialized && !_day.HasLaunchPlan)
     {
         <div class="qf-task-card is-empty">
             <div class="qf-task-eyebrow">@T.CardNotImported</div>
@@ -76,8 +77,19 @@
         else if (Current is null)
         {
             <div class="qf-task-card is-empty">
-                <div class="qf-task-eyebrow">@T.CardTitle</div>
-                <p class="qf-task-hint">@T.HomeNoTasks</p>
+                @if (_day.PlanInitialized && _day.Tasks.Count == 0)
+                {
+                    <div class="qf-task-eyebrow">@T.NoTasksTodayHeading</div>
+                    <p class="qf-task-hint">@T.NoTasksTodayDesc</p>
+                    <div class="qf-task-actions" style="margin-top:14px">
+                        <NextWeekScheduleButton ButtonClass="qf-btn qf-btn-primary" />
+                    </div>
+                }
+                else
+                {
+                    <div class="qf-task-eyebrow">@T.CardTitle</div>
+                    <p class="qf-task-hint">@T.HomeNoTasks</p>
+                }
                 <div class="qf-task-actions" style="margin-top:14px">
                     <a class="qf-btn qf-btn-primary" href="/today">@T.CardOpenToday</a>
                 </div>

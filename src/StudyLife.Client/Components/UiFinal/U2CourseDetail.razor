@@ -1,0 +1,157 @@
+@*
+  SPDX-FileCopyrightText: 2026 StudyOS contributors
+  SPDX-License-Identifier: AGPL-3.0-only
+
+  Course detail sheet from the real session/task/feedback facts. Opening FLIP, drag/side-drag
+  gestures, Escape, focus trap and history-return close are implemented in u2-ui.js/ U2Timetable.
+*@
+@using StudyLife.Client.Models
+@using StudyLife.Client.Services
+@inject IJSRuntime JS
+@implements IDisposable
+
+<div class="u2-detail-layer" id="u2-detail-layer">
+    <div class="u2-detail-shade" @onclick="CloseAsync"></div>
+    <section class="u2-detail-sheet" id="u2-detail-sheet" role="dialog" aria-modal="true"
+             aria-labelledby="u2-detail-title" tabindex="-1" @onclick:stopPropagation="true">
+        <div class="u2-detail-handle" data-u2-detail-handle aria-hidden="true"><span></span></div>
+        <header class="u2-detail-head">
+            <span class="u2-detail-eyebrow">@Detail.Subject · 本节步骤</span>
+            <button type="button" class="u2-detail-close" aria-label="关闭课程详情" @onclick="CloseAsync">×</button>
+        </header>
+        <div class="u2-detail-scroll">
+            <h2 id="u2-detail-title">@Detail.Title</h2>
+            <p class="u2-detail-meta">
+                @Detail.DateLabel　@Detail.TimeRange　@Detail.Teacher
+                @if (!string.IsNullOrWhiteSpace(Detail.StateText))
+                {
+                    <span> · @Detail.StateText</span>
+                }
+            </p>
+
+            <section class="u2-detail-block" aria-label="本节任务">
+                <h3>本节任务</h3>
+                @if (Detail.Steps.Count > 0)
+                {
+                    <ol class="u2-detail-steps">
+                        @foreach (var step in Detail.Steps)
+                        {
+                            <li><span>@step</span></li>
+                        }
+                    </ol>
+                }
+                else
+                {
+                    <p class="u2-detail-empty">此课次暂无任务步骤。可以查看计时与记录入口，不会自动生成任务。</p>
+                }
+            </section>
+
+            @if (!string.IsNullOrWhiteSpace(Detail.CompletionEvidence))
+            {
+                <section class="u2-detail-block" aria-label="验收要求">
+                    <h3>验收要求</h3>
+                    <p>@Detail.CompletionEvidence</p>
+                </section>
+            }
+
+            <section class="u2-detail-block" aria-label="教师">
+                <h3>教师</h3>
+                <p>@Detail.Teacher</p>
+            </section>
+
+            <section class="u2-detail-block" aria-label="资料线索">
+                <h3>资料线索</h3>
+                @if (Detail.Resources.Count > 0)
+                {
+                    <ul class="u2-detail-resources">
+                        @foreach (var resource in Detail.Resources)
+                        {
+                            <li class="@(resource.Url is null ? "is-locked" : "")">
+                                @if (!string.IsNullOrWhiteSpace(resource.Url))
+                                {
+                                    <a href="@resource.Url" target="_blank" rel="noopener noreferrer">@resource.Name</a>
+                                    @if (resource.Locked || !string.IsNullOrWhiteSpace(resource.Hint))
+                                    {
+                                        <small>@resource.Hint</small>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>@resource.Name</span>
+                                    <small>@(resource.Hint ?? "未绑定链接")</small>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="u2-detail-empty">此课次暂无资料线索。</p>
+                }
+            </section>
+
+            @if (!string.IsNullOrWhiteSpace(Detail.Blocker))
+            {
+                <section class="u2-detail-block" aria-label="已登记卡点">
+                    <h3>已登记卡点</h3>
+                    <p>@Detail.Blocker</p>
+                </section>
+            }
+
+            <section class="u2-detail-block" aria-label="计时与反馈">
+                <h3>计时与反馈</h3>
+                <p>@Detail.TimerNote</p>
+                <div class="u2-detail-status">
+                    <span><b>@Detail.FeedbackState</b></span>
+                    <small>统一记录口径</small>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Detail.FeedbackNote))
+                {
+                    <p>@Detail.FeedbackNote</p>
+                }
+                <div class="u2-detail-actions">
+                    <a class="u2-detail-primary" href="@Detail.RecordUrl" @onclick="OnNavigateAway">补记 / 登记本节</a>
+                    <a class="u2-detail-secondary" href="@Detail.TimerUrl" @onclick="OnNavigateAway">去计时</a>
+                </div>
+            </section>
+            <p class="u2-detail-foot">原课次 @Detail.LessonId · 记录按原课次保存，不会因跨课而改绑。</p>
+        </div>
+    </section>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public U2CourseDetailModel Detail { get; set; } = default!;
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private DotNetObjectReference<U2CourseDetail>? _self;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        try
+        {
+            await JS.InvokeVoidAsync("u2AnimateDetailIn");
+            await JS.InvokeVoidAsync("u2ActivateDetail", _self, Detail.SessionId);
+        }
+        catch { }
+    }
+
+    private async Task CloseAsync()
+    {
+        if (OnClose.HasDelegate) await OnClose.InvokeAsync();
+    }
+
+    /// <summary>Called from u2-ui.js for drag-dismiss / Escape. Same Blazor close path as the X
+    /// button, so URL history and scroll/focus restoration stay in one place.</summary>
+    [JSInvokable]
+    public async Task OnDetailDismissRequested() => await CloseAsync();
+
+    private void OnNavigateAway()
+    {
+        // The leaving page unmounts the detail via Dispose/OnParametersSet; no extra action is
+        // required. Keeping this handler explicit documents that navigation is intentional.
+    }
+
+    public void Dispose() => _self?.Dispose();
+}

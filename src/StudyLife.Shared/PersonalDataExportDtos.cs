@@ -57,6 +57,49 @@ public class AccountExportDto
     public List<SentNotificationExportDto> SentNotifications { get; set; } = new();
     /// <summary>The AI 学习教练 provider configuration without the API key; null when never set up.</summary>
     public AiProviderExportDto? AiProvider { get; set; }
+    /// <summary>D6 core-only feedback records and their idempotency receipts. They contain only
+    /// the user's own feedback and archived lesson facts, never credentials.</summary>
+    public CoreOnlyFeedbackExportDto CoreOnlyFeedback { get; set; } = new();
+}
+
+public class CoreOnlyFeedbackExportDto
+{
+    public List<CoreOnlyFeedbackRecordExportDto> Records { get; set; } = [];
+    public List<CoreOnlyFeedbackSubmissionExportDto> Submissions { get; set; } = [];
+}
+
+public class CoreOnlyFeedbackRecordExportDto
+{
+    public string LessonId { get; set; } = "";
+    public string PlanVersion { get; set; } = "";
+    public DateTime LessonStartsAtUtc { get; set; }
+    public DateTime LessonEndsAtUtc { get; set; }
+    public string SubjectId { get; set; } = "";
+    public string? Teacher { get; set; }
+    public string Topic { get; set; } = "";
+    public int? RegistrationKind { get; set; }
+    public int? ActualMinutes { get; set; }
+    public bool Completed { get; set; }
+    public DateTime? CompletedAtUtc { get; set; }
+    public int? CorrectCount { get; set; }
+    public int? TotalCount { get; set; }
+    public decimal? RawScore { get; set; }
+    public string SelfFeedback { get; set; } = "";
+    public string? SelfNote { get; set; }
+    public string? Blocker { get; set; }
+    public int? VideoResumeSeconds { get; set; }
+    public long Revision { get; set; }
+    public DateTime? ConfirmedAtUtc { get; set; }
+    public DateTime UpdatedAtUtc { get; set; }
+    public string? LastSubmissionId { get; set; }
+}
+
+public class CoreOnlyFeedbackSubmissionExportDto
+{
+    public string SubmissionId { get; set; } = "";
+    public string LessonId { get; set; } = "";
+    public long RecordRevision { get; set; }
+    public DateTime RecordedAtUtc { get; set; }
 }
 
 /// <summary>

@@ -295,7 +295,7 @@ public class AiCoachV52Tests
         var day = FreeStudyDate();
         var mathId = courseIds["数学"];
 
-        // 90 + 60 = 150 planned minutes on that day; a 90-minute addition would exceed 240.
+        // 90 + 60 = 150 planned minutes on that day; two 120-minute additions (240) exceed 350.
         await SeedLaunchTaskAsync(factory, userId, mathId, "数学", "math",
             day.AddHours(15), day.AddHours(16).AddMinutes(30), "数学专题", "v4-launch-test-06");
         var replaceTarget = await SeedLaunchTaskAsync(factory, userId, courseIds["英语"], "英语", "english",
@@ -306,16 +306,17 @@ public class AiCoachV52Tests
 
         var asAdd = new List<ScheduleProposalItemDto>
         {
-            new() { CourseId = mathId, Topic = "立体几何独立训练", Start = day.AddHours(19), Minutes = 120 },
+            new() { CourseId = mathId, Topic = "立体几何独立训练", Start = day.AddHours(10), Minutes = 120 },
+            new() { CourseId = mathId, Topic = "立体几何综合训练", Start = day.AddHours(12).AddMinutes(10), Minutes = 120 },
         };
         await validator.ValidateAsync(userId, profileId, asAdd);
-        Assert.False(asAdd[0].Valid);
-        Assert.Contains(asAdd[0].Errors, e => e.Contains("上限 240"));
+        Assert.All(asAdd, item => Assert.False(item.Valid));
+        Assert.Contains(asAdd[0].Errors, e => e.Contains("上限 350"));
 
         var asReplace = new List<ScheduleProposalItemDto>
         {
             new() { Action = "replace", TargetSessionId = replaceTarget, CourseId = mathId, Topic = "立体几何独立训练",
-                Start = day.AddMinutes(16 * 60 + 45), Minutes = 120 },
+                Start = day.AddHours(10), Minutes = 120 },
         };
         await validator.ValidateAsync(userId, profileId, asReplace);
         Assert.True(asReplace[0].Valid, string.Join("; ", asReplace[0].Errors));
@@ -417,7 +418,7 @@ public class AiCoachV52Tests
         // The invented mapping key is dropped, the real one survives.
         Assert.Equal("physics-map-20", Assert.Single(item.MappingKeys));
         Assert.Contains(item.Warnings, w => w.Contains("physics-map-99", StringComparison.Ordinal));
-        // m-unseen is only a topic-level label with no address; the preview says so.
+        // m-circle is only a topic-level label with no address; the preview says so.
         var resource = Assert.Single(item.Resources);
         Assert.Equal("topic_only", resource.EvidenceState);
         Assert.Equal("unbound", resource.BindingState);
@@ -448,10 +449,10 @@ public class AiCoachV52Tests
         Assert.DoesNotContain(beyond[0].Warnings, w => w.Contains("章节目标", StringComparison.Ordinal));
 
         // Inside the horizon the rolling table is the reference (W02 of the V1 table would say
-        // 函数性质/指数与对数 - the demo window says 三角函数图像与性质).
+        // 函数性质/指数与对数 - the V5 window says 直线与圆、椭圆基础).
         var inside = new List<ScheduleProposalItemDto>
         {
-            new() { CourseId = courseIds["数学"], SubjectId = "math", Topic = "数列求和",
+            new() { CourseId = courseIds["数学"], SubjectId = "math", Topic = "函数性质",
                 Start = new DateTime(2026, 12, 15).AddHours(15), Minutes = 60, TaskType = "video" },
         };
         if (inside[0].Start.Date >= DateTime.Today)
@@ -479,18 +480,19 @@ public class AiCoachV52Tests
         Assert.Equal("示例主讲", chemistry.TeacherMain);
         Assert.Equal("示例主讲", chemistry.TeacherMainLegacy);
 
-        Assert.Equal(1440, overview.StandardWeeklyMinutes);
+        Assert.Equal(2450, overview.StandardWeeklyMinutes);
         Assert.Equal(1800, overview.StandardWeeklyMinutesLegacy);
         Assert.Equal("5.0.0-demo", overview.EffectivePlanVersion);
         Assert.NotNull(overview.RollingHorizonEnd);
         Assert.Equal(4, overview.RollingTargets.Count);
         Assert.Equal("三角函数图像与性质", overview.RollingTargets[1].Topics["math"]);
-        Assert.Contains(overview.Rules, r => r.Contains("15:00", StringComparison.Ordinal));
+        Assert.Contains(overview.Rules, r => r.Contains("10:00", StringComparison.Ordinal) && r.Contains("18:00"));
+        Assert.Contains(overview.Rules, r => r.Contains("350", StringComparison.Ordinal) && r.Contains("2450"));
 
         // The timetable in force is V5's, the 08:00 school tables are history.
         Assert.NotEmpty(overview.Timetables);
-        Assert.All(overview.Timetables, t => Assert.StartsWith("V5 启动模式", t.Name, StringComparison.Ordinal));
-        Assert.All(overview.Timetables, t => Assert.Equal(240, t.StandardMinutes));
+        Assert.All(overview.Timetables, t => Assert.StartsWith("固定七节作息", t.Name, StringComparison.Ordinal));
+        Assert.All(overview.Timetables, t => Assert.Equal(350, t.StandardMinutes));
         Assert.Equal(2, overview.HistoricalTimetables.Count);
         Assert.Equal(TimeSpan.FromHours(8), overview.HistoricalTimetables[0].Slots[0].StartTime);
     }
@@ -542,11 +544,11 @@ public class AiCoachV52Tests
             string.Join("; ", proposal.Warnings));
         var budget = Assert.Single(proposal.WeeklyBudgets);
         Assert.Equal(monday, budget.WeekStart);
-        Assert.Equal(1440, budget.TargetMinutes);
+        Assert.Equal(2450, budget.TargetMinutes);
         Assert.Equal(240, budget.PlannedMinutes);
-        Assert.Equal(1200, budget.GapMinutes);
+        Assert.Equal(2210, budget.GapMinutes);
         Assert.Equal(4, budget.CoveredStudyDays);
-        Assert.Contains(proposal.Warnings, w => w.Contains("缺口 1200 分钟", StringComparison.Ordinal));
+        Assert.Contains(proposal.Warnings, w => w.Contains("缺口 2210 分钟", StringComparison.Ordinal));
 
         // Applying without the explicit confirmation is refused and writes nothing.
         var refused = await client.PostAsJsonAsync("/api/ai/schedule/apply",
@@ -572,10 +574,11 @@ public class AiCoachV52Tests
         var monday = NextMonday(DateTime.Today.AddDays(14));
         // Legacy rows may exceed the daily budget; the weekly cap must still reject additions.
         for (var i = 0; i < 5; i++)
-            await SeedLaunchTaskAsync(factory, userId, courseIds["数学"], "数学", "math",
-                monday.AddDays(i).AddHours(14).AddMinutes(30),
-                monday.AddDays(i).AddHours(14).AddMinutes(30 + 280),
-                $"旧任务 {i + 1}", $"v4-launch-week-{i + 1:00}");
+            for (var j = 0; j < 2; j++)
+                await SeedLaunchTaskAsync(factory, userId, courseIds["数学"], "数学", "math",
+                    monday.AddDays(i).AddHours(8 + j * 4),
+                    monday.AddDays(i).AddHours(8 + j * 4).AddMinutes(280),
+                    $"旧任务 {i + 1}-{j + 1}", $"v4-launch-week-{i + 1:00}-{j + 1}");
 
         using var scope = factory.Services.CreateScope();
         var validator = scope.ServiceProvider.GetRequiredService<AiScheduleValidator>();
@@ -591,11 +594,11 @@ public class AiCoachV52Tests
         var validation = await validator.ValidateAsync(userId, profileId, items);
         var item = Assert.Single(validation.Items);
         Assert.False(item.Valid);
-        Assert.Contains(item.Errors, e => e.Contains("超过当前 V5 启动模式", StringComparison.Ordinal));
+        Assert.Contains(item.Errors, e => e.Contains("超过固定七节作息的每周容量", StringComparison.Ordinal));
         Assert.Contains(validation.Conflicts, c => c.Contains("超过", StringComparison.Ordinal));
         var budget = Assert.Single(validation.WeeklyBudgets);
-        Assert.Equal(1460, budget.PlannedMinutes);
-        Assert.Equal(20, budget.OverageMinutes);
+        Assert.Equal(2860, budget.PlannedMinutes);
+        Assert.Equal(410, budget.OverageMinutes);
         Assert.Equal(0, budget.GapMinutes);
     }
 
@@ -604,7 +607,8 @@ public class AiCoachV52Tests
     {
         using var factory = new CustomWebApplicationFactory();
         var (_, userId, profileId, courseIds) = await SetupPlanAsync(factory);
-        var day = new DateTime(2026, 12, 17).AddHours(15);   // inside the V5 rolling horizon
+        // A future study slot: this test is about section matching, not a fixed calendar date.
+        var day = DateTime.Today.AddDays(1).AddHours(15);
         using var scope = factory.Services.CreateScope();
         var validator = scope.ServiceProvider.GetRequiredService<AiScheduleValidator>();
 

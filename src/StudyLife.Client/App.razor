@@ -6,6 +6,7 @@
 @using StudyLife.Client.Models
 @inject AppStateService State
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 @implements IDisposable
 @inject TimeProvider Clock
 
@@ -36,6 +37,11 @@
     {
         try
         {
+            // U6: the default phone home is now the persistent classroom layer. Redirecting
+            // to the legacy /focus page would take the daily flow back to the old UI; keep
+            // that auto-switch only for the retained desktop shell (still reachable via More).
+            try { if (await JS.InvokeAsync<bool>("u6IsMobileViewport")) return; }
+            catch { /* stale cached script: keep the original desktop behaviour below */ }
             var settings = await State.GetSettingsAsync();
             if (!settings.AutoSwitchFocus) return;
 

@@ -250,6 +250,10 @@ public class AppStateService : IAsyncDisposable
         StopChangeStream();
         await RaiseSignedOutAsync();
         await PurgeCachesAndQueueAsync();
+        // D4/D6: clear the native reminder plan even when logout happens while offline. The
+        // helper is absent in a plain browser page; failure is non-blocking for the existing logout.
+        try { await _jsRuntime.InvokeVoidAsync("StudyOSReminderSync.notifySessionEnded"); }
+        catch { /* best effort */ }
         try { await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", UserIdMarkerKey); }
         catch { /* best effort */ }
     }
@@ -559,7 +563,7 @@ public class AppStateService : IAsyncDisposable
     /// <summary>Handles one v=2 frame: refetch sessions and/or settings only when the server's
     /// counter moved past what we last saw. Falls back to the plain refetch for a frame that is
     /// not JSON (a v=1 server, e.g. during a rolling deployment).</summary>
-    private async Task OnServerStateAsync(string payload)
+    internal async Task OnServerStateAsync(string payload)
     {
         ChangeStateFrame? frame = null;
         try { frame = JsonSerializer.Deserialize<ChangeStateFrame>(payload, StudyLifeJson.Options); }
@@ -573,7 +577,11 @@ public class AppStateService : IAsyncDisposable
         _knownHistoryVersion = frame.HistoryVersion;
         _knownSettingsVersion = frame.SettingsVersion;
         _knownSeq = frame.Seq;
-        if (first || !seqMoved) return;
+        // The generic sequence is not the only signal: AI writes create sessions through
+        // /api/ai, whose route is excluded from ChangeBroadcastFilter, but SessionService still
+        // bumps the history version. A sessions/settings version change must refresh even when
+        // seq did not move; otherwise the new timetable stays invisible until a hard reload.
+        if (first || (!sessionsMoved && !settingsMoved && !seqMoved)) return;
 
         // A change frame names what changed; a connect/heartbeat frame whose sequence moved
         // without a kind means we missed events (reconnect, lost frame): refresh the two caches
@@ -624,6 +632,18 @@ public class AppStateService : IAsyncDisposable
         {
             Interlocked.Exchange(ref _pushPollPending, 0);
         }
+    }
+
+    /// <summary>Force the shared sessions cache to re-read the server after a write performed
+    /// outside this client's SaveSessionAsync (an AI schedule apply or rollback). Bypassing this
+    /// method left the calendar showing the pre-apply list until the page was hard-reloaded.</summary>
+    public async Task RefreshSessionsFromServerAsync()
+    {
+        InvalidateSessionsCache();
+        // Await the actual fetch so callers (the AI apply/rollback card) know the cache is fresh
+        // before they finish the operation. A concurrent SSE refresh is harmless: both compare
+        // content hashes and the later one wins.
+        await RefreshAsync(refreshSessions: true, refreshSettings: false);
     }
 
     // Own writes come back as change frames too (the server cannot tell which client wrote).

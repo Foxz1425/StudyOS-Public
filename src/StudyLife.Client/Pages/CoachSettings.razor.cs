@@ -179,6 +179,7 @@ public partial class CoachSettings : LocalizedComponentBase<I18nText.CoachText>
     {
         "applied" => T.HistoryStatusApplied,
         "rolled_back" => T.HistoryStatusRolledBack,
-        _ => T.HistoryStatusDraft,
+        "draft" => T.HistoryStatusDraft,
+        _ => status,
     };
 }

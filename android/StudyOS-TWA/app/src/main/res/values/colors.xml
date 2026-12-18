@@ -1,0 +1,8 @@
+<resources>
+    <color name="ic_launcher_background">#284536</color>
+    <!-- Warm off-white used by the mark itself; kept here so the splash/notification layers stay in sync. -->
+    <color name="brand_cream">#F5F5F0</color>
+    <color name="splash_background">#284536</color>
+    <color name="status_bar">#284536</color>
+    <color name="navigation_bar">#161918</color>
+</resources>

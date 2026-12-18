@@ -17,10 +17,10 @@
 {
 <PageTitle>@T.DashboardPageTitle</PageTitle>
 
-@* Quiet Focus home (phone): date, today's effective minutes, the current task, the day as a
-   timeline. On a desktop this block is display:none and the dashboard below is unchanged. *@
-<MobileTodayHome />
-
+@* U6: the phone home is the single shell-level ClassroomExperience (U1), driven by the same
+   authoritative classroom clock as the timetable and island. The old MobileTodayHome is no
+   longer mounted (it remains in Git history and its component tests). The desktop dashboard
+   below is unchanged and is still hidden on narrow screens by the existing responsive CSS. *@
 <div class="dashboard">
     <div class="dash-header">
         <div class="dash-greeting">

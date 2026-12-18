@@ -1,0 +1,182 @@
+@page "/timetable"
+@using System.Globalization
+@using StudyLife.Client.Components.UiFinal
+@using StudyLife.Client.Services
+@using StudyLife.Shared
+@using StudyLife.Shared.CoreOnly
+@implements IDisposable
+
+<PageTitle>课表 · StudyOS</PageTitle>
+
+<div class="tf-page">
+    <header class="tf-titlebar">
+        <h1>课表</h1>
+        <span class="tf-month">@_selectedDate.Month 月</span>
+        <div class="tf-modes" role="group" aria-label="日周切换">
+            <button type="button" class="@(!_weekMode ? "chosen" : "")" aria-pressed="@(!_weekMode ? "true" : "false")"
+                    @onclick="() => SetWeekModeAsync(false)">日</button>
+            <button type="button" class="@(_weekMode ? "chosen" : "")" aria-pressed="@(_weekMode ? "true" : "false")"
+                    @onclick="() => SetWeekModeAsync(true)">周</button>
+        </div>
+    </header>
+
+    <div class="tf-days-wrap">
+        <button type="button" class="tf-weeknav" aria-label="上一周" @onclick="() => ShiftWeekAsync(-1)">‹</button>
+        <div class="tf-days" role="tablist" aria-label="这一周的日期">
+            @foreach (var day in _weekDays)
+            {
+                var date = day.Date;
+                <button type="button" role="tab" class="tf-day @(day.IsSelected ? "chosen" : "") @(day.IsToday ? "is-today" : "")"
+                        aria-selected="@(day.IsSelected ? "true" : "false")" aria-label="@($"{date.Month}月{date.Day}日 {day.Weekday}")"
+                        @onclick="() => SelectDayAsync(date)">
+                    <small>@day.Weekday.Replace("周", "")</small>
+                    <span>@date.Day</span>
+                </button>
+            }
+        </div>
+        <button type="button" class="tf-weeknav" aria-label="下一周" @onclick="() => ShiftWeekAsync(1)">›</button>
+    </div>
+
+    <div class="tf-date-line">
+        <span>@_selectedDate.Month 月 @_selectedDate.Day 日 · @U2TimetableLogic.WeekdayShort(_selectedDate.ToDateTime(TimeOnly.MinValue))</span>
+        @if (_selectedDate != _today)
+        {
+            <button type="button" @onclick="GoTodayAsync">回到今天</button>
+        }
+    </div>
+
+    @if (_loading)
+    {
+        <div class="tf-skeleton" aria-label="正在读取课表">
+            <span></span><span></span><span></span>
+        </div>
+    }
+    else if (_loadError is not null)
+    {
+        <div class="tf-error">
+            <p>@_loadError</p>
+            <button type="button" @onclick="ReloadAsync">重新读取课表</button>
+        </div>
+    }
+    else if (_weekMode)
+    {
+        <div class="tf-week" aria-label="这一周的课程摘要">
+            @foreach (var day in _weekDays)
+            {
+                var date = day.Date;
+                <button type="button" class="tf-week-row @(day.IsToday ? "is-today" : "")" @onclick="() => SelectDayAsync(date)">
+                    <span><b>@date.Month 月 @date.Day 日</b><small>@day.Weekday</small></span>
+                    <span class="tf-week-sum">@day.Summary</span>
+                </button>
+            }
+        </div>
+        <div class="tf-foot-note">
+            <a href="/calendar">管理课表</a>
+            <span>点击某一天查看时间线</span>
+        </div>
+    }
+    else if (_rows.Count == 0)
+    {
+        <div class="tf-empty">
+            <b>@(_selectedDate == _today ? (_clockInvalid ? "课表状态暂时未知" : "当天暂无课次") : "当天暂无课次")</b>
+            @if (_selectedDate == _today && _clockInvalid)
+            {
+                <p>还没有取得有效的完整课表证据，因此不显示倒计时或下一节。</p>
+                <small>可以到「课程管理」确认已排课，或稍后重试。当前不会编造课程。</small>
+            }
+            else
+            {
+                <p>这一天没有真实生效的课次。</p>
+                <small>只读取现有排课，不会因为页面空白自动创建课程。 </small>
+            }
+            <a href="/calendar">管理课表</a>
+        </div>
+        <div class="tf-foot-note">
+            <a href="/calendar">管理课表</a>
+            @if (_dayError)
+            {
+                <span>任务明细加载失败</span>
+            }
+        </div>
+    }
+    else
+    {
+        <ol class="tf-list" aria-label="当天课程时间线">
+            @foreach (var row in _rows)
+            {
+                var r = row;
+                if (r.Kind == U2TimetableRowKind.Session && r.SessionId is int sid)
+                {
+                    var session = SessionOf(sid);
+                    var title = string.IsNullOrWhiteSpace(r.Title) ? "未命名课次" : r.Title!;
+                    var subject = string.IsNullOrWhiteSpace(r.Subject) ? "未命名学科" : r.Subject!;
+                    <li class="tf-row tf-session @(r.IsActive ? "is-active" : "") @(r.IsPast ? "is-past" : "") @(r.IsFuture ? "is-future" : "")"
+                        data-row-lesson="@sid">
+                        <span class="tf-time">@r.TimeText</span>
+                        <span class="tf-dot" aria-hidden="true"></span>
+                        <div class="tf-card">
+                            <button type="button" class="tf-card-main" data-u2-lesson="@sid"
+                                    aria-label="查看 @subject @title 的课程详情"
+                                    @onclick="() => OpenDetailAsync(sid)">
+                                <span class="tf-card-eyebrow">
+                                    <span>@subject</span>
+                                    @if (!string.IsNullOrWhiteSpace(r.StateText))
+                                    {
+                                        <em>@r.StateText</em>
+                                    }
+                                </span>
+                                <b>@title</b>
+                                <p>@(string.IsNullOrWhiteSpace(r.Teacher) ? "教师未确认" : r.Teacher)</p>
+                                <span class="tf-card-foot">
+                                    <span>@(session is null ? r.TimeText : $"{session.StartTime:HH:mm} – {session.EndTime:HH:mm}")</span>
+                                </span>
+                            </button>
+                            @if (CanRecord(r))
+                            {
+                                <a class="tf-card-record" href="@RecordUrlFor(sid)" aria-label="补记 @subject 这一课次">补记</a>
+                            }
+                        </div>
+                    </li>
+                }
+                else if (r.Kind == U2TimetableRowKind.Gap)
+                {
+                    <li class="tf-row tf-gap @(r.IsActive ? "is-active" : "")">
+                        <span class="tf-time">@r.TimeText</span>
+                        <span class="tf-dot" aria-hidden="true"></span>
+                        <p>@(r.Note ?? "课间休息") · @r.GapMinutes 分钟 @if (r.IsActive) { <em>当前</em> }</p>
+                    </li>
+                }
+                else
+                {
+                    <li class="tf-row tf-end">
+                        <span class="tf-time">@r.TimeText</span>
+                        <span class="tf-dot" aria-hidden="true"></span>
+                        <p>@r.Note</p>
+                    </li>
+                }
+            }
+        </ol>
+        <div class="tf-foot-note">
+            <a href="/calendar">管理课表</a>
+            @if (_dayError)
+            {
+                <span>任务明细加载失败，课表仍可查看</span>
+            }
+            else if (_selectedDate == _today && _clockInvalid)
+            {
+                <span>当前课表状态未知</span>
+            }
+            else
+            {
+                <span>上课 / 下课以权威课表时钟为准</span>
+            }
+        </div>
+    }
+</div>
+
+@if (_detailOpen && _detail is not null)
+{
+    <U2CourseDetail @key="_detail.LessonId" Detail="_detail" OnClose="CloseDetailAsync" />
+}
+
+<div class="u2-toast @(_toast is not null ? "is-open" : "")" role="status" aria-live="polite">@_toast</div>

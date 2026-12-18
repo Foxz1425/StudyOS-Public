@@ -26,10 +26,10 @@ public class EffectivePlanPolicyTests
         var policy = EffectivePlanPolicy.Current;
 
         Assert.Equal("5.0.0-demo", policy.Version);
-        Assert.Equal(new TimeOnly(15, 0), policy.StartAnchor);
-        Assert.Equal(new TimeOnly(22, 30), policy.LatestEnd);
-        Assert.Equal(240, policy.NormalDayMinutes);
-        Assert.Equal(1440, policy.WeeklyMinutes);
+        Assert.Equal(new TimeOnly(10, 0), policy.StartAnchor);
+        Assert.Equal(new TimeOnly(18, 0), policy.LatestEnd);
+        Assert.Equal(350, policy.NormalDayMinutes);
+        Assert.Equal(2450, policy.WeeklyMinutes);
         Assert.Equal(118, policy.CatalogMappings);
         Assert.Equal(44, policy.KnownAssetKeys.Count);
         Assert.True(policy.IsKnownAsset("m-geo1"));
@@ -41,8 +41,7 @@ public class EffectivePlanPolicyTests
     {
         var policy = EffectivePlanPolicy.Current;
 
-        // The demo plan repeats the same neutral teacher placeholder for every subject; the coach
-        // must not present a made-up teacher as a verified choice.
+        // The demonstration plan uses neutral teacher placeholders for every subject.
         Assert.Equal("示例主讲", policy.Subject("physics")!.Teacher);
         Assert.Equal("示例主讲", policy.Subject("chem")!.Teacher);
         // V4's chemistry/biology ids are the same subjects as V5's chem/bio, not new ones.
@@ -62,13 +61,13 @@ public class EffectivePlanPolicyTests
         Assert.False(policy.IsRestDate(new DateTime(2026, 12, 6)));
         Assert.False(policy.IsRestDate(new DateTime(2026, 12, 5)));
 
-        Assert.Equal(240, policy.BudgetForDate(new DateTime(2026, 12, 6), null));
-        Assert.Equal(240, policy.BudgetForDate(new DateTime(2026, 12, 5), null));
+        Assert.Equal(350, policy.BudgetForDate(new DateTime(2026, 12, 6), null));
+        Assert.Equal(350, policy.BudgetForDate(new DateTime(2026, 12, 5), null));
         Assert.Equal(0, policy.BudgetForDate(new DateTime(2026, 12, 6), "rest"));
-        Assert.Equal(120, policy.BudgetForDate(new DateTime(2026, 12, 5), "reduced"));
-        Assert.Equal(60, policy.BudgetForDate(new DateTime(2026, 12, 5), "minimum"));
+        Assert.Equal(150, policy.BudgetForDate(new DateTime(2026, 12, 5), "reduced"));
+        Assert.Equal(50, policy.BudgetForDate(new DateTime(2026, 12, 5), "minimum"));
         Assert.Equal(0, policy.BudgetForDate(new DateTime(2026, 12, 5), "rest"));
-        Assert.Equal(240, policy.BudgetForDate(new DateTime(2026, 12, 5), "shift"));
+        Assert.Equal(350, policy.BudgetForDate(new DateTime(2026, 12, 5), "shift"));
     }
 
     [Fact]
@@ -178,9 +177,10 @@ public class AiCoachV51Tests
         var prompt = Prompt(provider);
 
         // V5 numbers and teachers, not the V1 leftovers.
-        Assert.Contains("\"window\":\"15:00-22:30\"", prompt, StringComparison.Ordinal);
-        Assert.Contains("\"normalDayMinutes\":240", prompt, StringComparison.Ordinal);
-        Assert.Contains("\"weeklyMinutes\":1440", prompt, StringComparison.Ordinal);
+        Assert.Contains("\"window\":\"10:00-18:00\"", prompt, StringComparison.Ordinal);
+        Assert.Contains("\"periodMinutes\":50", prompt, StringComparison.Ordinal);
+        Assert.Contains("\"normalDayMinutes\":350", prompt, StringComparison.Ordinal);
+        Assert.Contains("\"weeklyMinutes\":2450", prompt, StringComparison.Ordinal);
         Assert.Contains("示例主讲", prompt, StringComparison.Ordinal);
         Assert.Contains("立体几何", prompt, StringComparison.Ordinal);
         // The old window the coach used to send came straight from Settings (08:00–21:00).
@@ -265,7 +265,7 @@ public class AiCoachV51Tests
             // A bound private netdisk URL exists in the database; it must never reach the model.
             var asset = await db.PlanResourceAssets.FirstAsync(a => a.AuthUserId == userId && a.Key == "m-geo1");
             asset.FileUrl = "https://pan.baidu.com/s/private-share?pwd=abcd";
-            asset.LocalPath = @"D:\StudyMaterials\private.pdf";
+            asset.LocalPath = @"C:\Users\student\materials\private.pdf";
             asset.BindingState = "bound";
             await db.SaveChangesAsync();
         });
@@ -287,7 +287,7 @@ public class AiCoachV51Tests
     // ── C: V5 day budget ───────────────────────────────────────────────────
 
     [Fact]
-    public async Task A_day_reduced_to_120_minutes_refuses_a_180_minute_plan()
+    public async Task A_day_reduced_to_150_minutes_refuses_a_180_minute_plan()
     {
         using var factory = new CustomWebApplicationFactory();
         var (client, userId, profileId, courseIds) = await SetupPlanAsync(factory);
@@ -310,14 +310,14 @@ public class AiCoachV51Tests
         Assert.All(tooMuch, item =>
         {
             Assert.False(item.Valid);
-            Assert.Contains(item.Errors, e => e.Contains("上限 120"));
+            Assert.Contains(item.Errors, e => e.Contains("上限 150"));
         });
 
         var fitting = new List<ScheduleProposalItemDto>
         {
-            new() { CourseId = courseIds["英语"], Topic = "词汇复习", Start = day.AddHours(15), Minutes = 20 },
-            new() { CourseId = courseIds["数学"], Topic = "立体几何补漏", Start = day.AddHours(15).AddMinutes(30), Minutes = 70 },
-            new() { CourseId = courseIds["数学"], Topic = "立体几何独立练习", Start = day.AddHours(17), Minutes = 30 },
+            new() { CourseId = courseIds["英语"], Topic = "词汇复习", Start = day.AddHours(15), Minutes = 50 },
+            new() { CourseId = courseIds["数学"], Topic = "立体几何补漏", Start = day.AddHours(16).AddMinutes(10), Minutes = 50 },
+            new() { CourseId = courseIds["数学"], Topic = "立体几何独立练习", Start = day.AddHours(17).AddMinutes(10), Minutes = 50 },
         };
         await validator.ValidateAsync(userId, profileId, fitting);
         Assert.All(fitting, item => Assert.True(item.Valid, string.Join("; ", item.Errors)));
@@ -326,7 +326,7 @@ public class AiCoachV51Tests
     // ── Q2: the V5 evening window replaces the old 21:00 cut-off ───────────
 
     [Fact]
-    public async Task A_task_after_2230_is_refused_but_the_v5_evening_is_open()
+    public async Task A_task_after_1800_is_refused_while_an_earlier_fixed_period_is_open()
     {
         using var factory = new CustomWebApplicationFactory();
         var (_, userId, profileId, courseIds) = await SetupPlanAsync(factory);
@@ -335,17 +335,17 @@ public class AiCoachV51Tests
         using var scope = factory.Services.CreateScope();
         var validator = scope.ServiceProvider.GetRequiredService<AiScheduleValidator>();
 
-        // 21:00-21:45 was impossible under the old 08:00-21:00 window and is part of V5's evening.
-        var evening = new List<ScheduleProposalItemDto>
+        // A whole 50-minute period inside the fixed day is open.
+        var inDay = new List<ScheduleProposalItemDto>
         {
-            new() { CourseId = courseIds["物理"], Topic = "静电场复测", Start = day.AddHours(21), Minutes = 45 },
+            new() { CourseId = courseIds["物理"], Topic = "静电场复测", Start = day.AddHours(10), Minutes = 50 },
         };
-        await validator.ValidateAsync(userId, profileId, evening);
-        Assert.True(evening[0].Valid, string.Join("; ", evening[0].Errors));
+        await validator.ValidateAsync(userId, profileId, inDay);
+        Assert.True(inDay[0].Valid, string.Join("; ", inDay[0].Errors));
 
         var tooLate = new List<ScheduleProposalItemDto>
         {
-            new() { CourseId = courseIds["数学"], Topic = "立体几何大题", Start = day.AddHours(22), Minutes = 45 },
+            new() { CourseId = courseIds["数学"], Topic = "立体几何大题", Start = day.AddHours(18), Minutes = 50 },
         };
         await validator.ValidateAsync(userId, profileId, tooLate);
         Assert.False(tooLate[0].Valid);
@@ -498,6 +498,67 @@ public class AiCoachV51Tests
     }
 
     [Fact]
+    public async Task Rollback_keeps_a_task_whose_only_record_is_self_report_or_blocker()
+    {
+        using var factory = new CustomWebApplicationFactory();
+        var (client, userId, _, _) = await SetupPlanAsync(factory);
+        var day = FreeStudyDate();
+        using var provider = new FakeOpenAiProvider(ScheduleReply(day,
+            ("数学", "立体几何补漏", "15:00", 45),
+            ("英语", "词汇复习", "16:00", 20)));
+        await ConfigureProviderAsync(client, provider);
+
+        var coach = (await (await client.PostAsJsonAsync("/api/ai/coach",
+                new AiCoachRequestDto { Message = "排两节", RequestSchedule = true }))
+            .Content.ReadFromJsonAsync<AiCoachResponseDto>())!;
+        var applied = (await (await client.PostAsJsonAsync("/api/ai/schedule/apply",
+                new ApplyScheduleRequestDto { ChangeSetId = coach.Proposal!.ChangeSetId }))
+            .Content.ReadFromJsonAsync<ScheduleApplyResultDto>())!;
+        Assert.Equal(2, applied.AppliedCount);
+
+        // U5: RecordAsync has always been able to save only the self report/blocker/note/resume
+        // point (no confirmed minutes, no completion, no running timer). Rollback must treat that
+        // as real study evidence instead of deleting the lesson with the untouched planning row.
+        var firstSession = applied.SessionIds.Min();
+        await factory.WithDbAsync(async db =>
+        {
+            var task = await db.PlanLaunchTasks.SingleAsync(t => t.SessionId == firstSession);
+            task.ActualMinutes = null;
+            task.CompletedAt = null;
+            task.CorrectCount = null;
+            task.TotalCount = 8;
+            task.RawScore = null;
+            task.SelfFeedback = "shaky";
+            task.SelfNote = "note-only";
+            task.Blocker = "blocker-only";
+            task.VideoResumeSeconds = 42;
+            task.RunStartedAt = null;
+            task.AccumulatedSeconds = 0;
+            task.UpdatedAt = DateTime.Now;
+            await db.SaveChangesAsync();
+        });
+
+        var rollback = (await (await client.PostAsync($"/api/ai/schedule/{coach.Proposal.ChangeSetId}/rollback", null))
+            .Content.ReadFromJsonAsync<ScheduleRollbackResultDto>())!;
+
+        Assert.Equal(1, rollback.RemovedCount);
+        Assert.Single(rollback.KeptReasons);
+        Assert.Contains("学习记录", rollback.KeptReasons[0], StringComparison.Ordinal);
+        await factory.WithDbAsync(async db =>
+        {
+            Assert.Equal(1, await db.Sessions.CountAsync());
+            var kept = await db.PlanLaunchTasks.AsNoTracking().SingleAsync(t => t.AuthUserId == userId);
+            Assert.Null(kept.ActualMinutes);
+            Assert.Null(kept.CompletedAt);
+            Assert.Equal("shaky", kept.SelfFeedback);
+            Assert.Equal("note-only", kept.SelfNote);
+            Assert.Equal("blocker-only", kept.Blocker);
+            Assert.Equal(42, kept.VideoResumeSeconds);
+            Assert.Equal(8, kept.TotalCount);
+        });
+    }
+
+    [Fact]
     public async Task An_unknown_resource_key_is_dropped_instead_of_written()
     {
         using var factory = new CustomWebApplicationFactory();
@@ -606,10 +667,13 @@ public class AiCoachV51Tests
         using var factory = new CustomWebApplicationFactory();
         var (_, userId, profileId, courseIds) = await SetupPlanAsync(factory);
 
-        // 2026-12-11 is the first day after the demo launch week; the V1 table would call it W02
-        // (函数性质/指数与对数), the demo plan calls it 三角函数图像与性质.
-        var weekStart = new DateTime(2026, 12, 11);
-        Assert.True(weekStart.Date >= DateTime.Today, "this fixture only makes sense before 2026-12-11");
+        // Use the next natural Monday so the fixture stays meaningful after the launch week and
+        // after the December rolling horizon: inside the horizon each date uses its own rolling
+        // topic; beyond it the validator must say the topic needs confirmation instead of
+        // falling back to the V1 weekly chapters.
+        var weekStart = DateTime.Today.AddDays(7);
+        while (weekStart.DayOfWeek != DayOfWeek.Monday) weekStart = weekStart.AddDays(1);
+        var policy = EffectivePlanPolicy.Current;
 
         using var scope = factory.Services.CreateScope();
         var validator = scope.ServiceProvider.GetRequiredService<AiScheduleValidator>();
@@ -617,12 +681,12 @@ public class AiCoachV51Tests
         for (var offset = 0; offset < 7; offset++)
         {
             var date = weekStart.AddDays(offset);
-            if (date.DayOfWeek == DayOfWeek.Sunday) continue;
+            var topic = policy.RollingTopicFor(date, "math") ?? "数学基础综合复习";
             items.Add(new ScheduleProposalItemDto
             {
                 CourseId = courseIds["数学"],
                 SubjectId = "math",
-                Topic = "三角函数图像与性质",
+                Topic = topic,
                 Start = date.AddHours(15),
                 Minutes = 60,
                 TaskType = "video",
@@ -631,10 +695,18 @@ public class AiCoachV51Tests
 
         var weekValidation = await validator.ValidateAsync(userId, profileId, items);
 
-        Assert.Equal(6, items.Count);
+        Assert.Equal(7, items.Count);
         Assert.All(items, item => Assert.True(item.Valid, string.Join("; ", item.Errors)));
-        // The V5 rolling topic is the alignment reference - 直线与圆 is not a V1 W02 topic.
-        Assert.All(items, item => Assert.DoesNotContain(item.Warnings, w => w.Contains("不在本周滚动专题")));
+        if (policy.TopicAuthorityFor(weekStart) == "v5_rolling")
+        {
+            // Inside the V5 rolling table, each date's own window is the alignment reference.
+            Assert.All(items, item => Assert.DoesNotContain(item.Warnings, w => w.Contains("不在本周滚动专题")));
+        }
+        else
+        {
+            // Past 2026-12-31 the plan has no rolling topic authority; the proposal must say so.
+            Assert.All(items, item => Assert.Contains(item.Warnings, w => w.Contains("超出 V5 十二月滚动专题表")));
+        }
         // V5.2: the proposal states the real minutes per day against the V5 budget instead of
         // claiming "the whole week is planned" without numbers.
         Assert.Contains(weekValidation.Warnings, w => w.Contains("本次覆盖", StringComparison.Ordinal));

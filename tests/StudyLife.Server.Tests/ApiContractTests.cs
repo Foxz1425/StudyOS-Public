@@ -412,7 +412,7 @@ public class DtoContractSnapshotTests : IClassFixture<CustomWebApplicationFactor
             "progressShareEnabled", "progressShareToken", "streakRiskRemindersEnabled",
             "weeklyGoalNudgeEnabled", "courseAlmostDoneRemindersEnabled", "bestStudyTimeRemindersEnabled",
             "comebackNudgeEnabled", "newRecordNotificationsEnabled", "monthlyReportEnabled",
-            "telemetryConsent",
+            "telemetryConsent", "planStartTime", "planEndTime", "planNormalDayMinutes", "planWeeklyMinutes",
         };
 
         var settings = new UserSettingsDto

@@ -294,7 +294,7 @@ public class AiLearningV531Tests
         // The chat path carries the same week picture as the scheduling path: every day, with the
         // day's budget, what is already planned and what is still free.
         Assert.Contains("\"每天安排\"", body);
-        Assert.Contains("\"预算分钟\":240", body);
+        Assert.Contains("\"预算分钟\":350", body);
         Assert.Contains("\"剩余分钟\"", body);
         // No fixed rest day: Sunday is a normal day and not dropped from the week.
         Assert.Contains("周日", body);
@@ -474,7 +474,7 @@ public class AiLearningV531Tests
         var validator = scope.ServiceProvider.GetRequiredService<AiScheduleValidator>();
         var items = new List<ScheduleProposalItemDto>
         {
-            new() { CourseId = mathId, CourseName = "数学", Topic = "三角函数图像", Start = day.AddHours(19), Minutes = 60 },
+            new() { CourseId = mathId, CourseName = "数学", Topic = "三角函数图像", Start = day.AddHours(10), Minutes = 50 },
         };
         await validator.ValidateAsync(userId, overview.PlanProfileId, items);
 
@@ -551,8 +551,8 @@ public class AiLearningV531Tests
                     subject = "math",
                     topic = "三角函数独立练习",
                     date = FreeStudyDate().ToString("yyyy-MM-dd"),
-                    start = "19:00",
-                    minutes = 45,
+                    start = "17:10",
+                    minutes = 50,
                     taskType = "independent_practice",
                     instructions = "先做 6 道同类题，再订正。",
                     acceptance = "独立完成并订正。",
@@ -573,7 +573,7 @@ public class AiLearningV531Tests
         Assert.Contains("基础练习", item.Reason);
         Assert.NotEmpty(turn.Proposal.DayLoads);
         Assert.Equal(item.Minutes, turn.Proposal.DayLoads[0].PlannedMinutes);
-        Assert.Equal(45, turn.Proposal.DayLoads[0].TotalMinutes);
+        Assert.Equal(50, turn.Proposal.DayLoads[0].TotalMinutes);
     }
 
     // ── 11: missing data is reported honestly ─────────────────────────────

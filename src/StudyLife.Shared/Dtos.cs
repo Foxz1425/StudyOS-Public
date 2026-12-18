@@ -151,6 +151,29 @@ public class UserSettingsDto
     /// actually enables POST /api/telemetry to record anything (see TelemetryController).
     /// </summary>
     public bool? TelemetryConsent { get; set; }
+    /// <summary>
+    /// Personal StudyOS capacity override. Null = inherit the embedded V5 plan default.
+    /// Read-only here: written only through PUT /api/settings/plan-capacity so an older client
+    /// sending a stale settings row cannot erase the personal policy.
+    /// </summary>
+    public string? PlanStartTime { get; set; }
+    public string? PlanEndTime { get; set; }
+    public int? PlanNormalDayMinutes { get; set; }
+    public int? PlanWeeklyMinutes { get; set; }
+}
+
+/// <summary>Body of PUT /api/settings/plan-capacity. The values are persisted per user and
+/// consumed by the scheduler, AI context, preview, apply/rollback and client budget displays.</summary>
+public class PlanCapacitySettingsDto
+{
+    [Required, RegularExpression(@"^([01]\d|2[0-3]):[0-5]\d$", ErrorMessage = "StartTime must be HH:mm.")]
+    public string StartTime { get; set; } = "";
+    [Required, RegularExpression(@"^([01]\d|2[0-3]):[0-5]\d$", ErrorMessage = "EndTime must be HH:mm.")]
+    public string EndTime { get; set; } = "22:30";
+    [Range(15, 1440)]
+    public int NormalDayMinutes { get; set; }
+    [Range(15, 10080)]
+    public int WeeklyMinutes { get; set; }
 }
 
 /// <summary>Body of PUT /api/settings/telemetry-consent: the user's answer to the telemetry

@@ -27,8 +27,8 @@
     <PackageReference Include="JunitXml.TestLogger" Version="8.1.0" />
     <!-- CBOR encoding for the passkey test vectors (FakePasskey builds attestation objects and
          COSE keys by hand instead of relying on Fido2NetLib internals). -->
-    <PackageReference Include="System.Formats.Cbor" Version="10.0.15" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
+    <PackageReference Include="System.Formats.Cbor" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <!-- StackExchange.Redis's IDatabase is too large to hand-stub in this codebase's usual style
          (see RedisVersionCounterTests/RedisWorkerShardClaimTests) - NSubstitute is the only

@@ -72,10 +72,118 @@
             </div>
         </div>
 
-        @if (_overview.ScheduleIsTemplateOnly)
+        @if (_overview.ScheduleIsTemplateOnly && _auto?.Enabled != true)
         {
             <div class="sp-notice">@T.TimetableTemplateOnly</div>
         }
+
+        <div class="sp-card auto-schedule" id="auto-schedule">
+            <div class="sp-card-head">
+                <div>
+                    <h2>@T.AutoHeading</h2>
+                    <p class="sp-hint">@T.AutoDesc</p>
+                </div>
+                <div class="sp-actions">
+                    @if (_auto?.Enabled == true)
+                    {
+                        <button type="button" class="btn-secondary" @onclick="PauseAutoAsync" disabled="@_autoBusy">
+                            @(_autoBusy ? T.AutoPausing : T.AutoPause)
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn-primary" @onclick="EnableAutoAsync" disabled="@(_autoBusy || _auto?.CanEnable != true)">
+                            @(_autoBusy ? T.AutoEnabling : T.AutoEnable)
+                        </button>
+                    }
+                </div>
+            </div>
+            @if (_autoMessage is not null)
+            {
+                <div class="sp-msg @(_autoMessageIsError ? "error" : "ok")">@_autoMessage</div>
+            }
+            @if (_auto is not null)
+            {
+                <p class="sp-hint">@T.AutoSettingsNotice</p>
+                <p class="sp-hint">@T.AutoTakeoverNotice</p>
+                <dl class="sp-kv">
+                    <dt>@T.AutoStatusLabel</dt>
+                    <dd>
+                        @(AutoEnabledLabel)
+                        @if (!string.IsNullOrWhiteSpace(_auto.BlockedReason))
+                        {
+                            <span class="sp-tentative"> · @_auto.BlockedReason</span>
+                        }
+                    </dd>
+                    <dt>@T.AutoCoverageLabel</dt>
+                    <dd>@string.Format(T.AutoCoverage, _auto.FutureDaysCovered, _auto.FutureDaysRequired, _auto.ExpectedDailyMinutes, _auto.ExpectedWeeklyMinutes, _auto.StartTime)</dd>
+                    <dt>@T.AutoNextCheckLabel</dt>
+                    <dd>@(_auto.NextCheckAt is DateTime next ? LocalDate.DateAndTime(next) : "—")</dd>
+                    <dt>@T.AutoLastRunLabel</dt>
+                    <dd>
+                        @(_auto.LastRunAt is DateTime last ? LocalDate.DateAndTime(last) : T.AutoNever)
+                        @if (!string.IsNullOrWhiteSpace(_auto.LastMessage))
+                        {
+                            <span> · @_auto.LastMessage</span>
+                        }
+                    </dd>
+                </dl>
+
+                @if (_auto.Changes.Count > 0)
+                {
+                    <div class="auto-changes">
+                        <h3 class="auto-subhead">@T.AutoChangesHeading</h3>
+                        @foreach (var change in _auto.Changes)
+                        {
+                            <div class="auto-change">
+                                <div class="auto-change-head">
+                                    <div>
+                                        <strong>@change.Title</strong>
+                                        <span class="auto-badge">@AutoChangeStatusLabel(change.Status)</span>
+                                        <div class="sp-hint">
+                                            @LocalDate.DateAndTime(change.CreatedAt) · @string.Format(T.AutoChangeSummary, change.ItemCount, change.TotalMinutes)
+                                        </div>
+                                    </div>
+                                    <div class="sp-actions">
+                                        <button type="button" class="btn-secondary" @onclick="() => ToggleAutoChangeAsync(change.Id)">
+                                            @(_autoDetailId == change.Id ? T.AutoChangeHide : T.AutoChangeView)
+                                        </button>
+                                        @if (change.Status == "applied")
+                                        {
+                                            <button type="button" class="btn-secondary" @onclick="() => UndoAutoAsync(change.Id)" disabled="@_autoBusy">
+                                                @(_autoBusy ? T.AutoChangeUndoing : T.AutoChangeUndo)
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                                @if (_autoDetailId == change.Id && _autoDetail is not null)
+                                {
+                                    <div class="auto-detail">
+                                        @if (!string.IsNullOrWhiteSpace(_autoDetail.Summary))
+                                        {
+                                            <div class="sp-hint">@_autoDetail.Summary</div>
+                                        }
+                                        @foreach (var item in _autoDetail.Items.Take(40))
+                                        {
+                                            <div class="auto-detail-item">
+                                                <span class="auto-time">@LocalDate.DayMonthTime(item.Start)–@LocalDate.Time(item.End)</span>
+                                                <span>@item.CourseName</span>
+                                                <span class="auto-detail-topic">@item.Topic</span>
+                                                <span class="auto-time">@item.Minutes @T.MinuteUnit</span>
+                                            </div>
+                                        }
+                                        @if (_autoDetail.Items.Count > 40)
+                                        {
+                                            <div class="sp-hint">@string.Format(T.AutoChangeMore, _autoDetail.Items.Count - 40)</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
 
         <div class="sp-card">
             <div class="sp-card-head">

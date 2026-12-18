@@ -1,0 +1,320 @@
+@*
+  SPDX-FileCopyrightText: 2026 StudyOS contributors
+  SPDX-License-Identifier: AGPL-3.0-only
+
+  U2 mobile chrome: brand/date header, the three-entry frosted dock and the "更多" sheet
+  that keeps every retained secondary entry reachable without putting coaches or subjects
+  on the primary bar. Desktop keeps the restyled sidebar from MainLayout.
+*@
+@using StudyLife.Client.Services
+@inject NavigationManager Nav
+@inject AppStateService State
+@inject IJSRuntime JS
+@inject TimeProvider Clock
+@implements IDisposable
+
+<header class="u2-topbar" aria-label="StudyOS">
+    <a class="u2-brand" href="/" aria-label="StudyOS 今日">StudyOS</a>
+    <button type="button" class="u2-date" title="更多功能" aria-label="@(_dateText + "，打开更多功能")"
+            aria-haspopup="dialog" aria-controls="u2-more-sheet" aria-expanded="@(_moreOpen ? "true" : "false")"
+            @onclick="ToggleMoreAsync">@_dateText</button>
+</header>
+
+<div class="u2-more-backdrop @(_moreOpen ? "is-open" : "")" aria-hidden="@(!_moreOpen)" @onclick="CloseMoreAsync"></div>
+<aside id="u2-more-sheet" class="u2-more-sheet @(_moreOpen ? "is-open" : "")" role="dialog"
+       aria-modal="true" aria-label="更多功能" aria-hidden="@(!_moreOpen)">
+    <div class="u2-more-grip" aria-hidden="true"></div>
+    <header class="u2-more-head">
+        <div>
+            <b>更多</b>
+            <small>保留的计时、计划、教练与设置入口</small>
+        </div>
+        <button type="button" class="u2-more-close" aria-label="关闭更多功能" @onclick="CloseMoreAsync">×</button>
+    </header>
+    <div class="u2-more-scroll">
+        <section class="u2-more-group" aria-label="学习">
+            <h3>学习</h3>
+            <div class="u2-more-grid">
+                <a class="u2-more-link" href="/today" @onclick="CloseMoreAsync">今日任务清单<small>任务</small></a>
+                <a class="u2-more-link" href="/focus" @onclick="CloseMoreAsync">专注计时<small>计时</small></a>
+                <a class="u2-more-link" href="/notes" @onclick="CloseMoreAsync">学习笔记<small>笔记</small></a>
+                <a class="u2-more-link" href="/prepare" @onclick="CloseMoreAsync">资料准备<small>资料</small></a>
+            </div>
+        </section>
+        <section class="u2-more-group" aria-label="计划">
+            <h3>计划</h3>
+            <div class="u2-more-grid">
+                <a class="u2-more-link" href="/studyplan" @onclick="CloseMoreAsync">学习计划<small>目标</small></a>
+                <a class="u2-more-link" href="/weekplan" @onclick="CloseMoreAsync">周计划<small>本周</small></a>
+                <a class="u2-more-link" href="/planner" @onclick="CloseMoreAsync">备考规划<small>规划</small></a>
+                <a class="u2-more-link" href="/calendar" @onclick="CloseMoreAsync">课程管理<small>课表编辑</small></a>
+            </div>
+        </section>
+        <section class="u2-more-group" aria-label="教练">
+            <h3>AI 教练</h3>
+            <div class="u2-more-grid">
+                <a class="u2-more-link" href="/coach" @onclick="CloseMoreAsync">总教练与六科答疑<small>教练</small></a>
+                <a class="u2-more-link" href="/coach/settings" @onclick="CloseMoreAsync">教练设置<small>设置</small></a>
+            </div>
+        </section>
+        <section class="u2-more-group" aria-label="记录与回顾">
+            <h3>记录与回顾</h3>
+            <div class="u2-more-grid">
+                <a class="u2-more-link" href="/records" @onclick="CloseMoreAsync">学习记录与统计<small>记录</small></a>
+                <a class="u2-more-link" href="/report" @onclick="CloseMoreAsync">学习报告<small>报告</small></a>
+                <a class="u2-more-link" href="/wrapped" @onclick="CloseMoreAsync">年度回顾<small>回顾</small></a>
+                <a class="u2-more-link" href="/setup" @onclick="CloseMoreAsync">设置<small>主题 / 设备</small></a>
+            </div>
+        </section>
+        <section class="u2-more-group" aria-label="外观与搜索">
+            <h3>外观与搜索</h3>
+            <button type="button" class="u2-more-action" @onclick="OpenSearchFromMoreAsync">
+                <span>搜索课程、任务与笔记</span><small>Ctrl K</small>
+            </button>
+            <div class="u2-more-theme" role="group" aria-label="日夜主题">
+                <button type="button" class="@(_theme == "light" ? "is-active" : "")" @onclick='() => SetThemeAsync("light")'>日间 · 纸白朱砂</button>
+                <button type="button" class="@(_theme == "dark" ? "is-active" : "")" @onclick='() => SetThemeAsync("dark")'>夜航 · 暖黑淡金</button>
+            </div>
+            @if (LanguageFromSystem)
+            {
+                <p class="u2-more-note">界面语言由系统设置决定。</p>
+            }
+            else
+            {
+                <label class="u2-more-select-row">
+                    <span>界面语言</span>
+                    <select aria-label="界面语言" @onchange="OnLanguageChangedAsync">
+                        @foreach (var language in UiLanguage.All)
+                        {
+                            <option value="@language.Code" selected="@(language.Code == CurrentLanguageCode)">@language.Name</option>
+                        }
+                    </select>
+                </label>
+            }
+        </section>
+        @if (ShowDeviceLinks || ShowAgentChat || !string.IsNullOrEmpty(ReminderSettingsRoute))
+        {
+            <section class="u2-more-group" aria-label="连接与设备">
+                <h3>连接与设备</h3>
+                <div class="u2-more-grid">
+                    @if (!string.IsNullOrEmpty(ReminderSettingsRoute))
+                    {
+                        <a class="u2-more-link" href="@ReminderSettingsRoute" @onclick="CloseMoreAsync">
+                            提醒与铃声设置<small>提醒</small>
+                        </a>
+                    }
+                    @if (ShowDeviceLinks)
+                    {
+                        <button type="button" class="u2-more-action" @onclick="() => OpenDialogFromMoreAsync(OnOpenDeviceManager)">
+                            <span>通知与推送设备</span><small>设备</small>
+                        </button>
+                        <button type="button" class="u2-more-action" @onclick="() => OpenDialogFromMoreAsync(OnOpenPasskeyManager)">
+                            <span>通行密钥</span><small>安全</small>
+                        </button>
+                    }
+                    @if (ShowAgentChat)
+                    {
+                        <button type="button" class="u2-more-action" @onclick="() => OpenDialogFromMoreAsync(OnOpenAgentChat)">
+                            <span>AI 助手对话</span><small>对话</small>
+                        </button>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</aside>
+
+<nav class="u2-dock @(_tab < 0 ? "is-none" : "")" style="--u2-tab:@(_tab < 0 ? 0 : _tab);" aria-label="主导航">
+    <span class="u2-dock-plate" aria-hidden="true"></span>
+    <button type="button" class="u2-dock-btn" data-tab="0" aria-current="@Aria(0)" @onclick="() => GoAsync(0)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.82" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 10.7 10.5 4Q12 2.7 13.5 4L21 10.7V19Q21 21 19 21H14.6V14.8H9.4V21H5Q3 21 3 19Z" />
+        </svg>
+        <span>今日</span>
+    </button>
+    <button type="button" class="u2-dock-btn" data-tab="1" aria-current="@Aria(1)" @onclick="() => GoAsync(1)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.82" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 7Q3 4.5 5.5 4.5H18.5Q21 4.5 21 7V18Q21 21 18 21H6Q3 21 3 18ZM3.5 9H20.5M7.5 2.7V6M16.5 2.7V6M7.5 13H8M12 13H12.5M16.5 13H17M7.5 16.7H8M12 16.7H12.5" />
+        </svg>
+        <span>课表</span>
+    </button>
+    <button type="button" class="u2-dock-btn" data-tab="2" aria-current="@Aria(2)" @onclick="() => GoAsync(2)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 19V12M12 19V4M19 19V8" />
+        </svg>
+        <span>记录</span>
+    </button>
+</nav>
+
+@code {
+    /// <summary>U6 final entry: the third dock tab is the unified records page. The old
+    /// /auswertung page remains available for the desktop sidebar and legacy deep links.</summary>
+    public const string RecordRoute = "/records";
+
+    [Parameter] public EventCallback OnOpenSearch { get; set; }
+    [Parameter] public EventCallback OnOpenDeviceManager { get; set; }
+    [Parameter] public EventCallback OnOpenPasskeyManager { get; set; }
+    [Parameter] public EventCallback OnOpenAgentChat { get; set; }
+    [Parameter] public bool ShowDeviceLinks { get; set; } = true;
+    [Parameter] public bool ShowAgentChat { get; set; }
+    /// <summary>Group 4's independent reminder settings route (e.g. "/reminders"). Left empty
+    /// in the U2-only branch so no dead link is shown; group 6 sets it when merging U4.</summary>
+    [Parameter] public string? ReminderSettingsRoute { get; set; }
+    [Parameter] public string CurrentLanguageCode { get; set; } = "en";
+    [Parameter] public bool LanguageFromSystem { get; set; }
+    [Parameter] public EventCallback<string> OnLanguageChanged { get; set; }
+
+    private bool _moreOpen;
+    private int _tab;
+    private string _dateText = "";
+    private string _theme = "";
+    private System.Threading.Timer? _dateTimer;
+    private DotNetObjectReference<U2Chrome>? _self;
+
+    private string? Aria(int index) => index == _tab ? "page" : null;
+
+    protected override void OnInitialized()
+    {
+        _tab = TabFor(Relative(Nav.Uri));
+        _dateText = FormatDate(Clock.GetLocalNow().DateTime);
+        _dateTimer = new System.Threading.Timer(_ =>
+        {
+            _ = InvokeAsync(() =>
+            {
+                _dateText = FormatDate(Clock.GetLocalNow().DateTime);
+                StateHasChanged();
+            });
+        }, null, 60000, 60000);
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        try
+        {
+            await JS.InvokeVoidAsync("u2InitChrome", _self);
+            _theme = await JS.InvokeAsync<string?>("u2CurrentTheme") ?? "";
+            if (_theme is "light" or "dark") StateHasChanged();
+        }
+        catch { /* non-fatal shell enhancement */ }
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        _ = HandleLocationChangedAsync(e.Location);
+    }
+
+    private async Task HandleLocationChangedAsync(string location)
+    {
+        var old = _tab;
+        _tab = TabFor(Relative(location));
+        if (_moreOpen)
+        {
+            _moreOpen = false;
+            try { await InvokeAsync(async () => await JS.InvokeVoidAsync("u2SetMoreOpen", false)); } catch { }
+        }
+        await InvokeAsync(StateHasChanged);
+        try { await JS.InvokeVoidAsync("u2RunRouteTransition", old, _tab); } catch { }
+    }
+
+    private async Task GoAsync(int tab)
+    {
+        if (_moreOpen) await CloseMoreAsync();
+        if (_tab == tab) return;
+        if (_tab == 0 && tab == 1)
+        {
+            // Already armed on pointerdown by u2-ui.js; fire-and-forget also covers keyboard
+            // activation without adding a JS round trip before the route starts.
+            try { _ = JS.InvokeVoidAsync("u2CaptureHomeCountdown"); } catch { }
+        }
+        Nav.NavigateTo(tab switch { 0 => "/", 1 => "/timetable", _ => RecordRoute });
+        await Task.CompletedTask;
+    }
+
+    private async Task ToggleMoreAsync()
+    {
+        _moreOpen = !_moreOpen;
+        try { await JS.InvokeVoidAsync("u2SetMoreOpen", _moreOpen); } catch { }
+        StateHasChanged();
+    }
+
+    private async Task CloseMoreAsync()
+    {
+        if (!_moreOpen) return;
+        _moreOpen = false;
+        try { await JS.InvokeVoidAsync("u2SetMoreOpen", false); } catch { }
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public async Task OnMoreEscape() => await CloseMoreAsync();
+
+    private async Task OpenSearchFromMoreAsync()
+    {
+        await CloseMoreAsync();
+        if (OnOpenSearch.HasDelegate) await OnOpenSearch.InvokeAsync();
+    }
+
+    private async Task OpenDialogFromMoreAsync(EventCallback callback)
+    {
+        await CloseMoreAsync();
+        if (callback.HasDelegate) await callback.InvokeAsync();
+    }
+
+    private async Task OnLanguageChangedAsync(ChangeEventArgs args)
+    {
+        var code = args.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(code) || !OnLanguageChanged.HasDelegate) return;
+        await CloseMoreAsync();
+        await OnLanguageChanged.InvokeAsync(code);
+    }
+
+    private async Task SetThemeAsync(string theme)
+    {
+        try
+        {
+            var settings = await State.GetSettingsAsync();
+            settings.Theme = theme;
+            await State.SaveSettingsAsync(settings);
+            await JS.InvokeVoidAsync("applyTheme", theme);
+            _theme = theme;
+            StateHasChanged();
+        }
+        catch { /* the existing Setup theme card still works if the quick switch fails */ }
+    }
+
+    private static string Relative(string location)
+    {
+        var s = location;
+        if (s.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+            || s.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            s = new Uri(s).AbsolutePath;
+        }
+        return s.TrimStart('/');
+    }
+
+    internal static int TabFor(string relative)
+    {
+        var path = relative.Split('?', '#')[0].Trim('/');
+        if (path.Length == 0 || path == "today") return 0;
+        if (path == "timetable") return 1;
+        if (path == "auswertung" || path == "records" || path.StartsWith("records/", StringComparison.Ordinal)) return 2;
+        return -1;
+    }
+
+    internal static string FormatDate(DateTime date)
+    {
+        string[] weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+        return $"{date.Month}.{date.Day} {weekdays[(int)date.DayOfWeek]}";
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        _dateTimer?.Dispose();
+        _self?.Dispose();
+    }
+}

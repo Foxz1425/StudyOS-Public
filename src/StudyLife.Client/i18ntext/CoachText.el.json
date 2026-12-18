@@ -43,6 +43,7 @@
   "ProposalDiscard": "Discard",
   "ProposalApplied": "Added to the calendar.",
   "ProposalRolledBack": "Removed from the calendar.",
+  "ProposalDiscarded": "This proposal was discarded and will not be applied.",
   "ProposalKept": "Kept because it already holds real study data:",
   "ProposalInvalid": "Not applicable",
   "ProposalConflicts": "Conflicts",
@@ -110,5 +111,6 @@
   "ProposalReason": "Reason",
   "ProposalBeforeAfter": "Before → after",
   "ProposalDayLoadHeading": "Daily study total after this change",
-  "ProposalDayLoad": "{0}（{1}）：planned {2} + this change {3} = {4}/{5} min, {6} min left"
+  "ProposalDayLoad": "{0}（{1}）：planned {2} + this change {3} = {4}/{5} min, {6} min left",
+  "ProposalSuperseded": "This schedule draft was superseded by the automatic rolling schedule and will not be written; its history remains visible."
 }

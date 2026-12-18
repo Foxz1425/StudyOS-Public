@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>StudyOS UI Final · U1 课堂组件验证台</title>
+    <link rel="stylesheet" href="../../src/StudyLife.Client/wwwroot/css/studyos-final.css" />
+    <style>
+        html, body { margin: 0; min-height: 100%; background: #d8d5cc; }
+        .harness-under {
+            min-height: 100vh; display: grid; place-items: center;
+            color: #6d685f; font: 16px/1.6 system-ui, sans-serif; text-align: center;
+        }
+        .lab {
+            position: fixed; z-index: 200; right: 18px; top: 18px; width: 280px;
+            padding: 14px; border-radius: 16px; background: #fffdf8; color: #292922;
+            box-shadow: 0 8px 30px #0002; font: 13px/1.5 system-ui, sans-serif;
+        }
+        .lab[hidden] { display: none; }
+        .lab h1 { margin: 0 0 8px; font-size: 14px; }
+        .lab label { display: block; margin-top: 8px; }
+        .lab select, .lab button {
+            width: 100%; min-height: 30px; margin-top: 4px; border-radius: 8px;
+            border: 1px solid #d9d3c7; background: #f7f4ed; color: inherit; font: inherit;
+        }
+        .lab .row { display: flex; gap: 6px; }
+        .lab .row button { flex: 1; }
+        .lab small { display: block; margin-top: 10px; color: #746e62; }
+        @media (max-width: 720px) {
+            .lab { right: 8px; left: 8px; top: 8px; width: auto; max-height: 30vh; overflow: auto; }
+        }
+    </style>
+</head>
+<body>
+    <main class="harness-under" aria-hidden="true">课表页面由第二组接入 · 此层仅为验证岛与倒计时</main>
+
+    <!-- Mirrors ClassroomExperience.razor. Test-only rig lives outside the Blazor client. -->
+    <div class="sf-experience" data-sf-view="today" data-sf-expanded="false" id="sf">
+        <div class="sf-backdrop" data-sf="backdrop" aria-hidden="true"></div>
+        <div class="sf-frame">
+            <div class="sf-stage" data-sf="stage">
+                <div class="sf-home" data-sf="home">
+                    <span class="sf-brand" data-sf="brand"><b>StudyOS</b><span data-sf="date"></span></span>
+                    <canvas class="sf-strings" data-sf="strings" aria-hidden="true"></canvas>
+                    <div class="sf-header">
+                        <div class="sf-heading" data-sf="heading" aria-hidden="true">
+                            <h1 class="sf-topic" data-sf="topic"></h1>
+                            <span class="sf-side" data-sf="sideBox">
+                                <span class="sf-side__tag" data-sf="sideTag" hidden></span>
+                                <span class="sf-side__text" data-sf="side"></span>
+                            </span>
+                        </div>
+                        <div class="sf-notice" data-sf="notice" aria-hidden="true">
+                            <h1 data-sf="call"></h1><span data-sf="note"></span>
+                        </div>
+                        <div class="sf-rule" data-sf="rule" aria-hidden="true"></div>
+                        <span class="sf-why" data-sf="why" aria-hidden="true"></span>
+                        <span class="sf-following" data-sf="following" aria-hidden="true"></span>
+                        <div class="sf-limits" data-sf="limits" aria-hidden="true">
+                            <span data-sf="limitStart"></span><span data-sf="limitEnd"></span>
+                        </div>
+                    </div>
+                    <button type="button" class="sf-task" data-sf="task">
+                        <span class="sf-task__words">
+                            <span class="sf-task__cap">
+                                <span class="sf-task__icon" data-sf="taskIcon" aria-hidden="true"></span>
+                                <span data-sf="taskCap"></span>
+                            </span>
+                            <b class="sf-task__action" data-sf="taskAction"></b>
+                            <small class="sf-task__detail" data-sf="taskDetail"></small>
+                        </span>
+                        <span class="sf-task__go" data-sf="go" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="sf-foot" data-sf="foot">
+                        <span class="sf-foot__icon" data-sf="footIcon" aria-hidden="true"></span>
+                        <span data-sf="footText"></span>
+                        <span class="sf-foot__next" data-sf="footChevron" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <div class="sf-island" data-sf="island" role="group" aria-label="课堂灵动岛">
+                    <button type="button" class="sf-island__toggle" data-sf="toggle"
+                            aria-label="课堂状态，查看课表" aria-expanded="false">
+                        <svg class="sf-island__stamp" data-sf="stamp" viewBox="0 0 24 24"
+                             stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"></svg>
+                        <span class="sf-island__brief" data-sf="brief"></span>
+                        <span class="sf-island__small" data-sf="smallName">
+                            <b data-sf="smallNameFirst"></b><span data-sf="smallNameSuffix"></span>
+                        </span>
+                        <span class="sf-island__name" data-sf="name"></span>
+                        <span class="sf-island__chev" data-sf="chev" aria-hidden="true"></span>
+                    </button>
+                    <div class="sf-island__inside" data-sf="inside">
+                        <b data-sf="lead"></b>
+                        <p data-sf="hint"></p>
+                        <div class="sf-island__row">
+                            <span data-sf="end"></span>
+                            <button type="button" class="sf-island__steps" data-sf="steps" tabindex="-1">
+                                <span data-sf="stepsLabel"></span>
+                                <span class="sf-island__steps-arrow" data-sf="stepsArrow" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sf-countdown" data-sf="time" data-layout="ms" role="timer" aria-label="倒计时">
+                    <i class="sf-time__hour" aria-hidden="true"></i>
+                    <i class="sf-time__hour" aria-hidden="true"></i>
+                    <i class="sf-time__hour sf-time__colon" aria-hidden="true"></i>
+                    <i aria-hidden="true"></i>
+                    <i aria-hidden="true"></i>
+                    <i class="sf-time__colon" aria-hidden="true"></i>
+                    <i aria-hidden="true"></i>
+                    <i aria-hidden="true"></i>
+                </div>
+                <p class="sf-sr-only" data-sf="stringsDesc" aria-live="off"></p>
+                <div class="sf-sr-only" role="status" aria-live="polite" aria-atomic="true" data-sf="live"></div>
+            </div>
+        </div>
+    </div>
+
+    <aside class="lab" id="lab" hidden>
+        <h1>U1 验证台（非产品 UI）</h1>
+        <label>状态夹具
+            <select id="scenario"></select>
+        </label>
+        <div class="row">
+            <button type="button" id="today">今日</button>
+            <button type="button" id="timetable">课表视图</button>
+            <button type="button" id="expand">展开岛</button>
+        </div>
+        <div class="row">
+            <button type="button" id="play">播放换课序列</button>
+            <button type="button" id="reset">重载夹具</button>
+        </div>
+        <label>主题（跟随 data-theme）
+            <select id="theme">
+                <option value="system">跟随系统</option>
+                <option value="light">日间纸白</option>
+                <option value="dark">夜航</option>
+            </select>
+        </label>
+        <label>性能
+            <select id="quality">
+                <option value="high">正常</option>
+                <option value="low">降级：144 段 / DPR 1</option>
+            </select>
+        </label>
+        <label><input type="checkbox" id="solid" /> 减少透明度（实色）</label>
+        <small>状态数据为交接文档官方 10:20–11:05 时间线，由 C# 真实构造器生成；不写入任何学习记录。</small>
+    </aside>
+
+    <script type="module" src="./harness.js"></script>
+</body>
+</html>

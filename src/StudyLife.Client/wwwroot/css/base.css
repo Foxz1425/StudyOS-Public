@@ -407,22 +407,6 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
     font: inherit;
 }
 
-/* Boot screen (index.html, shown until Blazor renders the first page). Fixed colours on
-   purpose: the theme variables are only applied by the app once it runs. Kept here instead of
-   style attributes in index.html so the static shell carries no inline styles (CSP). */
-.boot-screen {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'DM Sans', sans-serif;
-    background: #161918;
-    color: #eceee8;
-}
-.boot-screen-inner { text-align: center; }
-.boot-screen-mark { font-size: 2rem; margin-bottom: 1rem; color: #b6ceb8; }
-.boot-screen-text { font-size: 0.875rem; color: #9ba69e; letter-spacing: 0.05em; }
-
 /* === App Shell === */
 .app-shell {
     display: flex;
@@ -797,4 +781,3 @@ dialog.sl-modal:has(> .gs-box) { margin-top: 12vh; }
        reserves the full lane. */
     padding-right: var(--fab-lane);
 }
-

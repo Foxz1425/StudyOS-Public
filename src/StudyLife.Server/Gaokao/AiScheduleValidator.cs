@@ -4,6 +4,7 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using StudyLife.Server.Data;
+using StudyLife.Server.Gaokao.CoreOnly.Feedback;
 using StudyLife.Server.Services;
 using StudyLife.Shared;
 
@@ -25,12 +26,13 @@ public sealed record ScheduleValidationResult(
 /// that was completed, started, timed, really studied, hand-made by the user or part of a fixed
 /// series is never modified, and the check runs again inside the apply transaction.
 ///
-/// Constraints come from <see cref="EffectivePlanPolicy"/> (the embedded demo plan): the document's
-/// start anchor, a hard latest-end ceiling, 240/120/60/0 minute day modes and an optional rest day.
-/// Topics are aligned against the plan's rolling December table; past that horizon the plan has no
-/// topic authority, so the validator says so instead of quietly reusing the V4 W01–W12 chapter order.
+/// Constraints come from <see cref="EffectivePlanPolicy"/>: fixed seven-period day 10:00–18:00,
+/// 50-minute periods, 350/150/50/0 minute day modes and no fixed weekday rest. New product paths
+/// opt in to strict whole-period slots; topics are aligned against the plan's rolling topic table;
+/// past that horizon the plan has no topic authority, so the validator says so instead of quietly
+/// reusing the V4 W01–W12 chapter order.
 ///
-/// V5.3.1: the effective policy has no fixed Sunday rest, so all seven days are schedulable; an
+/// V5.3.1: the student cancelled the fixed Sunday rest, so all seven days are schedulable; an
 /// overdue task that was never started can be deferred instead of being stuck, and a task that
 /// already sits on the same day can no longer be added a second time (the "duplicate English task"
 /// -> budget conflict loop).
@@ -69,7 +71,7 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
     public async Task<ScheduleValidationResult> ValidateAsync(
         int userId, int planProfileId, IReadOnlyList<ScheduleProposalItemDto> items)
     {
-        var policy = EffectivePlanPolicy.Current;
+        var policy = await EffectivePlanPolicy.LoadForUserAsync(db, userId);
         var settings = await db.Settings.AsNoTracking().FirstOrDefaultAsync()
                        ?? new UserSettingsEntity();
         var profile = await db.PlanProfiles.AsNoTracking()
@@ -94,7 +96,9 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
 
         var today = DateTime.Today;
         var now = DateTime.Now;
-        var from = today.AddDays(-1);
+        // Load the complete current natural week. Starting at today-1 lost Monday/Tuesday when the
+        // student scheduled on Wednesday or later, which made the weekly 1440-minute check wrong.
+        var from = StartOfIsoWeek(today);
         var to = today.AddDays(60);
         var existing = await db.Sessions.AsNoTracking()
             .Where(s => s.AuthUserId == userId && s.StartTime >= from && s.StartTime < to)
@@ -190,10 +194,6 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
             }
         }
 
-        // Sessions that are being replaced or moved away no longer occupy their old slot.
-        var adjustedAway = targets.Keys.ToHashSet();
-        var existingSlots = existing.Where(s => !adjustedAway.Contains(s.Id)).ToList();
-
         // ── pass 2: validate every item against the real calendar ──
         foreach (var item in items)
         {
@@ -266,14 +266,29 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
                 item.Valid = false;
                 continue;
             }
-            if (item.End.TimeOfDay > dayEnd.ToTimeSpan())
+            if (item.End.Date != item.Start.Date || item.End.TimeOfDay > dayEnd.ToTimeSpan())
             {
-                item.Errors.Add($"时间必须在学习窗口 {startLabel}–{endLabel} 内（{endLabel} 后不排强制学习）。");
+                item.Errors.Add($"时间必须在学习窗口 {startLabel}–{endLabel} 内（{endLabel} 后不排学习）。");
                 item.Valid = false;
                 continue;
             }
+            if (item.StrictSlotPolicy)
+            {
+                var strictSlot = policy.Periods.Any(p =>
+                    item.Start.Date + p.StartsAt.ToTimeSpan() == item.Start
+                    && item.Start + TimeSpan.FromMinutes(EffectivePlanPolicy.PeriodMinutes) == item.End);
+                if (!strictSlot || minutes != EffectivePlanPolicy.PeriodMinutes)
+                {
+                    item.Errors.Add(
+                        $"固定七节作息要求每节课恰好 {EffectivePlanPolicy.PeriodMinutes} 分钟，并完整落在 " +
+                        "10:00–10:50、11:00–11:50、12:10–13:00、14:00–14:50、15:00–15:50、16:10–17:00、17:10–18:00 之一；" +
+                        "不得占用课间、大课间或午休，也不得生成碎片课程。");
+                    item.Valid = false;
+                    continue;
+                }
+            }
             if (item.Start.TimeOfDay < dayStart.ToTimeSpan())
-                item.Warnings.Add($"早于计划的起始时间 {startLabel}（由当前计划文档定义）；如果当天确实能更早开始可以保留。");
+                item.Warnings.Add($"早于固定作息的上课时间 {startLabel}；固定七节作息正常课节不从 {startLabel} 前开始。");
             if (item.Start.Date == today && item.Start <= now)
             {
                 item.Errors.Add("今天的任务开始时间必须晚于现在。");
@@ -320,7 +335,17 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
             // The same task already sitting on that day must not be added a second time: that is
             // what produced "two English tasks" and then a budget conflict. Moving or replacing the
             // existing task is the correct action, so the message says so.
-            var duplicate = existingSlots.FirstOrDefault(e =>
+            // For a replace/defer, ignore only its own old slot while checking its new slot. Other
+            // targets stay on the calendar until their own adjustment is actually accepted; an
+            // invalid adjustment must not silently free a slot for another item.
+            var ownTargetId = item.Action is "replace" or "defer" && item.TargetSessionId is int ownId
+                ? ownId
+                : (int?)null;
+            var calendarSlots = ownTargetId is int excludedId
+                ? existing.Where(e => e.Id != excludedId).ToList()
+                : existing;
+
+            var duplicate = calendarSlots.FirstOrDefault(e =>
                 e.StartTime.Date == item.Start.Date
                 && (e.CourseId == item.CourseId || string.Equals(e.CourseName, item.CourseName, StringComparison.Ordinal))
                 && SameTopic(e.Topic, item.Topic));
@@ -332,9 +357,9 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
                 continue;
             }
 
-            if (existingSlots.Any(e => Overlaps(e.StartTime, e.EndTime, item.Start, item.End)))
+            if (calendarSlots.Any(e => Overlaps(e.StartTime, e.EndTime, item.Start, item.End)))
             {
-                var clash = existingSlots.First(e => Overlaps(e.StartTime, e.EndTime, item.Start, item.End));
+                var clash = calendarSlots.First(e => Overlaps(e.StartTime, e.EndTime, item.Start, item.End));
                 item.Errors.Add($"与已有任务「{clash.CourseName} {clash.StartTime:MM-dd HH:mm}」时间冲突。");
                 item.Valid = false;
                 continue;
@@ -345,8 +370,9 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
                 item.Valid = false;
                 continue;
             }
-            if (item.Action != "defer" && valid.Any(v => v.CourseId == item.CourseId && v.Start.Date == item.Start.Date
-                                                         && string.Equals(v.Topic, item.Topic, StringComparison.Ordinal)))
+            if (valid.Any(v => v.CourseId == item.CourseId && v.Start.Date == item.Start.Date
+                               && SameTopic(v.Topic, item.Topic)
+                               && !IsContinuityPair(v, item)))
             {
                 item.Errors.Add("同一天重复安排了同一学科的同一内容。");
                 item.Valid = false;
@@ -359,23 +385,72 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
             valid.Add(item);
         }
 
-        // ── pass 3: capacity after the adjustments ──
-        foreach (var group in valid.GroupBy(v => v.Start.Date))
+        // ── pass 3: capacity after only the accepted adjustments ──
+        // Important: an item rejected above must keep its old target on the calendar. The V5.3.1
+        // code removed all resolved targets up front, so an invalid replace/defer could make a
+        // later item look legal even though Apply would skip the invalid one and leave the old task.
+        HashSet<int> AcceptedAdjustedIds() => valid
+            .Where(v => v.Action is "replace" or "defer" && v.TargetSessionId is int)
+            .Select(v => v.TargetSessionId!.Value)
+            .ToHashSet();
+        var remainingExisting = existing.Where(e => !AcceptedAdjustedIds().Contains(e.Id)).ToList();
+
+        // The fixed day has seven ordered periods. For strict proposals, reject a third
+        // consecutive period of the same subject; adjacent periods still have a real break.
+        foreach (var strictDay in valid.Where(v => v.StrictSlotPolicy).GroupBy(v => v.Start.Date).ToList())
+        {
+            var dayItems = strictDay.ToList();
+            var slotSubjects = new string?[policy.Periods.Count];
+            for (var p = 0; p < policy.Periods.Count; p++)
+            {
+                var start = strictDay.Key + policy.Periods[p].StartsAt.ToTimeSpan();
+                var end = strictDay.Key + policy.Periods[p].EndsAt.ToTimeSpan();
+                var proposed = dayItems.FirstOrDefault(i => i.Start == start);
+                var existingMatch = remainingExisting.FirstOrDefault(x => x.StartTime == start && x.EndTime == end);
+                slotSubjects[p] = proposed is not null
+                    ? (string.IsNullOrWhiteSpace(proposed.SubjectId)
+                        ? policy.SubjectIdForCourseName(proposed.CourseName) ?? ""
+                        : proposed.SubjectId)
+                    : existingMatch is not null
+                        ? policy.SubjectIdForCourseName(existingMatch.CourseName) ?? ""
+                        : "";
+            }
+            var run = 0;
+            var previous = "";
+            for (var p = 0; p < slotSubjects.Length; p++)
+            {
+                var subject = slotSubjects[p] ?? "";
+                if (subject.Length > 0 && subject == previous) run++;
+                else { previous = subject; run = subject.Length > 0 ? 1 : 0; }
+                if (run <= 2) continue;
+                var offending = dayItems.FirstOrDefault(i => i.Start == strictDay.Key + policy.Periods[p].StartsAt.ToTimeSpan());
+                if (offending is not null)
+                {
+                    offending.Errors.Add("同一学科最多连续两节，不能连续安排三节或更多。");
+                    offending.Valid = false;
+                }
+            }
+            valid.RemoveAll(v => !v.Valid);
+        }
+
+        foreach (var group in valid.GroupBy(v => v.Start.Date).ToList())
         {
             var mode = modeByDate.GetValueOrDefault(group.Key);
             var budget = policy.BudgetForDate(group.Key, mode);
-            var existingMinutes = existingSlots.Where(e => e.StartTime.Date == group.Key)
+            var existingMinutes = remainingExisting.Where(e => e.StartTime.Date == group.Key)
                 .Sum(e => (e.EndTime - e.StartTime).TotalMinutes);
             var total = (int)existingMinutes + group.Sum(v => v.Minutes);
             if (total > budget)
             {
                 var modeLabel = string.IsNullOrWhiteSpace(mode) ? "正常日" : mode;
+                var budgetLabel = $"固定七节作息的{modeLabel}预算";
                 foreach (var item in group)
                 {
-                    item.Errors.Add($"当天学习总量 {total} 分钟超过上限 {budget} 分钟（V5 {modeLabel}预算）。");
+                    item.Errors.Add($"当天学习总量 {total} 分钟超过上限 {budget} 分钟（{budgetLabel}）。");
                     item.Valid = false;
                 }
-                conflicts.Add($"{group.Key:MM-dd}：当天学习总量 {total} 分钟超过 {budget} 分钟上限（V5 {modeLabel}预算）。");
+                conflicts.Add($"{group.Key:MM-dd}：当天学习总量 {total} 分钟超过 {budget} 分钟上限（{budgetLabel}）。");
+                valid.RemoveAll(item => group.Contains(item));
             }
             else if (budget > 0 && total > budget * 0.85)
             {
@@ -390,11 +465,15 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
         // 125-140-minute-day proposal read as "the complete 24-hour week".
         var weeklyBudget = policy.WeeklyMinutes;
         var weeklyBudgets = new List<ScheduleWeekBudgetDto>();
-        foreach (var week in valid.Where(v => v.Valid).GroupBy(v => StartOfIsoWeek(v.Start.Date)))
+        remainingExisting = existing.Where(e => !AcceptedAdjustedIds().Contains(e.Id)).ToList();
+        foreach (var week in valid.Where(v => v.Valid).GroupBy(v => StartOfIsoWeek(v.Start.Date)).ToList())
         {
             var weekEnd = week.Key.AddDays(7);
-            var existingMinutes = (int)existingSlots
-                .Where(e => e.StartTime.Date >= week.Key && e.StartTime.Date < weekEnd)
+            // History before today is immutable and must not consume capacity of the remaining
+            // current week. Future full weeks still contain all seven days and total 2450.
+            var capacityFrom = week.Key < today.Date ? today.Date : week.Key;
+            var existingMinutes = (int)remainingExisting
+                .Where(e => e.StartTime.Date >= capacityFrom && e.StartTime.Date < weekEnd)
                 .Sum(e => (e.EndTime - e.StartTime).TotalMinutes);
             var total = existingMinutes + week.Sum(v => v.Minutes);
             var coveredDays = week.Select(v => v.Start.Date).Distinct().Count();
@@ -417,12 +496,14 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
 
             if (over > 0)
             {
+                var weeklyError = $"这一周合计 {total} 分钟，超过固定七节作息的每周容量 {weeklyBudget} 分钟（每日 {policy.NormalDayMinutes} 分钟 × 7 天）。";
                 foreach (var item in week)
                 {
-                    item.Errors.Add($"这一周合计 {total} 分钟，超过当前 V5 启动模式 {weeklyBudget} 分钟；升档（30/36/42 小时）需要你明确确认，系统不会自动升档。");
+                    item.Errors.Add(weeklyError);
                     item.Valid = false;
                 }
                 conflicts.Add($"{week.Key:MM-dd} 起这一周合计 {total} 分钟，超过 {weeklyBudget} 分钟预算。");
+                valid.RemoveAll(item => week.Contains(item));
             }
             else if (coveredDays >= 3)
             {
@@ -434,13 +515,14 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
 
         // One explicit line about what each covered day really plans against the V5 budget, so a
         // proposal cannot claim "the whole week is done" without showing the numbers.
+        remainingExisting = existing.Where(e => !AcceptedAdjustedIds().Contains(e.Id)).ToList();
         var dayLoads = valid
             .GroupBy(v => v.Start.Date)
             .OrderBy(g => g.Key)
             .Select(g =>
             {
                 var budget = policy.BudgetForDate(g.Key, modeByDate.GetValueOrDefault(g.Key));
-                var existingMinutes = (int)existingSlots.Where(e => e.StartTime.Date == g.Key)
+                var existingMinutes = (int)remainingExisting.Where(e => e.StartTime.Date == g.Key)
                     .Sum(e => (e.EndTime - e.StartTime).TotalMinutes);
                 var planned = g.Sum(v => v.Minutes);
                 var total = existingMinutes + planned;
@@ -480,6 +562,12 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
         _ => "周日",
     };
 
+    private static bool IsContinuityPair(ScheduleProposalItemDto left, ScheduleProposalItemDto right) =>
+        !string.IsNullOrWhiteSpace(left.ContinuityGroup)
+        && string.Equals(left.ContinuityGroup, right.ContinuityGroup, StringComparison.Ordinal)
+        && left.PartIndex is int a && right.PartIndex is int b && a != b
+        && left.PartCount is > 1 && left.PartCount == right.PartCount;
+
     private sealed record TargetInfo(
         int SessionId, string TaskKey, string CourseName, int CourseId, string CourseColor,
         string SubjectId, string Title, string TaskType, string Instructions, string Acceptance,
@@ -502,9 +590,12 @@ public sealed class AiScheduleValidator(StudyLifeDb db, IStudyResourceService re
         }
         if (session is null) return null;
         var minutes = (int)(session.EndTime - session.StartTime).TotalMinutes;
-        var hasRecord = task is not null
-                        && (task.ActualMinutes is not null || task.CompletedAt is not null
-                            || task.CorrectCount is not null || task.RawScore is not null);
+        // D7: a saved D5 feedback record for the original lesson is real study evidence and
+        // protects the task exactly like the legacy fields did.
+        var hasNewFeedback = await db.CoreOnlyFeedbackRecords.AsNoTracking()
+            .AnyAsync(r => r.AuthUserId == userId
+                           && r.LessonId == "s:" + session.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        var hasRecord = hasNewFeedback || LegacyFeedbackEvidence.HasLegacyRecord(task, session);
         var started = task is not null
                       && (task.RunStartedAt is not null || task.AccumulatedSeconds > 0);
         return new TargetInfo(

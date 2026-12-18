@@ -120,6 +120,16 @@ copyright = [
 text = "OFL-1.1"
 
 [[component]]
+name = "Inter and Noto CJK subsets (UI Final web fonts, src/StudyLife.Client/wwwroot/fonts/studyos-final)"
+license = "OFL-1.1"
+url = "https://github.com/rsms/inter and https://github.com/notofonts/noto-cjk"
+copyright = [
+  "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+  "Copyright The Noto Project Authors (https://github.com/notofonts/noto-cjk)",
+]
+text = "OFL-1.1"
+
+[[component]]
 name = "PushRelay.Client (push relay client library, git submodule external/push-relay, compiled into the server)"
 license = "Apache-2.0"
 url = "https://github.com/lukislp/push-relay/tree/main/clients/dotnet"

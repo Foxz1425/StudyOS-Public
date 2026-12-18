@@ -1,0 +1,344 @@
+@*
+  SPDX-FileCopyrightText: 2026 StudyOS contributors
+  SPDX-License-Identifier: AGPL-3.0-only
+*@
+@page "/records"
+@using StudyLife.Client.Models
+@using StudyLife.Client.Services
+@using StudyLife.Client.Components.Records
+
+<PageTitle>记录 · StudyOS</PageTitle>
+
+<div class="u3-records">
+    <header class="u3-head">
+        <div class="u3-brandline">
+            <span class="u3-brand">StudyOS</span>
+            <span class="u3-date">@TodayLabel</span>
+        </div>
+        <h1>记录</h1>
+        <p class="u3-lede">只统计你确认登记的时长。没有登记，就保持未知。</p>
+    </header>
+
+    @if (!_loaded)
+    {
+        <div class="u3-loading" role="status">
+            <div class="u3-skeleton u3-skeleton-hero"></div>
+            <div class="u3-skeleton"></div>
+            <div class="u3-skeleton"></div>
+        </div>
+    }
+    else if (_loadError is not null && _weekStats is null && _dayHistory is null && _monthHistory is null)
+    {
+        <div class="u3-card u3-error-card" role="alert">
+            <p>@_loadError</p>
+            <button type="button" class="u3-btn is-primary" @onclick="LoadAllAsync">重新读取</button>
+        </div>
+    }
+    else
+    {
+        @if (_loadError is not null)
+        {
+            <p class="u3-notice is-error" role="status">@_loadError <button type="button" class="u3-linkbtn" @onclick="LoadAllAsync">重试</button></p>
+        }
+
+        <section class="u3-hero @(_weekLoading ? "is-loading" : "")" aria-label="@WeekEyebrow">
+            <div class="u3-hero-top">
+                <span class="u3-eyebrow">@WeekEyebrow</span>
+                <div class="u3-weeknav">
+                    <button type="button" class="u3-iconbtn" aria-label="上一周" @onclick="() => ShiftWeekAsync(-1)">‹</button>
+                    <button type="button" class="u3-todaybtn" @onclick="GoTodayAsync">本周</button>
+                    <button type="button" class="u3-iconbtn" aria-label="下一周" @onclick="() => ShiftWeekAsync(1)">›</button>
+                </div>
+            </div>
+            <div class="u3-hero-total @(WeekTotalLabel == "未登记" ? "is-empty" : "")">@WeekTotalLabel</div>
+            <p class="u3-hero-sub">@WeekRange · 登记 @(_weekStats?.RecordCount ?? 0) 条 · 有学习 @(_weekStats?.StudiedRecordCount ?? 0) 条</p>
+
+            @if (_weekSubjects.Count > 0)
+            {
+                <div class="u3-subjects" aria-label="本周学科分钟">
+                    @foreach (var s in _weekSubjects)
+                    {
+                        <span class="u3-subchip">
+                            <i style="background:@FeedbackLabels.SubjectColor(s.SubjectId)" aria-hidden="true"></i>
+                            @FeedbackLabels.SubjectName(s.SubjectId)
+                            <b class="u3-num">@MinutesText(s.Minutes)</b>
+                        </span>
+                    }
+                </div>
+            }
+            else if (_weekStats is not null)
+            {
+                <p class="u3-hero-empty">这一周还没有确认登记的记录。未登记与仅计时都不计入。</p>
+            }
+            <p class="u3-hero-foot">仅统计已确认登记的分钟；同一原课次只计一次，新记录明确时长优先、旧记录回退。不会按课表经过的时间自动增加。</p>
+        </section>
+
+        <div class="u3-weekstrip" role="group" aria-label="本周日期">
+            @foreach (var date in WeekDates)
+            {
+                <button type="button" class="@DayStripClass(date)" aria-pressed="@(date == _selectedDate)"
+                        aria-label="@($"{FeedbackLabels.DateLong(date)} {DayStripLabel(date)}")"
+                        @onclick="() => SelectDateAsync(date)">
+                    <span class="u3-wd">@FeedbackLabels.WeekdayShort(date)</span>
+                    <b class="u3-num">@date.Day</b>
+                    <small class="u3-num">@DayStripLabel(date)</small>
+                </button>
+            }
+        </div>
+
+        <section class="u3-day-section" aria-label="当日明细">
+            <div class="u3-section-head">
+                <div>
+                    <h2>@SelectedDateLabel</h2>
+                    <p>@DayTotalText</p>
+                </div>
+                <button type="button" class="u3-linkbtn" @onclick="GoTodayAsync">今天</button>
+            </div>
+
+            @if (_dayLoading && DayItems.Count == 0)
+            {
+                <div class="u3-skeleton u3-skeleton-row" role="status">正在读取当日课次…</div>
+            }
+            else if (DayItems.Count == 0)
+            {
+                <div class="u3-empty">
+                    这一天没有课次。没有记录，就保持空白；不会按课表经过的时间补出分钟。
+                </div>
+            }
+            else
+            {
+                <div class="u3-lesson-list @(_dayLoading ? "is-loading" : "")">
+                    @foreach (var item in DayItems)
+                    {
+                        <button type="button" class="u3-lesson" data-lesson="@item.LessonId"
+                                aria-label="@($"{FeedbackLabels.SubjectName(item.View.Lesson.SubjectId)} {item.View.Lesson.Topic} {TimeRange(item)} {FeedbackLabels.StateLabel(item.View)}")"
+                                @onclick="() => OpenSheet(item)">
+                            <span class="u3-lesson-top">
+                                <span class="u3-subject">
+                                    <i style="background:@FeedbackLabels.SubjectColor(item.View.Lesson.SubjectId)" aria-hidden="true"></i>
+                                    @FeedbackLabels.SubjectName(item.View.Lesson.SubjectId)
+                                </span>
+                                <span class="u3-lesson-time u3-num">@TimeRange(item)</span>
+                                <span class="u3-chip is-@FeedbackLabels.StateKind(item.View.State)">@FeedbackLabels.StateLabel(item.View)</span>
+                            </span>
+                            <span class="u3-lesson-topic">@(string.IsNullOrWhiteSpace(item.View.Lesson.Topic) ? "（未填写课题）" : item.View.Lesson.Topic)</span>
+                            @if (item.View.Record is { } rec)
+                            {
+                                @if (HasDayLongFacts(item))
+                                {
+                                    <span class="u3-lesson-notes">
+                                        @if (!string.IsNullOrWhiteSpace(rec.SelfNote))
+                                        {
+                                            <span><em>备注</em>@rec.SelfNote</span>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(rec.Blocker))
+                                        {
+                                            <span><em>卡点</em>@rec.Blocker</span>
+                                        }
+                                    </span>
+                                }
+                                @if (ItemFactsShort(item).Length > 0)
+                                {
+                                    <span class="u3-lesson-facts">@ItemFactsShort(item)</span>
+                                }
+                                @if (rec.Completed)
+                                {
+                                    <span class="u3-mini">已完成</span>
+                                }
+                            }
+                            <span class="u3-lesson-open">
+                                @(item.View.Lesson.IsWithdrawn ? "查看记录" : item.View.HasRecord ? "更正 / 查看" : "补记")
+                            </span>
+                        </button>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="u3-history" aria-label="全部历史">
+            <div class="u3-section-head">
+                <div>
+                    <h2>全部历史</h2>
+                    <p>按月翻看所有已登记的学习记录，不限于本周。</p>
+                </div>
+            </div>
+            <div class="u3-card u3-calendar">
+                <div class="u3-calhead">
+                    <button type="button" class="u3-iconbtn" aria-label="上一个月" @onclick="() => ShiftMonthAsync(-1)">‹</button>
+                    <b>@MonthTitle</b>
+                    <button type="button" class="u3-iconbtn" aria-label="下一个月" @onclick="() => ShiftMonthAsync(1)">›</button>
+                </div>
+                <div class="u3-weekrow" aria-hidden="true">
+                    <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                </div>
+                <div class="u3-monthgrid @(_monthLoading ? "is-loading" : "")">
+                    @foreach (var cell in _monthCells)
+                    {
+                        @if (cell is null)
+                        {
+                            <span class="u3-mcell is-blank" aria-hidden="true"></span>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="u3-mcell @(cell.Date == _selectedDate ? "is-selected" : "") @(cell.Date == _today ? "is-today" : "") @(cell.HasConfirmed ? "has-data" : cell.HasLesson ? "has-lesson" : "")"
+                                    aria-label="@(FeedbackLabels.DateLong(cell.Date) + (cell.HasConfirmed ? "，登记 " + cell.ConfirmedMinutes + " 分钟" : cell.HasLesson ? "，有课次未登记" : ""))"
+                                    @onclick="() => SelectDateAsync(cell.Date)">
+                                <b class="u3-num">@cell.Date.Day</b>
+                                @if (cell.HasConfirmed)
+                                {
+                                    <small class="u3-num">@(cell.ConfirmedMinutes == 0 ? "0" : cell.ConfirmedMinutes.ToString())</small>
+                                }
+                                else if (cell.HasLesson)
+                                {
+                                    <i class="u3-dot" aria-hidden="true"></i>
+                                }
+                            </button>
+                        }
+                    }
+                </div>
+                <p class="u3-month-summary">@MonthSummary</p>
+            </div>
+
+            @if (Months.Count == 0)
+            {
+                <p class="u3-empty">还没有已登记的学习记录。登记之后，月份会出现在这里。</p>
+            }
+            else
+            {
+                <div class="u3-months">
+                    <span class="u3-months-label">有记录的月份（全部）</span>
+                    <div class="u3-monthchips">
+                        @foreach (var m in Months)
+                        {
+                            <button type="button" class="u3-monthchip @(m.Month.Year == _month.Year && m.Month.Month == _month.Month ? "is-on" : "")"
+                                    @onclick="() => JumpToMonthAsync(m)">
+                                <b>@($"{m.Month.Year}.{m.Month.Month:00}")</b>
+                                <small>@FeedbackLabels.Minutes(m.ConfirmedMinutes) · @m.RecordCount 条</small>
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </section>
+
+        <section class="u3-unplaced" aria-label="无法归入具体日期的历史">
+            <div class="u3-section-head">
+                <div>
+                    <h2>无法归入具体日期的历史</h2>
+                    <p>旧数据没有保存原始学习日期，不能可靠归日；保留查看，不计入任何一天或本周统计。</p>
+                </div>
+            </div>
+            @if (UnplacedLegacy.Count == 0 && (_months?.UnplacedLegacyRecordCount ?? 0) == 0)
+            {
+                <p class="u3-empty">没有无法归日的历史记录。</p>
+            }
+            else
+            {
+                <div class="u3-card">
+                    <p class="u3-unplaced-total">
+                        共 @(_months?.UnplacedLegacyRecordCount ?? UnplacedLegacy.Count) 条 ·
+                        @FeedbackLabels.Minutes(_months?.UnplacedLegacyConfirmedMinutes ?? UnplacedLegacy.Sum(u => u.ConfirmedMinutes))
+                    </p>
+                    @foreach (var u in UnplacedLegacy)
+                    {
+                        <div class="u3-unplaced-row">
+                            <span class="u3-subject">
+                                <i style="background:@FeedbackLabels.SubjectColor(u.SubjectId)" aria-hidden="true"></i>
+                                @FeedbackLabels.SubjectName(u.SubjectId)
+                            </span>
+                            <b class="u3-num">@FeedbackLabels.Minutes(u.ConfirmedMinutes)</b>
+                            <small>最后更新 @FeedbackLabels.Beijing(u.RecordedAtApprox).ToString("yyyy-MM-dd") · 这不是原学习日</small>
+                        </div>
+                    }
+                    <p class="u3-hint">不迁移、不删除、不改写旧记录；旧行仅在原处保留。</p>
+                </div>
+            }
+        </section>
+
+        <section class="u3-goal" aria-label="目标、成绩与真实学习数据">
+            <div class="u3-section-head">
+                <div>
+                    <h2>目标、成绩与真实学习数据</h2>
+                    <p>来自已导入的学习计划与已登记的成绩、专题评估；不推算掌握百分比。</p>
+                </div>
+            </div>
+            @if (_plan is null)
+            {
+                <p class="u3-empty">还没有导入学习计划，暂无目标与成绩。</p>
+            }
+            else
+            {
+                <div class="u3-card u3-plan">
+                    <div class="u3-plan-grid">
+                        <div><span>目标分数</span><b class="u3-num">@_plan.TargetScore<small> 分</small></b></div>
+                        @if (_plan.ReferenceTotalScore > 0)
+                        {
+                            <div><span>参考总分</span><b class="u3-num">@_plan.ReferenceTotalScore<small> 分</small></b></div>
+                        }
+                        @if (_plan.HistoricalRecoveryLow > 0 || _plan.HistoricalRecoveryHigh > 0)
+                        {
+                            <div><span>历史恢复区间</span><b class="u3-num">@_plan.HistoricalRecoveryLow–@_plan.HistoricalRecoveryHigh</b></div>
+                        }
+                        @if (DaysToExam is { } days)
+                        {
+                            <div><span>距高考</span><b class="u3-num">@days<small> 天</small></b></div>
+                        }
+                        <div><span>标准周计划</span><b class="u3-num">@MinutesText(_plan.StandardWeeklyMinutes)</b></div>
+                    </div>
+                    @if (CurrentPhase is { } phase)
+                    {
+                        <p class="u3-plan-line">当前阶段：<b>@phase.Name</b>@(string.IsNullOrWhiteSpace(phase.Goal) ? "" : " · " + phase.Goal)</p>
+                    }
+                    <div class="u3-plan-group">
+                        <h3>历史成绩</h3>
+                        @if (RecentExams.Count == 0)
+                        {
+                            <p class="u3-hint">还没有登记考试成绩。</p>
+                        }
+                        else
+                        {
+                            <ul class="u3-exams">
+                                @foreach (var e in RecentExams)
+                                {
+                                    <li>
+                                        <span class="u3-exam-date u3-num">@LocalDate.NumericMonthDay(e.ExamDate)</span>
+                                        <span class="u3-exam-name">@e.CourseName · @e.Name</span>
+                                        <b class="u3-num">@(e.RawScore is { } raw ? raw.ToString("0.##") + " 分" : "未记分")</b>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                    <div class="u3-plan-group">
+                        <h3>专题评估</h3>
+                        @if (_plan.Mastery.Count == 0)
+                        {
+                            <p class="u3-hint">还没有专题评估记录。</p>
+                        }
+                        else
+                        {
+                            <p class="u3-mastery">
+                                <span>已掌握 <b>@MasteryCounts.Mastered</b></span>
+                                <span>待巩固 <b>@MasteryCounts.Weak</b></span>
+                                <span>未评估 <b>@MasteryCounts.Unassessed</b></span>
+                            </p>
+                            <p class="u3-hint">只统计已登记的评估条数，不换算成百分比。</p>
+                        }
+                    </div>
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@if (_sheetLessonId is not null)
+{
+    <FeedbackSheet LessonId="@_sheetLessonId"
+                   SubjectHint="@_sheetSubjectId"
+                   TopicHint="@_sheetTopic"
+                   StartsHint="@_sheetStarts"
+                   EndsHint="@_sheetEnds"
+                   OnClose="CloseSheet"
+                   OnSaved="OnSavedAsync" />
+}

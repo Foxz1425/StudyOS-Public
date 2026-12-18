@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using StudyLife.Server.Data;
 using StudyLife.Shared;
 
 namespace StudyLife.Server.Gaokao;
@@ -15,31 +17,65 @@ public sealed record PlanSubjectPolicy(
     int WeeklyMinutes,
     IReadOnlyList<string> Rules);
 
+/// <summary>One fixed teaching period. Every teaching block in the effective timetable is 50 minutes.</summary>
+public sealed record PlanPeriodPolicy(int Index, TimeOnly StartsAt, TimeOnly EndsAt, string Label);
+
+/// <summary>A protected non-learning window in the fixed school day.</summary>
+public sealed record PlanBreakPolicy(string Kind, string Label, TimeOnly StartsAt, TimeOnly EndsAt)
+{
+    public int Minutes => (int)(EndsAt - StartsAt).TotalMinutes;
+}
+
 /// <summary>
-/// The single source of truth for the *currently effective* study plan, derived from the embedded
-/// plan document (studyos-demo-plan-v5.json).
+/// The single source of truth for the *currently effective* study plan. Since the 2026-12-18
+/// policy, the teaching day is a fixed seven-period school day in Beijing time. The embedded V5
+/// document still supplies the six subjects, teachers, resources and teaching phases, but its
+/// old 14:30 / 240-minute template and any legacy personal capacity columns no longer determine
+/// new scheduling.
 ///
-/// Why this class exists (V5.1 audit findings): before it, the AI coach and the deterministic
-/// schedule validator both read V1 leftovers - <c>Settings.StudyWindowStartHour/EndHour</c>
-/// (08:00–21:00, the old morning timetable) for the study window, a hard-coded 480-minute daily
-/// cap, and <c>PlanSubjects.TeacherMain</c> for the teacher. Reading the window, the day budgets,
-/// the teachers and the topic table from one place keeps the coach, the validator and the day view
-/// from disagreeing again.
+/// Why this class exists: the AI coach, validator, scheduler, classroom clock and day view must
+/// read the same policy. The former V1/V5 times and personal capacity columns are now historical
+/// inputs only; teachers, six subjects, resources and phases are still supplied by the embedded
+/// demonstration document.
 ///
 /// The document itself stays the *source* only: real state (what was actually studied) is always
-/// read from the database. The shipped document is fictional demo data; its time anchors are read
-/// from the document, so replacing the document needs no code change.
+/// read from the database.
 /// </summary>
 public sealed class EffectivePlanPolicy
 {
-    /// <summary>A hard ceiling the model may never cross when the document names none.</summary>
-    public static readonly TimeOnly DefaultLatestEnd = new(22, 30);
+    public const int PeriodMinutes = 50;
+    public const int PeriodsPerNormalDay = 7;
+    public const int DefaultNormalDayMinutes = 350;
+    public const int DefaultWeeklyMinutes = 2450;
+    public const int ReducedDayMinutes = 150;
+    public const int MinimumDayMinutes = 50;
 
-    /// <summary>The fallback start anchor when the document names none.</summary>
-    public static readonly TimeOnly DefaultStartAnchor = new(14, 30);
+    /// <summary>Fixed Beijing-time bell schedule. Breaks are real windows, never filler time.</summary>
+    public static readonly IReadOnlyList<PlanPeriodPolicy> FixedPeriods =
+    [
+        new(1, new TimeOnly(10, 0), new TimeOnly(10, 50), "第一节"),
+        new(2, new TimeOnly(11, 0), new TimeOnly(11, 50), "第二节"),
+        new(3, new TimeOnly(12, 10), new TimeOnly(13, 0), "第三节"),
+        new(4, new TimeOnly(14, 0), new TimeOnly(14, 50), "第四节"),
+        new(5, new TimeOnly(15, 0), new TimeOnly(15, 50), "第五节"),
+        new(6, new TimeOnly(16, 10), new TimeOnly(17, 0), "第六节"),
+        new(7, new TimeOnly(17, 10), new TimeOnly(18, 0), "第七节"),
+    ];
 
-    public const int DefaultNormalDayMinutes = 240;
-    public const int DefaultWeeklyMinutes = 1440;
+    public static readonly IReadOnlyList<PlanBreakPolicy> FixedBreaks =
+    [
+        new("short", "课间休息", new TimeOnly(10, 50), new TimeOnly(11, 0)),
+        new("long", "大课间", new TimeOnly(11, 50), new TimeOnly(12, 10)),
+        new("lunch", "午休时间", new TimeOnly(13, 0), new TimeOnly(14, 0)),
+        new("short", "课间休息", new TimeOnly(14, 50), new TimeOnly(15, 0)),
+        new("long", "大课间", new TimeOnly(15, 50), new TimeOnly(16, 10)),
+        new("short", "课间休息", new TimeOnly(17, 0), new TimeOnly(17, 10)),
+    ];
+
+    public static readonly TimeOnly DefaultStartAnchor = FixedPeriods[0].StartsAt;
+    public static readonly TimeOnly DefaultLatestEnd = FixedPeriods[^1].EndsAt;
+    public static readonly TimeOnly DefaultLunchStart = new(13, 0);
+    public static readonly TimeOnly DefaultLunchEnd = new(14, 0);
 
     /// <summary>2026-12-04: the student cancelled the fixed weekend rest. The embedded V5.0 document
     /// still names Sunday (<c>rest_day_iso_weekday: 7</c>), but the effective policy has no fixed rest
@@ -62,15 +98,13 @@ public sealed class EffectivePlanPolicy
         Version = string.IsNullOrWhiteSpace(document.Version) ? "5.0.0" : document.Version;
 
         var policy = document.ExecutionPolicy;
-        StartAnchor = ParseTime(policy.StartAnchorTime) ?? ParseTime(policy.StartAnchor) ?? DefaultStartAnchor;
-        NormalDayMinutes = policy.NormalDayMinutes > 0 ? policy.NormalDayMinutes : DefaultNormalDayMinutes;
+        StartAnchor = DefaultStartAnchor;
+        LatestEnd = DefaultLatestEnd;
+        NormalDayMinutes = DefaultNormalDayMinutes;
         RestDayIsoWeekday = NoFixedRestDay;
-        WeeklyMinutes = document.Template.WeeklyMinutes > 0
-            ? document.Template.WeeklyMinutes
-            : (document.Modes.FirstOrDefault(m => m.Id == document.DefaultMode)?.WeeklyMinutes ?? DefaultWeeklyMinutes);
-        DefaultModeId = string.IsNullOrWhiteSpace(document.DefaultMode)
-            ? (document.Modes.FirstOrDefault()?.Id ?? "launch24")
-            : document.DefaultMode;
+        WeeklyMinutes = DefaultWeeklyMinutes;
+        HasPersonalCapacity = false;
+        DefaultModeId = "normal";
 
         _dayModeMinutes = new Dictionary<string, int>(StringComparer.Ordinal);
         _dayModeRules = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -80,12 +114,12 @@ public sealed class EffectivePlanPolicy
             _dayModeMinutes[mode.Id] = Math.Max(0, mode.Minutes);
             _dayModeRules[mode.Id] = mode.Rule ?? "";
         }
-        // The day view knows exactly these five modes; the document defines four budgets. "shift"
-        // keeps the normal budget (it only moves the tasks later).
-        if (!_dayModeMinutes.ContainsKey("normal")) _dayModeMinutes["normal"] = NormalDayMinutes;
-        if (!_dayModeMinutes.ContainsKey("reduced")) _dayModeMinutes["reduced"] = 120;
-        if (!_dayModeMinutes.ContainsKey("minimum")) _dayModeMinutes["minimum"] = 60;
-        if (!_dayModeMinutes.ContainsKey("rest")) _dayModeMinutes["rest"] = 0;
+        // Reduced/minimum/rest remain the student's safety modes. Their minute values are whole
+        // 50-minute periods: 3 periods, 1 period, 0 periods. A normal or shift day is 7 periods.
+        _dayModeMinutes["normal"] = NormalDayMinutes;
+        _dayModeMinutes["reduced"] = ReducedDayMinutes;
+        _dayModeMinutes["minimum"] = MinimumDayMinutes;
+        _dayModeMinutes["rest"] = 0;
         _dayModeMinutes["shift"] = _dayModeMinutes["normal"];
 
         _subjectsById = new Dictionary<string, PlanSubjectPolicy>(StringComparer.Ordinal);
@@ -135,8 +169,10 @@ public sealed class EffectivePlanPolicy
     public string Version { get; }
     public string DefaultModeId { get; }
     public TimeOnly StartAnchor { get; }
-    public TimeOnly LatestEnd { get; } = DefaultLatestEnd;
+    public TimeOnly LatestEnd { get; }
     public int NormalDayMinutes { get; }
+    /// <summary>Retained for API compatibility. Fixed policy does not honor legacy overrides.</summary>
+    public bool HasPersonalCapacity { get; }
     /// <summary>0 = no fixed rest day (the effective policy since 2026-12-04). Never 1..7: a rest
     /// day is a per-day mode the student chooses, not a weekday rule.</summary>
     public int RestDayIsoWeekday { get; }
@@ -144,16 +180,26 @@ public sealed class EffectivePlanPolicy
     /// <summary>True when the week has no hard-coded rest day (always, in the effective policy).</summary>
     public bool HasFixedRestDay => RestDayIsoWeekday is >= 1 and <= 7;
     public int WeeklyMinutes { get; }
+    public IReadOnlyList<PlanPeriodPolicy> Periods => FixedPeriods;
+    public IReadOnlyList<PlanBreakPolicy> Breaks => FixedBreaks;
+    public PlanBreakPolicy LunchBreak => FixedBreaks.First(b => b.Kind == "lunch");
+    public int NormalPeriodCount => PeriodsPerNormalDay;
     /// <summary>How many V5 topic→resource mappings the plan carries (118 in V5.0).</summary>
     public int CatalogMappings { get; }
 
     /// <summary>The effective plan, loaded once from the embedded document.</summary>
     public static EffectivePlanPolicy Current => Cache.Value;
 
+    /// <summary>The single effective policy for every account. The legacy Settings columns
+    /// (10:00–18:00 / 390 / 2730 from V5.3.3–V5.3.8) are deliberately ignored: they are not an
+    /// alternate policy and cannot re-enable the old 5-minute-break timetable.</summary>
+    public static Task<EffectivePlanPolicy> LoadForUserAsync(
+        StudyLifeDb db, int userId, CancellationToken ct = default) => Task.FromResult(Current);
+
     /// <summary>What the plan *is*, for reports and for the coach prompt.</summary>
     public string Source =>
-        $"内置示例计划（studyos-demo-plan-v5.json, version {Version}）；" +
-        "时间窗、每日预算、教师与专题表都以该文档为准，文档缺失时回退到 V1 的旧设置。";
+        $"固定七节作息（2026-12-18 生效）：10:00–18:00，每节 50 分钟，正常日 7 节 / {NormalDayMinutes} 分钟，" +
+        $"每周 7 天 / {WeeklyMinutes} 分钟；六科课程体系、教师、资源与教学阶段沿用 V5（version {Version}）。";
 
     public bool IsRestDate(DateTime date)
     {
@@ -175,7 +221,8 @@ public sealed class EffectivePlanPolicy
 
     public string ModeRule(string mode) => _dayModeRules.GetValueOrDefault(mode, "");
 
-    /// <summary>The per-subject minute split of a mode (launch24: math 420, physics 280, ...).</summary>
+    /// <summary>Legacy V5 launch-week subject split, retained only as historical context. It does
+    /// not allocate the fixed seven-period timetable; live allocation is dynamic per week.</summary>
     public IReadOnlyDictionary<string, int> SubjectMinutesForMode(string? modeId)
     {
         var id = string.IsNullOrWhiteSpace(modeId) ? DefaultModeId : modeId.Trim();
@@ -188,6 +235,14 @@ public sealed class EffectivePlanPolicy
     public string ModeName(string? modeId)
     {
         var id = string.IsNullOrWhiteSpace(modeId) ? DefaultModeId : modeId.Trim();
+        if (string.Equals(id, "normal", StringComparison.Ordinal) || string.Equals(id, "shift", StringComparison.Ordinal))
+            return $"固定七节作息（正常日 {NormalDayMinutes} 分钟 / 7 节）";
+        if (string.Equals(id, "reduced", StringComparison.Ordinal))
+            return $"固定七节作息（降档 {ReducedDayMinutes} 分钟 / 3 节）";
+        if (string.Equals(id, "minimum", StringComparison.Ordinal))
+            return $"固定七节作息（保底 {MinimumDayMinutes} 分钟 / 1 节）";
+        if (string.Equals(id, "rest", StringComparison.Ordinal))
+            return "休息（0 节）";
         var mode = Document.Modes.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.Ordinal));
         return mode is null ? id : $"{mode.Name}（{mode.WeeklyMinutes / 60} 小时/周）";
     }
@@ -286,33 +341,30 @@ public sealed class EffectivePlanPolicy
     /// <summary>The V5 rules the model must follow, in the document's own words where possible.</summary>
     public IReadOnlyList<string> PolicyRules()
     {
-        var policy = Document.ExecutionPolicy;
-        var rules = new List<string>
-        {
-            $"当前生效的是内置示例计划（版本 {Version}），不是 V1：默认 {StartAnchor:HH:mm} 开始，{StartAnchor:HH:mm} 之前不主动安排，{LatestEnd:HH:mm} 之后不安排任何强制学习。",
-            $"正常日有效学习预算 {NormalDayMinutes} 分钟；降档 120 分钟；保底 60 分钟；休息 0 分钟。不得把多天预算堆到同一天。",
-            $"当前模式是每周 {WeeklyMinutes} 分钟，按七天实际容量分配；不设固定休息日，周六、周日都可以正常安排；" +
-            "更高档位必须在预览中由学生确认后才能使用。",
+        var slotText = string.Join("；", FixedPeriods.Select(p =>
+            $"{p.Label} {p.StartsAt:HH:mm}–{p.EndsAt:HH:mm}"));
+        return
+        [
+            $"当前执行固定七节作息，不是 V1/V5 旧容量：每天 7 节课，每节 50 分钟，每日净学习 {NormalDayMinutes} 分钟，完整自然周 {WeeklyMinutes} 分钟（40 小时 50 分钟）。",
+            $"固定课节（北京时间）：{slotText}。",
+            "休息时段：普通课间 10:50–11:00、14:50–15:00、17:00–17:10（各 10 分钟）；大课间 11:50–12:10、15:50–16:10（各 20 分钟）；午休 13:00–14:00（60 分钟）。每节课后必须正常下课休息，同科最多连续两节；课间、午休期间禁止安排学习任务，禁止催促补作业、背单词或订正。",
+            "10:00 开始上课，18:00 正式放学。18:00 以后不安排任何强制学习任务；不允许为了完成预算自动加课或产生无限累积的学习债务。",
+            $"正常日（normal/shift）{NormalDayMinutes} 分钟、7 节；特殊情况可用降档 reduced {ReducedDayMinutes} 分钟（3 节）、保底 minimum {MinimumDayMinutes} 分钟（1 节）、休息 rest 0 分钟；不得把多天预算堆到同一天。",
+            $"每周 2450 分钟按七天实际容量分配，周六、周日正常排课；不设固定休息日，只有某天被明确设为休息才不排。",
+            "六科都要保留；数学、物理、化学重点补弱。每天七节由系统根据真实进度、薄弱点、逾期情况与阶段目标动态确定科目顺序和加课学科，不写死固定科目顺序。每天至少覆盖六科各一节，余下一节只给数学/物理/化学之一，按学情动态分配。",
+            "禁止为了填满时间生成零碎课程；每节恰好 50 分钟，只能落在固定课节时间槽。课程内容超过 50 分钟时，拆成连续的多个课节：保留同一主题、资源与课程目标，视频从上次续播位置继续，下一节先查看上一节的续播位置与卡点；两节之间仍正常下课休息。",
+            "上一节未完成仍正常下课，不挤占下一节、课间或午休；未完成内容可依据反馈顺延到后续同科课节，不累积无限债务。",
             "历史参考分只是历史水平，不是当前成绩；目标分是冲刺目标，不是预测；当前水平未知，需要独立检测判断。",
-            "原始分与赋分口径未确认时分别记录，不互相推算、不混用。",
-            "计划中的章节不等于已完成；视频看完不等于掌握，掌握度只来自独立检测（L0–L4）。",
-            "找不到资料时最多花 3 分钟，改用事先绑定的同科替代资料或同科复测，不延长翻找，不编造链接。",
-            "排课优先移动或替换已有未完成任务，而不是不断新增；同一天同一科的同一内容不得重复安排。",
-        };
-        void Add(string? text)
-        {
-            if (!string.IsNullOrWhiteSpace(text)) rules.Add(text.Trim());
-        }
-        Add(policy.Sleep);
-        Add(policy.LateStart);
-        Add(RemoveFixedRestDayRule(policy.MissedTasks));
-        Add("未完成不等于失败：可顺延到之后的时间，或用同科更低优先级内容替换；不累积无限债务，也不强制在同一天补齐。");
-        Add(policy.SchoolDays);
-        Add(policy.Mastery);
-        Add(policy.Resources);
-        Add(policy.ProgressRules);
-        return rules;
+            "化学、生物的历史原始分与赋分口径尚未核实；原始分和赋分分别记录，不互相推算、不混用。",
+            "计划中的章节不等于已完成；视频看完不等于掌握，掌握度只来自独立检测（L0–L4）。找不到资料时最多花 3 分钟，改用事先绑定的同科替代资料或同科复测，不编造链接。",
+            "排课优先移动或替换已有未完成任务，而不是不断新增；同一天同一科的同一内容不得重复安排，只有明确标记的连续拆分课节可以共享同一专题。",
+            "保证充足睡眠，不以缩短睡眠或通宵追进度。每天 18:00 后不排强制学习；如迟起或进度落后，可按实际反馈降档或顺延，不挤占休息。",
+            "每周复盘按实际有效学习、独立练习题表现与掌握证据调整；不把计划当完成，不把视频看完当掌握。",
+        ];
     }
+
+    private static string FormatHours(int minutes) =>
+        (minutes / 60.0).ToString("0.#", CultureInfo.InvariantCulture);
 
     /// <summary>The V5 document still says "不安排周日补债"; the effective policy dropped the fixed
     /// Sunday rule, so that clause is rewritten to the weekday-neutral equivalent before the rule

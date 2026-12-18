@@ -302,6 +302,30 @@
         }
       }
     },
+    "/api/ai/schedule/{id}/discard": {
+      "post": {
+        "tags": [
+          "AiCoach"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/ai/schedule/changes": {
       "get": {
         "tags": [
@@ -774,6 +798,35 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AiCoachTurnResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/schedule/next-week": {
+      "post": {
+        "tags": [
+          "AiTeaching"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyScheduleStartDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyScheduleStartDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyScheduleStartDto"
                 }
               }
             }
@@ -3248,6 +3301,353 @@
         }
       }
     },
+    "/api/class-clock/status": {
+      "get": {
+        "tags": [
+          "ClassroomClock"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassClockStatus"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassClockStatus"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassClockStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/core-only/feedback/lessons/{lessonId}": {
+      "get": {
+        "tags": [
+          "CoreOnlyFeedback"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackLessonView"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackLessonView"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackLessonView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/core-only/feedback/lessons/{lessonId}/submissions": {
+      "post": {
+        "tags": [
+          "CoreOnlyFeedback"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackSubmission"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackSubmission"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackSubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackSaveResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackSaveResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackSaveResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/core-only/feedback/stats": {
+      "get": {
+        "tags": [
+          "CoreOnlyFeedback"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedFeedbackStats"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedFeedbackStats"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedFeedbackStats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/core-only/feedback/minutes": {
+      "get": {
+        "tags": [
+          "CoreOnlyFeedback"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeedbackDayStats"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeedbackDayStats"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeedbackDayStats"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/core-only/feedback/notes/{noteId}/capability": {
+      "get": {
+        "tags": [
+          "CoreOnlyFeedback"
+        ],
+        "parameters": [
+          {
+            "name": "noteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteCapabilityResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteCapabilityResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteCapabilityResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/core-only/feedback/history": {
+      "get": {
+        "tags": [
+          "CoreOnlyFeedbackHistory"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedFeedbackHistory"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedFeedbackHistory"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedFeedbackHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/core-only/feedback/history/months": {
+      "get": {
+        "tags": [
+          "CoreOnlyFeedbackHistory"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedFeedbackMonths"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedFeedbackMonths"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedFeedbackMonths"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/coursegoals": {
       "get": {
         "tags": [
@@ -4303,6 +4703,204 @@
         }
       }
     },
+    "/api/studyplan/auto-schedule": {
+      "get": {
+        "tags": [
+          "PlanAutoSchedule"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studyplan/auto-schedule/enable": {
+      "post": {
+        "tags": [
+          "PlanAutoSchedule"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studyplan/auto-schedule/pause": {
+      "post": {
+        "tags": [
+          "PlanAutoSchedule"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studyplan/auto-schedule/run": {
+      "post": {
+        "tags": [
+          "PlanAutoSchedule"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studyplan/auto-schedule/changes/{id}/undo": {
+      "post": {
+        "tags": [
+          "PlanAutoSchedule"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleUndoResultDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleUndoResultDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoScheduleUndoResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studyplan/auto-schedule/changes/{id}": {
+      "get": {
+        "tags": [
+          "PlanAutoSchedule"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleProposalDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleProposalDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleProposalDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/planner/exam-plan": {
       "post": {
         "tags": [
@@ -4631,6 +5229,176 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/reminder-sync/devices": {
+      "post": {
+        "tags": [
+          "ReminderDevice"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReminderDeviceRegisterRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReminderDeviceRegisterRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReminderDeviceRegisterRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderDeviceRegistration"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderDeviceRegistration"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderDeviceRegistration"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ReminderDevice"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReminderDeviceInfo"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReminderDeviceInfo"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReminderDeviceInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reminder-sync/devices/{id}": {
+      "delete": {
+        "tags": [
+          "ReminderDevice"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/reminder-sync/devices/current/revoke": {
+      "post": {
+        "tags": [
+          "ReminderDeviceSelf"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/reminder-sync/snapshot": {
+      "get": {
+        "tags": [
+          "ReminderSync"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderScheduleSnapshotDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderScheduleSnapshotDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderScheduleSnapshotDto"
+                }
+              }
+            }
           }
         }
       }
@@ -5194,6 +5962,55 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/settings/plan-capacity": {
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanCapacitySettingsDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanCapacitySettingsDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanCapacitySettingsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanCapacitySettingsDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanCapacitySettingsDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanCapacitySettingsDto"
+                }
+              }
+            }
           }
         }
       }
@@ -8073,6 +8890,16 @@
                 "$ref": "#/components/schemas/AiContextReportDto"
               }
             ]
+          },
+          "proposal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ScheduleProposalDto"
+              }
+            ]
           }
         }
       },
@@ -8172,7 +8999,8 @@
       "AiCoachRequestDto": {
         "required": [
           "message",
-          "requestSchedule"
+          "requestSchedule",
+          "enforceFixedSlotPolicy"
         ],
         "type": "object",
         "properties": {
@@ -8181,6 +9009,9 @@
             "type": "string"
           },
           "requestSchedule": {
+            "type": "boolean"
+          },
+          "enforceFixedSlotPolicy": {
             "type": "boolean"
           }
         }
@@ -8465,7 +9296,8 @@
       "AiCoachTurnRequestDto": {
         "required": [
           "content",
-          "requestSchedule"
+          "requestSchedule",
+          "enforceFixedSlotPolicy"
         ],
         "type": "object",
         "properties": {
@@ -8474,6 +9306,9 @@
             "type": "string"
           },
           "requestSchedule": {
+            "type": "boolean"
+          },
+          "enforceFixedSlotPolicy": {
             "type": "boolean"
           },
           "clientMessageId": {
@@ -9618,6 +10453,247 @@
           }
         }
       },
+      "AutoScheduleChangeDto": {
+        "required": [
+          "id",
+          "status",
+          "title",
+          "summary",
+          "itemCount",
+          "totalMinutes",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "itemCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "appliedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "rolledBackAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "AutoScheduleStatusDto": {
+        "required": [
+          "enabled",
+          "lastStatus",
+          "lastMessage",
+          "futureDaysRequired",
+          "futureDaysCovered",
+          "plannedMinutes",
+          "expectedDailyMinutes",
+          "expectedWeeklyMinutes",
+          "startTime",
+          "todayPlannedMinutes",
+          "todayBudgetMinutes",
+          "canEnable",
+          "changes"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "enabledAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "pausedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastRunAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastStatus": {
+            "type": "string"
+          },
+          "lastMessage": {
+            "type": "string"
+          },
+          "lastHorizonEnd": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastChangeSetId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "futureDaysRequired": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "futureDaysCovered": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "horizonEnd": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "plannedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "expectedDailyMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "expectedWeeklyMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "todayPlannedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "todayBudgetMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nextCheckAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "examFirstDay": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "canEnable": {
+            "type": "boolean"
+          },
+          "blockedReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutoScheduleChangeDto"
+            }
+          }
+        }
+      },
+      "AutoScheduleUndoResultDto": {
+        "required": [
+          "rollback",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "rollback": {
+            "$ref": "#/components/schemas/ScheduleRollbackResultDto"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AutoScheduleStatusDto"
+          }
+        }
+      },
       "BackupExportDto": {
         "required": [
           "formatVersion",
@@ -9931,6 +11007,173 @@
             "type": "string"
           }
         }
+      },
+      "ClassClockStatus": {
+        "required": [
+          "asOf",
+          "validity",
+          "phase",
+          "date",
+          "previousClass",
+          "currentClass",
+          "nextClass",
+          "nextBoundary",
+          "dayIsComplete",
+          "dayHasLunchWindow",
+          "issues"
+        ],
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validity": {
+            "$ref": "#/components/schemas/SnapshotValidity"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ClassPhase"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "previousClass": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ClassOccurrence"
+              }
+            ]
+          },
+          "currentClass": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ClassOccurrence"
+              }
+            ]
+          },
+          "nextClass": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ClassOccurrence"
+              }
+            ]
+          },
+          "nextBoundary": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "dayIsComplete": {
+            "type": "boolean"
+          },
+          "dayHasLunchWindow": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimetableIssue"
+            }
+          },
+          "lunchStartsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lunchEndsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ClassOccurrence": {
+        "required": [
+          "classId",
+          "startsAt",
+          "endsAt",
+          "subject",
+          "teacher",
+          "topic",
+          "actionText"
+        ],
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "teacher": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "topic": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actionText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "teacherCandidate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "teacherStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ClassPhase": {
+        "enum": [
+          "Unknown",
+          "BeforeClass",
+          "Preparation",
+          "InClass",
+          "WrapUp",
+          "Break",
+          "LunchBreak",
+          "AfterSchool",
+          "NoClass",
+          "Expired"
+        ]
       },
       "ClientApiKeyListItemDto": {
         "required": [
@@ -12062,6 +13305,656 @@
           }
         }
       },
+      "FeedbackDayStats": {
+        "required": [
+          "date",
+          "confirmedMinutes",
+          "recordCount",
+          "studiedRecordCount",
+          "subjects"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "confirmedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "recordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "studiedRecordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackSubjectStats"
+            }
+          }
+        }
+      },
+      "FeedbackError": {
+        "required": [
+          "code",
+          "field",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "FeedbackLesson": {
+        "required": [
+          "accountId",
+          "lessonId",
+          "planVersion",
+          "startsAt",
+          "endsAt",
+          "subjectId",
+          "teacher",
+          "topic",
+          "isWithdrawn",
+          "plannedMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lessonId": {
+            "type": "string"
+          },
+          "planVersion": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "teacher": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "topic": {
+            "type": "string"
+          },
+          "isWithdrawn": {
+            "type": "boolean",
+            "default": false
+          },
+          "withdrawnAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "plannedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FeedbackLessonView": {
+        "required": [
+          "lesson",
+          "state",
+          "countsAsConfirmedRecord",
+          "hasRecord",
+          "timerRunning",
+          "accumulatedSeconds",
+          "timerSeconds",
+          "recordSource"
+        ],
+        "type": "object",
+        "properties": {
+          "lesson": {
+            "$ref": "#/components/schemas/FeedbackLesson"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FeedbackState"
+          },
+          "confirmedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "countsAsConfirmedRecord": {
+            "type": "boolean"
+          },
+          "hasRecord": {
+            "type": "boolean"
+          },
+          "timerRunning": {
+            "type": "boolean"
+          },
+          "runStartedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "accumulatedSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "timerSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "record": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FeedbackRecord"
+              }
+            ]
+          },
+          "recordSource": {
+            "type": "string"
+          }
+        }
+      },
+      "FeedbackMonthSummary": {
+        "required": [
+          "month",
+          "confirmedMinutes",
+          "recordCount",
+          "studiedRecordCount"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "confirmedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "recordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "studiedRecordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FeedbackRecord": {
+        "required": [
+          "accountId",
+          "lessonId",
+          "planVersion",
+          "lessonStartsAt",
+          "lessonEndsAt",
+          "subjectId",
+          "topic",
+          "completed",
+          "selfFeedback",
+          "revision",
+          "updatedAt",
+          "hasConfirmedDuration"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lessonId": {
+            "type": "string"
+          },
+          "planVersion": {
+            "type": "string"
+          },
+          "lessonStartsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lessonEndsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "teacher": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "topic": {
+            "type": "string"
+          },
+          "registrationKind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FeedbackRegistrationKind"
+              }
+            ]
+          },
+          "actualMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "completedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "correctCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rawScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "selfFeedback": {
+            "type": "string"
+          },
+          "selfNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "blocker": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "videoResumeSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "revision": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "confirmedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSubmissionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastSubmissionFingerprint": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasConfirmedDuration": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FeedbackRegistrationKind": {
+        "type": "integer"
+      },
+      "FeedbackSaveOutcome": {
+        "type": "integer"
+      },
+      "FeedbackSaveResult": {
+        "required": [
+          "outcome",
+          "current",
+          "errors",
+          "isSuccess"
+        ],
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/FeedbackSaveOutcome"
+          },
+          "current": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FeedbackLessonView"
+              }
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackError"
+            }
+          },
+          "isSuccess": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FeedbackState": {
+        "type": "integer"
+      },
+      "FeedbackSubjectStats": {
+        "required": [
+          "subjectId",
+          "confirmedMinutes",
+          "recordCount"
+        ],
+        "type": "object",
+        "properties": {
+          "subjectId": {
+            "type": "string"
+          },
+          "confirmedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "recordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FeedbackSubmission": {
+        "required": [
+          "accountId",
+          "lessonId",
+          "submissionId"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lessonId": {
+            "type": "string"
+          },
+          "submissionId": {
+            "type": "string"
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FeedbackRegistrationKind"
+              }
+            ]
+          },
+          "actualMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "expectedRevision": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "completed": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "correctCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rawScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "selfFeedback": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "selfNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "blocker": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "videoResumeSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FeedbackWeekStats": {
+        "required": [
+          "weekStart",
+          "weekEnd",
+          "confirmedMinutes",
+          "recordCount",
+          "studiedRecordCount",
+          "subjects"
+        ],
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "weekEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "confirmedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "recordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "studiedRecordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackSubjectStats"
+            }
+          }
+        }
+      },
       "FinishAiCoachSessionRequestDto": {
         "required": [
           "feedback",
@@ -13782,6 +15675,88 @@
           }
         }
       },
+      "NoteCapabilityResult": {
+        "required": [
+          "accountId",
+          "noteId",
+          "exists",
+          "hasContent",
+          "contentLength",
+          "isMarkdown",
+          "courseId",
+          "sessionId",
+          "updatedAt",
+          "coachContextSupported",
+          "reasonCode"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "noteId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "hasContent": {
+            "type": "boolean"
+          },
+          "contentLength": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isMarkdown": {
+            "type": "boolean"
+          },
+          "courseId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sessionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "coachContextSupported": {
+            "type": "boolean"
+          },
+          "reasonCode": {
+            "type": "string"
+          }
+        }
+      },
       "NoteDto": {
         "required": [
           "id",
@@ -14269,6 +16244,45 @@
           },
           "hasPasskey": {
             "type": "boolean"
+          }
+        }
+      },
+      "PlanCapacitySettingsDto": {
+        "required": [
+          "startTime",
+          "endTime",
+          "normalDayMinutes",
+          "weeklyMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "endTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "normalDayMinutes": {
+            "maximum": 1440,
+            "minimum": 15,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "weeklyMinutes": {
+            "maximum": 10080,
+            "minimum": 15,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -16560,6 +18574,322 @@
           }
         }
       },
+      "ReminderDeviceInfo": {
+        "required": [
+          "id",
+          "deviceKey",
+          "label",
+          "platform",
+          "scope",
+          "createdAtUtc",
+          "lastUsedAtUtc",
+          "expiresAtUtc",
+          "revokedAtUtc",
+          "revokedReason",
+          "active"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deviceKey": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revokedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "revokedReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ReminderDeviceRegisterRequest": {
+        "required": [
+          "deviceKey"
+        ],
+        "type": "object",
+        "properties": {
+          "deviceKey": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "platform": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReminderDeviceRegistration": {
+        "required": [
+          "id",
+          "deviceKey",
+          "label",
+          "platform",
+          "scope",
+          "token",
+          "createdAtUtc",
+          "expiresAtUtc",
+          "lastUsedAtUtc",
+          "revokedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deviceKey": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "revokedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ReminderEventDto": {
+        "required": [
+          "occurrenceId",
+          "eventType",
+          "triggerAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "occurrenceId": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "triggerAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "targetOccurrenceId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReminderLunchWindowDto": {
+        "required": [
+          "startAt",
+          "endAt"
+        ],
+        "type": "object",
+        "properties": {
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReminderOccurrenceDto": {
+        "required": [
+          "occurrenceId",
+          "startAt",
+          "endAt",
+          "subject"
+        ],
+        "type": "object",
+        "properties": {
+          "occurrenceId": {
+            "type": "string"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "teacher": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "topic": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actionText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReminderScheduleSnapshotDto": {
+        "required": [
+          "schema",
+          "accountScope",
+          "planVersion",
+          "generatedAt",
+          "coverageStart",
+          "coverageEnd",
+          "occurrences",
+          "events",
+          "lunchWindows"
+        ],
+        "type": "object",
+        "properties": {
+          "schema": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "accountScope": {
+            "type": "string"
+          },
+          "planVersion": {
+            "type": "string"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "coverageStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "coverageEnd": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "occurrences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReminderOccurrenceDto"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReminderEventDto"
+            }
+          },
+          "lunchWindows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReminderLunchWindowDto"
+            }
+          }
+        }
+      },
       "ReportCourseRowDto": {
         "required": [
           "course",
@@ -16901,6 +19231,7 @@
       "ScheduleProposalDto": {
         "required": [
           "changeSetId",
+          "status",
           "title",
           "summary",
           "canApply",
@@ -16923,6 +19254,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "status": {
+            "type": "string"
           },
           "title": {
             "type": "string"
@@ -16996,6 +19330,7 @@
           "action",
           "changes",
           "reason",
+          "strictSlotPolicy",
           "valid",
           "errors",
           "warnings"
@@ -17123,6 +19458,33 @@
           },
           "reason": {
             "type": "string"
+          },
+          "strictSlotPolicy": {
+            "type": "boolean"
+          },
+          "continuityGroup": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "partIndex": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "partCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           },
           "valid": {
             "type": "boolean"
@@ -17726,6 +20088,14 @@
             "type": "boolean"
           }
         }
+      },
+      "SnapshotValidity": {
+        "enum": [
+          "Unknown",
+          "Valid",
+          "Expired",
+          "Invalid"
+        ]
       },
       "StatsBarPointDto": {
         "required": [
@@ -19429,8 +21799,12 @@
           "mode",
           "shiftMinutes",
           "isRestDay",
+          "planInitialized",
           "hasLaunchPlan",
           "plannedMinutes",
+          "normalDayMinutes",
+          "reducedDayMinutes",
+          "minimumDayMinutes",
           "completedMinutes",
           "recordedMinutes",
           "inScopeMinutes",
@@ -19457,10 +21831,37 @@
           "isRestDay": {
             "type": "boolean"
           },
+          "planInitialized": {
+            "type": "boolean"
+          },
           "hasLaunchPlan": {
             "type": "boolean"
           },
           "plannedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "normalDayMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "reducedDayMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "minimumDayMinutes": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",
@@ -21780,6 +24181,57 @@
           }
         }
       },
+      "TimetableIssue": {
+        "required": [
+          "code",
+          "isFatal"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/TimetableIssueCode"
+          },
+          "isFatal": {
+            "type": "boolean"
+          },
+          "classId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TimetableIssueCode": {
+        "enum": [
+          "SnapshotMissing",
+          "InvalidAccountId",
+          "InvalidVersion",
+          "InvalidCoverage",
+          "InvalidClassRecord",
+          "MissingClassId",
+          "MissingSubject",
+          "InvalidClassInterval",
+          "ClassOutsideCoverage",
+          "DuplicateClassCollapsed",
+          "ConflictingClassId",
+          "OverlappingClasses",
+          "InvalidDayRecord",
+          "ConflictingDay",
+          "DuplicateDayCollapsed",
+          "InvalidDayLunchMarker",
+          "LunchOverlapsClass",
+          "InvalidDayDismissal",
+          "DayCompletenessNotCovered",
+          "CoverageNotStarted"
+        ]
+      },
       "TrayApiKeyGenerateResponseDto": {
         "required": [
           "apiKey",
@@ -21891,6 +24343,253 @@
         "properties": {
           "redirectTo": {
             "type": "string"
+          }
+        }
+      },
+      "UnifiedFeedbackHistory": {
+        "required": [
+          "from",
+          "to",
+          "items",
+          "sources",
+          "unplacedLegacy"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnifiedFeedbackHistoryItem"
+            }
+          },
+          "sources": {
+            "$ref": "#/components/schemas/UnifiedFeedbackSources"
+          },
+          "unplacedLegacy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnplacedLegacyFeedback"
+            }
+          }
+        }
+      },
+      "UnifiedFeedbackHistoryItem": {
+        "required": [
+          "lessonId",
+          "studyDate",
+          "startsAt",
+          "endsAt",
+          "view"
+        ],
+        "type": "object",
+        "properties": {
+          "lessonId": {
+            "type": "string"
+          },
+          "studyDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "view": {
+            "$ref": "#/components/schemas/FeedbackLessonView"
+          }
+        }
+      },
+      "UnifiedFeedbackMonths": {
+        "required": [
+          "months",
+          "unplacedLegacyRecordCount",
+          "unplacedLegacyConfirmedMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackMonthSummary"
+            }
+          },
+          "unplacedLegacyRecordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unplacedLegacyConfirmedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "UnifiedFeedbackSources": {
+        "required": [
+          "newConfirmedRecordCount",
+          "legacyConfirmedRecordCount",
+          "legacySupersededRecordCount",
+          "unplacedLegacyRecordCount",
+          "unplacedLegacyConfirmedMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "newConfirmedRecordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "legacyConfirmedRecordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "legacySupersededRecordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unplacedLegacyRecordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unplacedLegacyConfirmedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "UnifiedFeedbackStats": {
+        "required": [
+          "from",
+          "to",
+          "confirmedMinutes",
+          "recordCount",
+          "studiedRecordCount",
+          "days",
+          "weeks",
+          "sources",
+          "unplacedLegacy"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "confirmedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "recordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "studiedRecordCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackDayStats"
+            }
+          },
+          "weeks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackWeekStats"
+            }
+          },
+          "sources": {
+            "$ref": "#/components/schemas/UnifiedFeedbackSources"
+          },
+          "unplacedLegacy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnplacedLegacyFeedback"
+            }
+          }
+        }
+      },
+      "UnplacedLegacyFeedback": {
+        "required": [
+          "taskKey",
+          "subjectId",
+          "confirmedMinutes",
+          "recordedAtApprox"
+        ],
+        "type": "object",
+        "properties": {
+          "taskKey": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "confirmedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "recordedAtApprox": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -22308,6 +25007,36 @@
               "null",
               "boolean"
             ]
+          },
+          "planStartTime": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "planEndTime": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "planNormalDayMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "planWeeklyMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -22350,6 +25079,42 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "WeeklyScheduleStartDto": {
+        "required": [
+          "sessionId",
+          "weekStart",
+          "weekEnd"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "weekEnd": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "turn": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AiCoachTurnResponseDto"
+              }
+            ]
           }
         }
       },
@@ -22590,6 +25355,15 @@
       "name": "Backup"
     },
     {
+      "name": "ClassroomClock"
+    },
+    {
+      "name": "CoreOnlyFeedback"
+    },
+    {
+      "name": "CoreOnlyFeedbackHistory"
+    },
+    {
       "name": "CourseGoals"
     },
     {
@@ -22626,6 +25400,9 @@
       "name": "OAuthClientReview"
     },
     {
+      "name": "PlanAutoSchedule"
+    },
+    {
       "name": "Planner"
     },
     {
@@ -22636,6 +25413,15 @@
     },
     {
       "name": "RelayRegistration"
+    },
+    {
+      "name": "ReminderDevice"
+    },
+    {
+      "name": "ReminderDeviceSelf"
+    },
+    {
+      "name": "ReminderSync"
     },
     {
       "name": "Report"

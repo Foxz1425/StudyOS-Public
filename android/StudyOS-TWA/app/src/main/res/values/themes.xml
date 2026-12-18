@@ -1,0 +1,18 @@
+<resources>
+    <!--
+      A normal (non-translucent) framework theme: MainActivity draws the WebView edge to edge
+      and sets the window background / system-bar icon tone from the resolved StudyOS palette
+      itself. The launch window is the paper field (day values here, warm night in
+      values-night) with the book mark, so the first frame never flashes white or the retired
+      forest green; Android 12+ replaces it with the system splash in values-v31.
+    -->
+    <style name="Theme.StudyOS" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch_screen</item>
+        <item name="android:colorBackground">@color/study_paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

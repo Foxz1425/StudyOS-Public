@@ -580,6 +580,146 @@ namespace StudyLife.Server.Migrations
                     b.ToTable("ClientApiKeys");
                 });
 
+            modelBuilder.Entity("StudyLife.Server.Data.CoreOnlyFeedbackRecordEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ActualMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AuthUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Blocker")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Completed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ConfirmedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("CorrectCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastSubmissionFingerprint")
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastSubmissionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("LessonEndsAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LessonId")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("LessonStartsAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PlanVersion")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("RawScore")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("RegistrationKind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SelfFeedback")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SelfNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SubjectId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Teacher")
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("TotalCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("VideoResumeSeconds")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthUserId", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("CoreOnlyFeedbackRecords");
+                });
+
+            modelBuilder.Entity("StudyLife.Server.Data.CoreOnlyFeedbackSubmissionEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AuthUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LessonId")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("RecordRevision")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SubmissionId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthUserId", "SubmissionId")
+                        .IsUnique();
+
+                    b.ToTable("CoreOnlyFeedbackSubmissions");
+                });
+
             modelBuilder.Entity("StudyLife.Server.Data.CourseGoalEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1117,6 +1257,73 @@ namespace StudyLife.Server.Migrations
                         .IsUnique();
 
                     b.ToTable("PasswordCredentials");
+                });
+
+            modelBuilder.Entity("StudyLife.Server.Data.PlanAutoScheduleStateEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AuthUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DraftTakeoverAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("EnabledAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FirstEnabledAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("LastChangeSetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("LastHorizonEnd")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastMessage")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LastRunAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastStatus")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LastSuccessHorizonEnd")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LastSuccessRunAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("PausedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RunLeaseOwner")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("RunLeaseUntil")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthUserId")
+                        .IsUnique();
+
+                    b.ToTable("PlanAutoScheduleStates");
                 });
 
             modelBuilder.Entity("StudyLife.Server.Data.PlanCurriculumItemEntity", b =>
@@ -2052,6 +2259,70 @@ namespace StudyLife.Server.Migrations
                     b.ToTable("RelayRegistrations");
                 });
 
+            modelBuilder.Entity("StudyLife.Server.Data.ReminderDeviceAuthorizationEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AuthUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DeviceKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LastUsedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RevokedReason")
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("AuthUserId", "DeviceKey")
+                        .IsUnique();
+
+                    b.ToTable("ReminderDeviceAuthorizations");
+                });
+
             modelBuilder.Entity("StudyLife.Server.Data.SentReminderEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -2395,6 +2666,18 @@ namespace StudyLife.Server.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("PerCourseInactivityRemindersEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PlanEndTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("PlanNormalDayMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PlanStartTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("PlanWeeklyMinutes")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("ProgressShareEnabled")
